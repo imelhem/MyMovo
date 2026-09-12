@@ -1,0 +1,154 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Fab } from '@/components/fab';
+import { MaintenanceDueBanner } from '@/components/maintenance-due-banner';
+import { ReminderCard } from '@/components/reminder-card';
+import { SwipeableRow } from '@/components/swipeable-row';
+import {
+  completeReminder,
+  deleteReminder,
+  getActiveReminders,
+  isReminderWithinKm,
+  type Reminder,
+} from '@/db/reminders';
+import { getPrimaryVehicle, type Vehicle } from '@/db/vehicles';
+
+export default function RemindersScreen() {
+  const db = useSQLiteContext();
+  const router = useRouter();
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      async function load() {
+        const primary = await getPrimaryVehicle(db);
+        if (!active) return;
+        setVehicle(primary);
+        setReminders(primary ? await getActiveReminders(db, primary.id) : []);
+        setLoading(false);
+      }
+      load();
+      return () => {
+        active = false;
+      };
+    }, [db]),
+  );
+
+  const dentroDe500 = reminders.filter((r) =>
+    isReminderWithinKm(r, vehicle?.odometer ?? null, 500),
+  );
+
+  function openForm(id?: number) {
+    router.push(
+      id
+        ? { pathname: '/reminder-form', params: { id: String(id) } }
+        : '/reminder-form',
+    );
+  }
+
+  async function handleDelete(reminder: Reminder) {
+    await deleteReminder(db, reminder.id);
+    setReminders((prev) => prev.filter((item) => item.id !== reminder.id));
+  }
+
+  async function handleMarkDone(reminder: Reminder) {
+    await completeReminder(db, reminder.id, {
+      odometer: vehicle?.odometer ?? null,
+      serviceType: reminder.title,
+      description: reminder.description ?? undefined,
+    });
+    setReminders((prev) => prev.filter((item) => item.id !== reminder.id));
+  }
+
+  return (
+    <SafeAreaView edges={['top']} className="flex-1 bg-background">
+      <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
+        <Text className="font-sans-bold text-2xl text-foreground">
+          Reminders
+        </Text>
+        <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
+          {[
+            { key: 'reminders', label: 'Reminders' },
+            { key: 'records', label: 'Records' },
+          ].map((tab) => {
+            const active = tab.key === 'reminders';
+            return (
+              <Pressable
+                key={tab.key}
+                accessibilityRole="button"
+                onPress={() => router.push('/maintenance')}
+                className={`rounded-lg px-3 py-1.5 ${
+                  active ? 'bg-brand' : ''
+                }`}
+              >
+                <Text
+                  className={`text-sm ${
+                    active
+                      ? 'font-sans-semibold text-background'
+                      : 'font-sans text-foreground-muted'
+                  }`}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {dentroDe500.length > 0 ? (
+        <View className="px-4 pb-2">
+          <MaintenanceDueBanner
+            pending={dentroDe500}
+            onPress={() => router.push('/maintenance')}
+          />
+        </View>
+      ) : null}
+
+      {loading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color="#F2A93B" size="large" />
+        </View>
+      ) : (
+        <FlatList
+          data={reminders}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
+          ListEmptyComponent={
+            <View className="items-center gap-2 px-8 py-24">
+              <Ionicons name="notifications" size={40} color="#8A939C" />
+              <Text className="font-sans-semibold text-lg text-foreground">
+                No active reminders
+              </Text>
+              <Text className="text-center font-sans text-sm text-foreground-muted">
+                {vehicle
+                  ? 'Tap + to create a date or odometer reminder.'
+                  : 'Add a vehicle in Garage first.'}
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <SwipeableRow onDelete={() => handleDelete(item)}>
+              <ReminderCard
+                reminder={item}
+                odometer={vehicle?.odometer ?? null}
+                onPress={() => openForm(item.id)}
+                onMarkDone={() => handleMarkDone(item)}
+              />
+            </SwipeableRow>
+          )}
+        />
+      )}
+
+      <Fab onPress={() => openForm()} />
+    </SafeAreaView>
+  );
+}

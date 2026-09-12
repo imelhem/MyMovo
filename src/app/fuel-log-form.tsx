@@ -1,0 +1,366 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
+
+import { FormField } from '@/components/form-field';
+import { DateField } from '@/components/date-field';
+import {
+  createFuelLog,
+  getFuelLogById,
+  getLatestFuelLog,
+  updateFuelLog,
+} from '@/db/fuelLogs';
+import { FUEL_TYPES, getVehicleById, getPrimaryVehicle } from '@/db/vehicles';
+import { isValidISODate, todayISO } from '@/utils/date';
+
+type FieldErrors = {
+  date?: string;
+  odometer?: string;
+  liters?: string;
+  price?: string;
+  cost?: string;
+};
+
+type SyncedField = 'liters' | 'price' | 'cost';
+
+function parseNum(text: string): number | null {
+  const trimmed = text.trim();
+  if (trimmed === '') {
+    return null;
+  }
+  const n = Number(trimmed);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fmt2(n: number): string {
+  return n.toFixed(2);
+}
+
+export default function FuelLogFormScreen() {
+  const db = useSQLiteContext();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
+  const editingId = params.id ? Number(params.id) : null;
+
+  const [vehicleId, setVehicleId] = useState<number | null>(null);
+  const [vehicleFuelType, setVehicleFuelType] = useState<string | null>(null);
+  const [date, setDate] = useState(todayISO());
+  const [odometer, setOdometer] = useState('');
+  const [fuelType, setFuelType] = useState('');
+  const [liters, setLiters] = useState('');
+  const [pricePerUnit, setPricePerUnit] = useState('');
+  const [station, setStation] = useState('');
+  const [isFullTank, setIsFullTank] = useState(false);
+  const [lastOdometer, setLastOdometer] = useState<number | null>(null);
+  const [lastDate, setLastDate] = useState<string | null>(null);
+  const [totalCost, setTotalCost] = useState('');
+  const [derived, setDerived] = useState<SyncedField>('cost');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      let vehicle =
+        params.vehicleId != null
+          ? await getVehicleById(db, Number(params.vehicleId))
+          : await getPrimaryVehicle(db);
+      if (!active) return;
+      setVehicleId(vehicle?.id ?? null);
+      setVehicleFuelType(vehicle?.fuelType ?? null);
+      if (vehicle?.fuelType) {
+        setFuelType(vehicle.fuelType);
+      }
+      const latest = vehicle
+        ? await getLatestFuelLog(db, vehicle.id, editingId ?? undefined)
+        : null;
+      if (!active) return;
+      setLastOdometer(latest?.odometer ?? null);
+      setLastDate(latest?.date ?? null);
+      if (!editingId && latest?.pricePerLiter != null) {
+        setPricePerUnit(String(latest.pricePerLiter));
+      }
+
+      if (editingId) {
+        const log = await getFuelLogById(db, editingId);
+        if (!active || !log) return;
+        setDate(log.date);
+        setOdometer(log.odometer != null ? String(log.odometer) : '');
+        setFuelType(log.fuelType ?? vehicle?.fuelType ?? '');
+        setLiters(String(log.liters));
+        setPricePerUnit(
+          log.pricePerLiter != null ? String(log.pricePerLiter) : '',
+        );
+        setTotalCost(log.cost.toFixed(2));
+        setStation(log.station ?? '');
+        setIsFullTank(log.fullTank);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [db, editingId, params.vehicleId]);
+
+  function applyChange(field: SyncedField, text: string) {
+    let derivedField: SyncedField = field === 'price' ? derived : 'cost';
+    if (field === 'cost') {
+      derivedField = 'liters';
+    }
+    const trio: Record<SyncedField, string> = {
+      liters,
+      price: pricePerUnit,
+      cost: totalCost,
+      [field]: text,
+    };
+    const l = parseNum(trio.liters);
+    const p = parseNum(trio.price);
+    const c = parseNum(trio.cost);
+    const next: Record<SyncedField, string> = { ...trio };
+    if (derivedField === 'cost' && l != null && l > 0 && p != null && p > 0) {
+      next.cost = fmt2(l * p);
+    } else if (
+      derivedField === 'liters' &&
+      c != null &&
+      c > 0 &&
+      p != null &&
+      p > 0
+    ) {
+      next.liters = fmt2(c / p);
+    }
+    if (derivedField !== derived) {
+      setDerived(derivedField);
+    }
+    setLiters(next.liters);
+    setPricePerUnit(next.price);
+    setTotalCost(next.cost);
+  }
+
+  async function handleSave() {
+    if (vehicleId == null) {
+      Alert.alert('No vehicle', 'Create a vehicle in the Garage first.');
+      return;
+    }
+
+    const litersValue = parseNum(liters);
+    const priceValue = parseNum(pricePerUnit);
+    const costValue = parseNum(totalCost);
+
+    const next: FieldErrors = {};
+    if (!isValidISODate(date)) {
+      next.date = 'Use the format YYYY-MM-DD.';
+    } else if (lastDate != null && date.trim() < lastDate) {
+      next.date = `Must not be before the last record's date (${lastDate}).`;
+    }
+
+    const odometerValue = odometer.trim() === '' ? null : Number(odometer);
+    if (odometerValue == null || Number.isNaN(odometerValue)) {
+      next.odometer = 'Odometer is required.';
+    } else if (lastOdometer != null && odometerValue <= lastOdometer) {
+      next.odometer = `Must be greater than the last recorded value (${lastOdometer}).`;
+    }
+
+    if (priceValue == null || priceValue <= 0) {
+      next.price = 'Enter a price per liter greater than 0.';
+    }
+    if (litersValue == null || litersValue <= 0) {
+      next.liters = 'Enter an amount of liters greater than 0.';
+    }
+    if (costValue != null && costValue <= 0) {
+      next.cost = 'Total cost must be greater than 0.';
+    }
+
+    setErrors(next);
+    if (Object.keys(next).length > 0) {
+      return;
+    }
+
+    let litersFinal: number | null = litersValue;
+    let priceFinal: number | null = priceValue;
+    let costFinal: number | null = costValue;
+    if (derived === 'cost' && priceFinal != null && litersFinal != null) {
+      costFinal = litersFinal * priceFinal;
+    } else if (
+      derived === 'liters' &&
+      priceFinal != null &&
+      costFinal != null
+    ) {
+      litersFinal = costFinal / priceFinal;
+    }
+
+    setSaving(true);
+    try {
+      const input = {
+        vehicleId,
+        date: date.trim(),
+        odometer: odometerValue,
+        fuelType: fuelType.trim() === '' ? null : fuelType.trim(),
+        liters: litersFinal ?? 0,
+        cost: costFinal ?? 0,
+        pricePerLiter: priceFinal,
+        fullTank: isFullTank,
+        station: station.trim() === '' ? null : station.trim(),
+        notes: null,
+      };
+      if (editingId) {
+        await updateFuelLog(db, editingId, input);
+      } else {
+        await createFuelLog(db, input);
+      }
+      router.back();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      className="flex-1 bg-background"
+    >
+      <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
+        <Text className="font-sans-bold text-xl text-foreground">
+          {editingId ? 'Edit Fuel Log' : 'New Fuel Log'}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+        >
+          <Ionicons name="close" size={22} color="#F2F4F6" />
+        </Pressable>
+      </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: 32 }}
+      >
+        <View className="gap-4 p-4">
+          <DateField
+            label="Date"
+            value={date}
+            onChange={setDate}
+            error={errors.date}
+            hint={
+              lastDate != null
+                ? `Last record: ${lastDate} (must be on/after)`
+                : undefined
+            }
+          />
+          {vehicleFuelType === 'Hybrid' ? (
+            <View className="gap-1.5">
+              <Text className="font-sans-medium text-sm text-foreground">
+                Fuel or charging
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                {FUEL_TYPES.map((option) => {
+                  const active =
+                    option === fuelType ||
+                    (fuelType === '' && option === vehicleFuelType);
+                  return (
+                    <Pressable
+                      key={option}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => setFuelType(active ? '' : option)}
+                      className={`rounded-full border px-3 py-1.5 ${
+                        active
+                          ? 'border-brand bg-brand'
+                          : 'border-border bg-card'
+                      }`}
+                    >
+                      <Text
+                        className={`text-sm ${
+                          active
+                            ? 'font-sans-semibold text-background'
+                            : 'font-sans text-foreground'
+                        }`}
+                      >
+                        {option}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+          <FormField
+            label="Odometer (km)"
+            value={odometer}
+            onChangeText={setOdometer}
+            placeholder="e.g. 45000"
+            keyboardType="number-pad"
+            error={errors.odometer}
+            hint={`Last recorded: ${lastOdometer ?? '—'} (must be greater)`}
+            mono
+          />
+          <FormField
+            label="Liters"
+            value={liters}
+            onChangeText={(t) => applyChange('liters', t)}
+            placeholder="e.g. 42.5"
+            keyboardType="decimal-pad"
+            error={errors.liters}
+            mono
+          />
+          <FormField
+            label="Price per unit"
+            value={pricePerUnit}
+            onChangeText={(t) => applyChange('price', t)}
+            placeholder="e.g. 1.85"
+            keyboardType="decimal-pad"
+            error={errors.price}
+            hint="Required — liters and total cost are calculated from it"
+            mono
+          />
+          <FormField
+            label="Total cost"
+            value={totalCost}
+            onChangeText={(t) => applyChange('cost', t)}
+            placeholder="e.g. 78.50"
+            keyboardType="decimal-pad"
+            error={errors.cost}
+            hint="Calculated from liters and price — enter it to calculate liters"
+            mono
+          />
+          <FormField
+            label="Station name"
+            value={station}
+            onChangeText={setStation}
+            placeholder="e.g. Shell"
+            autoCapitalize="words"
+          />
+          <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
+            <Text className="font-sans text-base text-foreground">Full tank</Text>
+            <Switch
+              value={isFullTank}
+              onValueChange={setIsFullTank}
+              trackColor={{ false: '#2A323A', true: '#F2A93B' }}
+              thumbColor="#F2F4F6"
+            />
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleSave}
+            disabled={saving}
+            className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
+          >
+            <Text className="font-sans-semibold text-base text-background">
+              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add fuel log'}
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

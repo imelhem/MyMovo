@@ -1,0 +1,298 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+
+import { FormField } from '@/components/form-field';
+import { createVehicle, FUEL_TYPES, getVehicleById, updateVehicle } from '@/db/vehicles';
+import { saveVehiclePhoto } from '@/utils/photo';
+
+type FieldErrors = {
+  make?: string;
+  model?: string;
+  year?: string;
+};
+
+export default function VehicleFormScreen() {
+  const db = useSQLiteContext();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const editingId = params.id ? Number(params.id) : null;
+
+  const [name, setName] = useState('');
+  const [make, setMake] = useState('');
+  const [model, setModel] = useState('');
+  const [year, setYear] = useState('');
+  const [plate, setPlate] = useState('');
+  const [fuelType, setFuelType] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      if (!editingId) {
+        return;
+      }
+      const vehicle = await getVehicleById(db, editingId);
+      if (!active || !vehicle) {
+        return;
+      }
+      setName(vehicle.name ?? '');
+      setMake(vehicle.make);
+      setModel(vehicle.model);
+      setYear(vehicle.year != null ? String(vehicle.year) : '');
+      setPlate(vehicle.plate ?? '');
+      setFuelType(vehicle.fuelType ?? '');
+      setPhotoUri(vehicle.photoUri);
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [db, editingId]);
+
+  async function handlePickImage() {
+    const ImagePicker = await import('expo-image-picker');
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(
+        'Permission required',
+        'Photo access is needed to add a vehicle photo.',
+      );
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.8,
+    });
+    if (result.canceled) {
+      return;
+    }
+    const saved = await saveVehiclePhoto(result.assets[0].uri);
+    setPhotoUri(saved);
+  }
+
+  async function handleTakePhoto() {
+    const ImagePicker = await import('expo-image-picker');
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(
+        'Permission required',
+        'Camera access is needed to take a vehicle photo.',
+      );
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.8,
+    });
+    if (result.canceled) {
+      return;
+    }
+    const saved = await saveVehiclePhoto(result.assets[0].uri);
+    setPhotoUri(saved);
+  }
+
+  async function handleSave() {
+    const next: FieldErrors = {};
+    if (make.trim() === '') {
+      next.make = 'Make is required.';
+    }
+    if (model.trim() === '') {
+      next.model = 'Model is required.';
+    }
+    if (
+      year.trim() !== '' &&
+      (!/^\d{4}$/.test(year.trim()) ||
+        Number(year) < 1900 ||
+        Number(year) > 2100)
+    ) {
+      next.year = 'Enter a valid year (e.g. 2020).';
+    }
+    setErrors(next);
+    if (Object.keys(next).length > 0) {
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const input = {
+        name,
+        make,
+        model,
+        year,
+        plate,
+        fuelType,
+        photoUri,
+      };
+      if (editingId) {
+        await updateVehicle(db, editingId, input);
+      } else {
+        await createVehicle(db, input);
+      }
+      router.back();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      className="flex-1 bg-background"
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: 40 }}
+      >
+        <View className="gap-4 p-4">
+          <Text className="font-sans-bold text-2xl text-foreground">
+            {editingId ? 'Edit Vehicle' : 'Add Vehicle'}
+          </Text>
+
+          <View className="items-center">
+            <Pressable
+              accessibilityRole="button"
+              onPress={handlePickImage}
+              className="h-28 w-28 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-background-elevated active:opacity-80"
+            >
+              {photoUri ? (
+                <Image
+                  source={{ uri: photoUri }}
+                  className="h-full w-full"
+                  resizeMode="cover"
+                />
+              ) : (
+                <View className="items-center gap-1">
+                  <Ionicons name="camera" size={28} color="#8A939C" />
+                  <Text className="font-sans text-xs text-foreground-muted">
+                    Add photo
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+            <View className="mt-2 flex-row gap-2">
+              <Pressable
+                accessibilityRole="button"
+                onPress={handlePickImage}
+                className="rounded-full border border-border px-3 py-1.5 active:opacity-70"
+              >
+                <Text className="font-sans text-sm text-foreground">Library</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={handleTakePhoto}
+                className="rounded-full border border-border px-3 py-1.5 active:opacity-70"
+              >
+                <Text className="font-sans text-sm text-foreground">Camera</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          <FormField
+            label="Name (optional)"
+            value={name}
+            onChangeText={setName}
+            placeholder="e.g. My Daily Car"
+            autoCapitalize="words"
+          />
+          <FormField
+            label="Make"
+            value={make}
+            onChangeText={setMake}
+            placeholder="e.g. Toyota"
+            autoCapitalize="words"
+            error={errors.make}
+          />
+          <FormField
+            label="Model"
+            value={model}
+            onChangeText={setModel}
+            placeholder="e.g. Corolla"
+            autoCapitalize="words"
+            error={errors.model}
+          />
+          <FormField
+            label="Year"
+            value={year}
+            onChangeText={setYear}
+            placeholder="e.g. 2020"
+            keyboardType="number-pad"
+            maxLength={4}
+            error={errors.year}
+            mono
+          />
+          <FormField
+            label="Plate"
+            value={plate}
+            onChangeText={setPlate}
+            placeholder="e.g. ABC-1234"
+            autoCapitalize="characters"
+            mono
+          />
+
+          <View className="gap-1.5">
+            <Text className="font-sans-medium text-sm text-foreground">
+              Fuel type
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {FUEL_TYPES.map((option) => {
+                const active = option === fuelType;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setFuelType(active ? '' : option)}
+                    className={`rounded-full border px-3 py-1.5 ${
+                      active
+                        ? 'border-brand bg-brand'
+                        : 'border-border bg-card'
+                    }`}
+                  >
+                    <Text
+                      className={`text-sm ${
+                        active
+                          ? 'font-sans-semibold text-background'
+                          : 'font-sans text-foreground'
+                      }`}
+                    >
+                      {option}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleSave}
+            disabled={saving}
+            className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
+          >
+            <Text className="font-sans-semibold text-base text-background">
+              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add vehicle'}
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

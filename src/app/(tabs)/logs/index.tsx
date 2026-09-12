@@ -1,0 +1,117 @@
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+
+import { FuelLogCard } from '@/components/fuel-log-card';
+import { LogsScaffold } from '@/components/logs-scaffold';
+import { SwipeableRow } from '@/components/swipeable-row';
+import { deleteFuelLog, getFuelLogs, type FuelLog } from '@/db/fuelLogs';
+import { getVehicles, type Vehicle } from '@/db/vehicles';
+
+export default function FuelLogsScreen() {
+  const db = useSQLiteContext();
+  const router = useRouter();
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(
+    null,
+  );
+  const [logs, setLogs] = useState<FuelLog[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      async function load() {
+        const list = await getVehicles(db);
+        if (!active) return;
+        setVehicles(list);
+        const primary = list[0] ?? null;
+        setSelectedVehicleId((prev) =>
+          prev != null && list.some((v) => v.id === prev) ? prev : (primary?.id ?? null),
+        );
+        setLoading(false);
+      }
+      load();
+      return () => {
+        active = false;
+      };
+    }, [db]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      async function load() {
+        const vehicleId = selectedVehicleId;
+        if (vehicleId == null) {
+          return;
+        }
+        const list = await getFuelLogs(db, vehicleId);
+        if (active) {
+          setLogs(list);
+        }
+      }
+      load();
+      return () => {
+        active = false;
+      };
+    }, [db, selectedVehicleId]),
+  );
+
+  function openForm(id?: number) {
+    router.push(
+      id
+        ? { pathname: '/fuel-log-form', params: { id: String(id) } }
+        : {
+            pathname: '/fuel-log-form',
+            params: selectedVehicleId != null ? { vehicleId: String(selectedVehicleId) } : {},
+          },
+    );
+  }
+
+  async function handleDelete(log: FuelLog) {
+    await deleteFuelLog(db, log.id);
+    setLogs((prev) => prev.filter((item) => item.id !== log.id));
+  }
+
+  return (
+    <LogsScaffold
+      segment="fuel"
+      onSegmentChange={() => router.replace('/logs/expenses')}
+      onAdd={() => openForm()}
+      vehicles={vehicles}
+      selectedVehicleId={selectedVehicleId}
+      onVehicleSelect={setSelectedVehicleId}
+    >
+      {loading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color="#F2A93B" size="large" />
+        </View>
+      ) : (
+        <FlatList
+          data={logs}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
+          ListEmptyComponent={
+            <View className="items-center gap-2 px-8 py-24">
+              <Text className="font-sans-semibold text-lg text-foreground">
+                No fuel logs
+              </Text>
+              <Text className="text-center font-sans text-sm text-foreground-muted">
+                {vehicles.length > 0
+                  ? 'Tap + to record your first fill-up.'
+                  : 'Add a vehicle in Garage first.'}
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <SwipeableRow onDelete={() => handleDelete(item)}>
+              <FuelLogCard log={item} onPress={() => openForm(item.id)} />
+            </SwipeableRow>
+          )}
+        />
+      )}
+    </LogsScaffold>
+  );
+}
