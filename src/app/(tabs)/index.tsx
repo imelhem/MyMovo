@@ -315,7 +315,13 @@ export default function GarageScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() =>
-                router.push({ pathname: '/log', params: { segment: 'fuel' } })
+                router.push({
+                  pathname: '/log',
+                  params: {
+                    segment: 'fuel',
+                    vehicleId: selectedId != null ? String(selectedId) : undefined,
+                  },
+                })
               }
               className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 active:opacity-90"
             >
@@ -329,7 +335,10 @@ export default function GarageScreen() {
               onPress={() =>
                 router.push({
                   pathname: '/log',
-                  params: { segment: 'expense' },
+                  params: {
+                    segment: 'expense',
+                    vehicleId: selectedId != null ? String(selectedId) : undefined,
+                  },
                 })
               }
               className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-border bg-card py-3.5 active:opacity-90"

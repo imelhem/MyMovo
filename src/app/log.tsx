@@ -26,7 +26,7 @@ import {
   createFuelLog,
   getLatestFuelLog,
 } from '@/db/fuelLogs';
-import { FUEL_TYPES, getVehicles, type Vehicle } from '@/db/vehicles';
+import { displayName, FUEL_TYPES, getVehicles, type Vehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
 import { formatMoney } from '@/utils/format';
 
@@ -58,11 +58,15 @@ function fmt2(n: number): string {
 export default function LogScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
-  const params = useLocalSearchParams<{ segment?: string }>();
+  const params = useLocalSearchParams<{ segment?: string; vehicleId?: string }>();
 
   const [segment, setSegment] = useState<SegmentValue>(
     params.segment === 'expense' ? 'expenses' : 'fuel',
   );
+  const lockedVehicleId =
+    params.vehicleId != null && params.vehicleId !== ''
+      ? Number(params.vehicleId)
+      : null;
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
 
@@ -94,18 +98,19 @@ export default function LogScreen() {
         const list = await getVehicles(db);
         if (!active) return;
         setVehicles(list);
-        const first = list[0] ?? null;
+        const target =
+          (lockedVehicleId != null
+            ? list.find((v) => v.id === lockedVehicleId)
+            : null) ?? list[0] ?? null;
         setVehicle((prev) =>
-          prev != null && list.some((v) => v.id === prev.id)
-            ? prev
-            : first,
+          prev != null && list.some((v) => v.id === prev.id) ? prev : target,
         );
       }
       load();
       return () => {
         active = false;
       };
-    }, [db]),
+    }, [db, lockedVehicleId]),
   );
 
   useFocusEffect(
@@ -308,11 +313,22 @@ export default function LogScreen() {
       >
         <View className="gap-4 p-4">
           <SegmentControl value={segment} onChange={setSegment} />
-          <VehicleSelector
-            vehicles={vehicles}
-            selectedId={vehicleId}
-            onSelect={selectVehicle}
-          />
+          {lockedVehicleId != null ? (
+            <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
+              <Text className="font-sans-medium text-sm text-foreground-muted">
+                Vehicle
+              </Text>
+              <Text className="font-sans-semibold text-base text-foreground">
+                {vehicle ? displayName(vehicle) : '—'}
+              </Text>
+            </View>
+          ) : (
+            <VehicleSelector
+              vehicles={vehicles}
+              selectedId={vehicleId}
+              onSelect={selectVehicle}
+            />
+          )}
 
           <DateField
             label="Date"

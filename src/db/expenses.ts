@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { syncVehicleOdometer } from '@/db/vehicles';
+
 export type Expense = {
   id: number;
   vehicleId: number;
@@ -88,6 +90,7 @@ export async function createExpense(
     input.odometer ?? null,
     input.notes ?? null,
   );
+  await syncVehicleOdometer(db, input.vehicleId);
   return getExpenseById(db, result.lastInsertRowId);
 }
 
@@ -108,6 +111,7 @@ export async function updateExpense(
     input.notes ?? null,
     id,
   );
+  await syncVehicleOdometer(db, input.vehicleId);
   return getExpenseById(db, id);
 }
 
@@ -115,5 +119,9 @@ export async function deleteExpense(
   db: SQLiteDatabase,
   id: number,
 ): Promise<void> {
+  const expense = await getExpenseById(db, id);
   await db.runAsync('DELETE FROM expenses WHERE id = ?', id);
+  if (expense) {
+    await syncVehicleOdometer(db, expense.vehicleId);
+  }
 }

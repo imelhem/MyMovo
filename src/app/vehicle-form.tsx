@@ -21,6 +21,7 @@ type FieldErrors = {
   make?: string;
   model?: string;
   year?: string;
+  odometer?: string;
 };
 
 export default function VehicleFormScreen() {
@@ -34,6 +35,7 @@ export default function VehicleFormScreen() {
   const [model, setModel] = useState('');
   const [year, setYear] = useState('');
   const [plate, setPlate] = useState('');
+  const [odometer, setOdometer] = useState('');
   const [fuelType, setFuelType] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -54,6 +56,9 @@ export default function VehicleFormScreen() {
       setModel(vehicle.model);
       setYear(vehicle.year != null ? String(vehicle.year) : '');
       setPlate(vehicle.plate ?? '');
+      setOdometer(
+        vehicle.odometer > 0 ? String(vehicle.odometer) : '',
+      );
       setFuelType(vehicle.fuelType ?? '');
       setPhotoUri(vehicle.photoUri);
     }
@@ -125,6 +130,13 @@ export default function VehicleFormScreen() {
     ) {
       next.year = 'Enter a valid year (e.g. 2020).';
     }
+    const odometerValue = odometer.trim() === '' ? null : Number(odometer);
+    if (
+      odometerValue != null &&
+      (!Number.isFinite(odometerValue) || odometerValue < 0)
+    ) {
+      next.odometer = 'Enter a valid odometer reading.';
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) {
       return;
@@ -138,6 +150,7 @@ export default function VehicleFormScreen() {
         model,
         year,
         plate,
+        odometer: odometerValue,
         fuelType,
         photoUri,
       };
@@ -244,6 +257,16 @@ export default function VehicleFormScreen() {
             onChangeText={setPlate}
             placeholder="e.g. ABC-1234"
             autoCapitalize="characters"
+            mono
+          />
+          <FormField
+            label="Odometer (km)"
+            value={odometer}
+            onChangeText={setOdometer}
+            placeholder="e.g. 45000"
+            keyboardType="number-pad"
+            error={errors.odometer}
+            hint="Initial reading — updates automatically with your latest record"
             mono
           />
 

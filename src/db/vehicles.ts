@@ -157,6 +157,8 @@ export async function updateVehicle(
     input.photoUri !== undefined ? input.photoUri || null : current.photoUri;
   const nextNotes =
     input.notes !== undefined ? input.notes || null : current.notes;
+  const nextOdometer =
+    input.odometer != null ? Number(input.odometer) : current.odometer;
 
   await db.runAsync(
     `UPDATE vehicles SET
@@ -167,6 +169,7 @@ export async function updateVehicle(
        license_plate = ?,
        fuel_type = ?,
        photo_uri = ?,
+       odometer = ?,
        notes = ?,
        updated_at = datetime('now')
      WHERE id = ?`,
@@ -177,6 +180,7 @@ export async function updateVehicle(
     nextPlate,
     nextFuelType,
     nextPhotoUri,
+    nextOdometer,
     nextNotes,
     id,
   );
@@ -216,6 +220,44 @@ export async function setVehicleOdometer(
   await db.runAsync(
     `UPDATE vehicles SET odometer = ?, updated_at = datetime('now') WHERE id = ?`,
     odometer ?? 0,
+    vehicleId,
+  );
+}
+
+export async function syncVehicleOdometer(
+  db: SQLiteDatabase,
+  vehicleId: number,
+): Promise<void> {
+  const vehicle = await getVehicleById(db, vehicleId);
+  if (!vehicle) {
+    return;
+  }
+  const [fuel, expense, service] = await Promise.all([
+    db.getFirstAsync<{ latest: number | null }>(
+      `SELECT MAX(odometer) AS latest FROM fuel_logs
+       WHERE vehicle_id = ? AND odometer IS NOT NULL`,
+      vehicleId,
+    ),
+    db.getFirstAsync<{ latest: number | null }>(
+      `SELECT MAX(odometer) AS latest FROM expenses
+       WHERE vehicle_id = ? AND odometer IS NOT NULL`,
+      vehicleId,
+    ),
+    db.getFirstAsync<{ latest: number | null }>(
+      `SELECT MAX(odometer) AS latest FROM maintenance_records
+       WHERE vehicle_id = ? AND odometer IS NOT NULL`,
+      vehicleId,
+    ),
+  ]);
+  const max = Math.max(
+    vehicle.odometer,
+    fuel?.latest ?? 0,
+    expense?.latest ?? 0,
+    service?.latest ?? 0,
+  );
+  await db.runAsync(
+    `UPDATE vehicles SET odometer = ?, updated_at = datetime('now') WHERE id = ?`,
+    max,
     vehicleId,
   );
 }
