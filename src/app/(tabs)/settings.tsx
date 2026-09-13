@@ -93,15 +93,6 @@ export default function SettingsScreen() {
           />
         </Section>
 
-        <Section title="Preferences">
-          <SettingsRow
-            icon="swap-horizontal"
-            label="Currency & units"
-            sublabel="See theme, units and formats in Settings"
-            onPress={() => router.push('/app-settings')}
-          />
-        </Section>
-
         <Section title="Manage">
           <SettingsRow
             icon="library-outline"
