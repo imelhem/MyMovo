@@ -10,7 +10,7 @@ import {
   type LineChartPoint,
 } from '@/components/charts/line-chart';
 import { DonutChart, type DonutSlice } from '@/components/charts/donut-chart';
-import { VehicleSelector } from '@/components/vehicle-selector';
+import { VehicleDropdown } from '@/components/vehicle-dropdown';
 import { useSettingsSnapshot } from '@/context/settings';
 import { getExpenses, type Expense } from '@/db/expenses';
 import { getFuelLogs, type FuelLog } from '@/db/fuelLogs';
@@ -151,11 +151,13 @@ export default function ReportsScreen() {
       <View className="px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-2xl text-foreground">Reports</Text>
       </View>
-      <VehicleSelector
-        vehicles={vehicles}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-      />
+      <View className="relative px-4 pb-2">
+        <VehicleDropdown
+          vehicles={vehicles}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
+      </View>
       <ScrollView contentContainerClassName="gap-4 px-4 pb-16 pt-1">
         <View className="flex-row gap-3">
           <View className="flex-1 rounded-2xl border border-border bg-card p-4">
