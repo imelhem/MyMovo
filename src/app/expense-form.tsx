@@ -17,18 +17,9 @@ import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
 import { useAppTheme } from '@/context/settings';
 import { createExpense, getExpenseById, updateExpense } from '@/db/expenses';
+import { addListItem, getListItems } from '@/db/lists';
 import { getVehicleById, getPrimaryVehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
-
-const CATEGORIES = [
-  'Fuel',
-  'Maintenance',
-  'Tolls',
-  'Parking',
-  'Insurance',
-  'Cleaning',
-  'Other',
-];
 
 type FieldErrors = {
   date?: string;
@@ -46,8 +37,11 @@ export default function ExpenseFormScreen() {
   const [vehicleId, setVehicleId] = useState<number | null>(null);
   const [date, setDate] = useState(todayISO());
   const [category, setCategory] = useState('');
+  const [categories, setCategories] = useState<string[]>(['Other']);
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
 
@@ -61,6 +55,18 @@ export default function ExpenseFormScreen() {
       if (!active) return;
       setVehicleId(vehicle?.id ?? null);
 
+      const [cats, methods] = await Promise.all([
+        getListItems(db, 'expense_category'),
+        getListItems(db, 'payment_method'),
+      ]);
+      if (!active) return;
+      setCategories(
+        [...cats.map((c) => c.name), 'Other'].filter(
+          (name, index, all) => all.indexOf(name) === index,
+        ),
+      );
+      setPaymentMethods(methods.map((m) => m.name));
+
       if (editingId) {
         const expense = await getExpenseById(db, editingId);
         if (!active || !expense) return;
@@ -68,6 +74,7 @@ export default function ExpenseFormScreen() {
         setCategory(expense.category);
         setDescription(expense.description ?? '');
         setAmount(String(expense.amount));
+        setPaymentMethod(expense.paymentMethod ?? '');
       }
     }
     load();
@@ -102,13 +109,20 @@ export default function ExpenseFormScreen() {
 
     setSaving(true);
     try {
+      const cleanCategory = category.trim();
+      await addListItem(db, 'expense_category', cleanCategory);
+      const cleanMethod = paymentMethod.trim();
+      if (cleanMethod) {
+        await addListItem(db, 'payment_method', cleanMethod);
+      }
       const input = {
         vehicleId,
         date: date.trim(),
-        category: category.trim(),
+        category: cleanCategory,
         description: description.trim() === '' ? null : description.trim(),
         amount: amountValue,
         odometer: null,
+        paymentMethod: cleanMethod === '' ? null : cleanMethod,
         notes: null,
       };
       if (editingId) {
@@ -155,7 +169,7 @@ export default function ExpenseFormScreen() {
               Category
             </Text>
             <View className="flex-row flex-wrap gap-2">
-              {CATEGORIES.map((option) => {
+              {categories.map((option) => {
                 const active = option === category;
                 return (
                   <Pressable
@@ -212,6 +226,49 @@ export default function ExpenseFormScreen() {
             error={errors.amount}
             mono
           />
+          <View className="gap-1.5">
+            <Text className="font-sans-medium text-sm text-foreground">
+              Payment method
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {paymentMethods.map((option) => {
+                const active = option === paymentMethod;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    onPress={() =>
+                      setPaymentMethod(active ? '' : option)
+                    }
+                    className={`rounded-full border px-3 py-1.5 ${
+                      active
+                        ? 'border-brand bg-brand'
+                        : 'border-border bg-card'
+                    }`}
+                  >
+                    <Text
+                      className={`text-sm ${
+                        active
+                          ? 'font-sans-semibold text-on-brand'
+                          : 'font-sans text-foreground'
+                      }`}
+                    >
+                      {option}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <TextInput
+              value={paymentMethod}
+              onChangeText={setPaymentMethod}
+              placeholder="Or type a payment method"
+              placeholderTextColor={palette.foregroundMuted}
+              autoCapitalize="words"
+              className="rounded-2xl border border-border bg-card px-4 py-3 font-sans text-base text-foreground"
+            />
+          </View>
           <Pressable
             accessibilityRole="button"
             onPress={handleSave}

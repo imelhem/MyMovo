@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { ensureListSeeded } from '@/db/lists';
+
 export const DATABASE_NAME = 'vehico.db';
 
 const MIGRATIONS = `
@@ -47,6 +49,7 @@ const MIGRATIONS = `
     description TEXT,
     amount REAL NOT NULL,
     odometer INTEGER,
+    payment_method TEXT,
     notes TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
@@ -99,6 +102,14 @@ const MIGRATIONS = `
     key TEXT PRIMARY KEY NOT NULL,
     value TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS data_lists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    category TEXT NOT NULL,
+    name TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (category, name)
   );
 
   CREATE INDEX IF NOT EXISTS idx_fuel_logs_vehicle_id ON fuel_logs (vehicle_id);
@@ -157,6 +168,16 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       sql: 'ALTER TABLE reminders ADD COLUMN last_completed_at TEXT',
     },
   ]);
+  await migrateTableColumns(db, 'expenses', [
+    {
+      column: 'payment_method',
+      sql: 'ALTER TABLE expenses ADD COLUMN payment_method TEXT',
+    },
+  ]);
+  await db.execAsync(
+    'CREATE INDEX IF NOT EXISTS idx_data_lists_category ON data_lists (category)',
+  );
+  await ensureListSeeded(db);
 }
 
 async function migrateTableColumns(

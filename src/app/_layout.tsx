@@ -50,6 +50,9 @@ export default function RootLayout() {
             <Stack.Screen name="history" />
             <Stack.Screen name="cars" />
             <Stack.Screen name="app-settings" />
+            <Stack.Screen name="manage-data" />
+            <Stack.Screen name="list-editor" />
+            <Stack.Screen name="expense-report" />
             <Stack.Screen name="log" />
             <Stack.Screen
               name="fuel-log-form"

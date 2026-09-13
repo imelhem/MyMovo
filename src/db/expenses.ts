@@ -10,6 +10,7 @@ export type Expense = {
   description: string | null;
   amount: number;
   odometer: number | null;
+  paymentMethod: string | null;
   notes: string | null;
   createdAt: string;
 };
@@ -21,6 +22,7 @@ export type ExpenseInput = {
   description: string | null;
   amount: number;
   odometer?: number | null;
+  paymentMethod?: string | null;
   notes?: string | null;
 };
 
@@ -32,6 +34,7 @@ type ExpenseRow = {
   description: string | null;
   amount: number;
   odometer: number | null;
+  payment_method: string | null;
   notes: string | null;
   created_at: string;
 };
@@ -45,6 +48,7 @@ function mapExpense(row: ExpenseRow): Expense {
     description: row.description,
     amount: row.amount,
     odometer: row.odometer,
+    paymentMethod: row.payment_method,
     notes: row.notes,
     createdAt: row.created_at,
   };
@@ -74,20 +78,35 @@ export async function getExpenseById(
   return row ? mapExpense(row) : null;
 }
 
+export async function getExpensesByCategory(
+  db: SQLiteDatabase,
+  category: string,
+  fromDate?: string | null,
+): Promise<Expense[]> {
+  const rows = await db.getAllAsync<ExpenseRow>(
+    `SELECT * FROM expenses
+     WHERE category = ?${fromDate ? ' AND date >= ?' : ''}
+     ORDER BY date DESC, id DESC`,
+    fromDate ? [category, fromDate] : [category],
+  );
+  return rows.map(mapExpense);
+}
+
 export async function createExpense(
   db: SQLiteDatabase,
   input: ExpenseInput,
 ): Promise<Expense | null> {
   const result = await db.runAsync(
     `INSERT INTO expenses
-       (vehicle_id, date, category, description, amount, odometer, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       (vehicle_id, date, category, description, amount, odometer, payment_method, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     input.vehicleId,
     input.date,
     input.category,
     input.description,
     input.amount,
     input.odometer ?? null,
+    input.paymentMethod ?? null,
     input.notes ?? null,
   );
   await syncVehicleOdometer(db, input.vehicleId);
@@ -101,13 +120,15 @@ export async function updateExpense(
 ): Promise<Expense | null> {
   await db.runAsync(
     `UPDATE expenses
-     SET date = ?, category = ?, description = ?, amount = ?, odometer = ?, notes = ?
+     SET date = ?, category = ?, description = ?, amount = ?, odometer = ?,
+         payment_method = COALESCE(?, payment_method), notes = ?
      WHERE id = ?`,
     input.date,
     input.category,
     input.description,
     input.amount,
     input.odometer ?? null,
+    input.paymentMethod ?? null,
     input.notes ?? null,
     id,
   );
