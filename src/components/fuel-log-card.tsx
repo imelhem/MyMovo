@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { FuelLog } from '@/db/fuelLogs';
 import { useAppTheme } from '@/context/settings';
+import type { OdometerUnit } from '@/db/settings';
 import {
   convertLiters,
   fillUnitSuffix,
@@ -35,10 +36,11 @@ function fuelTypeIcon(
 
 type FuelLogCardProps = {
   log: FuelLog;
+  unit?: OdometerUnit;
   onPress: () => void;
 };
 
-export function FuelLogCard({ log, onPress }: FuelLogCardProps) {
+export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
   const { palette } = useAppTheme();
   const icon = fuelTypeIcon(log.fuelType, palette);
   const pricePerLiter =
@@ -68,7 +70,7 @@ export function FuelLogCard({ log, onPress }: FuelLogCardProps) {
           {!isCharge && pricePerLiter ? ` · ${pricePerLiter}/L` : ''}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
-          {log.odometer != null ? `${formatKm(log.odometer)} · ` : ''}
+          {log.odometer != null ? `${formatKm(log.odometer, unit)} · ` : ''}
           {log.date}
           {log.fullTank ? ' · Full tank' : ''}
         </Text>

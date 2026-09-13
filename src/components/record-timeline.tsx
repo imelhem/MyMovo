@@ -12,6 +12,7 @@ import type { Expense } from '@/db/expenses';
 import type { FuelLog } from '@/db/fuelLogs';
 import type { MaintenanceRecord } from '@/db/maintenance';
 import { useAppTheme } from '@/context/settings';
+import type { OdometerUnit } from '@/db/settings';
 import type { Palette } from '@/lib/theme';
 import {
   convertLiters,
@@ -30,6 +31,7 @@ export type TimelineItem =
 
 type TimelineProps = {
   items: TimelineItem[];
+  unit?: OdometerUnit;
   onPress: (item: TimelineItem) => void;
   onDelete: (item: TimelineItem) => void;
 };
@@ -193,13 +195,19 @@ function ExpenseDetails({ expense }: { expense: Expense }) {
   );
 }
 
-function ServiceDetails({ record }: { record: MaintenanceRecord }) {
+function ServiceDetails({
+  record,
+  unit,
+}: {
+  record: MaintenanceRecord;
+  unit?: OdometerUnit;
+}) {
   return (
     <>
       <DetailRow label="Cost" value={formatMoney(record.totalCost)} />
       <DetailRow
         label="Odometer"
-        value={record.odometer != null ? formatKm(record.odometer) : '—'}
+        value={record.odometer != null ? formatKm(record.odometer, unit) : '—'}
       />
       {record.description ? (
         <Text className="mt-1 font-sans text-sm text-foreground-muted">
@@ -244,6 +252,7 @@ function TimelineRow({
   item,
   expanded,
   efficiency,
+  unit,
   onToggle,
   onEdit,
   onDelete,
@@ -251,6 +260,7 @@ function TimelineRow({
   item: TimelineItem;
   expanded: boolean;
   efficiency: number | null;
+  unit?: OdometerUnit;
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -305,7 +315,7 @@ function TimelineRow({
               </View>
               <Text className="font-mono text-xs text-foreground-muted">
                 {itemDate(item)}
-                {odometer != null ? ` · ${formatKm(odometer)}` : ''}
+                {odometer != null ? ` · ${formatKm(odometer, unit)}` : ''}
               </Text>
             </View>
             <Animated.View
@@ -325,7 +335,7 @@ function TimelineRow({
               ) : item.kind === 'expense' ? (
                 <ExpenseDetails expense={item.expense} />
               ) : (
-                <ServiceDetails record={item.record} />
+                <ServiceDetails record={item.record} unit={unit} />
               )}
               <Actions onEdit={onEdit} onDelete={onDelete} />
             </View>
@@ -336,7 +346,7 @@ function TimelineRow({
   );
 }
 
-export function RecordTimeline({ items, onPress, onDelete }: TimelineProps) {
+export function RecordTimeline({ items, unit, onPress, onDelete }: TimelineProps) {
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   const fuelEfficiency = useMemo(() => {
@@ -367,6 +377,7 @@ export function RecordTimeline({ items, onPress, onDelete }: TimelineProps) {
             key={key}
             item={item}
             expanded={open}
+            unit={unit}
             efficiency={
               item.kind === 'fuel'
                 ? (fuelEfficiency.get(item.log.id) ?? null)

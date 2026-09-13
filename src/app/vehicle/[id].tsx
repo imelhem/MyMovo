@@ -136,7 +136,7 @@ export default function VehicleDetailsScreen() {
           <InfoRow label="Fuel type" value={vehicle.fuelType} />
           <InfoRow
             label="Odometer"
-            value={vehicle.odometer != null ? formatKm(vehicle.odometer) : null}
+            value={vehicle.odometer != null ? formatKm(vehicle.odometer, vehicle.odometerUnit) : null}
             mono
           />
         </View>

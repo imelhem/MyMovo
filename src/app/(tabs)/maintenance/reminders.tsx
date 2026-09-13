@@ -110,6 +110,7 @@ export default function RemindersScreen() {
         <View className="px-4 pb-2">
           <MaintenanceDueBanner
             pending={dentroDe500}
+            unit={vehicle?.odometerUnit}
             onPress={() => router.push('/maintenance')}
           />
         </View>
@@ -142,6 +143,7 @@ export default function RemindersScreen() {
               <ReminderCard
                 reminder={item}
                 odometer={vehicle?.odometer ?? null}
+                unit={vehicle?.odometerUnit}
                 onPress={() => openForm(item.id)}
                 onMarkDone={() => handleMarkDone(item)}
               />

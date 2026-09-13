@@ -20,6 +20,7 @@ import {
   getMaintenanceById,
   updateMaintenance,
 } from '@/db/maintenance';
+import type { OdometerUnit } from '@/db/settings';
 import { getPrimaryVehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
 import { odometerUnitSuffix } from '@/utils/format';
@@ -39,6 +40,9 @@ export default function MaintenanceFormScreen() {
   const editingId = params.id ? Number(params.id) : null;
 
   const [vehicleId, setVehicleId] = useState<number | null>(null);
+  const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
+    undefined,
+  );
   const [date, setDate] = useState(todayISO());
   const [odometer, setOdometer] = useState('');
   const [serviceType, setServiceType] = useState('');
@@ -54,6 +58,7 @@ export default function MaintenanceFormScreen() {
       const vehicle = await getPrimaryVehicle(db);
       if (!active) return;
       setVehicleId(vehicle?.id ?? null);
+      setOdometerUnit(vehicle?.odometerUnit);
 
       if (editingId) {
         const record = await getMaintenanceById(db, editingId);
@@ -146,7 +151,7 @@ export default function MaintenanceFormScreen() {
             error={errors.date}
           />
           <FormField
-            label={`Odometer (${odometerUnitSuffix()})`}
+            label={`Odometer (${odometerUnitSuffix(odometerUnit)})`}
             value={odometer}
             onChangeText={setOdometer}
             placeholder="e.g. 48000"

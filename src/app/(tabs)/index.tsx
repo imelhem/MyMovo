@@ -21,6 +21,7 @@ import {
   type MaintenanceRecord,
 } from '@/db/maintenance';
 import { getActiveReminders, type Reminder } from '@/db/reminders';
+import type { OdometerUnit } from '@/db/settings';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
 import { formatKm, formatMoney, formatEfficiency } from '@/utils/format';
 
@@ -52,6 +53,7 @@ function computeEfficiency(logs: FuelLog[]): number | null {
 function nextService(
   reminders: Reminder[],
   odometer: number | null,
+  unit?: OdometerUnit,
 ): { title: string; detail: string; overdue: boolean } | null {
   const active = reminders.filter((r) => r.status !== 'done');
   if (active.length === 0) {
@@ -62,7 +64,7 @@ function nextService(
     .map((r) => {
       if (r.dueOdometer != null) {
         const left = (r.dueOdometer ?? 0) - (odometer ?? 0);
-        return { r, score: Math.max(left, 0), overdue: left < 0, label: `${formatKm(r.dueOdometer)}` };
+        return { r, score: Math.max(left, 0), overdue: left < 0, label: `${formatKm(r.dueOdometer, unit)}` };
       }
       if (r.dueDate) {
         const days = Math.round(
@@ -78,7 +80,7 @@ function nextService(
   return {
     title: next.r.title,
     detail: next.r.dueOdometer != null
-      ? `${formatKm(Math.abs((next.r.dueOdometer ?? 0) - (odometer ?? 0)))} away`
+      ? `${formatKm(Math.abs((next.r.dueOdometer ?? 0) - (odometer ?? 0)), unit)} away`
       : `Due ${next.label}`,
     overdue: next.overdue,
   };
@@ -202,7 +204,11 @@ export default function GarageScreen() {
       .filter((e) => e.date.startsWith(monthPrefix))
       .reduce((sum, e) => sum + e.amount, 0);
 
-  const service = nextService(reminders, vehicle?.odometer ?? null);
+  const service = nextService(
+    reminders,
+    vehicle?.odometer ?? null,
+    vehicle?.odometerUnit,
+  );
 
   const feed: TimelineItem[] = [
     ...fuelLogs.map((log) => ({ kind: 'fuel' as const, log })),
@@ -264,7 +270,7 @@ export default function GarageScreen() {
                 <Ionicons name="speedometer" size={20} color={palette.brand} />
               </View>
               <Text className="mt-2 font-mono-bold text-4xl text-foreground">
-                {formatKm(vehicle?.odometer ?? 0)}
+                {formatKm(vehicle?.odometer ?? 0, vehicle?.odometerUnit)}
               </Text>
               <Text className="mt-1 font-sans text-sm text-foreground-muted">
                 Last known reading
@@ -373,6 +379,7 @@ export default function GarageScreen() {
           {feed.length > 0 ? (
             <RecordTimeline
               items={feed}
+              unit={vehicle?.odometerUnit}
               onPress={openEdit}
               onDelete={requestDelete}
             />

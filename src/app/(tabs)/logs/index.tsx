@@ -90,12 +90,13 @@ export default function FuelLogsScreen() {
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={palette.brand} size="large" />
         </View>
-      ) : (
-        <FlatList
-          data={logs}
-          keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
-          ListEmptyComponent={
+      ) : null}
+      <FlatList
+        data={logs}
+        keyExtractor={(item) => String(item.id)}
+        contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
+        ListEmptyComponent={
+          loading ? null : (
             <View className="items-center gap-2 px-8 py-24">
               <Text className="font-sans-semibold text-lg text-foreground">
                 No fuel logs
@@ -106,14 +107,20 @@ export default function FuelLogsScreen() {
                   : 'Add a vehicle in Garage first.'}
               </Text>
             </View>
-          }
-          renderItem={({ item }) => (
-            <SwipeableRow onDelete={() => handleDelete(item)}>
-              <FuelLogCard log={item} onPress={() => openForm(item.id)} />
-            </SwipeableRow>
-          )}
-        />
-      )}
+          )
+        }
+        renderItem={({ item }) => (
+          <SwipeableRow onDelete={() => handleDelete(item)}>
+            <FuelLogCard
+              log={item}
+              unit={
+                vehicles.find((v) => v.id === selectedVehicleId)?.odometerUnit
+              }
+              onPress={() => openForm(item.id)}
+            />
+          </SwipeableRow>
+        )}
+      />
     </LogsScaffold>
   );
 }

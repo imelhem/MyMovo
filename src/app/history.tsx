@@ -173,6 +173,9 @@ export default function HistoryScreen() {
             <View className="pt-2">
               <RecordTimeline
                 items={items}
+                unit={
+                  vehicles.find((v) => v.id === selectedId)?.odometerUnit
+                }
                 onPress={openEdit}
                 onDelete={requestDelete}
               />

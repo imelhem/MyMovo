@@ -68,7 +68,7 @@ export function VehicleSelector({
                     active ? 'text-on-brand' : 'text-foreground-muted'
                   }`}
                 >
-                  {formatKm(vehicle.odometer)}
+                  {formatKm(vehicle.odometer, vehicle.odometerUnit)}
                 </Text>
               </View>
             ) : null}

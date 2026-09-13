@@ -442,7 +442,7 @@ export default function LogScreen() {
                 )
               ) : null}
               <FormField
-                label={`Odometer (${odometerUnitSuffix()})`}
+                label={`Odometer (${odometerUnitSuffix(vehicle?.odometerUnit)})`}
                 value={odometer}
                 onChangeText={setOdometer}
                 placeholder="e.g. 45000"

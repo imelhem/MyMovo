@@ -22,6 +22,7 @@ import {
   type ReminderInput,
 } from '@/db/reminders';
 import { getPrimaryVehicle } from '@/db/vehicles';
+import type { OdometerUnit } from '@/db/settings';
 import { isValidISODate } from '@/utils/date';
 import { odometerUnitSuffix } from '@/utils/format';
 
@@ -41,6 +42,9 @@ export default function ReminderFormScreen() {
   const editingId = params.id ? Number(params.id) : null;
 
   const [vehicleId, setVehicleId] = useState<number | null>(null);
+  const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
+    undefined,
+  );
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dueMode, setDueMode] = useState<DueMode>('date');
@@ -57,6 +61,7 @@ export default function ReminderFormScreen() {
       const vehicle = await getPrimaryVehicle(db);
       if (!active) return;
       setVehicleId(vehicle?.id ?? null);
+      setOdometerUnit(vehicle?.odometerUnit);
 
       if (editingId) {
         const reminder = await getReminderById(db, editingId);
@@ -219,7 +224,7 @@ export default function ReminderFormScreen() {
             />
           ) : (
             <FormField
-              label={`Due odometer (${odometerUnitSuffix()})`}
+              label={`Due odometer (${odometerUnitSuffix(odometerUnit)})`}
               value={dueOdometer}
               onChangeText={setDueOdometer}
               placeholder="e.g. 50000"
@@ -235,7 +240,7 @@ export default function ReminderFormScreen() {
                 [
                   { key: 'none', label: 'No repeat' },
                   { key: 'days', label: 'Every N days' },
-                  { key: 'km', label: `Every N ${odometerUnitSuffix()}` },
+                  { key: 'km', label: `Every N ${odometerUnitSuffix(odometerUnit)}` },
                 ] as { key: FrequencyMode; label: string }[]
               ).map((option) => {
                 const active = option.key === frequencyMode;
@@ -273,7 +278,7 @@ export default function ReminderFormScreen() {
               label={
                 frequencyMode === 'days'
                   ? 'Repeat every (days)'
-                  : `Repeat every (${odometerUnitSuffix()})`
+                  : `Repeat every (${odometerUnitSuffix(odometerUnit)})`
               }
               value={frequencyValue}
               onChangeText={setFrequencyValue}

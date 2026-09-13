@@ -149,8 +149,8 @@ export async function createVehicle(
   const model = input.model.trim() || 'My Vehicle';
   const result = await db.runAsync(
     `INSERT INTO vehicles
-       (name, make, model, year, license_plate, fuel_type, is_plugin, photo_uri, odometer, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (name, make, model, year, license_plate, fuel_type, is_plugin, photo_uri, odometer, odometer_unit, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.name?.trim() || null,
     make,
     model,
@@ -160,6 +160,7 @@ export async function createVehicle(
     input.isPluginHybrid ? 1 : 0,
     input.photoUri || null,
     input.odometer ?? 0,
+    toOdometerUnit(input.odometerUnit),
     input.notes?.trim() || null,
   );
   return getVehicleById(db, result.lastInsertRowId);
@@ -191,6 +192,10 @@ export async function updateVehicle(
     input.notes !== undefined ? input.notes || null : current.notes;
   const nextOdometer =
     input.odometer != null ? Number(input.odometer) : current.odometer;
+  const nextOdometerUnit =
+  input.odometerUnit != null
+    ? toOdometerUnit(input.odometerUnit)
+    : current.odometerUnit;
   const nextIsPlugin =
     input.isPluginHybrid !== undefined
       ? input.isPluginHybrid
@@ -211,6 +216,7 @@ export async function updateVehicle(
        is_plugin = ?,
        photo_uri = ?,
        odometer = ?,
+       odometer_unit = ?,
        notes = ?,
        updated_at = datetime('now')
      WHERE id = ?`,
@@ -223,6 +229,7 @@ export async function updateVehicle(
     nextIsPlugin,
     nextPhotoUri,
     nextOdometer,
+    nextOdometerUnit,
     nextNotes,
     id,
   );

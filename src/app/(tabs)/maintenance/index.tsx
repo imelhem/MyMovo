@@ -146,7 +146,7 @@ export default function MaintenanceScreen() {
                     <View className="flex-row items-center gap-1">
                       <Ionicons name="speedometer" size={14} color={palette.foregroundMuted} />
                       <Text className="font-mono text-sm text-foreground-muted">
-                        {formatKm(item.odometer)}
+                        {formatKm(item.odometer, vehicle?.odometerUnit)}
                       </Text>
                     </View>
                   ) : null}

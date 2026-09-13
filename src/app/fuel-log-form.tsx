@@ -16,6 +16,7 @@ import {
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
 import { useAppTheme } from '@/context/settings';
+import type { OdometerUnit } from '@/db/settings';
 import {
   createFuelLog,
   getFuelLogById,
@@ -63,6 +64,9 @@ export default function FuelLogFormScreen() {
 
   const [vehicleId, setVehicleId] = useState<number | null>(null);
   const [vehicleFuelType, setVehicleFuelType] = useState<string | null>(null);
+  const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
+    undefined,
+  );
   const [isPlugin, setIsPlugin] = useState(false);
   const [chargeMode, setChargeMode] = useState(false);
   const [date, setDate] = useState(todayISO());
@@ -93,6 +97,7 @@ export default function FuelLogFormScreen() {
       if (!active) return;
       setVehicleId(vehicle?.id ?? null);
       setVehicleFuelType(vehicle?.fuelType ?? null);
+      setOdometerUnit(vehicle?.odometerUnit);
       const plugin =
         (vehicle?.fuelType?.startsWith('Hybrid') ?? false) &&
         vehicle?.isPluginHybrid === true;
@@ -369,7 +374,7 @@ export default function FuelLogFormScreen() {
             )
           ) : null}
           <FormField
-            label={`Odometer (${odometerUnitSuffix()})`}
+            label={`Odometer (${odometerUnitSuffix(odometerUnit)})`}
             value={odometer}
             onChangeText={setOdometer}
             placeholder="e.g. 45000"

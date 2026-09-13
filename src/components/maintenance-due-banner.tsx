@@ -2,17 +2,20 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Reminder } from '@/db/reminders';
+import type { OdometerUnit } from '@/db/settings';
 import { getSettingsSnapshot } from '@/db/settings';
 import { useAppTheme } from '@/context/settings';
 import { formatKm, odometerUnitSuffix } from '@/utils/format';
 
 type MaintenanceDueBannerProps = {
   pending: Reminder[];
+  unit?: OdometerUnit;
   onPress: () => void;
 };
 
 export function MaintenanceDueBanner({
   pending,
+  unit,
   onPress,
 }: MaintenanceDueBannerProps) {
   const { palette } = useAppTheme();
@@ -32,8 +35,8 @@ export function MaintenanceDueBanner({
 
   const sub =
     distance != null
-      ? `Within ${warningKm} ${odometerUnitSuffix()} — nearest at ${formatKm(distance)}`
-      : `Within ${warningKm} ${odometerUnitSuffix()} of the service interval`;
+      ? `Within ${warningKm} ${odometerUnitSuffix(unit)} — nearest at ${formatKm(distance, unit)}`
+      : `Within ${warningKm} ${odometerUnitSuffix(unit)} of the service interval`;
 
   return (
     <Pressable

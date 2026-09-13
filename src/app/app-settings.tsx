@@ -539,16 +539,25 @@ export default function SettingsScreen() {
           </Section>
 
           <Section title="Units">
-            <SegmentedRow
-              label="Odometer"
-              options={[
-                { key: 'km', label: 'km' },
-                { key: 'mi', label: 'mi' },
-                { key: 'hours', label: 'hrs' },
-              ]}
-              value={settings.odometerUnit}
-              onChange={(odometerUnit) => set('odometerUnit', odometerUnit)}
-            />
+            <View className="pb-1">
+              <View className="flex-row items-center gap-3 py-3 opacity-60">
+                <Text className="flex-1 font-sans text-base text-foreground">
+                  Odometer
+                </Text>
+                <Text className="font-mono text-sm text-foreground-muted">
+                  {settings.odometerUnit.toUpperCase()}
+                </Text>
+                <View className="rounded-full bg-background-elevated px-2 py-0.5">
+                  <Text className="font-sans-medium text-xs text-foreground-muted">
+                    Default
+                  </Text>
+                </View>
+              </View>
+              <Text className="pb-2 font-sans text-sm text-foreground-muted">
+                The odometer unit is saved with each car. Change it inside a car
+                when adding or editing it.
+              </Text>
+            </View>
             <PickerRow
               label="Fill-up units"
               value={fillLabel}

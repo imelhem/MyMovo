@@ -15,6 +15,7 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { useAppTheme } from '@/context/settings';
+import { getSettingsSnapshot, type OdometerUnit } from '@/db/settings';
 import {
   createVehicle,
   getVehicleById,
@@ -23,6 +24,12 @@ import {
 } from '@/db/vehicles';
 import { saveVehiclePhoto } from '@/utils/photo';
 import { odometerUnitSuffix } from '@/utils/format';
+
+const ODOMETER_UNITS: { key: OdometerUnit; label: string }[] = [
+  { key: 'km', label: 'km' },
+  { key: 'mi', label: 'mi' },
+  { key: 'hours', label: 'hrs' },
+];
 
 type FieldErrors = {
   make?: string;
@@ -44,6 +51,9 @@ export default function VehicleFormScreen() {
   const [year, setYear] = useState('');
   const [plate, setPlate] = useState('');
   const [odometer, setOdometer] = useState('');
+  const [odometerUnit, setOdometerUnit] = useState<OdometerUnit>(
+    getSettingsSnapshot().odometerUnit,
+  );
   const [fuelType, setFuelType] = useState('');
   const [isPluginHybrid, setIsPluginHybrid] = useState(false);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -68,6 +78,7 @@ export default function VehicleFormScreen() {
       setOdometer(
         vehicle.odometer > 0 ? String(vehicle.odometer) : '',
       );
+      setOdometerUnit(vehicle.odometerUnit);
       setFuelType(vehicle.fuelType ?? '');
       setIsPluginHybrid(vehicle.isPluginHybrid);
       setPhotoUri(vehicle.photoUri);
@@ -156,6 +167,7 @@ export default function VehicleFormScreen() {
         year,
         plate,
         odometer: odometerValue,
+        odometerUnit,
         fuelType,
         isPluginHybrid,
         photoUri,
@@ -266,7 +278,7 @@ export default function VehicleFormScreen() {
             mono
           />
           <FormField
-            label={`Odometer (${odometerUnitSuffix()})`}
+            label={`Odometer (${odometerUnitSuffix(odometerUnit)})`}
             value={odometer}
             onChangeText={setOdometer}
             placeholder="e.g. 45000"
@@ -275,6 +287,37 @@ export default function VehicleFormScreen() {
             hint="Initial reading — updates automatically with your latest record"
             mono
           />
+          <View className="gap-1.5">
+            <Text className="font-sans-medium text-sm text-foreground">
+              Odometer unit
+            </Text>
+            <View className="flex-row rounded-full bg-background-elevated p-1">
+              {ODOMETER_UNITS.map((option) => {
+                const active = option.key === odometerUnit;
+                return (
+                  <Pressable
+                    key={option.key}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setOdometerUnit(option.key)}
+                    className={`flex-1 items-center justify-center rounded-full py-2 ${
+                      active ? 'bg-brand' : ''
+                    }`}
+                  >
+                    <Text
+                      className={`text-sm ${
+                        active
+                          ? 'font-sans-semibold text-on-brand'
+                          : 'font-sans text-foreground'
+                      }`}
+                    >
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
 
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">

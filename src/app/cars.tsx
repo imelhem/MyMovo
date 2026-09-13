@@ -118,7 +118,7 @@ export default function CarsScreen() {
                         .join(' · ') || 'Vehicle'}
                     </Text>
                     <Text className="font-mono text-xs text-foreground-muted">
-                      {formatKm(vehicle.odometer)}
+                      {formatKm(vehicle.odometer, vehicle.odometerUnit)}
                       {vehicle.plate ? ` · ${vehicle.plate}` : ''}
                     </Text>
                   </View>

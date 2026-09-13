@@ -3,6 +3,7 @@ import {
   getSettingsSnapshot,
   type EfficiencyUnit,
   type FillUnit,
+  type OdometerUnit,
 } from '@/db/settings';
 
 const KM_TO_MI = 0.621371;
@@ -77,21 +78,22 @@ export function formatPrice(value: number): string {
   })}`;
 }
 
-export function formatKm(value: number): string {
+export function formatKm(value: number, unit?: OdometerUnit): string {
   const settings = getSettingsSnapshot();
-  if (settings.odometerUnit === 'mi') {
+  const odometerUnit = unit ?? settings.odometerUnit;
+  if (odometerUnit === 'mi') {
     return `${(value * KM_TO_MI).toLocaleString('en-US', {
       maximumFractionDigits: 1,
     })} mi`;
   }
-  if (settings.odometerUnit === 'hours') {
+  if (odometerUnit === 'hours') {
     return `${value.toLocaleString('en-US')} hrs`;
   }
   return `${value.toLocaleString('en-US')} km`;
 }
 
-export function odometerUnitSuffix(): string {
-  switch (getSettingsSnapshot().odometerUnit) {
+export function odometerUnitSuffix(unit?: OdometerUnit): string {
+  switch (unit ?? getSettingsSnapshot().odometerUnit) {
     case 'mi':
       return 'mi';
     case 'hours':
