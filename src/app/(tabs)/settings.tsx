@@ -105,7 +105,7 @@ export default function SettingsScreen() {
         <Section title="Manage">
           <SettingsRow
             icon="library-outline"
-            label="Fuel types, stations & more"
+            label="Application assets"
             sublabel="Manage lists used when logging"
             onPress={() => router.push('/manage-data')}
           />
