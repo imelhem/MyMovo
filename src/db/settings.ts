@@ -118,12 +118,29 @@ export const EFFICIENCY_UNITS: { key: EfficiencyUnit; label: string }[] = [
 
 let snapshot: AppSettings = { ...DEFAULT_SETTINGS };
 
+type SettingsListener = () => void;
+const listeners = new Set<SettingsListener>();
+
+export function subscribeSettings(listener: SettingsListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notifySettings(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 export function getSettingsSnapshot(): AppSettings {
   return snapshot;
 }
 
 export function setSettingsSnapshot(next: AppSettings): void {
   snapshot = next;
+  notifySettings();
 }
 
 function parseValue(key: keyof AppSettings, value: string): unknown {

@@ -21,7 +21,7 @@ import {
   type SegmentValue,
 } from '@/components/segment-control';
 import { VehicleSelector } from '@/components/vehicle-selector';
-import { useAppTheme } from '@/context/settings';
+import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import { createExpense } from '@/db/expenses';
 import {
   createFuelLog,
@@ -58,6 +58,7 @@ function fmt2(n: number): string {
 
 export default function LogScreen() {
   const { palette } = useAppTheme();
+  useSettingsSnapshot();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ segment?: string; vehicleId?: string }>();

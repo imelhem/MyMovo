@@ -11,7 +11,7 @@ import {
 import type { Expense } from '@/db/expenses';
 import type { FuelLog } from '@/db/fuelLogs';
 import type { MaintenanceRecord } from '@/db/maintenance';
-import { useAppTheme } from '@/context/settings';
+import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import type { OdometerUnit } from '@/db/settings';
 import type { Palette } from '@/lib/theme';
 import {
@@ -347,6 +347,7 @@ function TimelineRow({
 }
 
 export function RecordTimeline({ items, unit, onPress, onDelete }: TimelineProps) {
+  useSettingsSnapshot();
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   const fuelEfficiency = useMemo(() => {

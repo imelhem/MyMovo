@@ -11,6 +11,7 @@ import {
 } from '@/components/charts/line-chart';
 import { DonutChart, type DonutSlice } from '@/components/charts/donut-chart';
 import { VehicleSelector } from '@/components/vehicle-selector';
+import { useSettingsSnapshot } from '@/context/settings';
 import { getExpenses, type Expense } from '@/db/expenses';
 import { getFuelLogs, type FuelLog } from '@/db/fuelLogs';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
@@ -32,6 +33,7 @@ const DONUT_COLORS = [
 ];
 
 export default function ReportsScreen() {
+  useSettingsSnapshot();
   const db = useSQLiteContext();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);

@@ -12,7 +12,7 @@ import {
   type TimelineItem,
 } from '@/components/record-timeline';
 import { VehicleDropdown } from '@/components/vehicle-dropdown';
-import { useAppTheme } from '@/context/settings';
+import { useAppSettings, useAppTheme } from '@/context/settings';
 import { deleteExpense, getExpenses, type Expense } from '@/db/expenses';
 import { deleteFuelLog, getFuelLogs, type FuelLog } from '@/db/fuelLogs';
 import {
@@ -99,6 +99,7 @@ function deleteLabel(item: TimelineItem): string {
 
 export default function GarageScreen() {
   const { palette } = useAppTheme();
+  useAppSettings();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);

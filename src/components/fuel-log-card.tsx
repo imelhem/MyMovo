@@ -2,15 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { FuelLog } from '@/db/fuelLogs';
-import { useAppTheme } from '@/context/settings';
+import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import type { OdometerUnit } from '@/db/settings';
+import type { Palette } from '@/lib/theme';
 import {
   convertLiters,
   fillUnitSuffix,
   formatKm,
+  formatMoney,
 } from '@/utils/format';
-
-import type { Palette } from '@/lib/theme';
 
 function fuelTypeIcon(
   fuelType: string | null,
@@ -41,6 +41,7 @@ type FuelLogCardProps = {
 };
 
 export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
+  useSettingsSnapshot();
   const { palette } = useAppTheme();
   const icon = fuelTypeIcon(log.fuelType, palette);
   const pricePerLiter =
@@ -76,7 +77,7 @@ export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
         </Text>
       </View>
       <Text className="font-mono-semibold text-lg text-foreground">
-        {log.cost.toFixed(2)}
+        {formatMoney(log.cost)}
       </Text>
     </Pressable>
   );

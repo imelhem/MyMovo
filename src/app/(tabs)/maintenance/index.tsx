@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Fab } from '@/components/fab';
 import { SwipeableRow } from '@/components/swipeable-row';
-import { useAppTheme } from '@/context/settings';
+import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import {
   deleteMaintenance,
   getMaintenanceRecords,
@@ -24,6 +24,7 @@ import { getPrimaryVehicle, type Vehicle } from '@/db/vehicles';
 
 export default function MaintenanceScreen() {
   const { palette } = useAppTheme();
+  useSettingsSnapshot();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);

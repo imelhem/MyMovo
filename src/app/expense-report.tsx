@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAppTheme } from '@/context/settings';
+import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import { getExpensesByCategory, type Expense } from '@/db/expenses';
 import { displayName, getVehicles, type Vehicle } from '@/db/vehicles';
 import { formatMoney } from '@/utils/format';
@@ -41,6 +41,7 @@ export default function ExpenseReportScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const { palette } = useAppTheme();
+  useSettingsSnapshot();
   const params = useLocalSearchParams<{ category?: string }>();
   const category = params.category ?? '';
 

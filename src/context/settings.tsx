@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import { useColorScheme, View } from 'react-native';
@@ -14,8 +15,10 @@ import { vars } from 'nativewind';
 
 import {
   DEFAULT_SETTINGS,
+  getSettingsSnapshot,
   loadSettings,
   saveSettings,
+  subscribeSettings,
   type AppSettings,
 } from '@/db/settings';
 import {
@@ -98,4 +101,8 @@ export function useAppTheme(): {
 } {
   const { scheme, palette, isDark } = useAppSettings();
   return { scheme, palette, isDark };
+}
+
+export function useSettingsSnapshot(): AppSettings {
+  return useSyncExternalStore(subscribeSettings, getSettingsSnapshot);
 }
