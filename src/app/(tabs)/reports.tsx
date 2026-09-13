@@ -109,6 +109,9 @@ export default function ReportsScreen() {
   const effPoints: LineChartPoint[] = [];
   let prev: FuelLog | null = null;
   for (const log of sorted) {
+    if (log.liters <= 0) {
+      continue;
+    }
     if (
       log.odometer != null &&
       prev != null &&

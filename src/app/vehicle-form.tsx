@@ -14,7 +14,12 @@ import {
 } from 'react-native';
 
 import { FormField } from '@/components/form-field';
-import { createVehicle, FUEL_TYPES, getVehicleById, updateVehicle } from '@/db/vehicles';
+import {
+  createVehicle,
+  getVehicleById,
+  updateVehicle,
+  VEHICLE_FUEL_TYPES,
+} from '@/db/vehicles';
 import { saveVehiclePhoto } from '@/utils/photo';
 
 type FieldErrors = {
@@ -37,6 +42,7 @@ export default function VehicleFormScreen() {
   const [plate, setPlate] = useState('');
   const [odometer, setOdometer] = useState('');
   const [fuelType, setFuelType] = useState('');
+  const [isPluginHybrid, setIsPluginHybrid] = useState(false);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
@@ -60,6 +66,7 @@ export default function VehicleFormScreen() {
         vehicle.odometer > 0 ? String(vehicle.odometer) : '',
       );
       setFuelType(vehicle.fuelType ?? '');
+      setIsPluginHybrid(vehicle.isPluginHybrid);
       setPhotoUri(vehicle.photoUri);
     }
     load();
@@ -68,50 +75,45 @@ export default function VehicleFormScreen() {
     };
   }, [db, editingId]);
 
-  async function handlePickImage() {
+  async function pickVehiclePhoto(fromCamera: boolean) {
     const ImagePicker = await import('expo-image-picker');
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const permission = fromCamera
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       Alert.alert(
         'Permission required',
-        'Photo access is needed to add a vehicle photo.',
+        fromCamera
+          ? 'Camera access is needed to take a vehicle photo.'
+          : 'Photo access is needed to add a vehicle photo.',
       );
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.8,
-    });
-    if (result.canceled) {
-      return;
-    }
-    const saved = await saveVehiclePhoto(result.assets[0].uri);
-    setPhotoUri(saved);
-  }
-
-  async function handleTakePhoto() {
-    const ImagePicker = await import('expo-image-picker');
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
+    try {
+      const result = fromCamera
+        ? await ImagePicker.launchCameraAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [4, 3],
+            quality: 0.8,
+          })
+        : await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [4, 3],
+            quality: 0.8,
+          });
+      if (result.canceled) {
+        return;
+      }
+      const saved = await saveVehiclePhoto(result.assets[0].uri);
+      setPhotoUri(saved);
+    } catch {
       Alert.alert(
-        'Permission required',
-        'Camera access is needed to take a vehicle photo.',
+        'Could not add photo',
+        'There was a problem saving that image. Please try another one.',
       );
-      return;
     }
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.8,
-    });
-    if (result.canceled) {
-      return;
-    }
-    const saved = await saveVehiclePhoto(result.assets[0].uri);
-    setPhotoUri(saved);
   }
 
   async function handleSave() {
@@ -152,6 +154,7 @@ export default function VehicleFormScreen() {
         plate,
         odometer: odometerValue,
         fuelType,
+        isPluginHybrid,
         photoUri,
       };
       if (editingId) {
@@ -182,7 +185,7 @@ export default function VehicleFormScreen() {
           <View className="items-center">
             <Pressable
               accessibilityRole="button"
-              onPress={handlePickImage}
+              onPress={() => pickVehiclePhoto(false)}
               className="h-28 w-28 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-background-elevated active:opacity-80"
             >
               {photoUri ? (
@@ -203,14 +206,14 @@ export default function VehicleFormScreen() {
             <View className="mt-2 flex-row gap-2">
               <Pressable
                 accessibilityRole="button"
-                onPress={handlePickImage}
+                onPress={() => pickVehiclePhoto(false)}
                 className="rounded-full border border-border px-3 py-1.5 active:opacity-70"
               >
                 <Text className="font-sans text-sm text-foreground">Library</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                onPress={handleTakePhoto}
+                onPress={() => pickVehiclePhoto(true)}
                 className="rounded-full border border-border px-3 py-1.5 active:opacity-70"
               >
                 <Text className="font-sans text-sm text-foreground">Camera</Text>
@@ -275,7 +278,7 @@ export default function VehicleFormScreen() {
               Fuel type
             </Text>
             <View className="flex-row flex-wrap gap-2">
-              {FUEL_TYPES.map((option) => {
+              {VEHICLE_FUEL_TYPES.map((option) => {
                 const active = option === fuelType;
                 return (
                   <Pressable
@@ -303,17 +306,57 @@ export default function VehicleFormScreen() {
               })}
             </View>
           </View>
+          {fuelType.startsWith('Hybrid') ? (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: isPluginHybrid }}
+              onPress={() => setIsPluginHybrid(!isPluginHybrid)}
+              className="flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 active:opacity-80"
+            >
+              <View
+                className={`h-6 w-6 items-center justify-center rounded-md border-2 ${
+                  isPluginHybrid
+                    ? 'border-brand bg-brand'
+                    : 'border-border bg-background-elevated'
+                }`}
+              >
+                {isPluginHybrid ? (
+                  <Ionicons name="checkmark" size={16} color="#12161A" />
+                ) : null}
+              </View>
+              <View className="flex-1">
+                <Text className="font-sans text-base text-foreground">
+                  Plug-in hybrid
+                </Text>
+                <Text className="font-sans text-sm text-foreground-muted">
+                  Can be charged with electricity
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
 
+          <View className="flex-row gap-2">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.back()}
+            disabled={saving}
+            className="flex-1 items-center rounded-2xl border border-border bg-card py-4 active:opacity-90"
+          >
+            <Text className="font-sans-semibold text-base text-foreground">
+              Cancel
+            </Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={handleSave}
             disabled={saving}
-            className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
+            className="flex-1 items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
             <Text className="font-sans-semibold text-base text-background">
               {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add vehicle'}
             </Text>
           </Pressable>
+        </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

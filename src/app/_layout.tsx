@@ -50,6 +50,7 @@ export default function RootLayout() {
           />
           <Stack.Screen name="vehicle/[id]" />
           <Stack.Screen name="history" />
+          <Stack.Screen name="cars" />
           <Stack.Screen name="log" />
           <Stack.Screen
             name="fuel-log-form"

@@ -14,7 +14,14 @@ export async function saveVehiclePhoto(sourceUri: string): Promise<string> {
   const name = `vehicle-${Date.now()}.jpg`;
   const destination = new File(photosDirectory(), name);
   const source = new File(sourceUri);
-  await source.copy(destination);
+  try {
+    await source.copy(destination);
+  } catch {
+    if (destination.exists) {
+      destination.delete();
+    }
+    destination.write(await source.bytes());
+  }
   return destination.uri;
 }
 
@@ -24,7 +31,7 @@ export function removeVehiclePhoto(uri: string | null): void {
   }
   try {
     const file = new File(uri);
-    if (file.exists) {
+    if (file.exists && file.uri.startsWith('file:')) {
       file.delete();
     }
   } catch {

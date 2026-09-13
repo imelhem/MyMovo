@@ -2,6 +2,23 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 export const FUEL_TYPES = ['Gasoline', 'Diesel', 'Electric', 'Hybrid', 'LPG'];
 
+export const VEHICLE_FUEL_TYPES = [
+  'Gasoline',
+  'Diesel',
+  'Electric',
+  'Hybrid Gasoline',
+  'Hybrid Diesel',
+  'LPG',
+];
+
+export const HYBRID_FUEL_OPTIONS = ['Gasoline', 'Diesel', 'LPG'];
+
+export function hybridBaseFuel(fuelType: string | null): string {
+  return fuelType != null && fuelType.toLowerCase().includes('diesel')
+    ? 'Diesel'
+    : 'Gasoline';
+}
+
 export type Vehicle = {
   id: number;
   name: string | null;
@@ -10,6 +27,7 @@ export type Vehicle = {
   year: number | null;
   plate: string | null;
   fuelType: string | null;
+  isPluginHybrid: boolean;
   photoUri: string | null;
   odometer: number;
   notes: string | null;
@@ -24,6 +42,7 @@ export type VehicleInput = {
   year?: string | number | null;
   plate?: string | null;
   fuelType?: string | null;
+  isPluginHybrid?: boolean | null;
   photoUri?: string | null;
   odometer?: number | null;
   notes?: string | null;
@@ -37,6 +56,7 @@ type VehicleRow = {
   year: number | null;
   license_plate: string | null;
   fuel_type: string | null;
+  is_plugin: number;
   photo_uri: string | null;
   odometer: number;
   notes: string | null;
@@ -53,6 +73,7 @@ function mapVehicle(row: VehicleRow): Vehicle {
     year: Number.isFinite(row.year) ? row.year : null,
     plate: row.license_plate,
     fuelType: row.fuel_type,
+    isPluginHybrid: row.is_plugin === 1,
     photoUri: row.photo_uri,
     odometer: row.odometer,
     notes: row.notes,
@@ -118,14 +139,15 @@ export async function createVehicle(
   const model = input.model.trim() || 'My Vehicle';
   const result = await db.runAsync(
     `INSERT INTO vehicles
-       (name, make, model, year, license_plate, fuel_type, photo_uri, odometer, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (name, make, model, year, license_plate, fuel_type, is_plugin, photo_uri, odometer, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.name?.trim() || null,
     make,
     model,
     toIntYear(input.year),
     input.plate?.trim() || null,
     input.fuelType?.trim() || null,
+    input.isPluginHybrid ? 1 : 0,
     input.photoUri || null,
     input.odometer ?? 0,
     input.notes?.trim() || null,
@@ -159,6 +181,14 @@ export async function updateVehicle(
     input.notes !== undefined ? input.notes || null : current.notes;
   const nextOdometer =
     input.odometer != null ? Number(input.odometer) : current.odometer;
+  const nextIsPlugin =
+    input.isPluginHybrid !== undefined
+      ? input.isPluginHybrid
+        ? 1
+        : 0
+      : current.isPluginHybrid
+        ? 1
+        : 0;
 
   await db.runAsync(
     `UPDATE vehicles SET
@@ -168,6 +198,7 @@ export async function updateVehicle(
        year = ?,
        license_plate = ?,
        fuel_type = ?,
+       is_plugin = ?,
        photo_uri = ?,
        odometer = ?,
        notes = ?,
@@ -179,6 +210,7 @@ export async function updateVehicle(
     nextYear,
     nextPlate,
     nextFuelType,
+    nextIsPlugin,
     nextPhotoUri,
     nextOdometer,
     nextNotes,

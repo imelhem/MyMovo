@@ -30,6 +30,9 @@ function computeEfficiency(logs: FuelLog[]): number | null {
   let prev: FuelLog | null = null;
   let result: number | null = null;
   for (const log of sorted) {
+    if (log.liters <= 0) {
+      continue;
+    }
     if (
       log.odometer != null &&
       prev != null &&

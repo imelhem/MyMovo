@@ -26,7 +26,7 @@ import {
   createFuelLog,
   getLatestFuelLog,
 } from '@/db/fuelLogs';
-import { displayName, FUEL_TYPES, getVehicles, type Vehicle } from '@/db/vehicles';
+import { displayName, getVehicles, hybridBaseFuel, HYBRID_FUEL_OPTIONS, type Vehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
 import { formatMoney } from '@/utils/format';
 
@@ -77,6 +77,7 @@ export default function LogScreen() {
   const [pricePerUnit, setPricePerUnit] = useState('');
   const [station, setStation] = useState('');
   const [isFullTank, setIsFullTank] = useState(false);
+  const [chargeMode, setChargeMode] = useState(false);
   const [lastOdometer, setLastOdometer] = useState<number | null>(null);
   const [lastDate, setLastDate] = useState<string | null>(null);
   const [totalCost, setTotalCost] = useState('');
@@ -126,8 +127,13 @@ export default function LogScreen() {
           setPricePerUnit(String(latest.pricePerLiter));
         }
         if (vehicle?.fuelType) {
-          setFuelType(vehicle.fuelType);
+          setFuelType(
+            vehicle.fuelType.startsWith('Hybrid')
+              ? hybridBaseFuel(vehicle.fuelType)
+              : vehicle.fuelType,
+          );
         }
+        setChargeMode(false);
       }
       load();
       return () => {
@@ -139,6 +145,12 @@ export default function LogScreen() {
   function selectVehicle(id: number) {
     setVehicle(vehicles.find((v) => v.id === id) ?? null);
   }
+
+  const plugIn =
+    (vehicle?.fuelType?.startsWith('Hybrid') ?? false) &&
+    vehicle?.isPluginHybrid === true;
+  const baseFuel = hybridBaseFuel(vehicle?.fuelType ?? null);
+  const charge = plugIn && chargeMode;
 
   const litersValue = parseNum(liters);
   const priceValue = parseNum(pricePerUnit);
@@ -197,13 +209,19 @@ export default function LogScreen() {
     } else if (lastOdometer != null && odometerValue <= lastOdometer) {
       next.odometer = `Must be greater than the last recorded value (${lastOdometer}).`;
     }
-    if (priceValue == null || priceValue <= 0) {
-      next.price = 'Enter a price per liter greater than 0.';
+    if (!charge) {
+      if (priceValue == null || priceValue <= 0) {
+        next.price = 'Enter a price per liter greater than 0.';
+      }
+      if (litersValue == null || litersValue <= 0) {
+        next.liters = 'Enter an amount of liters greater than 0.';
+      }
     }
-    if (litersValue == null || litersValue <= 0) {
-      next.liters = 'Enter an amount of liters greater than 0.';
-    }
-    if (costValue != null && costValue <= 0) {
+    if (charge) {
+      if (costValue == null || costValue <= 0) {
+        next.cost = 'Enter a charging cost greater than 0.';
+      }
+    } else if (costValue != null && costValue <= 0) {
       next.cost = 'Total cost must be greater than 0.';
     }
 
@@ -229,11 +247,15 @@ export default function LogScreen() {
         vehicleId,
         date: date.trim(),
         odometer: odometerValue,
-        fuelType: fuelType.trim() === '' ? null : fuelType.trim(),
-        liters: litersFinal ?? 0,
-        cost: costFinal ?? 0,
-        pricePerLiter: priceFinal,
-        fullTank: isFullTank,
+        fuelType: charge
+          ? 'Electric'
+          : fuelType.trim() === ''
+            ? null
+            : fuelType.trim(),
+        liters: charge ? 0 : litersFinal ?? 0,
+        cost: charge ? costValue ?? 0 : costFinal ?? 0,
+        pricePerLiter: charge ? null : priceFinal,
+        fullTank: charge ? false : isFullTank,
         station: station.trim() === '' ? null : station.trim(),
         notes: null,
       });
@@ -339,42 +361,83 @@ export default function LogScreen() {
 
           {segment === 'fuel' ? (
             <>
-              {vehicle?.fuelType === 'Hybrid' ? (
-                <View className="gap-1.5">
-                  <Text className="font-sans-medium text-sm text-foreground">
-                    Fuel or charging
-                  </Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {FUEL_TYPES.map((option) => {
-                      const active =
-                        option === fuelType ||
-                        (fuelType === '' && option === vehicle.fuelType);
-                      return (
-                        <Pressable
-                          key={option}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected: active }}
-                          onPress={() => setFuelType(active ? '' : option)}
-                          className={`rounded-full border px-3 py-1.5 ${
-                            active
-                              ? 'border-brand bg-brand'
-                              : 'border-border bg-background-elevated'
-                          }`}
-                        >
-                          <Text
-                            className={`text-sm ${
+              {(vehicle?.fuelType?.startsWith('Hybrid') ?? false) ? (
+                plugIn ? (
+                  <View className="gap-1.5">
+                    <Text className="font-sans-medium text-sm text-foreground">
+                      Fill-up or charging
+                    </Text>
+                    <View className="flex-row flex-wrap gap-2">
+                      {['Fuel fill-up', 'Electric charge'].map((option) => {
+                        const active =
+                          (option === 'Electric charge') === charge;
+                        return (
+                          <Pressable
+                            key={option}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: active }}
+                            onPress={() => {
+                              const charging = option === 'Electric charge';
+                              setChargeMode(charging);
+                              setFuelType(charging ? 'Electric' : baseFuel);
+                            }}
+                            className={`rounded-full border px-3 py-1.5 ${
                               active
-                                ? 'font-sans-semibold text-background'
-                                : 'font-sans text-foreground'
+                                ? 'border-brand bg-brand'
+                                : 'border-border bg-background-elevated'
                             }`}
                           >
-                            {option}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
+                            <Text
+                              className={`text-sm ${
+                                active
+                                  ? 'font-sans-semibold text-background'
+                                  : 'font-sans text-foreground'
+                              }`}
+                            >
+                              {option}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
                   </View>
-                </View>
+                ) : (
+                  <View className="gap-1.5">
+                    <Text className="font-sans-medium text-sm text-foreground">
+                      Fuel
+                    </Text>
+                    <View className="flex-row flex-wrap gap-2">
+                      {HYBRID_FUEL_OPTIONS.map((option) => {
+                        const active =
+                          option === fuelType ||
+                          (fuelType === '' && option === vehicle?.fuelType);
+                        return (
+                          <Pressable
+                            key={option}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: active }}
+                            onPress={() => setFuelType(active ? '' : option)}
+                            className={`rounded-full border px-3 py-1.5 ${
+                              active
+                                ? 'border-brand bg-brand'
+                                : 'border-border bg-background-elevated'
+                            }`}
+                          >
+                            <Text
+                              className={`text-sm ${
+                                active
+                                  ? 'font-sans-semibold text-background'
+                                  : 'font-sans text-foreground'
+                              }`}
+                            >
+                              {option}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </View>
+                )
               ) : null}
               <FormField
                 label="Odometer (km)"
@@ -385,31 +448,39 @@ export default function LogScreen() {
                 error={errors.odometer}
                 hint={`Last recorded: ${lastOdometer ?? '—'} (must be greater)`}
               />
+              {!charge ? (
+                <>
+                  <FormField
+                    label="Liters"
+                    value={liters}
+                    onChangeText={(t) => applyChange('liters', t)}
+                    placeholder="e.g. 42.5"
+                    keyboardType="decimal-pad"
+                    error={errors.liters}
+                  />
+                  <FormField
+                    label="Price per unit"
+                    value={pricePerUnit}
+                    onChangeText={(t) => applyChange('price', t)}
+                    placeholder="e.g. 1.85"
+                    keyboardType="decimal-pad"
+                    error={errors.price}
+                    hint="Required — liters and total cost are calculated from it"
+                  />
+                </>
+              ) : null}
               <FormField
-                label="Liters"
-                value={liters}
-                onChangeText={(t) => applyChange('liters', t)}
-                placeholder="e.g. 42.5"
-                keyboardType="decimal-pad"
-                error={errors.liters}
-              />
-              <FormField
-                label="Price per unit"
-                value={pricePerUnit}
-                onChangeText={(t) => applyChange('price', t)}
-                placeholder="e.g. 1.85"
-                keyboardType="decimal-pad"
-                error={errors.price}
-                hint="Required — liters and total cost are calculated from it"
-              />
-              <FormField
-                label="Total cost"
+                label={charge ? 'Charging cost' : 'Total cost'}
                 value={totalCost}
                 onChangeText={(t) => applyChange('cost', t)}
-                placeholder="e.g. 78.50"
+                placeholder={charge ? 'e.g. 12.50' : 'e.g. 78.50'}
                 keyboardType="decimal-pad"
                 error={errors.cost}
-                hint="Calculated from liters and price — enter it to calculate liters"
+                hint={
+                  charge
+                    ? 'Electricity cost — required'
+                    : 'Calculated from liters and price — enter it to calculate liters'
+                }
               />
               <FormField
                 label="Station name"
@@ -418,17 +489,19 @@ export default function LogScreen() {
                 placeholder="e.g. Shell"
                 autoCapitalize="words"
               />
-              <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
-                <Text className="font-sans text-base text-foreground">
-                  Full tank
-                </Text>
-                <Switch
-                  value={isFullTank}
-                  onValueChange={setIsFullTank}
-                  trackColor={{ false: '#2A323A', true: '#F2A93B' }}
-                  thumbColor="#F2F4F6"
-                />
-              </View>
+              {!charge ? (
+                <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
+                  <Text className="font-sans text-base text-foreground">
+                    Full tank
+                  </Text>
+                  <Switch
+                    value={isFullTank}
+                    onValueChange={setIsFullTank}
+                    trackColor={{ false: '#2A323A', true: '#F2A93B' }}
+                    thumbColor="#F2F4F6"
+                  />
+                </View>
+              ) : null}
             </>
           ) : (
             <>

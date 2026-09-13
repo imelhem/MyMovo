@@ -65,7 +65,7 @@ export default function SettingsScreen() {
             icon="car-sport"
             label="Manage cars"
             sublabel="Add, edit or remove vehicles"
-            onPress={() => router.push('/')}
+            onPress={() => router.push('/cars')}
           />
           <SettingsRow
             icon="construct"

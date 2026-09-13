@@ -96,16 +96,18 @@ function computeFuelEfficiency(logs: FuelLog[]): Map<number, number | null> {
   let prev: FuelLog | null = null;
   for (const log of sorted) {
     let eff: number | null = null;
-    if (
-      log.odometer != null &&
-      prev?.odometer != null &&
-      log.odometer > prev.odometer
-    ) {
-      const km = log.odometer - prev.odometer;
-      eff = Math.round((log.liters * 100 * 10) / km) / 10;
+    if (log.liters > 0) {
+      if (
+        log.odometer != null &&
+        prev?.odometer != null &&
+        log.odometer > prev.odometer
+      ) {
+        const km = log.odometer - prev.odometer;
+        eff = Math.round((log.liters * 100 * 10) / km) / 10;
+      }
+      prev = log;
     }
     map.set(log.id, eff);
-    prev = log;
   }
   return map;
 }
@@ -131,6 +133,15 @@ function FuelDetails({
   log: FuelLog;
   efficiency: number | null;
 }) {
+  const isCharge = log.fuelType === 'Electric';
+  if (isCharge) {
+    return (
+      <>
+        <DetailRow label="Type" value="Electric charge" />
+        <DetailRow label="Charging cost" value={formatMoney(log.cost)} />
+      </>
+    );
+  }
   return (
     <>
       <DetailRow label="Liters filled" value={`${log.liters.toFixed(2)} L`} />

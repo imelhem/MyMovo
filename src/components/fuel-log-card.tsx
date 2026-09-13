@@ -31,6 +31,7 @@ export function FuelLogCard({ log, onPress }: FuelLogCardProps) {
   const pricePerLiter =
     log.pricePerLiter != null ? log.pricePerLiter.toFixed(3) : null;
   const icon = fuelTypeIcon(log.fuelType);
+  const isCharge = log.fuelType === 'Electric';
 
   return (
     <Pressable
@@ -46,11 +47,13 @@ export function FuelLogCard({ log, onPress }: FuelLogCardProps) {
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-sans-semibold text-base text-foreground">
-          {log.station ?? 'Fuel stop'}
+          {log.station ?? (isCharge ? 'Charging' : 'Fuel stop')}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
-          {log.fuelType ?? 'Fuel'} · {log.liters.toFixed(2)} L
-          {pricePerLiter ? ` · ${pricePerLiter}/L` : ''}
+          {isCharge
+            ? 'Electric charge'
+            : `${log.fuelType ?? 'Fuel'} · ${log.liters.toFixed(2)} L`}
+          {!isCharge && pricePerLiter ? ` · ${pricePerLiter}/L` : ''}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
           {log.odometer != null ? `${log.odometer} km · ` : ''}
