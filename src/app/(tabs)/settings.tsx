@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/context/settings';
+
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -12,6 +14,7 @@ type RowProps = {
 };
 
 function SettingsRow({ icon, label, sublabel, onPress }: RowProps) {
+  const { palette } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,7 +22,7 @@ function SettingsRow({ icon, label, sublabel, onPress }: RowProps) {
       className="flex-row items-center gap-3 rounded-2xl px-2 py-3 active:opacity-70"
     >
       <View className="h-10 w-10 items-center justify-center rounded-xl bg-background-elevated">
-        <Ionicons name={icon} size={20} color="#F2A93B" />
+        <Ionicons name={icon} size={20} color={palette.brand} />
       </View>
       <View className="flex-1">
         <Text className="font-sans-medium text-foreground">{label}</Text>
@@ -29,7 +32,7 @@ function SettingsRow({ icon, label, sublabel, onPress }: RowProps) {
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#8A939C" />
+      <Ionicons name="chevron-forward" size={18} color={palette.foregroundMuted} />
     </Pressable>
   );
 }
@@ -60,6 +63,15 @@ export default function SettingsScreen() {
         <Text className="font-sans-bold text-2xl text-foreground">More</Text>
       </View>
       <ScrollView contentContainerClassName="gap-5 p-4 pb-16">
+        <Section title="General">
+          <SettingsRow
+            icon="options"
+            label="Settings"
+            sublabel="Formats, units and reminders"
+            onPress={() => router.push('/app-settings')}
+          />
+        </Section>
+
         <Section title="Vehicle">
           <SettingsRow
             icon="car-sport"
@@ -85,8 +97,8 @@ export default function SettingsScreen() {
           <SettingsRow
             icon="swap-horizontal"
             label="Currency & units"
-            sublabel="Currency, km vs miles, L/100"
-            onPress={() => comingSoon('Currency & units')}
+            sublabel="See theme, units and formats in Settings"
+            onPress={() => router.push('/app-settings')}
           />
         </Section>
 

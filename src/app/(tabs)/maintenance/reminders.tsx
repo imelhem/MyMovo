@@ -9,6 +9,7 @@ import { Fab } from '@/components/fab';
 import { MaintenanceDueBanner } from '@/components/maintenance-due-banner';
 import { ReminderCard } from '@/components/reminder-card';
 import { SwipeableRow } from '@/components/swipeable-row';
+import { useAppTheme } from '@/context/settings';
 import {
   completeReminder,
   deleteReminder,
@@ -19,6 +20,7 @@ import {
 import { getPrimaryVehicle, type Vehicle } from '@/db/vehicles';
 
 export default function RemindersScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -92,7 +94,7 @@ export default function RemindersScreen() {
                 <Text
                   className={`text-sm ${
                     active
-                      ? 'font-sans-semibold text-background'
+                      ? 'font-sans-semibold text-on-brand'
                       : 'font-sans text-foreground-muted'
                   }`}
                 >
@@ -115,7 +117,7 @@ export default function RemindersScreen() {
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#F2A93B" size="large" />
+          <ActivityIndicator color={palette.brand} size="large" />
         </View>
       ) : (
         <FlatList
@@ -124,7 +126,7 @@ export default function RemindersScreen() {
           contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
           ListEmptyComponent={
             <View className="items-center gap-2 px-8 py-24">
-              <Ionicons name="notifications" size={40} color="#8A939C" />
+              <Ionicons name="notifications" size={40} color={palette.foregroundMuted} />
               <Text className="font-sans-semibold text-lg text-foreground">
                 No active reminders
               </Text>

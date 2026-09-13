@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import type { Reminder } from '@/db/reminders';
+import { getSettingsSnapshot } from '@/db/settings';
 
 const CHANNEL_ID = 'reminders';
 
@@ -54,9 +55,9 @@ export async function presentImmediateNotification(
 }
 
 /**
- * Schedules a local notification to fire on a reminder's due date, at 9:00 AM
- * local time. Returns the OS notification identifier, or null if none could be
- * scheduled.
+ * Schedules a local notification to fire on a reminder's due date, at the
+ * configured notification time (default 09:00). Returns the OS notification
+ * identifier, or null if none could be scheduled.
  */
 export async function scheduleDateReminder(
   reminder: Pick<Reminder, 'dueDate' | 'title'>,
@@ -64,7 +65,8 @@ export async function scheduleDateReminder(
   if (!reminder.dueDate) {
     return null;
   }
-  const date = new Date(`${reminder.dueDate}T09:00:00`);
+  const time = getSettingsSnapshot().reminderTime || '09:00';
+  const date = new Date(`${reminder.dueDate}T${time}:00`);
   if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) {
     return null;
   }

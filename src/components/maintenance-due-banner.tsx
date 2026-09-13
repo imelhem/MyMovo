@@ -2,8 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Reminder } from '@/db/reminders';
-
-const WARNING_KM = 500;
+import { getSettingsSnapshot } from '@/db/settings';
+import { useAppTheme } from '@/context/settings';
+import { formatKm, odometerUnitSuffix } from '@/utils/format';
 
 type MaintenanceDueBannerProps = {
   pending: Reminder[];
@@ -14,6 +15,8 @@ export function MaintenanceDueBanner({
   pending,
   onPress,
 }: MaintenanceDueBannerProps) {
+  const { palette } = useAppTheme();
+  const warningKm = getSettingsSnapshot().reminderAdvanceKm;
   if (pending.length === 0) {
     return null;
   }
@@ -29,8 +32,8 @@ export function MaintenanceDueBanner({
 
   const sub =
     distance != null
-      ? `Within ${WARNING_KM} km — nearest at ${distance} km`
-      : `Within ${WARNING_KM} km of the service interval`;
+      ? `Within ${warningKm} ${odometerUnitSuffix()} — nearest at ${formatKm(distance)}`
+      : `Within ${warningKm} ${odometerUnitSuffix()} of the service interval`;
 
   return (
     <Pressable
@@ -39,7 +42,7 @@ export function MaintenanceDueBanner({
       className="flex-row items-center gap-3 rounded-2xl border border-amber/40 bg-amber/10 p-3 active:opacity-80"
     >
       <View className="h-10 w-10 items-center justify-center rounded-full bg-amber/20">
-        <Ionicons name="warning" size={20} color="#F2A93B" />
+        <Ionicons name="warning" size={20} color={palette.brand} />
       </View>
       <View className="flex-1">
         <Text className="font-sans-semibold text-base text-foreground">
@@ -47,7 +50,7 @@ export function MaintenanceDueBanner({
         </Text>
         <Text className="font-sans text-sm text-foreground-muted">{sub}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#8A939C" />
+      <Ionicons name="chevron-forward" size={20} color={palette.foregroundMuted} />
     </Pressable>
   );
 }

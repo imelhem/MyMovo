@@ -6,10 +6,12 @@ import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { ExpenseCard } from '@/components/expense-card';
 import { LogsScaffold } from '@/components/logs-scaffold';
 import { SwipeableRow } from '@/components/swipeable-row';
+import { useAppTheme } from '@/context/settings';
 import { deleteExpense, getExpenses, type Expense } from '@/db/expenses';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
 
 export default function ExpensesScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -91,7 +93,7 @@ export default function ExpensesScreen() {
     >
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#F2A93B" size="large" />
+          <ActivityIndicator color={palette.brand} size="large" />
         </View>
       ) : (
         <FlatList

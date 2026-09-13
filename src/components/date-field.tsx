@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 
+import { useAppTheme } from '@/context/settings';
 import { toISODate } from '@/utils/date';
 
 type DateFieldProps = {
@@ -53,6 +54,7 @@ function parseISO(value: string): Date | null {
 }
 
 export function DateField({ label, value, onChange, error, hint }: DateFieldProps) {
+  const { palette } = useAppTheme();
   const [open, setOpen] = useState(false);
   const selected = parseISO(value);
   const today = useMemo(() => new Date(), []);
@@ -115,7 +117,7 @@ export function DateField({ label, value, onChange, error, hint }: DateFieldProp
         >
           {value.trim() === '' ? 'Select date' : value}
         </Text>
-        <Ionicons name="calendar-outline" size={20} color="#8A939C" />
+        <Ionicons name="calendar-outline" size={20} color={palette.foregroundMuted} />
       </Pressable>
       {error ? <Text className="font-sans text-xs text-danger">{error}</Text> : null}
       {hint ? (
@@ -140,7 +142,7 @@ export function DateField({ label, value, onChange, error, hint }: DateFieldProp
                 onPress={() => setOpen(false)}
                 className="h-9 w-9 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
               >
-                <Ionicons name="close" size={20} color="#F2F4F6" />
+                <Ionicons name="close" size={20} color={palette.foreground} />
               </Pressable>
             </View>
             <View className="mb-1 flex-row">
@@ -175,7 +177,7 @@ export function DateField({ label, value, onChange, error, hint }: DateFieldProp
                     <Text
                       className={`font-sans text-base ${
                         isSelected
-                          ? 'font-sans-semibold text-background'
+                          ? 'font-sans-semibold text-on-brand'
                           : 'text-foreground'
                       }`}
                     >
@@ -194,7 +196,7 @@ export function DateField({ label, value, onChange, error, hint }: DateFieldProp
                 onPress={() => go(-1)}
                 className="flex-1 flex-row items-center justify-center gap-1 rounded-xl border border-border bg-background-elevated py-3 active:opacity-80"
               >
-                <Ionicons name="chevron-back" size={18} color="#F2A93B" />
+                <Ionicons name="chevron-back" size={18} color={palette.brand} />
                 <Text className="font-sans-medium text-sm text-foreground">
                   Prev
                 </Text>
@@ -207,7 +209,7 @@ export function DateField({ label, value, onChange, error, hint }: DateFieldProp
                 <Text className="font-sans-medium text-sm text-foreground">
                   Next
                 </Text>
-                <Ionicons name="chevron-forward" size={18} color="#F2A93B" />
+                <Ionicons name="chevron-forward" size={18} color={palette.brand} />
               </Pressable>
             </View>
           </View>

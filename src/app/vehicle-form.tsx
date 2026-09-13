@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 
 import { FormField } from '@/components/form-field';
+import { useAppTheme } from '@/context/settings';
 import {
   createVehicle,
   getVehicleById,
@@ -21,6 +22,7 @@ import {
   VEHICLE_FUEL_TYPES,
 } from '@/db/vehicles';
 import { saveVehiclePhoto } from '@/utils/photo';
+import { odometerUnitSuffix } from '@/utils/format';
 
 type FieldErrors = {
   make?: string;
@@ -30,6 +32,7 @@ type FieldErrors = {
 };
 
 export default function VehicleFormScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -196,7 +199,7 @@ export default function VehicleFormScreen() {
                 />
               ) : (
                 <View className="items-center gap-1">
-                  <Ionicons name="camera" size={28} color="#8A939C" />
+                  <Ionicons name="camera" size={28} color={palette.foregroundMuted} />
                   <Text className="font-sans text-xs text-foreground-muted">
                     Add photo
                   </Text>
@@ -263,7 +266,7 @@ export default function VehicleFormScreen() {
             mono
           />
           <FormField
-            label="Odometer (km)"
+            label={`Odometer (${odometerUnitSuffix()})`}
             value={odometer}
             onChangeText={setOdometer}
             placeholder="e.g. 45000"
@@ -295,7 +298,7 @@ export default function VehicleFormScreen() {
                     <Text
                       className={`text-sm ${
                         active
-                          ? 'font-sans-semibold text-background'
+                          ? 'font-sans-semibold text-on-brand'
                           : 'font-sans text-foreground'
                       }`}
                     >
@@ -352,7 +355,7 @@ export default function VehicleFormScreen() {
             disabled={saving}
             className="flex-1 items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
-            <Text className="font-sans-semibold text-base text-background">
+            <Text className="font-sans-semibold text-base text-on-brand">
               {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add vehicle'}
             </Text>
           </Pressable>

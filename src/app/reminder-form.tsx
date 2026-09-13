@@ -14,6 +14,7 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
+import { useAppTheme } from '@/context/settings';
 import {
   createReminder,
   getReminderById,
@@ -22,6 +23,7 @@ import {
 } from '@/db/reminders';
 import { getPrimaryVehicle } from '@/db/vehicles';
 import { isValidISODate } from '@/utils/date';
+import { odometerUnitSuffix } from '@/utils/format';
 
 type DueMode = 'date' | 'odometer';
 type FrequencyMode = 'none' | 'days' | 'km';
@@ -32,6 +34,7 @@ type FieldErrors = {
 };
 
 export default function ReminderFormScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -151,7 +154,7 @@ export default function ReminderFormScreen() {
           accessibilityRole="button"
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70">
-          <Ionicons name="close" size={22} color="#F2F4F6" />
+          <Ionicons name="close" size={22} color={palette.foreground} />
         </Pressable>
       </View>
       <ScrollView
@@ -196,7 +199,7 @@ export default function ReminderFormScreen() {
                     <Text
                       className={`text-center text-sm ${
                         active
-                          ? 'font-sans-semibold text-background'
+                          ? 'font-sans-semibold text-on-brand'
                           : 'font-sans text-foreground-muted'
                       }`}>
                       {mode.label}
@@ -216,7 +219,7 @@ export default function ReminderFormScreen() {
             />
           ) : (
             <FormField
-              label="Due odometer (km)"
+              label={`Due odometer (${odometerUnitSuffix()})`}
               value={dueOdometer}
               onChangeText={setDueOdometer}
               placeholder="e.g. 50000"
@@ -232,7 +235,7 @@ export default function ReminderFormScreen() {
                 [
                   { key: 'none', label: 'No repeat' },
                   { key: 'days', label: 'Every N days' },
-                  { key: 'km', label: 'Every N km' },
+                  { key: 'km', label: `Every N ${odometerUnitSuffix()}` },
                 ] as { key: FrequencyMode; label: string }[]
               ).map((option) => {
                 const active = option.key === frequencyMode;
@@ -254,7 +257,7 @@ export default function ReminderFormScreen() {
                     <Text
                       className={`text-sm ${
                         active
-                          ? 'font-sans-semibold text-background'
+                          ? 'font-sans-semibold text-on-brand'
                           : 'font-sans text-foreground'
                       }`}>
                       {option.label}
@@ -270,7 +273,7 @@ export default function ReminderFormScreen() {
               label={
                 frequencyMode === 'days'
                   ? 'Repeat every (days)'
-                  : 'Repeat every (km)'
+                  : `Repeat every (${odometerUnitSuffix()})`
               }
               value={frequencyValue}
               onChangeText={setFrequencyValue}
@@ -293,7 +296,7 @@ export default function ReminderFormScreen() {
             onPress={handleSave}
             disabled={saving}
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90">
-            <Text className="font-sans-semibold text-base text-background">
+            <Text className="font-sans-semibold text-base text-on-brand">
               {saving
                 ? 'Saving…'
                 : editingId

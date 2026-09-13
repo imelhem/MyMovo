@@ -11,7 +11,17 @@ import {
 import type { Expense } from '@/db/expenses';
 import type { FuelLog } from '@/db/fuelLogs';
 import type { MaintenanceRecord } from '@/db/maintenance';
-import { formatKm, formatMoney } from '@/utils/format';
+import { useAppTheme } from '@/context/settings';
+import type { Palette } from '@/lib/theme';
+import {
+  convertLiters,
+  convertPricePerFillUnit,
+  fillUnitSuffix,
+  formatEfficiency,
+  formatKm,
+  formatMoney,
+  formatPrice,
+} from '@/utils/format';
 
 export type TimelineItem =
   | { kind: 'fuel'; log: FuelLog }
@@ -24,14 +34,19 @@ type TimelineProps = {
   onDelete: (item: TimelineItem) => void;
 };
 
-const TYPE_META: Record<
-  TimelineItem['kind'],
-  { icon: keyof typeof Ionicons.glyphMap; color: string }
-> = {
-  fuel: { icon: 'water', color: '#F2A93B' },
-  expense: { icon: 'receipt', color: '#55D0C2' },
-  service: { icon: 'construct', color: '#4C9AF2' },
-};
+function typeMeta(
+  kind: TimelineItem['kind'],
+  palette: Palette,
+): { icon: keyof typeof Ionicons.glyphMap; color: string } {
+  switch (kind) {
+    case 'fuel':
+      return { icon: 'water', color: palette.brand };
+    case 'expense':
+      return { icon: 'receipt', color: palette.teal };
+    case 'service':
+      return { icon: 'construct', color: '#4C9AF2' };
+  }
+}
 
 export function itemDate(item: TimelineItem): string {
   switch (item.kind) {
@@ -144,17 +159,22 @@ function FuelDetails({
   }
   return (
     <>
-      <DetailRow label="Liters filled" value={`${log.liters.toFixed(2)} L`} />
       <DetailRow
-        label="Price per liter"
+        label="Liters filled"
+        value={`${convertLiters(log.liters).toFixed(2)} ${fillUnitSuffix()}`}
+      />
+      <DetailRow
+        label="Price per unit"
         value={
-          log.pricePerLiter != null ? `${log.pricePerLiter.toFixed(3)}` : '—'
+          log.pricePerLiter != null
+            ? formatPrice(convertPricePerFillUnit(log.pricePerLiter))
+            : '—'
         }
       />
       <DetailRow label="Total cost" value={formatMoney(log.cost)} />
       <DetailRow
         label="Efficiency"
-        value={efficiency != null ? `${efficiency} L/100` : '—'}
+        value={efficiency != null ? formatEfficiency(efficiency) : '—'}
       />
     </>
   );
@@ -197,6 +217,7 @@ function Actions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { palette } = useAppTheme();
   return (
     <View className="mt-3 flex-row gap-2 border-t border-border pt-3">
       <Pressable
@@ -204,7 +225,7 @@ function Actions({
         onPress={onEdit}
         className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-border bg-background-elevated py-2.5 active:opacity-70"
       >
-        <Ionicons name="create-outline" size={15} color="#F2F4F6" />
+        <Ionicons name="create-outline" size={15} color={palette.foreground} />
         <Text className="font-sans-semibold text-sm text-foreground">Edit</Text>
       </Pressable>
       <Pressable
@@ -212,7 +233,7 @@ function Actions({
         onPress={onDelete}
         className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-danger/30 bg-danger/10 py-2.5 active:opacity-70"
       >
-        <Ionicons name="trash-outline" size={15} color="#E2574C" />
+        <Ionicons name="trash-outline" size={15} color={palette.danger} />
         <Text className="font-sans-semibold text-sm text-danger">Delete</Text>
       </Pressable>
     </View>
@@ -234,7 +255,8 @@ function TimelineRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const meta = TYPE_META[item.kind];
+  const { palette } = useAppTheme();
+  const meta = typeMeta(item.kind, palette);
   const [spin] = useState(() => new Animated.Value(0));
   const odometer = itemOdometer(item);
 
@@ -293,7 +315,7 @@ function TimelineRow({
                 ],
               }}
             >
-              <Ionicons name="chevron-forward" size={20} color="#8A939C" />
+              <Ionicons name="chevron-forward" size={20} color={palette.foregroundMuted} />
             </Animated.View>
           </Pressable>
           {expanded ? (

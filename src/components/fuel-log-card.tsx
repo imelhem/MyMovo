@@ -2,35 +2,47 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { FuelLog } from '@/db/fuelLogs';
+import { useAppTheme } from '@/context/settings';
+import {
+  convertLiters,
+  fillUnitSuffix,
+  formatKm,
+} from '@/utils/format';
 
-type FuelLogCardProps = {
-  log: FuelLog;
-  onPress: () => void;
-};
+import type { Palette } from '@/lib/theme';
 
-function fuelTypeIcon(fuelType: string | null): {
+function fuelTypeIcon(
+  fuelType: string | null,
+  palette: Palette,
+): {
   name: keyof typeof Ionicons.glyphMap;
   color: string;
 } {
   switch (fuelType) {
     case 'Electric':
-      return { name: 'flash', color: '#55D0C2' };
+      return { name: 'flash', color: palette.teal };
     case 'Diesel':
-      return { name: 'water', color: '#8A939C' };
+      return { name: 'water', color: palette.foregroundMuted };
     case 'Hybrid':
-      return { name: 'leaf', color: '#55D0C2' };
+      return { name: 'leaf', color: palette.teal };
     case 'LPG':
-      return { name: 'flame', color: '#F2A93B' };
+      return { name: 'flame', color: palette.brand };
     case 'Gasoline':
     default:
       return { name: 'water', color: '#4C9AF2' };
   }
 }
 
+type FuelLogCardProps = {
+  log: FuelLog;
+  onPress: () => void;
+};
+
 export function FuelLogCard({ log, onPress }: FuelLogCardProps) {
+  const { palette } = useAppTheme();
+  const icon = fuelTypeIcon(log.fuelType, palette);
   const pricePerLiter =
     log.pricePerLiter != null ? log.pricePerLiter.toFixed(3) : null;
-  const icon = fuelTypeIcon(log.fuelType);
   const isCharge = log.fuelType === 'Electric';
 
   return (
@@ -52,11 +64,11 @@ export function FuelLogCard({ log, onPress }: FuelLogCardProps) {
         <Text className="font-mono text-xs text-foreground-muted">
           {isCharge
             ? 'Electric charge'
-            : `${log.fuelType ?? 'Fuel'} · ${log.liters.toFixed(2)} L`}
+            : `${log.fuelType ?? 'Fuel'} · ${convertLiters(log.liters).toFixed(2)} ${fillUnitSuffix()}`}
           {!isCharge && pricePerLiter ? ` · ${pricePerLiter}/L` : ''}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
-          {log.odometer != null ? `${log.odometer} km · ` : ''}
+          {log.odometer != null ? `${formatKm(log.odometer)} · ` : ''}
           {log.date}
           {log.fullTank ? ' · Full tank' : ''}
         </Text>

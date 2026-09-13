@@ -15,6 +15,7 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
+import { useAppTheme } from '@/context/settings';
 import {
   createFuelLog,
   getFuelLogById,
@@ -28,6 +29,7 @@ import {
   HYBRID_FUEL_OPTIONS,
 } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
+import { odometerUnitSuffix } from '@/utils/format';
 
 type FieldErrors = {
   date?: string;
@@ -53,6 +55,7 @@ function fmt2(n: number): string {
 }
 
 export default function FuelLogFormScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
@@ -268,7 +271,7 @@ export default function FuelLogFormScreen() {
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
-          <Ionicons name="close" size={22} color="#F2F4F6" />
+          <Ionicons name="close" size={22} color={palette.foreground} />
         </Pressable>
       </View>
       <ScrollView
@@ -316,7 +319,7 @@ export default function FuelLogFormScreen() {
                         <Text
                           className={`text-sm ${
                             active
-                              ? 'font-sans-semibold text-background'
+                              ? 'font-sans-semibold text-on-brand'
                               : 'font-sans text-foreground'
                           }`}
                         >
@@ -352,7 +355,7 @@ export default function FuelLogFormScreen() {
                         <Text
                           className={`text-sm ${
                             active
-                              ? 'font-sans-semibold text-background'
+                              ? 'font-sans-semibold text-on-brand'
                               : 'font-sans text-foreground'
                           }`}
                         >
@@ -366,7 +369,7 @@ export default function FuelLogFormScreen() {
             )
           ) : null}
           <FormField
-            label="Odometer (km)"
+            label={`Odometer (${odometerUnitSuffix()})`}
             value={odometer}
             onChangeText={setOdometer}
             placeholder="e.g. 45000"
@@ -425,8 +428,8 @@ export default function FuelLogFormScreen() {
               <Switch
                 value={isFullTank}
                 onValueChange={setIsFullTank}
-                trackColor={{ false: '#2A323A', true: '#F2A93B' }}
-                thumbColor="#F2F4F6"
+                trackColor={{ false: palette.border, true: palette.brand }}
+                thumbColor={palette.foreground}
               />
             </View>
           ) : null}
@@ -436,7 +439,7 @@ export default function FuelLogFormScreen() {
             disabled={saving}
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
-            <Text className="font-sans-semibold text-base text-background">
+            <Text className="font-sans-semibold text-base text-on-brand">
               {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add fuel log'}
             </Text>
           </Pressable>

@@ -5,12 +5,14 @@ import { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/context/settings';
 import {
   deleteVehicle,
   displayName,
   getVehicleById,
   type Vehicle,
 } from '@/db/vehicles';
+import { formatKm } from '@/utils/format';
 import { removeVehiclePhoto } from '@/utils/photo';
 
 function InfoRow({
@@ -37,6 +39,7 @@ function InfoRow({
 }
 
 export default function VehicleDetailsScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
@@ -105,7 +108,7 @@ export default function VehicleDetailsScreen() {
             onPress={() => router.back()}
             className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
           >
-            <Ionicons name="close" size={22} color="#F2F4F6" />
+            <Ionicons name="close" size={22} color={palette.foreground} />
           </Pressable>
         </View>
 
@@ -117,7 +120,7 @@ export default function VehicleDetailsScreen() {
           />
         ) : (
           <View className="h-52 w-full items-center justify-center rounded-2xl bg-background-elevated">
-            <Ionicons name="car-sport" size={56} color="#8A939C" />
+            <Ionicons name="car-sport" size={56} color={palette.foregroundMuted} />
           </View>
         )}
 
@@ -133,7 +136,7 @@ export default function VehicleDetailsScreen() {
           <InfoRow label="Fuel type" value={vehicle.fuelType} />
           <InfoRow
             label="Odometer"
-            value={vehicle.odometer != null ? `${vehicle.odometer} km` : null}
+            value={vehicle.odometer != null ? formatKm(vehicle.odometer) : null}
             mono
           />
         </View>

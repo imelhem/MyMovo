@@ -28,7 +28,7 @@ export function SegmentControl({ value, onChange }: SegmentControlProps) {
             <Text
               className={`text-center text-sm ${
                 active
-                  ? 'font-sans-semibold text-background'
+                  ? 'font-sans-semibold text-on-brand'
                   : 'font-sans text-foreground-muted'
               }`}
             >

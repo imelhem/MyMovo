@@ -2,6 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { displayName, type Vehicle } from '@/db/vehicles';
+import { useAppTheme } from '@/context/settings';
+import { formatKm } from '@/utils/format';
 
 type VehicleSelectorProps = {
   vehicles: Vehicle[];
@@ -14,6 +16,7 @@ export function VehicleSelector({
   selectedId,
   onSelect,
 }: VehicleSelectorProps) {
+  const { palette } = useAppTheme();
   if (vehicles.length === 0) {
     return null;
   }
@@ -42,12 +45,12 @@ export function VehicleSelector({
             <Ionicons
               name="car-sport"
               size={14}
-              color={active ? '#12161A' : '#8A939C'}
+              color={active ? palette.onBrand : palette.foregroundMuted}
             />
             <Text
               className={`text-sm ${
                 active
-                  ? 'font-sans-medium text-background'
+                  ? 'font-sans-medium text-on-brand'
                   : 'font-sans-medium text-foreground'
               }`}
             >
@@ -58,14 +61,14 @@ export function VehicleSelector({
                 <Ionicons
                   name="speedometer"
                   size={12}
-                  color={active ? '#12161A' : '#8A939C'}
+                  color={active ? palette.onBrand : palette.foregroundMuted}
                 />
                 <Text
                   className={`font-mono text-xs ${
-                    active ? 'text-background' : 'text-foreground-muted'
+                    active ? 'text-on-brand' : 'text-foreground-muted'
                   }`}
                 >
-                  {vehicle.odometer} km
+                  {formatKm(vehicle.odometer)}
                 </Text>
               </View>
             ) : null}

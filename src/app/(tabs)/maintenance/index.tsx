@@ -13,15 +13,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Fab } from '@/components/fab';
 import { SwipeableRow } from '@/components/swipeable-row';
+import { useAppTheme } from '@/context/settings';
 import {
   deleteMaintenance,
   getMaintenanceRecords,
   type MaintenanceRecord,
 } from '@/db/maintenance';
-import { formatMoney } from '@/utils/format';
+import { formatKm, formatMoney } from '@/utils/format';
 import { getPrimaryVehicle, type Vehicle } from '@/db/vehicles';
 
 export default function MaintenanceScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -82,7 +84,7 @@ export default function MaintenanceScreen() {
                 <Text
                   className={`text-sm ${
                     active
-                      ? 'font-sans-semibold text-background'
+                      ? 'font-sans-semibold text-on-brand'
                       : 'font-sans text-foreground-muted'
                   }`}
                 >
@@ -96,7 +98,7 @@ export default function MaintenanceScreen() {
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#F2A93B" size="large" />
+          <ActivityIndicator color={palette.brand} size="large" />
         </View>
       ) : (
         <FlatList
@@ -105,7 +107,7 @@ export default function MaintenanceScreen() {
           contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
           ListEmptyComponent={
             <View className="items-center gap-2 px-8 py-24">
-              <Ionicons name="construct" size={40} color="#8A939C" />
+              <Ionicons name="construct" size={40} color={palette.foregroundMuted} />
               <Text className="font-sans-semibold text-lg text-foreground">
                 No maintenance records
               </Text>
@@ -142,9 +144,9 @@ export default function MaintenanceScreen() {
                   </Text>
                   {item.odometer != null ? (
                     <View className="flex-row items-center gap-1">
-                      <Ionicons name="speedometer" size={14} color="#8A939C" />
+                      <Ionicons name="speedometer" size={14} color={palette.foregroundMuted} />
                       <Text className="font-mono text-sm text-foreground-muted">
-                        {item.odometer} km
+                        {formatKm(item.odometer)}
                       </Text>
                     </View>
                   ) : null}

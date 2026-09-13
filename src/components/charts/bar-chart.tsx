@@ -1,5 +1,7 @@
 import { Text, View } from 'react-native';
 
+import { useAppTheme } from '@/context/settings';
+
 export type BarChartPoint = {
   label: string;
   value: number;
@@ -13,6 +15,7 @@ type BarChartProps = {
 const HEIGHT = 140;
 
 export function BarChart({ data, color = '#F2A93B' }: BarChartProps) {
+  const { palette } = useAppTheme();
   const max = Math.max(...data.map((d) => d.value), 1);
 
   return (
@@ -28,7 +31,7 @@ export function BarChart({ data, color = '#F2A93B' }: BarChartProps) {
               className="w-full rounded-t-lg"
               style={{
                 height,
-                backgroundColor: d.value > 0 ? color : '#242C34',
+                backgroundColor: d.value > 0 ? color : palette.border,
               }}
             />
             <Text className="font-sans text-xs text-foreground-muted">

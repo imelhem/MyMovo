@@ -1,3 +1,16 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --color-background: 18 22 26;
+  --color-background-elevated: 27 33 39;
+  --color-card: 35 43 50;
+  --color-brand: 242 169 59;
+  --color-teal: 85 208 194;
+  --color-danger: 226 87 76;
+  --color-foreground: 242 244 246;
+  --color-foreground-muted: 138 147 156;
+  --color-border: 42 50 58;
+  --color-on-brand: 18 22 26;
+}

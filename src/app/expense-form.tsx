@@ -15,6 +15,7 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
+import { useAppTheme } from '@/context/settings';
 import { createExpense, getExpenseById, updateExpense } from '@/db/expenses';
 import { getVehicleById, getPrimaryVehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
@@ -36,6 +37,7 @@ type FieldErrors = {
 };
 
 export default function ExpenseFormScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
@@ -134,7 +136,7 @@ export default function ExpenseFormScreen() {
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
-          <Ionicons name="close" size={22} color="#F2F4F6" />
+          <Ionicons name="close" size={22} color={palette.foreground} />
         </Pressable>
       </View>
       <ScrollView
@@ -170,7 +172,7 @@ export default function ExpenseFormScreen() {
                     <Text
                       className={`text-sm ${
                         active
-                          ? 'font-sans-semibold text-background'
+                          ? 'font-sans-semibold text-on-brand'
                           : 'font-sans text-foreground'
                       }`}
                     >
@@ -184,7 +186,7 @@ export default function ExpenseFormScreen() {
               value={category}
               onChangeText={setCategory}
               placeholder="Or type a custom category"
-              placeholderTextColor="#8A939C"
+              placeholderTextColor={palette.foregroundMuted}
               autoCapitalize="words"
               className={`rounded-2xl border bg-card px-4 py-3 font-sans text-base text-foreground ${
                 errors.category ? 'border-danger' : 'border-border'
@@ -216,7 +218,7 @@ export default function ExpenseFormScreen() {
             disabled={saving}
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
-            <Text className="font-sans-semibold text-base text-background">
+            <Text className="font-sans-semibold text-base text-on-brand">
               {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add expense'}
             </Text>
           </Pressable>

@@ -14,7 +14,7 @@ import { VehicleSelector } from '@/components/vehicle-selector';
 import { getExpenses, type Expense } from '@/db/expenses';
 import { getFuelLogs, type FuelLog } from '@/db/fuelLogs';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
-import { formatMoney } from '@/utils/format';
+import { formatEfficiency, formatMoney } from '@/utils/format';
 
 const MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -172,7 +172,7 @@ export default function ReportsScreen() {
               Avg efficiency
             </Text>
             <Text className="mt-1 font-mono-semibold text-lg text-teal">
-              {avgEfficiency != null ? `${avgEfficiency.toFixed(1)} L/100` : '—'}
+              {avgEfficiency != null ? formatEfficiency(avgEfficiency) : '—'}
             </Text>
             <Text className="font-sans text-xs text-foreground-muted">
               across tanks

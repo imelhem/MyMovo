@@ -20,6 +20,7 @@ import {
   type MaintenanceRecord,
 } from '@/db/maintenance';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
+import { useAppTheme } from '@/context/settings';
 
 function deleteLabel(item: TimelineItem): string {
   switch (item.kind) {
@@ -35,6 +36,7 @@ function deleteLabel(item: TimelineItem): string {
 export default function HistoryScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
+  const { palette } = useAppTheme();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
@@ -155,7 +157,7 @@ export default function HistoryScreen() {
             onPress={() => router.back()}
             className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
           >
-            <Ionicons name="close" size={22} color="#F2F4F6" />
+            <Ionicons name="close" size={22} color={palette.foreground} />
           </Pressable>
         </View>
       </View>
@@ -177,7 +179,7 @@ export default function HistoryScreen() {
             </View>
           ) : (
             <View className="items-center gap-2 px-8 py-14">
-              <Ionicons name="receipt-outline" size={40} color="#8A939C" />
+              <Ionicons name="receipt-outline" size={40} color={palette.foregroundMuted} />
               <Text className="font-sans-semibold text-lg text-foreground">
                 No records yet
               </Text>

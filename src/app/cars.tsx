@@ -6,6 +6,7 @@ import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyScreen } from '@/components/empty-screen';
+import { useAppTheme } from '@/context/settings';
 import {
   deleteVehicle,
   displayName,
@@ -16,6 +17,7 @@ import { formatKm } from '@/utils/format';
 import { removeVehiclePhoto } from '@/utils/photo';
 
 export default function CarsScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -65,7 +67,7 @@ export default function CarsScreen() {
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
-          <Ionicons name="close" size={22} color="#F2F4F6" />
+          <Ionicons name="close" size={22} color={palette.foreground} />
         </Pressable>
       </View>
 
@@ -100,7 +102,7 @@ export default function CarsScreen() {
                     />
                   ) : (
                     <View className="h-12 w-12 items-center justify-center rounded-xl bg-background-elevated">
-                      <Ionicons name="car-sport" size={22} color="#8A939C" />
+                      <Ionicons name="car-sport" size={22} color={palette.foregroundMuted} />
                     </View>
                   )}
                   <View className="flex-1 gap-0.5">
@@ -128,7 +130,7 @@ export default function CarsScreen() {
                   hitSlop={8}
                   className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
                 >
-                  <Ionicons name="trash-outline" size={17} color="#F2A93B" />
+                  <Ionicons name="trash-outline" size={17} color={palette.brand} />
                 </Pressable>
               </View>
             ))}
@@ -140,7 +142,7 @@ export default function CarsScreen() {
             className="mt-4 flex-row items-center justify-center gap-2 rounded-2xl bg-brand py-4 active:opacity-90"
           >
             <Ionicons name="add" size={20} color="#12161A" />
-            <Text className="font-sans-semibold text-base text-background">
+            <Text className="font-sans-semibold text-base text-on-brand">
               Add car
             </Text>
           </Pressable>

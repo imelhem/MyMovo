@@ -12,6 +12,7 @@ import {
   type TimelineItem,
 } from '@/components/record-timeline';
 import { VehicleDropdown } from '@/components/vehicle-dropdown';
+import { useAppTheme } from '@/context/settings';
 import { deleteExpense, getExpenses, type Expense } from '@/db/expenses';
 import { deleteFuelLog, getFuelLogs, type FuelLog } from '@/db/fuelLogs';
 import {
@@ -21,7 +22,7 @@ import {
 } from '@/db/maintenance';
 import { getActiveReminders, type Reminder } from '@/db/reminders';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
-import { formatKm, formatMoney } from '@/utils/format';
+import { formatKm, formatMoney, formatEfficiency } from '@/utils/format';
 
 function computeEfficiency(logs: FuelLog[]): number | null {
   const sorted = [...logs].sort((a, b) =>
@@ -95,6 +96,7 @@ function deleteLabel(item: TimelineItem): string {
 }
 
 export default function GarageScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -181,7 +183,7 @@ export default function GarageScreen() {
           onPress={() => router.push('/vehicle-form')}
           className="mx-4 mb-6 items-center rounded-2xl bg-brand py-3.5 active:opacity-90"
         >
-          <Text className="font-sans-semibold text-base text-background">
+          <Text className="font-sans-semibold text-base text-on-brand">
             Add car
           </Text>
         </Pressable>
@@ -259,7 +261,7 @@ export default function GarageScreen() {
                 <Text className="font-sans-medium text-sm uppercase tracking-wider text-foreground-muted">
                   Odometer
                 </Text>
-                <Ionicons name="speedometer" size={20} color="#F2A93B" />
+                <Ionicons name="speedometer" size={20} color={palette.brand} />
               </View>
               <Text className="mt-2 font-mono-bold text-4xl text-foreground">
                 {formatKm(vehicle?.odometer ?? 0)}
@@ -287,7 +289,7 @@ export default function GarageScreen() {
                 Efficiency
               </Text>
               <Text className="mt-1 font-mono-semibold text-lg text-teal">
-                {efficiency != null ? `${efficiency} L/100` : '—'}
+                {efficiency != null ? formatEfficiency(efficiency) : '—'}
               </Text>
               <Text className="font-sans text-xs text-foreground-muted">
                 last tank
@@ -329,7 +331,7 @@ export default function GarageScreen() {
               className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 active:opacity-90"
             >
               <Ionicons name="water" size={18} color="#12161A" />
-              <Text className="font-sans-semibold text-base text-background">
+              <Text className="font-sans-semibold text-base text-on-brand">
                 Log fuel
               </Text>
             </Pressable>
@@ -346,7 +348,7 @@ export default function GarageScreen() {
               }
               className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-border bg-card py-3.5 active:opacity-90"
             >
-              <Ionicons name="receipt" size={18} color="#F2A93B" />
+              <Ionicons name="receipt" size={18} color={palette.brand} />
               <Text className="font-sans-semibold text-base text-foreground">
                 Log expense
               </Text>
@@ -376,7 +378,7 @@ export default function GarageScreen() {
             />
           ) : (
             <View className="items-center gap-2 px-8 py-14">
-              <Ionicons name="receipt-outline" size={40} color="#8A939C" />
+              <Ionicons name="receipt-outline" size={40} color={palette.foregroundMuted} />
               <Text className="font-sans-semibold text-lg text-foreground">
                 No activity yet
               </Text>

@@ -14,6 +14,7 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
+import { useAppTheme } from '@/context/settings';
 import {
   createMaintenance,
   getMaintenanceById,
@@ -21,6 +22,7 @@ import {
 } from '@/db/maintenance';
 import { getPrimaryVehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
+import { odometerUnitSuffix } from '@/utils/format';
 
 const SERVICE_TYPES = ['Oil change', 'Tires', 'Brakes', 'Battery', 'Inspection', 'Other'];
 
@@ -30,6 +32,7 @@ type FieldErrors = {
 };
 
 export default function MaintenanceFormScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -129,7 +132,7 @@ export default function MaintenanceFormScreen() {
           accessibilityRole="button"
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70">
-          <Ionicons name="close" size={22} color="#F2F4F6" />
+          <Ionicons name="close" size={22} color={palette.foreground} />
         </Pressable>
       </View>
       <ScrollView
@@ -143,7 +146,7 @@ export default function MaintenanceFormScreen() {
             error={errors.date}
           />
           <FormField
-            label="Odometer (km)"
+            label={`Odometer (${odometerUnitSuffix()})`}
             value={odometer}
             onChangeText={setOdometer}
             placeholder="e.g. 48000"
@@ -171,7 +174,7 @@ export default function MaintenanceFormScreen() {
                     <Text
                       className={`text-sm ${
                         active
-                          ? 'font-sans-semibold text-background'
+                          ? 'font-sans-semibold text-on-brand'
                           : 'font-sans text-foreground'
                       }`}>
                       {option}
@@ -219,7 +222,7 @@ export default function MaintenanceFormScreen() {
             onPress={handleSave}
             disabled={saving}
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90">
-            <Text className="font-sans-semibold text-base text-background">
+            <Text className="font-sans-semibold text-base text-on-brand">
               {saving
                 ? 'Saving…'
                 : editingId

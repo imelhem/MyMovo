@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { useAppTheme } from '@/context/settings';
 import { Svg, Circle, Line, Polyline } from '@/lib/svg';
 
 export type LineChartPoint = {
@@ -20,6 +21,7 @@ export function LineChart({
   points,
   color = '#55D0C2',
 }: LineChartProps) {
+  const { palette } = useAppTheme();
   if (points.length === 0) {
     return null;
   }
@@ -62,7 +64,7 @@ export function LineChart({
             y1={gy}
             x2={WIDTH - PAD_X}
             y2={gy}
-            stroke="#2A323A"
+            stroke={palette.border}
             strokeWidth={1}
             strokeDasharray="3 4"
           />

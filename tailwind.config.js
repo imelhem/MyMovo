@@ -6,16 +6,19 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: '#12161A',
-        'background-elevated': '#1B2127',
-        card: '#232B32',
-        brand: '#F2A93B',
-        amber: '#F2A93B',
-        teal: '#55D0C2',
-        danger: '#E2574C',
-        foreground: '#F2F4F6',
-        'foreground-muted': '#8A939C',
-        border: '#2A323A',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
+        'background-elevated':
+          'rgb(var(--color-background-elevated) / <alpha-value>)',
+        card: 'rgb(var(--color-card) / <alpha-value>)',
+        brand: 'rgb(var(--color-brand) / <alpha-value>)',
+        amber: 'rgb(var(--color-brand) / <alpha-value>)',
+        teal: 'rgb(var(--color-teal) / <alpha-value>)',
+        danger: 'rgb(var(--color-danger) / <alpha-value>)',
+        foreground: 'rgb(var(--color-foreground) / <alpha-value>)',
+        'foreground-muted':
+          'rgb(var(--color-foreground-muted) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+        'on-brand': 'rgb(var(--color-on-brand) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['SpaceGrotesk_400Regular'],

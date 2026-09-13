@@ -2,22 +2,33 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Reminder } from '@/db/reminders';
+import { getSettingsSnapshot } from '@/db/settings';
+import { useAppTheme } from '@/context/settings';
+import type { Palette } from '@/lib/theme';
 import { formatKm } from '@/utils/format';
 
-type Urgency =
-  | { severity: 'overdue'; color: string; badge: string }
-  | { severity: 'due'; color: string; badge: string }
-  | { severity: 'ok'; color: string; badge: string };
-
-const URGENCY: Record<Urgency['severity'], { color: string; label: string }> = {
-  overdue: { color: '#E2574C', label: 'Overdue' },
-  due: { color: '#F2A93B', label: 'Due soon' },
-  ok: { color: '#55D0C2', label: 'On track' },
+type Urgency = {
+  severity: 'overdue' | 'due' | 'ok';
+  color: string;
+  label: string;
+  badge: string;
 };
+
+function labelFor(severity: Urgency['severity']): string {
+  switch (severity) {
+    case 'overdue':
+      return 'Overdue';
+    case 'due':
+      return 'Due soon';
+    case 'ok':
+      return 'On track';
+  }
+}
 
 function urgencyOf(
   reminder: Reminder,
   odometer: number | null,
+  palette: Palette,
 ): Urgency {
   const today = new Date().toISOString().slice(0, 10);
   const kmLeft =
@@ -37,25 +48,33 @@ function urgencyOf(
     (kmLeft != null && kmLeft <= 0) ||
     (daysLeft != null && daysLeft < 0);
   const within =
-    (kmLeft != null && kmLeft <= 500) || (daysLeft != null && daysLeft <= 7);
+    (kmLeft != null && kmLeft <= getSettingsSnapshot().reminderAdvanceKm) ||
+    (daysLeft != null && daysLeft <= 7);
 
-  const color = isOverdue
-    ? URGENCY.overdue.color
+  const severity: Urgency['severity'] = isOverdue
+    ? 'overdue'
     : within
-      ? URGENCY.due.color
-      : URGENCY.ok.color;
+      ? 'due'
+      : 'ok';
+  const color =
+    severity === 'overdue'
+      ? palette.danger
+      : severity === 'due'
+        ? palette.brand
+        : palette.teal;
 
-  const badge = kmLeft != null
-    ? isOverdue
-      ? 'Overdue'
-      : `${formatKm(kmLeft)} left`
-    : daysLeft != null
+  const badge =
+    kmLeft != null
       ? isOverdue
         ? 'Overdue'
-        : `${daysLeft} days left`
-      : 'Next';
+        : `${formatKm(kmLeft)} left`
+      : daysLeft != null
+        ? isOverdue
+          ? 'Overdue'
+          : `${daysLeft} days left`
+        : 'Next';
 
-  return { severity: isOverdue ? 'overdue' : within ? 'due' : 'ok', color, badge };
+  return { severity, color, label: labelFor(severity), badge };
 }
 
 type ReminderCardProps = {
@@ -71,7 +90,8 @@ export function ReminderCard({
   onPress,
   onMarkDone,
 }: ReminderCardProps) {
-  const urgency = urgencyOf(reminder, odometer);
+  const { palette } = useAppTheme();
+  const urgency = urgencyOf(reminder, odometer, palette);
 
   return (
     <View
@@ -101,7 +121,7 @@ export function ReminderCard({
           <View className="mt-2 flex-row flex-wrap gap-x-4 gap-y-1">
             {reminder.dueDate ? (
               <View className="flex-row items-center gap-1">
-                <Ionicons name="calendar" size={14} color="#8A939C" />
+                <Ionicons name="calendar" size={14} color={palette.foregroundMuted} />
                 <Text className="font-mono text-sm text-foreground-muted">
                   {reminder.dueDate}
                 </Text>
@@ -109,7 +129,7 @@ export function ReminderCard({
             ) : null}
             {reminder.dueOdometer != null ? (
               <View className="flex-row items-center gap-1">
-                <Ionicons name="speedometer" size={14} color="#8A939C" />
+                <Ionicons name="speedometer" size={14} color={palette.foregroundMuted} />
                 <Text className="font-mono text-sm text-foreground-muted">
                   {formatKm(reminder.dueOdometer)}
                 </Text>
@@ -119,8 +139,8 @@ export function ReminderCard({
               <Text className="font-sans text-sm text-foreground-muted">
                 every{' '}
                 {reminder.frequencyType === 'km'
-                  ? `${reminder.frequencyValue} km`
-                  : `${reminder.frequencyValue} days`}
+                  ? `every ${formatKm(reminder.frequencyValue)}`
+                  : `every ${reminder.frequencyValue} days`}
               </Text>
             ) : null}
           </View>

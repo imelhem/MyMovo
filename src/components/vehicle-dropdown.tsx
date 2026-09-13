@@ -5,6 +5,7 @@ import { Image, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { displayName, type Vehicle } from '@/db/vehicles';
+import { useAppTheme } from '@/context/settings';
 
 type VehicleDropdownProps = {
   vehicles: Vehicle[];
@@ -19,6 +20,7 @@ export function VehicleDropdown({
 }: VehicleDropdownProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { palette } = useAppTheme();
   const [open, setOpen] = useState(false);
   const selected = vehicles.find((v) => v.id === selectedId) ?? null;
 
@@ -42,7 +44,7 @@ export function VehicleDropdown({
           />
         ) : (
           <View className="h-11 w-11 items-center justify-center rounded-xl bg-background-elevated">
-            <Ionicons name="car-sport" size={22} color="#8A939C" />
+            <Ionicons name="car-sport" size={22} color={palette.foregroundMuted} />
           </View>
         )}
         <View className="flex-1">
@@ -53,7 +55,7 @@ export function VehicleDropdown({
             {selected.plate || 'No plate'}
           </Text>
         </View>
-        <Ionicons name="chevron-down" size={18} color="#8A939C" />
+        <Ionicons name="chevron-down" size={18} color={palette.foregroundMuted} />
       </Pressable>
 
       <Modal
@@ -62,11 +64,13 @@ export function VehicleDropdown({
         animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable
-          className="justify-end bg-black/50"
-          style={{ flex: 1 }}
-          onPress={() => setOpen(false)}
-        >
+        <View className="flex-1 justify-end bg-black/50">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={() => setOpen(false)}
+            className="absolute inset-0"
+          />
           <View
             className="rounded-t-3xl border-t border-border bg-card p-4"
             style={{ paddingBottom: Math.max(insets.bottom, 16) }}
@@ -95,7 +99,7 @@ export function VehicleDropdown({
                     <Ionicons
                       name={isSelected ? 'checkmark' : 'car-sport'}
                       size={18}
-                      color={isSelected ? '#F2A93B' : '#8A939C'}
+                      color={isSelected ? palette.brand : palette.foregroundMuted}
                     />
                   </View>
                   <View className="flex-1">
@@ -117,11 +121,11 @@ export function VehicleDropdown({
               }}
               className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-3 active:opacity-70"
             >
-              <Ionicons name="add" size={18} color="#F2A93B" />
+              <Ionicons name="add" size={18} color={palette.brand} />
               <Text className="font-sans-medium text-brand">Add car</Text>
             </Pressable>
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </View>
   );

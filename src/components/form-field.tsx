@@ -1,5 +1,7 @@
 import { Text, TextInput, View, type TextInputProps } from 'react-native';
 
+import { useAppTheme } from '@/context/settings';
+
 type FormFieldProps = TextInputProps & {
   label: string;
   hint?: string;
@@ -14,12 +16,13 @@ export function FormField({
   mono,
   ...inputProps
 }: FormFieldProps) {
+  const { palette } = useAppTheme();
   return (
     <View className="gap-1.5">
       <Text className="font-sans-medium text-sm text-foreground">{label}</Text>
       <TextInput
         {...inputProps}
-        placeholderTextColor="#8A939C"
+        placeholderTextColor={palette.foregroundMuted}
         className={`rounded-2xl border bg-card px-4 py-3 text-base text-foreground ${
           mono ? 'font-mono' : 'font-sans'
         } ${error ? 'border-danger' : 'border-border'}`}

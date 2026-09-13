@@ -3,6 +3,8 @@ import { usePathname, useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/context/settings';
+
 type TabSlot = {
   key: string;
   label: string;
@@ -42,12 +44,11 @@ const SLOTS: TabSlot[] = [
   },
 ];
 
-const INACTIVE = '#8A939C';
-
 export function TabBar() {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const { palette } = useAppTheme();
 
   return (
     <View
@@ -56,7 +57,7 @@ export function TabBar() {
     >
       {SLOTS.map((slot) => {
         const active = slot.match(pathname);
-        const color = active ? '#F2A93B' : INACTIVE;
+        const color = active ? palette.brand : palette.foregroundMuted;
         return (
           <Pressable
             key={slot.key}

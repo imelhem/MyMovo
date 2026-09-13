@@ -21,6 +21,7 @@ import {
   type SegmentValue,
 } from '@/components/segment-control';
 import { VehicleSelector } from '@/components/vehicle-selector';
+import { useAppTheme } from '@/context/settings';
 import { createExpense } from '@/db/expenses';
 import {
   createFuelLog,
@@ -28,7 +29,7 @@ import {
 } from '@/db/fuelLogs';
 import { displayName, getVehicles, hybridBaseFuel, HYBRID_FUEL_OPTIONS, type Vehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
-import { formatMoney } from '@/utils/format';
+import { formatMoney, odometerUnitSuffix } from '@/utils/format';
 
 const CATEGORIES = [
   'Fuel',
@@ -56,6 +57,7 @@ function fmt2(n: number): string {
 }
 
 export default function LogScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ segment?: string; vehicleId?: string }>();
@@ -323,7 +325,7 @@ export default function LogScreen() {
             hitSlop={8}
             className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
           >
-            <Ionicons name="chevron-back" size={22} color="#F2F4F6" />
+            <Ionicons name="chevron-back" size={22} color={palette.foreground} />
           </Pressable>
           <Text className="font-sans-bold text-2xl text-foreground">Log</Text>
         </View>
@@ -390,7 +392,7 @@ export default function LogScreen() {
                             <Text
                               className={`text-sm ${
                                 active
-                                  ? 'font-sans-semibold text-background'
+                                  ? 'font-sans-semibold text-on-brand'
                                   : 'font-sans text-foreground'
                               }`}
                             >
@@ -426,7 +428,7 @@ export default function LogScreen() {
                             <Text
                               className={`text-sm ${
                                 active
-                                  ? 'font-sans-semibold text-background'
+                                  ? 'font-sans-semibold text-on-brand'
                                   : 'font-sans text-foreground'
                               }`}
                             >
@@ -440,7 +442,7 @@ export default function LogScreen() {
                 )
               ) : null}
               <FormField
-                label="Odometer (km)"
+                label={`Odometer (${odometerUnitSuffix()})`}
                 value={odometer}
                 onChangeText={setOdometer}
                 placeholder="e.g. 45000"
@@ -497,8 +499,8 @@ export default function LogScreen() {
                   <Switch
                     value={isFullTank}
                     onValueChange={setIsFullTank}
-                    trackColor={{ false: '#2A323A', true: '#F2A93B' }}
-                    thumbColor="#F2F4F6"
+                    trackColor={{ false: palette.border, true: palette.brand }}
+                    thumbColor={palette.foreground}
                   />
                 </View>
               ) : null}
@@ -527,7 +529,7 @@ export default function LogScreen() {
                         <Text
                           className={`text-sm ${
                             active
-                              ? 'font-sans-semibold text-background'
+                              ? 'font-sans-semibold text-on-brand'
                               : 'font-sans text-foreground'
                           }`}
                         >
@@ -541,7 +543,7 @@ export default function LogScreen() {
                   value={category}
                   onChangeText={setCategory}
                   placeholder="Or type a custom category"
-                  placeholderTextColor="#8A939C"
+                  placeholderTextColor={palette.foregroundMuted}
                   autoCapitalize="words"
                   className={`rounded-2xl border bg-card px-4 py-3 font-sans text-base text-foreground ${
                     errors.category ? 'border-danger' : 'border-border'
@@ -589,7 +591,7 @@ export default function LogScreen() {
             disabled={saving}
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
-            <Text className="font-sans-semibold text-base text-background">
+            <Text className="font-sans-semibold text-base text-on-brand">
               {saving ? 'Saving…' : 'Save log'}
             </Text>
           </Pressable>

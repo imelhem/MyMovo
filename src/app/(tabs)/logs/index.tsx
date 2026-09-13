@@ -6,10 +6,12 @@ import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { FuelLogCard } from '@/components/fuel-log-card';
 import { LogsScaffold } from '@/components/logs-scaffold';
 import { SwipeableRow } from '@/components/swipeable-row';
+import { useAppTheme } from '@/context/settings';
 import { deleteFuelLog, getFuelLogs, type FuelLog } from '@/db/fuelLogs';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
 
 export default function FuelLogsScreen() {
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -86,7 +88,7 @@ export default function FuelLogsScreen() {
     >
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#F2A93B" size="large" />
+          <ActivityIndicator color={palette.brand} size="large" />
         </View>
       ) : (
         <FlatList

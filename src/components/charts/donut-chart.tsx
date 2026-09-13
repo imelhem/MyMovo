@@ -1,4 +1,6 @@
 import { Text, View } from 'react-native';
+
+import { useAppTheme } from '@/context/settings';
 import { Circle, Svg } from '@/lib/svg';
 
 export type DonutSlice = {
@@ -17,6 +19,7 @@ const R = (SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
 export function DonutChart({ data }: DonutChartProps) {
+  const { palette } = useAppTheme();
   const total = data.reduce((sum, d) => sum + d.value, 0);
   if (total <= 0) {
     return null;
@@ -40,7 +43,7 @@ export function DonutChart({ data }: DonutChartProps) {
             cx={SIZE / 2}
             cy={SIZE / 2}
             r={R}
-            stroke="#232B32"
+            stroke={palette.card}
             strokeWidth={STROKE}
             fill="none"
           />

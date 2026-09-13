@@ -15,9 +15,9 @@ import {
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { useFonts } from 'expo-font';
-import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { SettingsProvider } from '@/context/settings';
 import { DATABASE_NAME, initializeDatabase } from '@/db/database';
 
 export default function RootLayout() {
@@ -37,38 +37,38 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView
-      style={{ flex: 1, backgroundColor: '#12161A' }}
-    >
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase}>
-        <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="vehicle-form"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
-          <Stack.Screen name="vehicle/[id]" />
-          <Stack.Screen name="history" />
-          <Stack.Screen name="cars" />
-          <Stack.Screen name="log" />
-          <Stack.Screen
-            name="fuel-log-form"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
-          <Stack.Screen
-            name="expense-form"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
-          <Stack.Screen
-            name="maintenance-form"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
-          <Stack.Screen
-            name="reminder-form"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
-        </Stack>
+        <SettingsProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="vehicle-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen name="vehicle/[id]" />
+            <Stack.Screen name="history" />
+            <Stack.Screen name="cars" />
+            <Stack.Screen name="app-settings" />
+            <Stack.Screen name="log" />
+            <Stack.Screen
+              name="fuel-log-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen
+              name="expense-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen
+              name="maintenance-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen
+              name="reminder-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+          </Stack>
+        </SettingsProvider>
       </SQLiteProvider>
     </GestureHandlerRootView>
   );
