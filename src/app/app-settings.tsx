@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -20,11 +20,12 @@ import {
   FILL_UNITS,
   currencySymbolFor,
   type AppSettings,
-  type EfficiencyUnit,
-  type FillUnit,
 } from '@/db/settings';
 import { useAppSettings } from '@/context/settings';
+import type { Palette } from '@/lib/theme';
 import { odometerUnitSuffix } from '@/utils/format';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -39,38 +40,31 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-type ChipRowProps<T extends string> = {
-  label: string;
-  options: { key: T; label: string }[];
-  value: T;
-  disabled?: boolean;
-  onChange: (key: T) => void;
-};
-
-function ChipRow<T extends string>({
+function SegmentedRow<T extends string>({
   label,
   options,
   value,
-  disabled,
   onChange,
-}: ChipRowProps<T>) {
+}: {
+  label: string;
+  options: { key: T; label: string }[];
+  value: T;
+  onChange: (key: T) => void;
+}) {
   return (
-    <View className={`gap-1.5 py-2 ${disabled ? 'opacity-40' : ''}`}>
+    <View className="gap-1.5 py-2">
       <Text className="font-sans-medium text-sm text-foreground">{label}</Text>
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row rounded-full bg-background-elevated p-1">
         {options.map((option) => {
           const active = option.key === value;
           return (
             <Pressable
               key={option.key}
               accessibilityRole="radio"
-              accessibilityState={{ selected: active, disabled }}
-              disabled={disabled}
+              accessibilityState={{ selected: active }}
               onPress={() => onChange(option.key)}
-              className={`rounded-full border px-3 py-1.5 ${
-                active
-                  ? 'border-brand bg-brand'
-                  : 'border-border bg-background-elevated'
+              className={`flex-1 items-center justify-center rounded-full py-2 ${
+                active ? 'bg-brand' : ''
               }`}
             >
               <Text
@@ -87,6 +81,85 @@ function ChipRow<T extends string>({
         })}
       </View>
     </View>
+  );
+}
+
+function PickerRow({
+  label,
+  value,
+  disabled,
+  badge,
+  onPress,
+  palette,
+}: {
+  label: string;
+  value: ReactNode;
+  disabled?: boolean;
+  badge?: string;
+  onPress?: () => void;
+  palette: Palette;
+}) {
+  return (
+    <Pressable
+      accessibilityRole={disabled ? undefined : 'button'}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className={`flex-row items-center gap-3 py-3 ${disabled ? 'opacity-40' : ''}`}
+    >
+      <Text className="flex-1 font-sans text-base text-foreground">{label}</Text>
+      <Text className="font-mono text-sm text-foreground-muted">{value}</Text>
+      {badge ? (
+        <View className="rounded-full bg-background-elevated px-2 py-0.5">
+          <Text className="font-sans-medium text-xs text-foreground-muted">
+            {badge}
+          </Text>
+        </View>
+      ) : null}
+      <Ionicons name="chevron-forward" size={16} color={palette.foregroundMuted} />
+    </Pressable>
+  );
+}
+
+function OptionRow({
+  palette,
+  icon,
+  label,
+  selected,
+  onPress,
+}: {
+  palette: Palette;
+  icon: IconName;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      className="flex-row items-center gap-3 rounded-2xl px-4 py-3 active:opacity-70"
+    >
+      <View
+        className={`h-8 w-8 items-center justify-center rounded-full ${
+          selected ? 'bg-amber/20' : 'bg-background-elevated'
+        }`}
+      >
+        <Ionicons
+          name={selected ? 'checkmark' : icon}
+          size={16}
+          color={selected ? palette.brand : palette.foregroundMuted}
+        />
+      </View>
+      <Text
+        className={`flex-1 font-sans text-base ${
+          selected ? 'font-sans-semibold text-foreground' : 'text-foreground'
+        }`}
+      >
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -124,14 +197,85 @@ function CheckRow({ label, hint, value, disabled, onChange }: CheckRowProps) {
   );
 }
 
+function OptionSheet<T extends string>({
+  visible,
+  title,
+  icon,
+  options,
+  value,
+  onChange,
+  content,
+  palette,
+  bottomInset,
+  onClose,
+}: {
+  visible: boolean;
+  title: string;
+  icon: IconName;
+  options?: { key: T; label: string }[];
+  value?: T;
+  onChange?: (key: T) => void;
+  content?: ReactNode;
+  palette: Palette;
+  bottomInset: number;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View className="flex-1 justify-end bg-black/50">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          onPress={onClose}
+          className="absolute inset-0"
+        />
+        <View
+          className="rounded-t-3xl border-t border-border bg-card"
+          style={{ paddingBottom: Math.max(bottomInset, 16) }}
+        >
+          <View className="items-center pt-3">
+            <View className="h-1 w-10 rounded-full bg-border" />
+          </View>
+          <Text className="px-4 pb-1 pt-3 font-sans-semibold text-lg text-foreground">
+            {title}
+          </Text>
+          <ScrollView className="max-h-80">
+            {content ??
+              options?.map((option) => (
+                <OptionRow
+                  key={option.key}
+                  palette={palette}
+                  icon={icon}
+                  label={option.label}
+                  selected={option.key === value}
+                  onPress={() => {
+                    onChange?.(option.key);
+                    onClose();
+                  }}
+                />
+              ))}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+type SheetKey = 'date' | 'currency' | 'fill' | 'efficiency';
+
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { settings, palette, update } = useAppSettings();
   const [advanceKm, setAdvanceKm] = useState(String(settings.reminderAdvanceKm));
   const [reminderTime, setReminderTime] = useState(settings.reminderTime);
-  const [currencyOpen, setCurrencyOpen] = useState(false);
-  const [customOpen, setCustomOpen] = useState(false);
+  const [openSheet, setOpenSheet] = useState<SheetKey | null>(null);
+  const [customAddOpen, setCustomAddOpen] = useState(false);
   const [customSymbol, setCustomSymbol] = useState(settings.customCurrencySymbol);
   const [customCode, setCustomCode] = useState(settings.customCurrencyCode);
 
@@ -140,9 +284,18 @@ export default function SettingsScreen() {
       ? settings.customCurrencyCode || 'Custom'
       : settings.currency;
 
+  const fillLabel =
+    FILL_UNITS.find((f) => f.key === settings.fillUnit)?.label ?? settings.fillUnit;
+
+  const efficiencyLabel =
+    EFFICIENCY_UNITS.find((e) => e.key === settings.efficiencyUnit)?.label ??
+    settings.efficiencyUnit;
+
   function set<K extends keyof AppSettings>(key: K, value: AppSettings[K]) {
     void update({ [key]: value });
   }
+
+  const closeSheet = () => setOpenSheet(null);
 
   const formatLabel = (iso: string): string => {
     const parts = iso.split('T')[0].split('-');
@@ -153,6 +306,163 @@ export default function SettingsScreen() {
     };
     return map[settings.dateFormat] ?? iso;
   };
+
+  const currencySheet = (
+    <View className="px-2">
+      {customAddOpen ? (
+        <View className="gap-3 pb-2 pt-1">
+          <View className="gap-1.5">
+            <Text className="font-sans-medium text-sm text-foreground">
+              Symbol
+            </Text>
+            <TextInput
+              value={customSymbol}
+              onChangeText={setCustomSymbol}
+              placeholder="e.g. ₽"
+              placeholderTextColor={palette.foregroundMuted}
+              className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
+            />
+          </View>
+          <View className="gap-1.5">
+            <Text className="font-sans-medium text-sm text-foreground">Code</Text>
+            <TextInput
+              value={customCode}
+              onChangeText={setCustomCode}
+              placeholder="e.g. RUB"
+              placeholderTextColor={palette.foregroundMuted}
+              autoCapitalize="characters"
+              className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
+            />
+          </View>
+          <View className="flex-row gap-2 pt-1">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setCustomSymbol(settings.customCurrencySymbol);
+                setCustomCode(settings.customCurrencyCode);
+                setCustomAddOpen(false);
+              }}
+              className="flex-1 items-center rounded-xl border border-border bg-background-elevated py-3 active:opacity-80"
+            >
+              <Text className="font-sans-semibold text-sm text-foreground">
+                Cancel
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                const symbol = customSymbol.trim();
+                const code = customCode.trim();
+                if (!symbol || !code) {
+                  return;
+                }
+                void update({
+                  currency: 'custom',
+                  customCurrencySymbol: symbol,
+                  customCurrencyCode: code,
+                });
+                setCustomAddOpen(false);
+              }}
+              className="flex-1 items-center rounded-xl bg-brand py-3 active:opacity-80"
+            >
+              <Text className="font-sans-semibold text-sm text-on-brand">Add</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <View>
+          {CURRENCIES.map((c) => {
+            const isSelected = settings.currency === c.code;
+            return (
+              <Pressable
+                key={c.code}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => {
+                  set('currency', c.code);
+                  setOpenSheet(null);
+                }}
+                className="flex-row items-center gap-3 rounded-2xl px-2 py-3 active:opacity-70"
+              >
+                <View
+                  className={`h-9 w-9 items-center justify-center rounded-full ${
+                    isSelected ? 'bg-amber/20' : 'bg-background-elevated'
+                  }`}
+                >
+                  <Ionicons
+                    name={isSelected ? 'checkmark' : 'cash-outline'}
+                    size={18}
+                    color={isSelected ? palette.brand : palette.foregroundMuted}
+                  />
+                </View>
+                <Text className="w-10 font-sans text-base text-foreground">
+                  {c.symbol}
+                </Text>
+                <Text className="font-mono text-sm text-foreground-muted">
+                  {c.code}
+                </Text>
+              </Pressable>
+            );
+          })}
+          {settings.customCurrencySymbol ? (
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityState={{ selected: settings.currency === 'custom' }}
+              onPress={() => {
+                set('currency', 'custom');
+                setOpenSheet(null);
+              }}
+              className="flex-row items-center gap-3 rounded-2xl px-2 py-3 active:opacity-70"
+            >
+              <View
+                className={`h-9 w-9 items-center justify-center rounded-full ${
+                  settings.currency === 'custom'
+                    ? 'bg-amber/20'
+                    : 'bg-background-elevated'
+                }`}
+              >
+                <Ionicons
+                  name={
+                    settings.currency === 'custom'
+                      ? 'checkmark'
+                      : 'cash-outline'
+                  }
+                  size={18}
+                  color={
+                    settings.currency === 'custom'
+                      ? palette.brand
+                      : palette.foregroundMuted
+                  }
+                />
+              </View>
+              <Text className="w-10 font-sans text-base text-foreground">
+                {settings.customCurrencySymbol}
+              </Text>
+              <Text className="font-mono text-sm text-foreground-muted">
+                {settings.customCurrencyCode || 'Custom'}
+              </Text>
+            </Pressable>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setCustomSymbol(settings.customCurrencySymbol);
+              setCustomCode(settings.customCurrencyCode);
+              setCustomAddOpen(true);
+            }}
+            className="mt-1 flex-row items-center justify-center gap-2 border-t border-dashed border-border py-3 active:opacity-70"
+          >
+            <Ionicons name="add" size={18} color={palette.brand} />
+            <Text className="font-sans-medium text-brand">
+              {settings.customCurrencySymbol
+                ? 'Edit custom currency'
+                : 'Add custom currency'}
+            </Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
 
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
@@ -180,7 +490,7 @@ export default function SettingsScreen() {
       >
         <ScrollView contentContainerClassName="gap-5 p-4 pb-16">
           <Section title="Formats">
-            <ChipRow
+            <SegmentedRow
               label="Theme"
               options={[
                 { key: 'light', label: 'Light' },
@@ -190,55 +500,30 @@ export default function SettingsScreen() {
               value={settings.theme}
               onChange={(theme) => set('theme', theme)}
             />
-            <View className="gap-1.5 py-2 opacity-40">
-              <Text className="font-sans-medium text-sm text-foreground">
-                Language
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: true, disabled: true }}
-                  disabled
-                  className="rounded-full border border-brand bg-brand px-3 py-1.5"
-                >
-                  <Text className="font-sans-semibold text-sm text-on-brand">
-                    English
-                  </Text>
-                </Pressable>
-              </View>
-              <Text className="font-sans text-sm text-foreground-muted">
+            <View className="py-1">
+              <PickerRow
+                label="Language"
+                value="English"
+                disabled
+                badge="Soon"
+                palette={palette}
+              />
+              <Text className="pb-2 pl-1 font-sans text-sm text-foreground-muted">
                 Language selection is not available yet.
               </Text>
             </View>
-            <ChipRow
+            <PickerRow
               label="Date format"
-              options={DATE_FORMATS.map((d) => ({ key: d, label: d }))}
               value={settings.dateFormat}
-              onChange={(dateFormat) => set('dateFormat', dateFormat)}
+              palette={palette}
+              onPress={() => setOpenSheet('date')}
             />
-            <View className="gap-1.5 py-2">
-              <Text className="font-sans-medium text-sm text-foreground">
-                Currency
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Select currency"
-                onPress={() => setCurrencyOpen(true)}
-                className="flex-row items-center justify-between rounded-2xl border border-border bg-background-elevated px-4 py-3 active:opacity-80"
-              >
-                <Text className="font-sans text-base text-foreground">
-                  {currencySymbolFor(settings)}{' '}
-                  <Text className="font-mono text-foreground-muted">
-                    {currencyCodeLabel}
-                  </Text>
-                </Text>
-                <Ionicons
-                  name="chevron-down"
-                  size={18}
-                  color={palette.foregroundMuted}
-                />
-              </Pressable>
-            </View>
+            <PickerRow
+              label="Currency"
+              value={`${currencySymbolFor(settings)} ${currencyCodeLabel}`}
+              palette={palette}
+              onPress={() => setOpenSheet('currency')}
+            />
             <CheckRow
               label="Show three decimal digits"
               hint="Fuel prices display with three decimals"
@@ -254,27 +539,27 @@ export default function SettingsScreen() {
           </Section>
 
           <Section title="Units">
-            <ChipRow
+            <SegmentedRow
               label="Odometer"
               options={[
-                { key: 'km', label: 'Kilometers (km)' },
-                { key: 'mi', label: 'Miles (mi)' },
-                { key: 'hours', label: 'Hours (hrs)' },
+                { key: 'km', label: 'km' },
+                { key: 'mi', label: 'mi' },
+                { key: 'hours', label: 'hrs' },
               ]}
               value={settings.odometerUnit}
               onChange={(odometerUnit) => set('odometerUnit', odometerUnit)}
             />
-            <ChipRow<FillUnit>
+            <PickerRow
               label="Fill-up units"
-              options={FILL_UNITS}
-              value={settings.fillUnit}
-              onChange={(fillUnit) => set('fillUnit', fillUnit)}
+              value={fillLabel}
+              palette={palette}
+              onPress={() => setOpenSheet('fill')}
             />
-            <ChipRow<EfficiencyUnit>
+            <PickerRow
               label="Fuel efficiency"
-              options={EFFICIENCY_UNITS}
-              value={settings.efficiencyUnit}
-              onChange={(efficiencyUnit) => set('efficiencyUnit', efficiencyUnit)}
+              value={efficiencyLabel}
+              palette={palette}
+              onPress={() => setOpenSheet('efficiency')}
             />
           </Section>
 
@@ -345,194 +630,48 @@ export default function SettingsScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Modal
-        visible={currencyOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setCurrencyOpen(false)}
-      >
-        <View className="flex-1 justify-end bg-black/50">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            onPress={() => setCurrencyOpen(false)}
-            className="absolute inset-0"
-          />
-          <View
-            className="rounded-t-3xl border-t border-border bg-card p-4"
-            style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-          >
-            <Text className="pb-2 font-sans-semibold text-lg text-foreground">
-              Currency
-            </Text>
-            <ScrollView className="max-h-80">
-              {CURRENCIES.map((c) => {
-                const isSelected = settings.currency === c.code;
-                return (
-                  <Pressable
-                    key={c.code}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: isSelected }}
-                    onPress={() => {
-                      set('currency', c.code);
-                      setCurrencyOpen(false);
-                    }}
-                    className="flex-row items-center gap-3 rounded-2xl px-2 py-3 active:opacity-70"
-                  >
-                    <View
-                      className={`h-9 w-9 items-center justify-center rounded-full ${
-                        isSelected ? 'bg-amber/20' : 'bg-background-elevated'
-                      }`}
-                    >
-                      <Ionicons
-                        name={isSelected ? 'checkmark' : 'cash-outline'}
-                        size={18}
-                        color={
-                          isSelected ? palette.brand : palette.foregroundMuted
-                        }
-                      />
-                    </View>
-                    <Text className="w-10 font-sans text-base text-foreground">
-                      {c.symbol}
-                    </Text>
-                    <Text className="font-mono text-sm text-foreground-muted">
-                      {c.code}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-              {settings.customCurrencySymbol ? (
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: settings.currency === 'custom' }}
-                  onPress={() => {
-                    set('currency', 'custom');
-                    setCurrencyOpen(false);
-                  }}
-                  className="flex-row items-center gap-3 rounded-2xl px-2 py-3 active:opacity-70"
-                >
-                  <View
-                    className={`h-9 w-9 items-center justify-center rounded-full ${
-                      settings.currency === 'custom'
-                        ? 'bg-amber/20'
-                        : 'bg-background-elevated'
-                    }`}
-                  >
-                    <Ionicons
-                      name={
-                        settings.currency === 'custom'
-                          ? 'checkmark'
-                          : 'cash-outline'
-                      }
-                      size={18}
-                      color={
-                        settings.currency === 'custom'
-                          ? palette.brand
-                          : palette.foregroundMuted
-                      }
-                    />
-                  </View>
-                  <Text className="w-10 font-sans text-base text-foreground">
-                    {settings.customCurrencySymbol}
-                  </Text>
-                  <Text className="font-mono text-sm text-foreground-muted">
-                    {settings.customCurrencyCode || 'Custom'}
-                  </Text>
-                </Pressable>
-              ) : null}
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  setCurrencyOpen(false);
-                  setCustomSymbol(settings.customCurrencySymbol);
-                  setCustomCode(settings.customCurrencyCode);
-                  setCustomOpen(true);
-                }}
-                className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-3 active:opacity-70"
-              >
-                <Ionicons name="add" size={18} color={palette.brand} />
-                <Text className="font-sans-medium text-brand">
-                  {settings.customCurrencySymbol
-                    ? 'Edit custom currency'
-                    : 'Add custom currency'}
-                </Text>
-              </Pressable>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal
-        visible={customOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setCustomOpen(false)}
-      >
-        <View className="flex-1 items-center justify-center bg-black/60 px-6">
-          <View className="w-full rounded-3xl border border-border bg-card p-4">
-            <Text className="pb-3 font-sans-bold text-lg text-foreground">
-              Custom currency
-            </Text>
-            <View className="gap-1.5">
-              <Text className="font-sans-medium text-sm text-foreground">
-                Symbol
-              </Text>
-              <TextInput
-                value={customSymbol}
-                onChangeText={setCustomSymbol}
-                placeholder="e.g. ₽"
-                placeholderTextColor={palette.foregroundMuted}
-                className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
-              />
-            </View>
-            <View className="mt-3 gap-1.5">
-              <Text className="font-sans-medium text-sm text-foreground">
-                Code
-              </Text>
-              <TextInput
-                value={customCode}
-                onChangeText={setCustomCode}
-                placeholder="e.g. RUB"
-                placeholderTextColor={palette.foregroundMuted}
-                autoCapitalize="characters"
-                className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
-              />
-            </View>
-            <View className="mt-4 flex-row gap-2">
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setCustomOpen(false)}
-                className="flex-1 items-center rounded-xl border border-border bg-background-elevated py-3 active:opacity-80"
-              >
-                <Text className="font-sans-semibold text-sm text-foreground">
-                  Cancel
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  const symbol = customSymbol.trim();
-                  const code = customCode.trim();
-                  if (!symbol || !code) {
-                    return;
-                  }
-                  void update({
-                    currency: 'custom',
-                    customCurrencySymbol: symbol,
-                    customCurrencyCode: code,
-                  });
-                  setCustomOpen(false);
-                }}
-                className="flex-1 items-center rounded-xl bg-brand py-3 active:opacity-80"
-              >
-                <Text className="font-sans-semibold text-sm text-on-brand">
-                  Save
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <OptionSheet
+        visible={openSheet === 'date'}
+        title="Date format"
+        icon="calendar-outline"
+        options={DATE_FORMATS.map((d) => ({ key: d, label: d }))}
+        value={settings.dateFormat}
+        onChange={(dateFormat) => set('dateFormat', dateFormat)}
+        palette={palette}
+        bottomInset={insets.bottom}
+        onClose={closeSheet}
+      />
+      <OptionSheet
+        visible={openSheet === 'currency'}
+        title="Currency"
+        icon="cash-outline"
+        content={currencySheet}
+        palette={palette}
+        bottomInset={insets.bottom}
+        onClose={closeSheet}
+      />
+      <OptionSheet
+        visible={openSheet === 'fill'}
+        title="Fill-up units"
+        icon="water-outline"
+        options={FILL_UNITS}
+        value={settings.fillUnit}
+        onChange={(fillUnit) => set('fillUnit', fillUnit)}
+        palette={palette}
+        bottomInset={insets.bottom}
+        onClose={closeSheet}
+      />
+      <OptionSheet
+        visible={openSheet === 'efficiency'}
+        title="Fuel efficiency"
+        icon="speedometer-outline"
+        options={EFFICIENCY_UNITS}
+        value={settings.efficiencyUnit}
+        onChange={(efficiencyUnit) => set('efficiencyUnit', efficiencyUnit)}
+        palette={palette}
+        bottomInset={insets.bottom}
+        onClose={closeSheet}
+      />
     </SafeAreaView>
   );
 }

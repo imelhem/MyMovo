@@ -18,6 +18,7 @@ const MIGRATIONS = `
     vin TEXT,
     is_plugin INTEGER NOT NULL DEFAULT 0,
     odometer INTEGER NOT NULL DEFAULT 0,
+    odometer_unit TEXT NOT NULL DEFAULT 'km',
     notes TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -116,6 +117,10 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     {
       column: 'is_plugin',
       sql: 'ALTER TABLE vehicles ADD COLUMN is_plugin INTEGER NOT NULL DEFAULT 0',
+    },
+    {
+      column: 'odometer_unit',
+      sql: "ALTER TABLE vehicles ADD COLUMN odometer_unit TEXT NOT NULL DEFAULT 'km'",
     },
   ]);
   await migrateTableColumns(db, 'fuel_logs', [

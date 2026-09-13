@@ -1,5 +1,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import type { OdometerUnit } from '@/db/settings';
+
+export function toOdometerUnit(value: string | null | undefined): OdometerUnit {
+  return value === 'mi' || value === 'hours' ? value : 'km';
+}
+
 export const FUEL_TYPES = ['Gasoline', 'Diesel', 'Electric', 'Hybrid', 'LPG'];
 
 export const VEHICLE_FUEL_TYPES = [
@@ -30,6 +36,7 @@ export type Vehicle = {
   isPluginHybrid: boolean;
   photoUri: string | null;
   odometer: number;
+  odometerUnit: OdometerUnit;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -45,6 +52,7 @@ export type VehicleInput = {
   isPluginHybrid?: boolean | null;
   photoUri?: string | null;
   odometer?: number | null;
+  odometerUnit?: OdometerUnit | null;
   notes?: string | null;
 };
 
@@ -59,6 +67,7 @@ type VehicleRow = {
   is_plugin: number;
   photo_uri: string | null;
   odometer: number;
+  odometer_unit: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -76,6 +85,7 @@ function mapVehicle(row: VehicleRow): Vehicle {
     isPluginHybrid: row.is_plugin === 1,
     photoUri: row.photo_uri,
     odometer: row.odometer,
+    odometerUnit: toOdometerUnit(row.odometer_unit),
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
