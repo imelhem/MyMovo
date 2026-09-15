@@ -29,7 +29,13 @@ import {
 } from '@/db/fuelLogs';
 import { displayName, getVehicles, hybridBaseFuel, HYBRID_FUEL_OPTIONS, type Vehicle } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
-import { formatMoney, odometerUnitSuffix } from '@/utils/format';
+import {
+  fillUnitSuffix,
+  formatMoney,
+  odometerUnitSuffix,
+  toBaseLiters,
+  toPricePerBaseLiter,
+} from '@/utils/format';
 
 const CATEGORIES = [
   'Fuel',
@@ -255,9 +261,17 @@ export default function LogScreen() {
           : fuelType.trim() === ''
             ? null
             : fuelType.trim(),
-        liters: charge ? 0 : litersFinal ?? 0,
+        liters: charge
+          ? 0
+          : litersFinal != null
+            ? toBaseLiters(litersFinal)
+            : 0,
         cost: charge ? costValue ?? 0 : costFinal ?? 0,
-        pricePerLiter: charge ? null : priceFinal,
+        pricePerLiter: charge
+          ? null
+          : priceFinal != null
+            ? toPricePerBaseLiter(priceFinal)
+            : null,
         fullTank: charge ? false : isFullTank,
         station: station.trim() === '' ? null : station.trim(),
         notes: null,
@@ -454,7 +468,7 @@ export default function LogScreen() {
               {!charge ? (
                 <>
                   <FormField
-                    label="Liters"
+                    label={`Amount (${fillUnitSuffix()})`}
                     value={liters}
                     onChangeText={(t) => applyChange('liters', t)}
                     placeholder="e.g. 42.5"
@@ -462,7 +476,7 @@ export default function LogScreen() {
                     error={errors.liters}
                   />
                   <FormField
-                    label="Price per unit"
+                    label={`Price per ${fillUnitSuffix()}`}
                     value={pricePerUnit}
                     onChangeText={(t) => applyChange('price', t)}
                     placeholder="e.g. 1.85"

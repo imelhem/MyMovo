@@ -15,8 +15,7 @@ import {
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
 import { useAppTheme } from '@/context/settings';
-import {
-  createMaintenance,
+import { createMaintenance,
   getMaintenanceById,
   updateMaintenance,
 } from '@/db/maintenance';

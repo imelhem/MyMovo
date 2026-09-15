@@ -15,7 +15,7 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
-import { useAppTheme } from '@/context/settings';
+import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import type { OdometerUnit } from '@/db/settings';
 import {
   createFuelLog,
@@ -30,7 +30,12 @@ import {
   HYBRID_FUEL_OPTIONS,
 } from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
-import { odometerUnitSuffix } from '@/utils/format';
+import {
+  fillUnitSuffix,
+  odometerUnitSuffix,
+  toBaseLiters,
+  toPricePerBaseLiter,
+} from '@/utils/format';
 
 type FieldErrors = {
   date?: string;
@@ -58,6 +63,7 @@ function fmt2(n: number): string {
 export default function FuelLogFormScreen() {
   const { palette } = useAppTheme();
   const db = useSQLiteContext();
+  useSettingsSnapshot();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
   const editingId = params.id ? Number(params.id) : null;
@@ -220,8 +226,10 @@ export default function FuelLogFormScreen() {
       return;
     }
 
-    let litersFinal: number | null = litersValue;
-    let priceFinal: number | null = priceValue;
+    let litersFinal: number | null =
+      litersValue != null ? toBaseLiters(litersValue) : null;
+    let priceFinal: number | null =
+      priceValue != null ? toPricePerBaseLiter(priceValue) : null;
     let costFinal: number | null = costValue;
     if (derived === 'cost' && priceFinal != null && litersFinal != null) {
       costFinal = litersFinal * priceFinal;
@@ -386,7 +394,7 @@ export default function FuelLogFormScreen() {
           {!charge ? (
             <>
               <FormField
-                label="Liters"
+                label={`Amount (${fillUnitSuffix()})`}
                 value={liters}
                 onChangeText={(t) => applyChange('liters', t)}
                 placeholder="e.g. 42.5"
@@ -395,13 +403,13 @@ export default function FuelLogFormScreen() {
                 mono
               />
               <FormField
-                label="Price per unit"
+                label={`Price per ${fillUnitSuffix()}`}
                 value={pricePerUnit}
                 onChangeText={(t) => applyChange('price', t)}
                 placeholder="e.g. 1.85"
                 keyboardType="decimal-pad"
                 error={errors.price}
-                hint="Required — liters and total cost are calculated from it"
+                hint={`Required — amount in ${fillUnitSuffix()} and total cost are computed from it`}
                 mono
               />
             </>

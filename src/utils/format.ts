@@ -111,6 +111,14 @@ export function convertLiters(value: number): number {
   return value * FILL_FACTORS[getSettingsSnapshot().fillUnit];
 }
 
+export function displayToBaseLiters(displayValue: number): number {
+  return displayValue / FILL_FACTORS[getSettingsSnapshot().fillUnit];
+}
+
+export function baseLitersToDisplay(values: number[]): number[] {
+  return values.map((v) => convertLiters(v));
+}
+
 export function fillUnitSuffix(): string {
   switch (getSettingsSnapshot().fillUnit) {
     case 'liter':
@@ -131,6 +139,14 @@ export function fillUnitSuffix(): string {
 export function convertPricePerFillUnit(pricePerLiter: number): number {
   const settings = getSettingsSnapshot();
   return pricePerLiter * FILL_FACTORS[settings.fillUnit];
+}
+
+export function toBaseLiters(displayValue: number): number {
+  return displayValue / FILL_FACTORS[getSettingsSnapshot().fillUnit];
+}
+
+export function toPricePerBaseLiter(displayPrice: number): number {
+  return displayPrice / FILL_FACTORS[getSettingsSnapshot().fillUnit];
 }
 
 export function formatEfficiency(litersPer100km: number): string {
