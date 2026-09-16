@@ -15,6 +15,7 @@ import { useSettingsSnapshot } from '@/context/settings';
 import { getExpenses, type Expense } from '@/db/expenses';
 import { getFuelLogs, type FuelLog } from '@/db/fuelLogs';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { formatEfficiency, formatMoney } from '@/utils/format';
 
 const MONTHS = [
@@ -40,6 +41,11 @@ export default function ReportsScreen() {
   const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
 
+  function handleSelectVehicle(id: number) {
+    setSelectedId(id);
+    void setLastVehicleId(db, id);
+  }
+
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -47,10 +53,14 @@ export default function ReportsScreen() {
         const list = await getVehicles(db);
         if (!active) return;
         setVehicles(list);
+        const last = await getLastVehicleId(db);
+        if (!active) return;
         setSelectedId((prev) =>
           prev != null && list.some((v) => v.id === prev)
             ? prev
-            : (list[0]?.id ?? null),
+            : last != null && list.some((v) => v.id === last)
+              ? last
+              : (list[0]?.id ?? null),
         );
       }
       load();
@@ -155,7 +165,7 @@ export default function ReportsScreen() {
         <VehicleDropdown
           vehicles={vehicles}
           selectedId={selectedId}
-          onSelect={setSelectedId}
+          onSelect={handleSelectVehicle}
         />
       </View>
       <ScrollView contentContainerClassName="gap-4 px-4 pb-16 pt-1">

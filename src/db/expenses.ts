@@ -2,13 +2,23 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { syncVehicleOdometer } from '@/db/vehicles';
 
+export type ExpenseItem = {
+  category: string;
+  amount: number;
+};
+
 export type Expense = {
   id: number;
   vehicleId: number;
   date: string;
+  time: string | null;
+  title: string | null;
   category: string;
+  categories: string[];
+  items: ExpenseItem[];
   description: string | null;
   amount: number;
+  discount: number;
   odometer: number | null;
   paymentMethod: string | null;
   notes: string | null;
@@ -18,9 +28,14 @@ export type Expense = {
 export type ExpenseInput = {
   vehicleId: number;
   date: string;
+  time?: string | null;
+  title?: string | null;
   category: string;
+  categories?: string[];
+  items?: ExpenseItem[];
   description: string | null;
   amount: number;
+  discount?: number | null;
   odometer?: number | null;
   paymentMethod?: string | null;
   notes?: string | null;
@@ -30,28 +45,130 @@ type ExpenseRow = {
   id: number;
   vehicle_id: number;
   date: string;
+  time: string | null;
+  title: string | null;
   category: string;
   description: string | null;
   amount: number;
+  discount: number | null;
   odometer: number | null;
   payment_method: string | null;
   notes: string | null;
   created_at: string;
 };
 
-function mapExpense(row: ExpenseRow): Expense {
+function cleanCategoryName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ');
+}
+
+function normalizeItems(
+  category: string,
+  categories?: string[],
+  items?: ExpenseItem[],
+): ExpenseItem[] {
+  const seen = new Set<string>();
+  const out: ExpenseItem[] = [];
+  const push = (name: string, amount: number) => {
+    const clean = cleanCategoryName(name);
+    if (clean === '') {
+      return;
+    }
+    const key = clean.toLowerCase();
+    if (seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    out.push({
+      category: clean,
+      amount: Number.isFinite(amount) && amount > 0 ? amount : 0,
+    });
+  };
+  if (items) {
+    for (const item of items) {
+      push(item.category, item.amount);
+    }
+  }
+  for (const name of categories ?? []) {
+    push(name, 0);
+  }
+  push(category, 0);
+  return out;
+}
+
+async function getItemsFor(
+  db: SQLiteDatabase,
+  expenseIds: number[],
+): Promise<Map<number, ExpenseItem[]>> {
+  const map = new Map<number, ExpenseItem[]>();
+  if (expenseIds.length === 0) {
+    return map;
+  }
+  const placeholders = expenseIds.map(() => '?').join(', ');
+  const rows = await db.getAllAsync<{
+    expense_id: number;
+    category: string;
+    amount: number | null;
+  }>(
+    `SELECT expense_id, category, amount FROM expense_items
+     WHERE expense_id IN (${placeholders})
+     ORDER BY category COLLATE NOCASE ASC`,
+    ...expenseIds,
+  );
+  for (const row of rows) {
+    const list = map.get(row.expense_id) ?? [];
+    list.push({ category: row.category, amount: row.amount ?? 0 });
+    map.set(row.expense_id, list);
+  }
+  return map;
+}
+
+function mapExpense(row: ExpenseRow, items: ExpenseItem[]): Expense {
+  const primary = row.category;
+  const rest = items.filter(
+    (item) => item.category.toLowerCase() !== primary.toLowerCase(),
+  );
+  const ordered =
+    items.some((item) => item.category.toLowerCase() === primary.toLowerCase())
+      ? [
+          items.find(
+            (item) => item.category.toLowerCase() === primary.toLowerCase(),
+          )!,
+          ...rest,
+        ]
+      : [{ category: primary, amount: 0 }, ...items];
   return {
     id: row.id,
     vehicleId: row.vehicle_id,
     date: row.date,
-    category: row.category,
+    time: row.time,
+    title: row.title,
+    category: primary,
+    categories: ordered.map((item) => item.category),
+    items: ordered,
     description: row.description,
     amount: row.amount,
+    discount: row.discount ?? 0,
     odometer: row.odometer,
     paymentMethod: row.payment_method,
     notes: row.notes,
     createdAt: row.created_at,
   };
+}
+
+async function writeExpenseItems(
+  db: SQLiteDatabase,
+  expenseId: number,
+  items: ExpenseItem[],
+): Promise<void> {
+  await db.runAsync('DELETE FROM expense_items WHERE expense_id = ?', expenseId);
+  for (const item of items) {
+    await db.runAsync(
+      'INSERT OR IGNORE INTO expense_items (expense_id, category, amount) VALUES (?, ?, ?)',
+      expenseId,
+      item.category,
+      item.amount,
+    );
+  }
 }
 
 export async function getExpenses(
@@ -64,7 +181,11 @@ export async function getExpenses(
      ORDER BY date DESC, id DESC`,
     vehicleId,
   );
-  return rows.map(mapExpense);
+  const byId = await getItemsFor(
+    db,
+    rows.map((r) => r.id),
+  );
+  return rows.map((row) => mapExpense(row, byId.get(row.id) ?? []));
 }
 
 export async function getExpenseById(
@@ -75,7 +196,11 @@ export async function getExpenseById(
     'SELECT * FROM expenses WHERE id = ?',
     id,
   );
-  return row ? mapExpense(row) : null;
+  if (!row) {
+    return null;
+  }
+  const byId = await getItemsFor(db, [row.id]);
+  return mapExpense(row, byId.get(row.id) ?? []);
 }
 
 export async function getExpensesByCategory(
@@ -84,33 +209,45 @@ export async function getExpensesByCategory(
   fromDate?: string | null,
 ): Promise<Expense[]> {
   const rows = await db.getAllAsync<ExpenseRow>(
-    `SELECT * FROM expenses
-     WHERE category = ?${fromDate ? ' AND date >= ?' : ''}
-     ORDER BY date DESC, id DESC`,
-    fromDate ? [category, fromDate] : [category],
+    `SELECT DISTINCT e.* FROM expenses e
+     LEFT JOIN expense_items ei ON ei.expense_id = e.id
+     WHERE (e.category = ? OR ei.category = ?)${fromDate ? ' AND e.date >= ?' : ''}
+     ORDER BY e.date DESC, e.id DESC`,
+    fromDate ? [category, category, fromDate] : [category, category],
   );
-  return rows.map(mapExpense);
+  const byId = await getItemsFor(
+    db,
+    rows.map((r) => r.id),
+  );
+  return rows.map((row) => mapExpense(row, byId.get(row.id) ?? []));
 }
 
 export async function createExpense(
   db: SQLiteDatabase,
   input: ExpenseInput,
 ): Promise<Expense | null> {
+  const items = normalizeItems(input.category, input.categories, input.items);
+  const primary = items[0]?.category ?? cleanCategoryName(input.category);
   const result = await db.runAsync(
     `INSERT INTO expenses
-       (vehicle_id, date, category, description, amount, odometer, payment_method, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       (vehicle_id, date, time, title, category, description, amount, discount, odometer, payment_method, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.vehicleId,
     input.date,
-    input.category,
+    input.time ?? null,
+    input.title ?? null,
+    primary,
     input.description,
     input.amount,
+    input.discount ?? 0,
     input.odometer ?? null,
     input.paymentMethod ?? null,
     input.notes ?? null,
   );
+  const id = result.lastInsertRowId;
+  await writeExpenseItems(db, id, items);
   await syncVehicleOdometer(db, input.vehicleId);
-  return getExpenseById(db, result.lastInsertRowId);
+  return getExpenseById(db, id);
 }
 
 export async function updateExpense(
@@ -118,20 +255,26 @@ export async function updateExpense(
   id: number,
   input: ExpenseInput,
 ): Promise<Expense | null> {
+  const items = normalizeItems(input.category, input.categories, input.items);
+  const primary = items[0]?.category ?? cleanCategoryName(input.category);
   await db.runAsync(
     `UPDATE expenses
-     SET date = ?, category = ?, description = ?, amount = ?, odometer = ?,
+     SET date = ?, time = ?, title = ?, category = ?, description = ?, amount = ?, discount = ?, odometer = ?,
          payment_method = COALESCE(?, payment_method), notes = ?
      WHERE id = ?`,
     input.date,
-    input.category,
+    input.time ?? null,
+    input.title ?? null,
+    primary,
     input.description,
     input.amount,
+    input.discount ?? 0,
     input.odometer ?? null,
     input.paymentMethod ?? null,
     input.notes ?? null,
     id,
   );
+  await writeExpenseItems(db, id, items);
   await syncVehicleOdometer(db, input.vehicleId);
   return getExpenseById(db, id);
 }
@@ -141,6 +284,7 @@ export async function deleteExpense(
   id: number,
 ): Promise<void> {
   const expense = await getExpenseById(db, id);
+  await db.runAsync('DELETE FROM expense_items WHERE expense_id = ?', id);
   await db.runAsync('DELETE FROM expenses WHERE id = ?', id);
   if (expense) {
     await syncVehicleOdometer(db, expense.vehicleId);

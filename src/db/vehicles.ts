@@ -276,8 +276,7 @@ export async function setVehicleOdometer(
 export async function syncVehicleOdometer(
   db: SQLiteDatabase,
   vehicleId: number,
-): Promise<void> {
-  const vehicle = await getVehicleById(db, vehicleId);
+): Promise<void> {  const vehicle = await getVehicleById(db, vehicleId);
   if (!vehicle) {
     return;
   }
@@ -309,6 +308,44 @@ export async function syncVehicleOdometer(
     max,
     vehicleId,
   );
+}
+
+export type OdometerSourceTable =
+  | 'fuel_logs'
+  | 'expenses'
+  | 'maintenance_records';
+
+/**
+ * Highest known odometer reading for a vehicle across the vehicle record
+ * itself plus fuel, expense and maintenance logs. Used for entry hints and
+ * monotonic validation so they never go stale when the newest reading came
+ * from somewhere other than the current form's own table.
+ */
+export async function getLatestOdometerReading(
+  db: SQLiteDatabase,
+  vehicleId: number,
+  exclude?: { table: OdometerSourceTable; id: number },
+): Promise<number | null> {
+  const vehicle = await getVehicleById(db, vehicleId);
+  const tables: OdometerSourceTable[] = [
+    'fuel_logs',
+    'expenses',
+    'maintenance_records',
+  ];
+  const readings = await Promise.all(
+    tables.map(async (table) => {
+      const skipId = exclude?.table === table ? exclude.id : -1;
+      const row = await db.getFirstAsync<{ latest: number | null }>(
+        `SELECT MAX(odometer) AS latest FROM ${table}
+         WHERE vehicle_id = ? AND odometer IS NOT NULL AND id != ?`,
+        vehicleId,
+        skipId,
+      );
+      return row?.latest ?? 0;
+    }),
+  );
+  const max = Math.max(vehicle?.odometer ?? 0, ...readings);
+  return max > 0 ? max : null;
 }
 
 export { displayName };

@@ -16,6 +16,7 @@ import {
 
 import { DateField } from '@/components/date-field';
 import { FormField } from '@/components/form-field';
+import { TimeField } from '@/components/time-field';
 import {
   SegmentControl,
   type SegmentValue,
@@ -27,10 +28,12 @@ import {
   createFuelLog,
   getLatestFuelLog,
 } from '@/db/fuelLogs';
-import { displayName, getVehicles, hybridBaseFuel, HYBRID_FUEL_OPTIONS, type Vehicle } from '@/db/vehicles';
-import { isValidISODate, todayISO } from '@/utils/date';
+import { displayName, getVehicles, hybridBaseFuel, HYBRID_FUEL_OPTIONS, getLatestOdometerReading, type Vehicle } from '@/db/vehicles';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
+import { isValidISODate, nowTime, todayISO } from '@/utils/date';
 import {
   fillUnitSuffix,
+  formatKm,
   formatMoney,
   odometerUnitSuffix,
   toBaseLiters,
@@ -80,6 +83,7 @@ export default function LogScreen() {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
 
   const [date, setDate] = useState(todayISO());
+  const [time, setTime] = useState(nowTime());
   const [odometer, setOdometer] = useState('');
   const [fuelType, setFuelType] = useState('');
   const [liters, setLiters] = useState('');
@@ -95,6 +99,8 @@ export default function LogScreen() {
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
+  const [expenseDiscount, setExpenseDiscount] = useState('');
+  const [expenseOdometer, setExpenseOdometer] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -108,10 +114,15 @@ export default function LogScreen() {
         const list = await getVehicles(db);
         if (!active) return;
         setVehicles(list);
+        const lastId = await getLastVehicleId(db);
+        if (!active) return;
         const target =
           (lockedVehicleId != null
             ? list.find((v) => v.id === lockedVehicleId)
-            : null) ?? list[0] ?? null;
+            : null) ??
+          (lastId != null ? list.find((v) => v.id === lastId) : null) ??
+          list[0] ??
+          null;
         setVehicle((prev) =>
           prev != null && list.some((v) => v.id === prev.id) ? prev : target,
         );
@@ -130,7 +141,7 @@ export default function LogScreen() {
         if (segment !== 'fuel' || vehicleId == null) return;
         const latest = await getLatestFuelLog(db, vehicleId);
         if (!active) return;
-        setLastOdometer(latest?.odometer ?? null);
+        setLastOdometer(await getLatestOdometerReading(db, vehicleId));
         setLastDate(latest?.date ?? null);
         if (latest?.pricePerLiter != null) {
           setPricePerUnit(String(latest.pricePerLiter));
@@ -153,6 +164,7 @@ export default function LogScreen() {
 
   function selectVehicle(id: number) {
     setVehicle(vehicles.find((v) => v.id === id) ?? null);
+    void setLastVehicleId(db, id);
   }
 
   const plugIn =
@@ -216,7 +228,7 @@ export default function LogScreen() {
     if (odometerValue == null || Number.isNaN(odometerValue)) {
       next.odometer = 'Odometer is required.';
     } else if (lastOdometer != null && odometerValue <= lastOdometer) {
-      next.odometer = `Must be greater than the last recorded value (${lastOdometer}).`;
+      next.odometer = `Must be greater than the last recorded value (${formatKm(lastOdometer, vehicle?.odometerUnit)}).`;
     }
     if (!charge) {
       if (priceValue == null || priceValue <= 0) {
@@ -255,6 +267,7 @@ export default function LogScreen() {
       await createFuelLog(db, {
         vehicleId,
         date: date.trim(),
+        time: time.trim() === '' ? null : time.trim(),
         odometer: odometerValue,
         fuelType: charge
           ? 'Electric'
@@ -297,6 +310,26 @@ export default function LogScreen() {
     if (Number.isNaN(amountValue) || amountValue <= 0) {
       next.amount = 'Enter an amount greater than 0.';
     }
+    const expenseDiscountText = expenseDiscount.trim();
+    const expenseDiscountValue =
+      expenseDiscountText === '' ? 0 : Number(expenseDiscountText);
+    if (
+      expenseDiscountText !== '' &&
+      (Number.isNaN(expenseDiscountValue) || expenseDiscountValue < 0)
+    ) {
+      next.expenseDiscount = 'Enter a valid discount.';
+    } else if (expenseDiscountValue >= amountValue) {
+      next.expenseDiscount = 'Discount cannot exceed the amount.';
+    }
+    const expenseOdometerText = expenseOdometer.trim();
+    const expenseOdometerValue =
+      expenseOdometerText === '' ? null : Number(expenseOdometerText);
+    if (
+      expenseOdometerValue != null &&
+      (Number.isNaN(expenseOdometerValue) || expenseOdometerValue < 0)
+    ) {
+      next.expenseOdometer = 'Enter a valid odometer reading.';
+    }
 
     setErrors(next);
     if (Object.keys(next).length > 0) return;
@@ -306,10 +339,15 @@ export default function LogScreen() {
       await createExpense(db, {
         vehicleId,
         date: date.trim(),
+        time: time.trim() === '' ? null : time.trim(),
+        title: null,
         category: category.trim(),
+        categories: [category.trim()],
+        items: [{ category: category.trim(), amount: amountValue }],
         description: description.trim() === '' ? null : description.trim(),
-        amount: amountValue,
-        odometer: null,
+        amount: amountValue - expenseDiscountValue,
+        discount: expenseDiscountValue,
+        odometer: expenseOdometerValue,
         notes: null,
       });
       router.back();
@@ -369,12 +407,23 @@ export default function LogScreen() {
             />
           )}
 
-          <DateField
-            label="Date"
-            value={date}
-            onChange={setDate}
-            error={errors.date}
-          />
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <DateField
+                label="Date"
+                value={date}
+                onChange={setDate}
+                error={errors.date}
+              />
+            </View>
+            <View className="flex-1">
+              <TimeField
+                label="Time"
+                value={time}
+                onChange={setTime}
+              />
+            </View>
+          </View>
 
           {segment === 'fuel' ? (
             <>
@@ -463,7 +512,11 @@ export default function LogScreen() {
                 placeholder="e.g. 45000"
                 keyboardType="number-pad"
                 error={errors.odometer}
-                hint={`Last recorded: ${lastOdometer ?? '—'} (must be greater)`}
+                hint={
+                  lastOdometer != null
+                    ? `Last recorded: ${formatKm(lastOdometer, vehicle?.odometerUnit)} (must be greater)`
+                    : undefined
+                }
               />
               {!charge ? (
                 <>
@@ -584,6 +637,27 @@ export default function LogScreen() {
                 placeholder="e.g. 25.50"
                 keyboardType="decimal-pad"
                 error={errors.amount}
+              />
+              <FormField
+                label="Discount"
+                value={expenseDiscount}
+                onChangeText={setExpenseDiscount}
+                placeholder="e.g. 5.00"
+                keyboardType="decimal-pad"
+                error={errors.expenseDiscount}
+              />
+              <FormField
+                label="Odometer reading"
+                value={expenseOdometer}
+                onChangeText={setExpenseOdometer}
+                placeholder="e.g. 45000"
+                keyboardType="number-pad"
+                error={errors.expenseOdometer}
+                hint={
+                  vehicle?.odometer != null
+                    ? `Vehicle odometer: ${vehicle.odometer}`
+                    : undefined
+                }
               />
             </>
           )}

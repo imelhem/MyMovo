@@ -15,23 +15,28 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
+import { TimeField } from '@/components/time-field';
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import type { OdometerUnit } from '@/db/settings';
 import {
   createFuelLog,
   getFuelLogById,
+  getFuelLogNeighbors,
   getLatestFuelLog,
   updateFuelLog,
 } from '@/db/fuelLogs';
 import {
   getVehicleById,
   getPrimaryVehicle,
+  getLatestOdometerReading,
   hybridBaseFuel,
   HYBRID_FUEL_OPTIONS,
 } from '@/db/vehicles';
-import { isValidISODate, todayISO } from '@/utils/date';
+import { getLastVehicleId } from '@/db/settings';
+import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
 import {
   fillUnitSuffix,
+  formatKm,
   odometerUnitSuffix,
   toBaseLiters,
   toPricePerBaseLiter,
@@ -39,6 +44,7 @@ import {
 
 type FieldErrors = {
   date?: string;
+  time?: string;
   odometer?: string;
   liters?: string;
   price?: string;
@@ -76,6 +82,7 @@ export default function FuelLogFormScreen() {
   const [isPlugin, setIsPlugin] = useState(false);
   const [chargeMode, setChargeMode] = useState(false);
   const [date, setDate] = useState(todayISO());
+  const [time, setTime] = useState(nowTime());
   const [odometer, setOdometer] = useState('');
   const [fuelType, setFuelType] = useState('');
   const [liters, setLiters] = useState('');
@@ -99,7 +106,14 @@ export default function FuelLogFormScreen() {
       let vehicle =
         params.vehicleId != null
           ? await getVehicleById(db, Number(params.vehicleId))
-          : await getPrimaryVehicle(db);
+          : null;
+      if (!vehicle) {
+        const lastId = await getLastVehicleId(db);
+        vehicle = lastId != null ? await getVehicleById(db, lastId) : null;
+      }
+      if (!vehicle) {
+        vehicle = await getPrimaryVehicle(db);
+      }
       if (!active) return;
       setVehicleId(vehicle?.id ?? null);
       setVehicleFuelType(vehicle?.fuelType ?? null);
@@ -119,7 +133,15 @@ export default function FuelLogFormScreen() {
         ? await getLatestFuelLog(db, vehicle.id, editingId ?? undefined)
         : null;
       if (!active) return;
-      setLastOdometer(latest?.odometer ?? null);
+      setLastOdometer(
+        vehicle
+          ? await getLatestOdometerReading(
+              db,
+              vehicle.id,
+              editingId != null ? { table: 'fuel_logs', id: editingId } : undefined,
+            )
+          : null,
+      );
       setLastDate(latest?.date ?? null);
       if (!editingId && latest?.pricePerLiter != null) {
         setPricePerUnit(String(latest.pricePerLiter));
@@ -129,6 +151,7 @@ export default function FuelLogFormScreen() {
         const log = await getFuelLogById(db, editingId);
         if (!active || !log) return;
         setDate(log.date);
+        setTime(log.time ?? '');
         setOdometer(log.odometer != null ? String(log.odometer) : '');
         setFuelType(log.fuelType ?? vehicle?.fuelType ?? '');
         setLiters(String(log.liters));
@@ -191,18 +214,66 @@ export default function FuelLogFormScreen() {
     const priceValue = parseNum(pricePerUnit);
     const costValue = parseNum(totalCost);
 
+    const cleanDate = date.trim();
+    const cleanTime = time.trim() === '' ? null : time.trim();
     const next: FieldErrors = {};
     if (!isValidISODate(date)) {
       next.date = 'Use the format YYYY-MM-DD.';
-    } else if (lastDate != null && date.trim() < lastDate) {
+    } else if (editingId == null && lastDate != null && cleanDate < lastDate) {
       next.date = `Must not be before the last record's date (${lastDate}).`;
+    }
+    if (time.trim() !== '' && !isValidTime(time)) {
+      next.time = 'Use the format HH:MM.';
     }
 
     const odometerValue = odometer.trim() === '' ? null : Number(odometer);
     if (odometerValue == null || Number.isNaN(odometerValue)) {
       next.odometer = 'Odometer is required.';
-    } else if (lastOdometer != null && odometerValue <= lastOdometer) {
-      next.odometer = `Must be greater than the last recorded value (${lastOdometer}).`;
+    } else if (
+      editingId == null &&
+      lastOdometer != null &&
+      odometerValue <= lastOdometer
+    ) {
+      next.odometer = `Must be greater than the last recorded value (${formatKm(lastOdometer, odometerUnit)}).`;
+    }
+
+    if (
+      Object.keys(next).length === 0 &&
+      editingId != null &&
+      odometerValue != null
+    ) {
+      const neighbors = await getFuelLogNeighbors(
+        db,
+        vehicleId,
+        cleanDate,
+        cleanTime,
+        editingId,
+      );
+      if (neighbors.clash) {
+        next.date =
+          `Another fuel record already exists on ${neighbors.clash.date}` +
+          (neighbors.clash.time ? ` at ${neighbors.clash.time}` : '') +
+          '. Change the date or time.';
+      } else {
+        if (
+          neighbors.prev?.odometer != null &&
+          odometerValue <= neighbors.prev.odometer
+        ) {
+          next.odometer =
+            `Odometer conflicts with the previous reading (${formatKm(neighbors.prev.odometer, odometerUnit)} on ${neighbors.prev.date}` +
+            (neighbors.prev.time ? ` at ${neighbors.prev.time}` : '') +
+            '). Enter a greater value or fix the date/time.';
+        }
+        if (
+          neighbors.next?.odometer != null &&
+          odometerValue >= neighbors.next.odometer
+        ) {
+          next.odometer =
+            `Odometer conflicts with the next reading (${formatKm(neighbors.next.odometer, odometerUnit)} on ${neighbors.next.date}` +
+            (neighbors.next.time ? ` at ${neighbors.next.time}` : '') +
+            '). Enter a smaller value or fix the date/time.';
+        }
+      }
     }
 
     if (!charge) {
@@ -246,6 +317,7 @@ export default function FuelLogFormScreen() {
       const input = {
         vehicleId,
         date: date.trim(),
+        time: time.trim() === '' ? null : time.trim(),
         odometer: odometerValue,
         fuelType: charge
           ? 'Electric'
@@ -292,17 +364,29 @@ export default function FuelLogFormScreen() {
         contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="gap-4 p-4">
-          <DateField
-            label="Date"
-            value={date}
-            onChange={setDate}
-            error={errors.date}
-            hint={
-              lastDate != null
-                ? `Last record: ${lastDate} (must be on/after)`
-                : undefined
-            }
-          />
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <DateField
+                label="Date"
+                value={date}
+                onChange={setDate}
+                error={errors.date}
+                hint={
+                  lastDate != null
+                    ? `Last record: ${lastDate} (must be on/after)`
+                    : undefined
+                }
+              />
+            </View>
+            <View className="flex-1">
+              <TimeField
+                label="Time"
+                value={time}
+                onChange={setTime}
+                error={errors.time}
+              />
+            </View>
+          </View>
           {vehicleFuelType?.startsWith('Hybrid') ? (
             plugIn ? (
               <View className="gap-1.5">
@@ -388,7 +472,11 @@ export default function FuelLogFormScreen() {
             placeholder="e.g. 45000"
             keyboardType="number-pad"
             error={errors.odometer}
-            hint={`Last recorded: ${lastOdometer ?? '—'} (must be greater)`}
+            hint={
+              lastOdometer != null
+                ? `Last recorded: ${formatKm(lastOdometer, odometerUnit)} (must be greater)`
+                : undefined
+            }
             mono
           />
           {!charge ? (

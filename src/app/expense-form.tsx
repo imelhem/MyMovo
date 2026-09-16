@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -15,16 +16,29 @@ import {
 
 import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
+import { TimeField } from '@/components/time-field';
 import { useAppTheme } from '@/context/settings';
 import { createExpense, getExpenseById, updateExpense } from '@/db/expenses';
 import { addListItem, getListItems } from '@/db/lists';
-import { getVehicleById, getPrimaryVehicle } from '@/db/vehicles';
-import { isValidISODate, todayISO } from '@/utils/date';
+import {
+  getVehicleById,
+  getPrimaryVehicle,
+  getLatestOdometerReading,
+} from '@/db/vehicles';
+import { getLastVehicleId } from '@/db/settings';
+import type { OdometerUnit } from '@/db/settings';
+import { formatKm } from '@/utils/format';
+import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
+import { formatMoney } from '@/utils/format';
 
 type FieldErrors = {
   date?: string;
-  category?: string;
-  amount?: string;
+  time?: string;
+  categories?: string;
+  costs?: string;
+  discount?: string;
+  total?: string;
+  odometer?: string;
 };
 
 export default function ExpenseFormScreen() {
@@ -35,11 +49,21 @@ export default function ExpenseFormScreen() {
   const editingId = params.id ? Number(params.id) : null;
 
   const [vehicleId, setVehicleId] = useState<number | null>(null);
+  const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
+    undefined,
+  );
+  const [lastReading, setLastReading] = useState<number | null>(null);
+  const [title, setTitle] = useState('');
   const [date, setDate] = useState(todayISO());
-  const [category, setCategory] = useState('');
+  const [time, setTime] = useState(nowTime());
+  const [selected, setSelected] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>(['Other']);
+  const [newCategory, setNewCategory] = useState('');
+  const [typesOpen, setTypesOpen] = useState(false);
   const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
+  const [costs, setCosts] = useState<Record<string, string>>({});
+  const [discount, setDiscount] = useState('');
+  const [odometer, setOdometer] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -48,32 +72,61 @@ export default function ExpenseFormScreen() {
   useEffect(() => {
     let active = true;
     async function load() {
-      const vehicle =
+      let vehicle =
         params.vehicleId != null
           ? await getVehicleById(db, Number(params.vehicleId))
-          : await getPrimaryVehicle(db);
+          : null;
+      if (!vehicle) {
+        const lastId = await getLastVehicleId(db);
+        vehicle = lastId != null ? await getVehicleById(db, lastId) : null;
+      }
+      if (!vehicle) {
+        vehicle = await getPrimaryVehicle(db);
+      }
       if (!active) return;
       setVehicleId(vehicle?.id ?? null);
+      setOdometerUnit(vehicle?.odometerUnit);
+      setLastReading(
+        vehicle
+          ? await getLatestOdometerReading(
+              db,
+              vehicle.id,
+              editingId != null ? { table: 'expenses', id: editingId } : undefined,
+            )
+          : null,
+      );
 
       const [cats, methods] = await Promise.all([
         getListItems(db, 'expense_category'),
         getListItems(db, 'payment_method'),
       ]);
       if (!active) return;
-      setCategories(
-        [...cats.map((c) => c.name), 'Other'].filter(
-          (name, index, all) => all.indexOf(name) === index,
-        ),
+      const names = [...cats.map((c) => c.name), 'Other'].filter(
+        (name, index, all) => all.indexOf(name) === index,
       );
+      setCategories(names);
       setPaymentMethods(methods.map((m) => m.name));
 
       if (editingId) {
         const expense = await getExpenseById(db, editingId);
         if (!active || !expense) return;
+        setTitle(expense.title ?? '');
         setDate(expense.date);
-        setCategory(expense.category);
+        setTime(expense.time ?? nowTime());
+        const unknown = expense.categories.filter((c) => !names.includes(c));
+        if (unknown.length > 0) {
+          setCategories([...names, ...unknown]);
+        }
+        setSelected(expense.categories);
         setDescription(expense.description ?? '');
-        setAmount(String(expense.amount));
+        const nextCosts: Record<string, string> = {};
+        for (const item of expense.items) {
+          nextCosts[item.category.toLowerCase()] =
+            item.amount > 0 ? String(item.amount) : '';
+        }
+        setCosts(nextCosts);
+        setDiscount(expense.discount > 0 ? String(expense.discount) : '');
+        setOdometer(expense.odometer != null ? String(expense.odometer) : '');
         setPaymentMethod(expense.paymentMethod ?? '');
       }
     }
@@ -83,7 +136,43 @@ export default function ExpenseFormScreen() {
     };
   }, [db, editingId, params.vehicleId]);
 
-  const amountValue = parseFloat(amount);
+  function costOf(name: string): number {
+    const parsed = parseFloat(costs[name.toLowerCase()] ?? '');
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  }
+
+  const discountText = discount.trim();
+  const discountParsed = discountText === '' ? 0 : Number(discountText);
+  const discountClean =
+    Number.isFinite(discountParsed) && discountParsed > 0 ? discountParsed : 0;
+  const itemsTotal = selected.reduce((sum, name) => sum + costOf(name), 0);
+  const total = Math.max(0, itemsTotal - discountClean);
+
+  function toggleCategory(name: string) {
+    setSelected((prev) =>
+      prev.some((c) => c.toLowerCase() === name.toLowerCase())
+        ? prev.filter((c) => c.toLowerCase() !== name.toLowerCase())
+        : [...prev, name],
+    );
+  }
+
+  async function handleAddCategory() {
+    const clean = newCategory.trim().replace(/\s+/g, ' ');
+    if (clean === '') {
+      return;
+    }
+    const existing = categories.find(
+      (c) => c.toLowerCase() === clean.toLowerCase(),
+    );
+    const name = existing ?? (await addListItem(db, 'expense_category', clean))?.name ?? clean;
+    if (!existing) {
+      setCategories((prev) => [...prev, name].sort((a, b) => a.localeCompare(b)));
+    }
+    setSelected((prev) =>
+      prev.some((c) => c.toLowerCase() === name.toLowerCase()) ? prev : [...prev, name],
+    );
+    setNewCategory('');
+  }
 
   async function handleSave() {
     if (vehicleId == null) {
@@ -95,11 +184,38 @@ export default function ExpenseFormScreen() {
     if (!isValidISODate(date)) {
       next.date = 'Use the format YYYY-MM-DD.';
     }
-    if (category.trim() === '') {
-      next.category = 'Category is required.';
+    if (time.trim() !== '' && !isValidTime(time)) {
+      next.time = 'Use the format HH:MM.';
     }
-    if (Number.isNaN(amountValue) || amountValue <= 0) {
-      next.amount = 'Enter an amount greater than 0.';
+    if (selected.length === 0) {
+      next.categories = 'Select at least one expense type.';
+    }
+    let costsValid = true;
+    for (const name of selected) {
+      const text = (costs[name.toLowerCase()] ?? '').trim();
+      if (text !== '' && !(Number.isFinite(Number(text)) && Number(text) >= 0)) {
+        costsValid = false;
+        break;
+      }
+    }
+    if (!costsValid) {
+      next.costs = 'Costs must be valid numbers.';
+    }
+    if (
+      discountText !== '' &&
+      !(Number.isFinite(discountParsed) && discountParsed >= 0)
+    ) {
+      next.discount = 'Enter a valid discount.';
+    } else if (discountClean > itemsTotal) {
+      next.discount = 'Discount cannot exceed the total cost.';
+    }
+    if (total <= 0) {
+      next.total = 'Enter a cost greater than 0.';
+    }
+    const odometerText = odometer.trim();
+    const odometerValue = odometerText === '' ? null : Number(odometerText);
+    if (odometerValue != null && (Number.isNaN(odometerValue) || odometerValue < 0)) {
+      next.odometer = 'Enter a valid odometer reading.';
     }
 
     setErrors(next);
@@ -109,19 +225,26 @@ export default function ExpenseFormScreen() {
 
     setSaving(true);
     try {
-      const cleanCategory = category.trim();
-      await addListItem(db, 'expense_category', cleanCategory);
+      for (const name of selected) {
+        await addListItem(db, 'expense_category', name);
+      }
       const cleanMethod = paymentMethod.trim();
       if (cleanMethod) {
         await addListItem(db, 'payment_method', cleanMethod);
       }
+      const cleanTitle = title.trim();
       const input = {
         vehicleId,
         date: date.trim(),
-        category: cleanCategory,
+        time: time.trim() === '' ? null : time.trim(),
+        title: cleanTitle === '' ? null : cleanTitle,
+        category: selected[0],
+        categories: selected,
+        items: selected.map((name) => ({ category: name, amount: costOf(name) })),
         description: description.trim() === '' ? null : description.trim(),
-        amount: amountValue,
-        odometer: null,
+        amount: total,
+        discount: discountClean,
+        odometer: odometerValue,
         paymentMethod: cleanMethod === '' ? null : cleanMethod,
         notes: null,
       };
@@ -158,56 +281,58 @@ export default function ExpenseFormScreen() {
         contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="gap-4 p-4">
-          <DateField
-            label="Date"
-            value={date}
-            onChange={setDate}
-            error={errors.date}
+          <FormField
+            label="Title"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="e.g. Monthly service visit"
+            autoCapitalize="sentences"
           />
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <DateField
+                label="Date"
+                value={date}
+                onChange={setDate}
+                error={errors.date}
+              />
+            </View>
+            <View className="flex-1">
+              <TimeField
+                label="Time"
+                value={time}
+                onChange={setTime}
+                error={errors.time}
+              />
+            </View>
+          </View>
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Category
+              Expense type
+              {selected.length > 0 ? ` (${selected.length} selected)` : ''}
             </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {categories.map((option) => {
-                const active = option === category;
-                return (
-                  <Pressable
-                    key={option}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setCategory(option)}
-                    className={`rounded-full border px-3 py-1.5 ${
-                      active
-                        ? 'border-brand bg-brand'
-                        : 'border-border bg-card'
-                    }`}
-                  >
-                    <Text
-                      className={`text-sm ${
-                        active
-                          ? 'font-sans-semibold text-on-brand'
-                          : 'font-sans text-foreground'
-                      }`}
-                    >
-                      {option}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <TextInput
-              value={category}
-              onChangeText={setCategory}
-              placeholder="Or type a custom category"
-              placeholderTextColor={palette.foregroundMuted}
-              autoCapitalize="words"
-              className={`rounded-2xl border bg-card px-4 py-3 font-sans text-base text-foreground ${
-                errors.category ? 'border-danger' : 'border-border'
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Choose expense types"
+              onPress={() => setTypesOpen(true)}
+              className={`flex-row items-center gap-3 rounded-2xl border bg-card py-2.5 pl-4 pr-2.5 ${
+                errors.categories ? 'border-danger' : 'border-border'
               }`}
-            />
-            {errors.category ? (
-              <Text className="font-sans text-xs text-danger">{errors.category}</Text>
+            >
+              <Text
+                className={`flex-1 font-sans text-base ${
+                  selected.length > 0 ? 'text-foreground' : 'text-foreground-muted'
+                }`}
+                numberOfLines={1}
+              >
+                {selected.length > 0 ? selected.join(', ') : 'Select expense types'}
+              </Text>
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-brand">
+                <Ionicons name="add" size={22} color={palette.onBrand} />
+              </View>
+            </Pressable>
+            {errors.categories ? (
+              <Text className="font-sans text-xs text-danger">{errors.categories}</Text>
             ) : null}
           </View>
           <FormField
@@ -217,13 +342,76 @@ export default function ExpenseFormScreen() {
             placeholder="e.g. Oil change"
             autoCapitalize="sentences"
           />
+          {selected.length > 0 ? (
+            <View className="gap-1.5">
+              <Text className="font-sans-medium text-sm text-foreground">
+                Cost per type
+              </Text>
+              {selected.map((name) => (
+                <View key={name} className="flex-row items-center gap-2">
+                  <Text
+                    className="flex-1 font-sans text-sm text-foreground"
+                    numberOfLines={1}
+                  >
+                    {name}
+                  </Text>
+                  <TextInput
+                    value={costs[name.toLowerCase()] ?? ''}
+                    onChangeText={(text) =>
+                      setCosts((prev) => ({ ...prev, [name.toLowerCase()]: text }))
+                    }
+                    placeholder="0.00"
+                    placeholderTextColor={palette.foregroundMuted}
+                    keyboardType="decimal-pad"
+                    className="w-28 rounded-2xl border border-border bg-card px-4 py-3 font-mono text-base text-foreground"
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${name}`}
+                    onPress={() => toggleCategory(name)}
+                    className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+                  >
+                    <Ionicons name="close" size={18} color={palette.foregroundMuted} />
+                  </Pressable>
+                </View>
+              ))}
+              {errors.costs ? (
+                <Text className="font-sans text-xs text-danger">{errors.costs}</Text>
+              ) : null}
+            </View>
+          ) : null}
           <FormField
-            label="Amount"
-            value={amount}
-            onChangeText={setAmount}
-            placeholder="e.g. 25.50"
+            label="Discount"
+            value={discount}
+            onChangeText={setDiscount}
+            placeholder="e.g. 5.00"
             keyboardType="decimal-pad"
-            error={errors.amount}
+            error={errors.discount}
+            mono
+          />
+          <View className="flex-row items-center justify-between rounded-2xl border border-brand/40 bg-brand/10 p-4">
+            <Text className="font-sans-medium text-sm text-foreground-muted">
+              Total
+            </Text>
+            <Text className="font-mono-bold text-2xl text-brand">
+              {formatMoney(total)}
+            </Text>
+          </View>
+          {errors.total ? (
+            <Text className="font-sans text-xs text-danger">{errors.total}</Text>
+          ) : null}
+          <FormField
+            label="Odometer reading"
+            value={odometer}
+            onChangeText={setOdometer}
+            placeholder="e.g. 45000"
+            keyboardType="number-pad"
+            error={errors.odometer}
+            hint={
+              lastReading != null
+                ? `Last recorded: ${formatKm(lastReading, odometerUnit)}`
+                : undefined
+            }
             mono
           />
           <View className="gap-1.5">
@@ -281,6 +469,105 @@ export default function ExpenseFormScreen() {
           </Pressable>
         </View>
       </ScrollView>
+      <Modal
+        visible={typesOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setTypesOpen(false)}
+      >
+        <View className="flex-1 items-center justify-center bg-black/60 px-6">
+          <View className="max-h-[80%] w-full rounded-3xl border border-border bg-card p-4">
+            <View className="flex-row items-center justify-between pb-3">
+              <View>
+                <Text className="font-sans-bold text-lg text-foreground">
+                  Expense types
+                </Text>
+                <Text className="font-sans text-xs text-foreground-muted">
+                  {selected.length > 0
+                    ? `${selected.length} selected`
+                    : 'Tap to select one or more'}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                onPress={() => setTypesOpen(false)}
+                className="h-9 w-9 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+              >
+                <Ionicons name="close" size={20} color={palette.foreground} />
+              </Pressable>
+            </View>
+            <View className="flex-row gap-2 pb-3">
+              <TextInput
+                value={newCategory}
+                onChangeText={setNewCategory}
+                placeholder="Add a new type…"
+                placeholderTextColor={palette.foregroundMuted}
+                autoCapitalize="words"
+                returnKeyType="done"
+                onSubmitEditing={() => void handleAddCategory()}
+                className="flex-1 rounded-2xl border border-border bg-background px-4 py-3 font-sans text-base text-foreground"
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Add new expense type"
+                onPress={() => void handleAddCategory()}
+                className="w-12 items-center justify-center rounded-2xl bg-brand active:opacity-90"
+              >
+                <Ionicons name="add" size={22} color={palette.onBrand} />
+              </Pressable>
+            </View>
+            <ScrollView
+              nestedScrollEnabled
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ gap: 4, paddingBottom: 4 }}
+            >
+              {categories.map((option) => {
+                const active = selected.some(
+                  (c) => c.toLowerCase() === option.toLowerCase(),
+                );
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: active }}
+                    onPress={() => toggleCategory(option)}
+                    className="flex-row items-center gap-3 rounded-2xl px-3 py-3 active:bg-background-elevated"
+                  >
+                    <View
+                      className={`h-6 w-6 items-center justify-center rounded-full border ${
+                        active ? 'border-brand bg-brand' : 'border-border'
+                      }`}
+                    >
+                      {active ? (
+                        <Ionicons name="checkmark" size={14} color={palette.onBrand} />
+                      ) : null}
+                    </View>
+                    <Text
+                      className={`flex-1 text-base ${
+                        active
+                          ? 'font-sans-semibold text-foreground'
+                          : 'font-sans text-foreground'
+                      }`}
+                    >
+                      {option}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setTypesOpen(false)}
+              className="mt-3 items-center rounded-2xl bg-brand py-3.5 active:opacity-90"
+            >
+              <Text className="font-sans-semibold text-base text-on-brand">
+                Done{selected.length > 0 ? ` (${selected.length})` : ''}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }

@@ -22,13 +22,16 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-sans-semibold text-base text-foreground">
-          {expense.category}
+          {expense.title || expense.categories.join(' · ') || expense.category}
         </Text>
         <Text className="font-sans text-sm text-foreground-muted">
-          {expense.description || 'No description'}
+          {expense.title
+            ? expense.categories.join(' · ')
+            : expense.description || 'No description'}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
           {expense.date}
+          {expense.time ? ` · ${expense.time}` : ''}
         </Text>
       </View>
       <Text className="font-mono-semibold text-lg text-foreground">

@@ -30,6 +30,7 @@ const MIGRATIONS = `
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     vehicle_id INTEGER NOT NULL REFERENCES vehicles (id) ON DELETE CASCADE,
     date TEXT NOT NULL DEFAULT (date('now')),
+    time TEXT,
     odometer INTEGER,
     fuel_type TEXT,
     liters REAL NOT NULL,
@@ -45,9 +46,12 @@ const MIGRATIONS = `
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     vehicle_id INTEGER NOT NULL REFERENCES vehicles (id) ON DELETE CASCADE,
     date TEXT NOT NULL DEFAULT (date('now')),
+    time TEXT,
+    title TEXT,
     category TEXT NOT NULL,
     description TEXT,
     amount REAL NOT NULL,
+    discount REAL NOT NULL DEFAULT 0,
     odometer INTEGER,
     payment_method TEXT,
     notes TEXT,
@@ -112,11 +116,20 @@ const MIGRATIONS = `
     UNIQUE (category, name)
   );
 
+  CREATE TABLE IF NOT EXISTS expense_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    expense_id INTEGER NOT NULL REFERENCES expenses (id) ON DELETE CASCADE,
+    category TEXT NOT NULL,
+    amount REAL NOT NULL DEFAULT 0,
+    UNIQUE (expense_id, category)
+  );
+
   CREATE INDEX IF NOT EXISTS idx_fuel_logs_vehicle_id ON fuel_logs (vehicle_id);
   CREATE INDEX IF NOT EXISTS idx_expenses_vehicle_id ON expenses (vehicle_id);
   CREATE INDEX IF NOT EXISTS idx_maintenance_records_vehicle_id ON maintenance_records (vehicle_id);
   CREATE INDEX IF NOT EXISTS idx_reminders_vehicle_id ON reminders (vehicle_id);
   CREATE INDEX IF NOT EXISTS idx_scan_jobs_vehicle_id ON scan_jobs (vehicle_id);
+  CREATE INDEX IF NOT EXISTS idx_expense_items_expense_id ON expense_items (expense_id);
 `;
 
 export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
@@ -138,6 +151,10 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     {
       column: 'fuel_type',
       sql: 'ALTER TABLE fuel_logs ADD COLUMN fuel_type TEXT',
+    },
+    {
+      column: 'time',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN time TEXT',
     },
   ]);
   await migrateTableColumns(db, 'maintenance_records', [
@@ -173,7 +190,52 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       column: 'payment_method',
       sql: 'ALTER TABLE expenses ADD COLUMN payment_method TEXT',
     },
+    {
+      column: 'title',
+      sql: 'ALTER TABLE expenses ADD COLUMN title TEXT',
+    },
+    {
+      column: 'time',
+      sql: 'ALTER TABLE expenses ADD COLUMN time TEXT',
+    },
+    {
+      column: 'discount',
+      sql: 'ALTER TABLE expenses ADD COLUMN discount REAL NOT NULL DEFAULT 0',
+    },
   ]);
+  await db.execAsync(
+    `CREATE TABLE IF NOT EXISTS expense_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+      expense_id INTEGER NOT NULL REFERENCES expenses (id) ON DELETE CASCADE,
+      category TEXT NOT NULL,
+      amount REAL NOT NULL DEFAULT 0,
+      UNIQUE (expense_id, category)
+    )`,
+  );
+  await db.execAsync(
+    'CREATE INDEX IF NOT EXISTS idx_expense_items_expense_id ON expense_items (expense_id)',
+  );
+  const itemColumns = await db.getAllAsync<{ name: string }>(
+    'PRAGMA table_info(expense_items)',
+  );
+  if (!itemColumns.some((c) => c.name === 'amount')) {
+    await db.execAsync(
+      'ALTER TABLE expense_items ADD COLUMN amount REAL NOT NULL DEFAULT 0',
+    );
+  }
+  await db.execAsync(
+    `INSERT OR IGNORE INTO expense_items (expense_id, category)
+     SELECT id, category FROM expenses
+     WHERE category IS NOT NULL AND TRIM(category) != ''`,
+  );
+  await db.execAsync(
+    `UPDATE expense_items SET amount = (
+       SELECT e.amount FROM expenses e WHERE e.id = expense_items.expense_id
+     )
+     WHERE id IN (
+       SELECT MIN(id) FROM expense_items GROUP BY expense_id
+     ) AND (amount IS NULL OR amount = 0)`,
+  );
   await db.execAsync(
     'CREATE INDEX IF NOT EXISTS idx_data_lists_category ON data_lists (category)',
   );

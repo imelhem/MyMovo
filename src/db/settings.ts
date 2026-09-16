@@ -187,8 +187,7 @@ export async function loadSettings(db: SQLiteDatabase): Promise<AppSettings> {
 export async function saveSettings(
   db: SQLiteDatabase,
   patch: Partial<AppSettings>,
-): Promise<AppSettings> {
-  const next = { ...snapshot, ...patch };
+): Promise<AppSettings> {  const next = { ...snapshot, ...patch };
   for (const [key, value] of Object.entries(patch)) {
     const stored = typeof value === 'boolean' ? (value ? '1' : '0') : String(value);
     await db.runAsync(
@@ -201,4 +200,37 @@ export async function saveSettings(
   }
   snapshot = next;
   return next;
+}
+
+const LAST_VEHICLE_KEY = 'lastVehicleId';
+
+export async function getLastVehicleId(
+  db: SQLiteDatabase,
+): Promise<number | null> {
+  const row = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM app_settings WHERE key = ?',
+    LAST_VEHICLE_KEY,
+  );
+  if (!row) {
+    return null;
+  }
+  const id = Number(row.value);
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+export async function setLastVehicleId(
+  db: SQLiteDatabase,
+  id: number | null,
+): Promise<void> {
+  if (id == null) {
+    await db.runAsync('DELETE FROM app_settings WHERE key = ?', LAST_VEHICLE_KEY);
+    return;
+  }
+  await db.runAsync(
+    `INSERT INTO app_settings (key, value, updated_at)
+     VALUES (?, ?, datetime('now'))
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+    LAST_VEHICLE_KEY,
+    String(id),
+  );
 }

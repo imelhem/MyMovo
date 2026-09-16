@@ -20,9 +20,14 @@ import { createMaintenance,
   updateMaintenance,
 } from '@/db/maintenance';
 import type { OdometerUnit } from '@/db/settings';
-import { getPrimaryVehicle } from '@/db/vehicles';
+import { getLastVehicleId } from '@/db/settings';
+import {
+  getLatestOdometerReading,
+  getPrimaryVehicle,
+  getVehicleById,
+} from '@/db/vehicles';
 import { isValidISODate, todayISO } from '@/utils/date';
-import { odometerUnitSuffix } from '@/utils/format';
+import { formatKm, odometerUnitSuffix } from '@/utils/format';
 
 const SERVICE_TYPES = ['Oil change', 'Tires', 'Brakes', 'Battery', 'Inspection', 'Other'];
 
@@ -42,6 +47,7 @@ export default function MaintenanceFormScreen() {
   const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
     undefined,
   );
+  const [lastReading, setLastReading] = useState<number | null>(null);
   const [date, setDate] = useState(todayISO());
   const [odometer, setOdometer] = useState('');
   const [serviceType, setServiceType] = useState('');
@@ -54,10 +60,25 @@ export default function MaintenanceFormScreen() {
   useEffect(() => {
     let active = true;
     async function load() {
-      const vehicle = await getPrimaryVehicle(db);
+      const lastId = await getLastVehicleId(db);
+      const vehicle =
+        lastId != null
+          ? ((await getVehicleById(db, lastId)) ?? (await getPrimaryVehicle(db)))
+          : await getPrimaryVehicle(db);
       if (!active) return;
       setVehicleId(vehicle?.id ?? null);
       setOdometerUnit(vehicle?.odometerUnit);
+      setLastReading(
+        vehicle
+          ? await getLatestOdometerReading(
+              db,
+              vehicle.id,
+              editingId != null
+                ? { table: 'maintenance_records', id: editingId }
+                : undefined,
+            )
+          : null,
+      );
 
       if (editingId) {
         const record = await getMaintenanceById(db, editingId);
@@ -155,6 +176,11 @@ export default function MaintenanceFormScreen() {
             onChangeText={setOdometer}
             placeholder="e.g. 48000"
             keyboardType="number-pad"
+            hint={
+              lastReading != null
+                ? `Last recorded: ${formatKm(lastReading, odometerUnit)}`
+                : undefined
+            }
             mono
           />
           <View className="gap-1.5">

@@ -9,6 +9,7 @@ import { SwipeableRow } from '@/components/swipeable-row';
 import { useAppTheme } from '@/context/settings';
 import { deleteExpense, getExpenses, type Expense } from '@/db/expenses';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 
 export default function ExpensesScreen() {
   const { palette } = useAppTheme();
@@ -21,6 +22,11 @@ export default function ExpensesScreen() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
 
+  function handleSelectVehicle(id: number) {
+    setSelectedVehicleId(id);
+    void setLastVehicleId(db, id);
+  }
+
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -29,10 +35,14 @@ export default function ExpensesScreen() {
         if (!active) return;
         setVehicles(list);
         const primary = list[0] ?? null;
+        const last = await getLastVehicleId(db);
+        if (!active) return;
         setSelectedVehicleId((prev) =>
           prev != null && list.some((v) => v.id === prev)
             ? prev
-            : (primary?.id ?? null),
+            : last != null && list.some((v) => v.id === last)
+              ? last
+              : (primary?.id ?? null),
         );
         setLoading(false);
       }
@@ -89,7 +99,7 @@ export default function ExpensesScreen() {
       onAdd={() => openForm()}
       vehicles={vehicles}
       selectedVehicleId={selectedVehicleId}
-      onVehicleSelect={setSelectedVehicleId}
+      onVehicleSelect={handleSelectVehicle}
     >
       {loading ? (
         <View className="flex-1 items-center justify-center">

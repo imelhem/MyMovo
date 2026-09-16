@@ -23,6 +23,7 @@ import {
 import { getActiveReminders, type Reminder } from '@/db/reminders';
 import type { OdometerUnit } from '@/db/settings';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { formatKm, formatMoney, formatEfficiency } from '@/utils/format';
 
 function computeEfficiency(logs: FuelLog[]): number | null {
@@ -111,6 +112,11 @@ export default function GarageScreen() {
 
   const vehicle = vehicles.find((v) => v.id === selectedId) ?? null;
 
+  function handleSelectVehicle(id: number) {
+    setSelectedId(id);
+    void setLastVehicleId(db, id);
+  }
+
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -118,8 +124,14 @@ export default function GarageScreen() {
         const list = await getVehicles(db);
         if (!active) return;
         setVehicles(list);
+        const last = await getLastVehicleId(db);
+        if (!active) return;
         setSelectedId((prev) =>
-          prev != null && list.some((v) => v.id === prev) ? prev : (list[0]?.id ?? null),
+          prev != null && list.some((v) => v.id === prev)
+            ? prev
+            : last != null && list.some((v) => v.id === last)
+              ? last
+              : (list[0]?.id ?? null),
         );
       }
       load();
@@ -252,7 +264,7 @@ export default function GarageScreen() {
             <VehicleDropdown
               vehicles={vehicles}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              onSelect={handleSelectVehicle}
             />
             <Pressable
               accessibilityRole="button"

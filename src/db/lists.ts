@@ -256,13 +256,18 @@ export async function getUsageCounts(
       break;
     }
     case 'expense_category': {
-      const rows = await db.getAllAsync<{ category: string | null }>(
-        'SELECT category FROM expenses WHERE category IS NOT NULL',
+      const rows = await db.getAllAsync<{ category: string | null; c: number }>(
+        `SELECT category, COUNT(DISTINCT expense_id) AS c FROM (
+           SELECT id AS expense_id, category FROM expenses WHERE category IS NOT NULL
+           UNION
+           SELECT expense_id, category FROM expense_items
+         )
+         GROUP BY category`,
       );
       for (const row of rows) {
         const name = cleanName(row.category ?? '');
         if (name !== '') {
-          counts[name] = (counts[name] ?? 0) + 1;
+          counts[name] = row.c;
         }
       }
       break;

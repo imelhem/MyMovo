@@ -73,6 +73,7 @@ export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
         <Text className="font-mono text-xs text-foreground-muted">
           {log.odometer != null ? `${formatKm(log.odometer, unit)} · ` : ''}
           {log.date}
+          {log.time ? ` · ${log.time}` : ''}
           {log.fullTank ? ' · Full tank' : ''}
         </Text>
       </View>

@@ -6,6 +6,7 @@ export type FuelLog = {
   id: number;
   vehicleId: number;
   date: string;
+  time: string | null;
   odometer: number | null;
   fuelType: string | null;
   liters: number;
@@ -20,6 +21,7 @@ export type FuelLog = {
 export type FuelLogInput = {
   vehicleId: number;
   date: string;
+  time?: string | null;
   odometer: number | null;
   fuelType?: string | null;
   liters: number;
@@ -34,6 +36,7 @@ type FuelLogRow = {
   id: number;
   vehicle_id: number;
   date: string;
+  time: string | null;
   odometer: number | null;
   fuel_type: string | null;
   liters: number;
@@ -50,6 +53,7 @@ function mapFuelLog(row: FuelLogRow): FuelLog {
     id: row.id,
     vehicleId: row.vehicle_id,
     date: row.date,
+    time: row.time,
     odometer: row.odometer,
     fuelType: row.fuel_type,
     liters: row.liters,
@@ -120,16 +124,98 @@ export async function getLatestFuelLog(
   return { date: row.date, odometer: row.odometer, pricePerLiter: row.price_per_liter };
 }
 
+export type FuelLogNeighbor = {
+  id: number;
+  date: string;
+  time: string | null;
+  odometer: number | null;
+};
+
+export type FuelLogNeighbors = {
+  prev: FuelLogNeighbor | null;
+  next: FuelLogNeighbor | null;
+  clash: FuelLogNeighbor | null;
+};
+
+function normalizeTimeKey(time: string | null | undefined): string {
+  return time != null && /^\d{2}:\d{2}$/.test(time.trim())
+    ? time.trim()
+    : '00:00';
+}
+
+function mapNeighbor(row: FuelLogRow): FuelLogNeighbor {
+  return { id: row.id, date: row.date, time: row.time, odometer: row.odometer };
+}
+
+/**
+ * Records immediately before/after a (date, time) position for a vehicle,
+ * plus any *other* record sitting exactly on that position. Used when editing
+ * so the odometer is checked against its real neighbours instead of the
+ * newest record in the table.
+ */
+export async function getFuelLogNeighbors(
+  db: SQLiteDatabase,
+  vehicleId: number,
+  date: string,
+  time: string | null | undefined,
+  excludeId?: number,
+): Promise<FuelLogNeighbors> {
+  const key = normalizeTimeKey(time);
+  const excluded = excludeId ?? -1;
+  const [prev, next, clash] = await Promise.all([
+    db.getFirstAsync<FuelLogRow>(
+      `SELECT * FROM fuel_logs
+       WHERE vehicle_id = ? AND id != ?
+         AND (date < ? OR (date = ? AND COALESCE(time, '00:00') < ?))
+       ORDER BY date DESC, COALESCE(time, '00:00') DESC, id DESC
+       LIMIT 1`,
+      vehicleId,
+      excluded,
+      date,
+      date,
+      key,
+    ),
+    db.getFirstAsync<FuelLogRow>(
+      `SELECT * FROM fuel_logs
+       WHERE vehicle_id = ? AND id != ?
+         AND (date > ? OR (date = ? AND COALESCE(time, '00:00') > ?))
+       ORDER BY date ASC, COALESCE(time, '00:00') ASC, id ASC
+       LIMIT 1`,
+      vehicleId,
+      excluded,
+      date,
+      date,
+      key,
+    ),
+    db.getFirstAsync<FuelLogRow>(
+      `SELECT * FROM fuel_logs
+       WHERE vehicle_id = ? AND id != ?
+         AND date = ? AND COALESCE(time, '00:00') = ?
+       LIMIT 1`,
+      vehicleId,
+      excluded,
+      date,
+      key,
+    ),
+  ]);
+  return {
+    prev: prev ? mapNeighbor(prev) : null,
+    next: next ? mapNeighbor(next) : null,
+    clash: clash ? mapNeighbor(clash) : null,
+  };
+}
+
 export async function createFuelLog(
   db: SQLiteDatabase,
   input: FuelLogInput,
 ): Promise<FuelLog | null> {
   const result = await db.runAsync(
     `INSERT INTO fuel_logs
-       (vehicle_id, date, odometer, fuel_type, liters, cost, price_per_liter, full_tank, station, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (vehicle_id, date, time, odometer, fuel_type, liters, cost, price_per_liter, full_tank, station, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.vehicleId,
     input.date,
+    input.time ?? null,
     input.odometer,
     input.fuelType ?? null,
     input.liters,
@@ -150,10 +236,11 @@ export async function updateFuelLog(
 ): Promise<FuelLog | null> {
   await db.runAsync(
     `UPDATE fuel_logs
-     SET date = ?, odometer = ?, fuel_type = ?, liters = ?, cost = ?, price_per_liter = ?,
+     SET date = ?, time = ?, odometer = ?, fuel_type = ?, liters = ?, cost = ?, price_per_liter = ?,
          full_tank = ?, station = ?, notes = ?
      WHERE id = ?`,
     input.date,
+    input.time ?? null,
     input.odometer,
     input.fuelType ?? null,
     input.liters,

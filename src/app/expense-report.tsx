@@ -154,10 +154,14 @@ export default function ExpenseReportScreen() {
             <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4">
               <View className="flex-1 gap-0.5">
                 <Text className="font-sans-semibold text-base text-foreground">
-                  {item.description || item.category}
+                  {item.title || item.description || item.categories.join(' · ')}
+                </Text>
+                <Text className="font-sans text-xs text-foreground-muted">
+                  {item.categories.join(' · ')}
                 </Text>
                 <Text className="font-mono text-xs text-foreground-muted">
-                  {item.date} · {vehicleName(item.vehicleId)}
+                  {item.date}
+                  {item.time ? ` · ${item.time}` : ''} · {vehicleName(item.vehicleId)}
                 </Text>
                 {item.paymentMethod ? (
                   <Text className="font-sans text-xs text-foreground-muted">
