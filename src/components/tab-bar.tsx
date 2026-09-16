@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePathname, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AddRecordSheet } from '@/components/add-record-sheet';
 import { useAppTheme } from '@/context/settings';
 
 type TabSlot = {
@@ -36,9 +38,9 @@ const SLOTS: TabSlot[] = [
     match: (pathname) => pathname.startsWith('/maintenance'),
   },
   {
-    key: 'more',
-    label: 'More',
-    icon: 'ellipsis-horizontal',
+    key: 'settings',
+    label: 'Settings',
+    icon: 'settings',
     route: '/settings',
     match: (pathname) => pathname.startsWith('/settings'),
   },
@@ -49,6 +51,7 @@ export function TabBar() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { palette } = useAppTheme();
+  const [addOpen, setAddOpen] = useState(false);
 
   return (
     <View
@@ -83,7 +86,7 @@ export function TabBar() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Add log"
-        onPress={() => router.push('/log')}
+        onPress={() => setAddOpen(true)}
         className="absolute left-1/2 top-0 -ml-7 items-center"
         style={{ marginTop: -24 }}
       >
@@ -100,6 +103,8 @@ export function TabBar() {
           <Ionicons name="add" size={30} color="#12161A" />
         </View>
       </Pressable>
+
+      <AddRecordSheet visible={addOpen} onClose={() => setAddOpen(false)} />
     </View>
   );
 }
