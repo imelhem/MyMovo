@@ -335,45 +335,6 @@ export default function GarageScreen() {
             </View>
           </View>
 
-          <View className="mt-4 flex-row gap-3">
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                router.push({
-                  pathname: '/log',
-                  params: {
-                    segment: 'fuel',
-                    vehicleId: selectedId != null ? String(selectedId) : undefined,
-                  },
-                })
-              }
-              className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 active:opacity-90"
-            >
-              <Ionicons name="water" size={18} color="#12161A" />
-              <Text className="font-sans-semibold text-base text-on-brand">
-                Log fuel
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                router.push({
-                  pathname: '/log',
-                  params: {
-                    segment: 'expense',
-                    vehicleId: selectedId != null ? String(selectedId) : undefined,
-                  },
-                })
-              }
-              className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-border bg-card py-3.5 active:opacity-90"
-            >
-              <Ionicons name="receipt" size={18} color={palette.brand} />
-              <Text className="font-sans-semibold text-base text-foreground">
-                Log expense
-              </Text>
-            </Pressable>
-          </View>
-
           <View className="mt-5 flex-row items-center justify-between">
             <Text className="font-sans-semibold text-lg text-foreground">
               Recent activity
