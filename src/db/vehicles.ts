@@ -280,7 +280,7 @@ export async function syncVehicleOdometer(
   if (!vehicle) {
     return;
   }
-  const [fuel, expense, service] = await Promise.all([
+  const [fuel, expense, service, reading] = await Promise.all([
     db.getFirstAsync<{ latest: number | null }>(
       `SELECT MAX(odometer) AS latest FROM fuel_logs
        WHERE vehicle_id = ? AND odometer IS NOT NULL`,
@@ -296,12 +296,18 @@ export async function syncVehicleOdometer(
        WHERE vehicle_id = ? AND odometer IS NOT NULL`,
       vehicleId,
     ),
+    db.getFirstAsync<{ latest: number | null }>(
+      `SELECT MAX(odometer) AS latest FROM readings
+       WHERE vehicle_id = ? AND odometer IS NOT NULL`,
+      vehicleId,
+    ),
   ]);
   const max = Math.max(
     vehicle.odometer,
     fuel?.latest ?? 0,
     expense?.latest ?? 0,
     service?.latest ?? 0,
+    reading?.latest ?? 0,
   );
   await db.runAsync(
     `UPDATE vehicles SET odometer = ?, updated_at = datetime('now') WHERE id = ?`,
@@ -313,13 +319,14 @@ export async function syncVehicleOdometer(
 export type OdometerSourceTable =
   | 'fuel_logs'
   | 'expenses'
-  | 'maintenance_records';
+  | 'maintenance_records'
+  | 'readings';
 
 /**
  * Highest known odometer reading for a vehicle across the vehicle record
- * itself plus fuel, expense and maintenance logs. Used for entry hints and
- * monotonic validation so they never go stale when the newest reading came
- * from somewhere other than the current form's own table.
+ * itself plus fuel, expense, maintenance and reading logs. Used for entry
+ * hints and monotonic validation so they never go stale when the newest
+ * reading came from somewhere other than the current form's own table.
  */
 export async function getLatestOdometerReading(
   db: SQLiteDatabase,
@@ -331,6 +338,7 @@ export async function getLatestOdometerReading(
     'fuel_logs',
     'expenses',
     'maintenance_records',
+    'readings',
   ];
   const readings = await Promise.all(
     tables.map(async (table) => {

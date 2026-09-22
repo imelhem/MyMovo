@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { Expense } from '@/db/expenses';
 import { useAppTheme } from '@/context/settings';
+import { formatTypeName } from '@/utils/format';
 
 type ExpenseCardProps = {
   expense: Expense;
@@ -22,12 +23,10 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-sans-semibold text-base text-foreground">
-          {expense.title || expense.categories.join(' · ') || expense.category}
+          {formatTypeName(expense.categories) || expense.category}
         </Text>
         <Text className="font-sans text-sm text-foreground-muted">
-          {expense.title
-            ? expense.categories.join(' · ')
-            : expense.description || 'No description'}
+          {expense.title || expense.description || 'No description'}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
           {expense.date}

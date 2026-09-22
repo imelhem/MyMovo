@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyScreen } from '@/components/empty-screen';
@@ -15,6 +15,7 @@ import { VehicleDropdown } from '@/components/vehicle-dropdown';
 import { useAppSettings, useAppTheme } from '@/context/settings';
 import { deleteExpense, getExpenses, type Expense } from '@/db/expenses';
 import { deleteFuelLog, getFuelLogs, type FuelLog } from '@/db/fuelLogs';
+import { getChecklistRuns, type ChecklistRun } from '@/db/checklists';
 import {
   deleteMaintenance,
   getMaintenanceRecords,
@@ -98,6 +99,61 @@ function deleteLabel(item: TimelineItem): string {
   }
 }
 
+function itemHaystack(item: TimelineItem): string {
+  const parts: (string | number | null | undefined)[] = [];
+  if (item.kind === 'fuel') {
+    const log = item.log;
+    parts.push(
+      log.station,
+      log.fuelType,
+      log.date,
+      log.time,
+      log.cost,
+      log.odometer,
+      log.liters,
+      log.notes,
+    );
+  } else if (item.kind === 'expense') {
+    const expense = item.expense;
+    parts.push(
+      expense.title,
+      ...expense.categories,
+      expense.description,
+      expense.amount,
+      expense.date,
+      expense.time,
+      expense.paymentMethod,
+      expense.odometer,
+      expense.notes,
+    );
+  } else {
+    const record = item.record;
+    parts.push(
+      record.title,
+      ...record.serviceTypes,
+      record.description,
+      record.totalCost,
+      record.date,
+      record.time,
+      record.paymentMethod,
+      record.odometer,
+      record.notes,
+    );
+  }
+  return parts
+    .filter((p) => p != null && String(p).trim() !== '')
+    .join(' ')
+    .toLowerCase();
+}
+
+function matchesQuery(item: TimelineItem, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (q === '') {
+    return true;
+  }
+  return q.split(/\s+/).every((word) => itemHaystack(item).includes(word));
+}
+
 export default function GarageScreen() {
   const { palette } = useAppTheme();
   useAppSettings();
@@ -109,8 +165,18 @@ export default function GarageScreen() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [serviceRecords, setServiceRecords] = useState<MaintenanceRecord[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [checklistRuns, setChecklistRuns] = useState<ChecklistRun[]>([]);
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<'all' | TimelineItem['kind']>('all');
 
   const vehicle = vehicles.find((v) => v.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (selectedId != null) {
+      void setLastVehicleId(db, selectedId);
+    }
+  }, [db, selectedId]);
 
   function handleSelectVehicle(id: number) {
     setSelectedId(id);
@@ -144,22 +210,32 @@ export default function GarageScreen() {
   const reload = useCallback(async () => {
     const vehicleId = selectedId;
     if (vehicleId == null) return;
-    const [logs, exp, rem, maint] = await Promise.all([
+    const [logs, exp, rem, maint, runs] = await Promise.all([
       getFuelLogs(db, vehicleId),
       getExpenses(db, vehicleId),
       getActiveReminders(db, vehicleId),
       getMaintenanceRecords(db, vehicleId),
+      getChecklistRuns(db, vehicleId),
     ]);
     setFuelLogs(logs);
     setExpenses(exp);
     setReminders(rem);
     setServiceRecords(maint);
+    setChecklistRuns(runs.slice(0, 3));
   }, [db, selectedId]);
 
   useFocusEffect(
     useCallback(() => {
       reload();
-    }, [reload]),
+      if (Platform.OS !== 'web') {
+        import('@/services/notifications').then(
+          ({ notifyNewlyDueReminders, syncReminderNotifications }) => {
+            notifyNewlyDueReminders(db).catch(() => {});
+            syncReminderNotifications(db).catch(() => {});
+          },
+        );
+      }
+    }, [db, reload]),
   );
 
   function requestDelete(item: TimelineItem) {
@@ -172,15 +248,18 @@ export default function GarageScreen() {
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => {
+          onPress: async () => {
             if (item.kind === 'fuel') {
-              deleteFuelLog(db, item.log.id);
+              setFuelLogs((prev) => prev.filter((l) => l.id !== item.log.id));
+              await deleteFuelLog(db, item.log.id);
             } else if (item.kind === 'expense') {
-              deleteExpense(db, item.expense.id);
+              setExpenses((prev) => prev.filter((e) => e.id !== item.expense.id));
+              await deleteExpense(db, item.expense.id);
             } else {
-              deleteMaintenance(db, item.record.id);
+              setServiceRecords((prev) => prev.filter((r) => r.id !== item.record.id));
+              await deleteMaintenance(db, item.record.id);
             }
-            reload();
+            await reload();
           },
         },
       ],
@@ -223,13 +302,24 @@ export default function GarageScreen() {
     vehicle?.odometerUnit,
   );
 
-  const feed: TimelineItem[] = [
+  const allItems: TimelineItem[] = [
     ...fuelLogs.map((log) => ({ kind: 'fuel' as const, log })),
     ...expenses.map((expense) => ({ kind: 'expense' as const, expense })),
     ...serviceRecords.map((record) => ({ kind: 'service' as const, record })),
-  ]
-    .sort((a, b) => itemDate(b).localeCompare(itemDate(a)))
-    .slice(0, 6);
+  ].sort((a, b) => itemDate(b).localeCompare(itemDate(a)));
+
+  const searching = query.trim() !== '';
+  const filtering = searching || typeFilter !== 'all';
+  const typeFiltered =
+    typeFilter === 'all' ? allItems : allItems.filter((item) => item.kind === typeFilter);
+  const feed = searching
+    ? typeFiltered.filter((item) => matchesQuery(item, query)).slice(0, 30)
+    : typeFiltered.slice(0, 6);
+  const typeCounts = {
+    fuel: allItems.filter((item) => item.kind === 'fuel').length,
+    expense: allItems.filter((item) => item.kind === 'expense').length,
+    service: allItems.filter((item) => item.kind === 'service').length,
+  };
 
   function openEdit(item: TimelineItem) {
     if (item.kind === 'fuel') {
@@ -254,11 +344,95 @@ export default function GarageScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
       <ScrollView contentContainerClassName="pb-16">
         <View className="relative px-4">
-          <View className="pb-2 pt-4">
+          <View className="flex-row items-center gap-2 pb-2 pt-4">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={searchOpen ? 'Close search' : 'Search records'}
+              onPress={() => {
+                if (searchOpen) {
+                  setSearchOpen(false);
+                  setQuery('');
+                  setTypeFilter('all');
+                } else {
+                  setSearchOpen(true);
+                }
+              }}
+              hitSlop={8}
+              className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+            >
+              <Ionicons
+                name={searchOpen ? 'close' : 'search'}
+                size={20}
+                color={searchOpen ? palette.brand : palette.foreground}
+              />
+            </Pressable>
             <Text className="font-sans-bold text-2xl text-foreground">
               Garage
             </Text>
           </View>
+
+          {searchOpen ? (
+            <View className="gap-2 pb-1">
+              <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-1">
+                <Ionicons name="search" size={18} color={palette.foregroundMuted} />
+                <TextInput
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder="Search records…"
+                  placeholderTextColor={palette.foregroundMuted}
+                  returnKeyType="search"
+                  autoFocus
+                  className="flex-1 py-2.5 font-sans text-base text-foreground"
+                />
+                {searching ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear search"
+                    onPress={() => setQuery('')}
+                    hitSlop={8}
+                  >
+                    <Ionicons name="close-circle" size={18} color={palette.foregroundMuted} />
+                  </Pressable>
+                ) : null}
+              </View>
+              <View className="flex-row flex-wrap items-center gap-2">
+                {(
+                  [
+                    { key: 'all', label: `All (${allItems.length})` },
+                    { key: 'fuel', label: `Fuel (${typeCounts.fuel})` },
+                    { key: 'expense', label: `Expense (${typeCounts.expense})` },
+                    { key: 'service', label: `Service (${typeCounts.service})` },
+                  ] as { key: 'all' | TimelineItem['kind']; label: string }[]
+                ).map((option) => {
+                  const active = option.key === typeFilter;
+                  return (
+                    <Pressable
+                      key={option.key}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => setTypeFilter(option.key)}
+                      className={`rounded-full border px-3 py-1.5 ${
+                        active ? 'border-brand bg-brand' : 'border-border bg-card'
+                      }`}
+                    >
+                      <Text
+                        className={`text-xs ${
+                          active
+                            ? 'font-sans-semibold text-on-brand'
+                            : 'font-sans text-foreground'
+                        }`}
+                      >
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text className="font-sans text-xs text-foreground-muted">
+                Showing {feed.length} of {typeFiltered.length} records
+              </Text>
+            </View>
+          ) : null}
 
           <View className="gap-3">
             <VehicleDropdown
@@ -337,7 +511,77 @@ export default function GarageScreen() {
 
           <View className="mt-5 flex-row items-center justify-between">
             <Text className="font-sans-semibold text-lg text-foreground">
-              Recent activity
+              Checklists
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/checklists')}
+              hitSlop={8}
+            >
+              <Text className="font-sans-medium text-sm text-brand">
+                View all
+              </Text>
+            </Pressable>
+          </View>
+
+          {checklistRuns.length > 0 ? (
+            <View className="mt-3 gap-2">
+              {checklistRuns.map((run) => {
+                const done = run.items.filter((i) => i.checked).length;
+                return (
+                  <Pressable
+                    key={run.id}
+                    accessibilityRole="button"
+                    onPress={() => router.push('/checklists')}
+                    className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4 active:opacity-80"
+                  >
+                    <View className="h-11 w-11 items-center justify-center rounded-full bg-teal/15">
+                      <Ionicons name="checkbox" size={20} color={palette.teal} />
+                    </View>
+                    <View className="flex-1 gap-0.5">
+                      <Text
+                        className="font-sans-semibold text-base text-foreground"
+                        numberOfLines={1}
+                      >
+                        {run.templateName ?? 'Checklist'}
+                      </Text>
+                      <Text className="font-mono text-xs text-foreground-muted">
+                        {run.date}
+                        {run.time ? ` · ${run.time}` : ''} · {done}/{run.items.length} checked
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={20}
+                      color={palette.foregroundMuted}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/checklist-form')}
+              className="mt-3 flex-row items-center gap-3 rounded-2xl border border-dashed border-border bg-card p-4 active:opacity-80"
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-full bg-teal/15">
+                <Ionicons name="checkbox-outline" size={20} color={palette.teal} />
+              </View>
+              <View className="flex-1 gap-0.5">
+                <Text className="font-sans-semibold text-base text-foreground">
+                  Start a checklist
+                </Text>
+                <Text className="font-sans text-sm text-foreground-muted">
+                  Pre-trip, fuel stop and more
+                </Text>
+              </View>
+            </Pressable>
+          )}
+
+          <View className="mt-5 flex-row items-center justify-between">
+            <Text className="font-sans-semibold text-lg text-foreground">
+              {filtering ? `Results (${feed.length})` : 'Recent activity'}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -361,10 +605,12 @@ export default function GarageScreen() {
             <View className="items-center gap-2 px-8 py-14">
               <Ionicons name="receipt-outline" size={40} color={palette.foregroundMuted} />
               <Text className="font-sans-semibold text-lg text-foreground">
-                No activity yet
+                {filtering ? 'No matches' : 'No activity yet'}
               </Text>
               <Text className="text-center font-sans text-sm text-foreground-muted">
-                Log your first fill-up, expense or service.
+                {filtering
+                  ? 'Try a different search term or filter.'
+                  : 'Log your first fill-up, expense or service.'}
               </Text>
             </View>
           )}

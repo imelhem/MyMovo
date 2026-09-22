@@ -1,17 +1,29 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { createExpense } from '@/db/expenses';
 import { createMaintenance } from '@/db/maintenance';
 import type { Vehicle } from '@/db/vehicles';
+
+export type ReminderKind = 'maintenance' | 'expense';
+
+export type PeriodUnit = 'day' | 'week' | 'month';
 
 export type Reminder = {
   id: number;
   vehicleId: number;
   title: string;
   description: string | null;
+  kind: ReminderKind | null;
+  category: string | null;
   dueDate: string | null;
+  time: string | null;
   dueOdometer: number | null;
   frequencyType: 'none' | 'days' | 'km' | null;
   frequencyValue: number | null;
+  periodUnit: PeriodUnit | null;
+  periodValue: number | null;
+  repeatCount: number | null;
+  completedCount: number;
   status: 'pending' | 'done' | 'overdue';
   notified: boolean;
   lastCompletedAt: string | null;
@@ -22,10 +34,16 @@ export type ReminderInput = {
   vehicleId: number;
   title: string;
   description?: string | null;
+  kind?: ReminderKind | null;
+  category?: string | null;
   dueDate?: string | null;
+  time?: string | null;
   dueOdometer?: number | null;
   frequencyType?: 'none' | 'days' | 'km' | null;
   frequencyValue?: number | null;
+  periodUnit?: PeriodUnit | null;
+  periodValue?: number | null;
+  repeatCount?: number | null;
   status?: 'pending' | 'done' | 'overdue';
 };
 
@@ -34,10 +52,17 @@ type ReminderRow = {
   vehicle_id: number;
   title: string;
   description: string | null;
+  kind: string | null;
+  category: string | null;
   due_date: string | null;
+  time: string | null;
   due_odometer: number | null;
   frequency_type: string | null;
   frequency_value: number | null;
+  period_unit: string | null;
+  period_value: number | null;
+  repeat_count: number | null;
+  completed_count: number | null;
   status: string;
   notified: number;
   last_completed_at: string | null;
@@ -50,10 +75,17 @@ function mapReminder(row: ReminderRow): Reminder {
     vehicleId: row.vehicle_id,
     title: row.title,
     description: row.description,
+    kind: (row.kind as ReminderKind) || null,
+    category: row.category,
     dueDate: row.due_date,
+    time: row.time,
     dueOdometer: row.due_odometer,
     frequencyType: (row.frequency_type as Reminder['frequencyType']) || null,
     frequencyValue: row.frequency_value,
+    periodUnit: (row.period_unit as PeriodUnit) || null,
+    periodValue: row.period_value,
+    repeatCount: row.repeat_count,
+    completedCount: row.completed_count ?? 0,
     status: (row.status as Reminder['status']) || 'pending',
     notified: row.notified === 1,
     lastCompletedAt: row.last_completed_at,
@@ -112,15 +144,21 @@ export async function createReminder(
 ): Promise<Reminder | null> {
   const result = await db.runAsync(
     `INSERT INTO reminders
-       (vehicle_id, title, description, due_date, due_odometer, frequency_type, frequency_value, status, notified)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+       (vehicle_id, title, description, kind, category, due_date, time, due_odometer, frequency_type, frequency_value, period_unit, period_value, repeat_count, completed_count, status, notified)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 0)`,
     input.vehicleId,
     input.title.trim(),
     input.description?.trim() || null,
+    input.kind ?? null,
+    input.category?.trim() || null,
     input.dueDate?.trim() || null,
+    input.time ?? null,
     input.dueOdometer ?? null,
     input.frequencyType || null,
     input.frequencyValue ?? null,
+    input.periodUnit ?? null,
+    input.periodValue ?? null,
+    input.repeatCount ?? null,
     input.status || 'pending',
   );
   return getReminderById(db, result.lastInsertRowId);
@@ -137,14 +175,20 @@ export async function updateReminder(
   }
   await db.runAsync(
     `UPDATE reminders SET
-       title = ?, description = ?, due_date = ?, due_odometer = ?,
-       frequency_type = ?, frequency_value = ?, status = ?, notified = ?
+       title = ?, description = ?, kind = ?, category = ?, due_date = ?, time = ?, due_odometer = ?,
+       frequency_type = ?, frequency_value = ?, period_unit = ?, period_value = ?,
+       repeat_count = ?, status = ?, notified = ?
      WHERE id = ?`,
     input.title?.trim() ?? current.title,
     input.description !== undefined
       ? input.description?.trim() || null
       : current.description,
+    input.kind !== undefined ? input.kind : current.kind,
+    input.category !== undefined
+      ? input.category?.trim() || null
+      : current.category,
     input.dueDate !== undefined ? input.dueDate?.trim() || null : current.dueDate,
+    input.time !== undefined ? input.time ?? null : current.time,
     input.dueOdometer !== undefined
       ? input.dueOdometer ?? null
       : current.dueOdometer,
@@ -154,6 +198,13 @@ export async function updateReminder(
     input.frequencyValue !== undefined
       ? input.frequencyValue ?? null
       : current.frequencyValue,
+    input.periodUnit !== undefined ? input.periodUnit : current.periodUnit,
+    input.periodValue !== undefined
+      ? input.periodValue ?? null
+      : current.periodValue,
+    input.repeatCount !== undefined
+      ? input.repeatCount ?? null
+      : current.repeatCount,
     input.status ?? current.status,
     input.status === 'pending' ? 0 : current.notified ? 1 : 0,
     id,
@@ -209,23 +260,50 @@ export async function completeReminder(
   }
 
   if (serviceType) {
-    await createMaintenance(db, {
-      vehicleId: current.vehicleId,
-      date: new Date().toISOString().slice(0, 10),
-      serviceType,
-      description: description ?? current.title,
-      partsCost: partsCost ?? 0,
-      laborCost: laborCost ?? 0,
-      odometer: odometer ?? current.dueOdometer,
-    });
+    if (current.kind === 'expense') {
+      await createExpense(db, {
+        vehicleId: current.vehicleId,
+        date: new Date().toISOString().slice(0, 10),
+        title: current.title,
+        category: serviceType,
+        categories: [serviceType],
+        items: [{ category: serviceType, amount: 0 }],
+        description: description ?? current.description,
+        amount: 0,
+        odometer: odometer ?? current.dueOdometer,
+        notes: null,
+      });
+    } else {
+      await createMaintenance(db, {
+        vehicleId: current.vehicleId,
+        date: new Date().toISOString().slice(0, 10),
+        serviceType,
+        description: description ?? current.title,
+        partsCost: partsCost ?? 0,
+        laborCost: laborCost ?? 0,
+        cost: (partsCost ?? 0) + (laborCost ?? 0),
+        odometer: odometer ?? current.dueOdometer,
+      });
+    }
   }
 
   const now = new Date();
+  const completedCount = (current.completedCount ?? 0) + 1;
   let nextDueDate = current.dueDate;
   let nextDueOdometer = current.dueOdometer;
   let nextStatus: Reminder['status'] = 'done';
 
-  if (current.frequencyType && current.frequencyValue && current.frequencyValue > 0) {
+  const repeatsLeft =
+    current.repeatCount == null || current.repeatCount <= 0
+      ? true
+      : completedCount < current.repeatCount;
+
+  if (
+    repeatsLeft &&
+    current.frequencyType &&
+    current.frequencyValue &&
+    current.frequencyValue > 0
+  ) {
     if (current.frequencyType === 'days') {
       const base = current.dueDate ? new Date(current.dueDate) : now;
       const advanced = new Date(
@@ -246,11 +324,13 @@ export async function completeReminder(
        due_odometer = ?,
        status = ?,
        notified = 0,
+       completed_count = ?,
        last_completed_at = ?
      WHERE id = ?`,
     nextDueDate,
     nextDueOdometer,
     nextStatus,
+    completedCount,
     now.toISOString(),
     id,
   );

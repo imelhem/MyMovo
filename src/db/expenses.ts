@@ -20,8 +20,11 @@ export type Expense = {
   amount: number;
   discount: number;
   odometer: number | null;
+  locationId: number | null;
+  driverId: number | null;
   paymentMethod: string | null;
   notes: string | null;
+  attachments: string | null;
   createdAt: string;
 };
 
@@ -37,8 +40,11 @@ export type ExpenseInput = {
   amount: number;
   discount?: number | null;
   odometer?: number | null;
+  locationId?: number | null;
+  driverId?: number | null;
   paymentMethod?: string | null;
   notes?: string | null;
+  attachments?: string | null;
 };
 
 type ExpenseRow = {
@@ -52,8 +58,11 @@ type ExpenseRow = {
   amount: number;
   discount: number | null;
   odometer: number | null;
+  location_id: number | null;
+  driver_id: number | null;
   payment_method: string | null;
   notes: string | null;
+  attachments: string | null;
   created_at: string;
 };
 
@@ -149,8 +158,11 @@ function mapExpense(row: ExpenseRow, items: ExpenseItem[]): Expense {
     amount: row.amount,
     discount: row.discount ?? 0,
     odometer: row.odometer,
+    locationId: row.location_id,
+    driverId: row.driver_id,
     paymentMethod: row.payment_method,
     notes: row.notes,
+    attachments: row.attachments,
     createdAt: row.created_at,
   };
 }
@@ -230,8 +242,8 @@ export async function createExpense(
   const primary = items[0]?.category ?? cleanCategoryName(input.category);
   const result = await db.runAsync(
     `INSERT INTO expenses
-       (vehicle_id, date, time, title, category, description, amount, discount, odometer, payment_method, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (vehicle_id, date, time, title, category, description, amount, discount, odometer, location_id, driver_id, payment_method, notes, attachments)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.vehicleId,
     input.date,
     input.time ?? null,
@@ -241,8 +253,11 @@ export async function createExpense(
     input.amount,
     input.discount ?? 0,
     input.odometer ?? null,
+    input.locationId ?? null,
+    input.driverId ?? null,
     input.paymentMethod ?? null,
     input.notes ?? null,
+    input.attachments ?? null,
   );
   const id = result.lastInsertRowId;
   await writeExpenseItems(db, id, items);
@@ -260,7 +275,7 @@ export async function updateExpense(
   await db.runAsync(
     `UPDATE expenses
      SET date = ?, time = ?, title = ?, category = ?, description = ?, amount = ?, discount = ?, odometer = ?,
-         payment_method = COALESCE(?, payment_method), notes = ?
+         location_id = ?, driver_id = ?, payment_method = COALESCE(?, payment_method), notes = ?, attachments = ?
      WHERE id = ?`,
     input.date,
     input.time ?? null,
@@ -270,8 +285,11 @@ export async function updateExpense(
     input.amount,
     input.discount ?? 0,
     input.odometer ?? null,
+    input.locationId ?? null,
+    input.driverId ?? null,
     input.paymentMethod ?? null,
     input.notes ?? null,
+    input.attachments ?? null,
     id,
   );
   await writeExpenseItems(db, id, items);

@@ -1,14 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Fab } from '@/components/fab';
 import { MaintenanceDueBanner } from '@/components/maintenance-due-banner';
 import { ReminderCard } from '@/components/reminder-card';
 import { SwipeableRow } from '@/components/swipeable-row';
+import { VehicleDropdown } from '@/components/vehicle-dropdown';
 import { useAppTheme } from '@/context/settings';
 import {
   completeReminder,
@@ -17,24 +18,42 @@ import {
   isReminderWithinKm,
   type Reminder,
 } from '@/db/reminders';
-import { getPrimaryVehicle, type Vehicle } from '@/db/vehicles';
+import { getPrimaryVehicle, getVehicleById, getVehicles, type Vehicle } from '@/db/vehicles';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 
 export default function RemindersScreen() {
   const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (selectedId != null) {
+      void setLastVehicleId(db, selectedId);
+    }
+  }, [db, selectedId]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       async function load() {
-        const primary = await getPrimaryVehicle(db);
+        const list = await getVehicles(db);
         if (!active) return;
-        setVehicle(primary);
-        setReminders(primary ? await getActiveReminders(db, primary.id) : []);
+        setVehicles(list);
+        const lastId = await getLastVehicleId(db);
+        const resolved =
+          (lastId != null && list.some((v) => v.id === lastId) ? lastId : null) ??
+          list[0]?.id ??
+          (await getPrimaryVehicle(db))?.id ??
+          null;
+        if (!active) return;
+        setSelectedId((prev) =>
+          prev != null && list.some((v) => v.id === prev) ? prev : resolved,
+        );
         setLoading(false);
       }
       load();
@@ -42,6 +61,35 @@ export default function RemindersScreen() {
         active = false;
       };
     }, [db]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      async function load() {
+        if (selectedId == null) {
+          setVehicle(null);
+          setReminders([]);
+          return;
+        }
+        const v = await getVehicleById(db, selectedId);
+        if (!active) return;
+        setVehicle(v);
+        setReminders(v ? await getActiveReminders(db, v.id) : []);
+        if (Platform.OS !== 'web') {
+          import('@/services/notifications').then(
+            ({ notifyNewlyDueReminders, syncReminderNotifications }) => {
+              notifyNewlyDueReminders(db).catch(() => {});
+              syncReminderNotifications(db).catch(() => {});
+            },
+          );
+        }
+      }
+      load();
+      return () => {
+        active = false;
+      };
+    }, [db, selectedId]),
   );
 
   const dentroDe500 = reminders.filter((r) =>
@@ -64,7 +112,7 @@ export default function RemindersScreen() {
   async function handleMarkDone(reminder: Reminder) {
     await completeReminder(db, reminder.id, {
       odometer: vehicle?.odometer ?? null,
-      serviceType: reminder.title,
+      serviceType: reminder.category ?? reminder.title,
       description: reminder.description ?? undefined,
     });
     setReminders((prev) => prev.filter((item) => item.id !== reminder.id));
@@ -104,6 +152,14 @@ export default function RemindersScreen() {
             );
           })}
         </View>
+      </View>
+
+      <View className="relative px-4 pb-2">
+        <VehicleDropdown
+          vehicles={vehicles}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
       </View>
 
       {dentroDe500.length > 0 ? (

@@ -127,6 +127,7 @@ export function ReminderCard({
                 <Ionicons name="calendar" size={14} color={palette.foregroundMuted} />
                 <Text className="font-mono text-sm text-foreground-muted">
                   {reminder.dueDate}
+                  {reminder.time ? ` · ${reminder.time}` : ''}
                 </Text>
               </View>
             ) : null}

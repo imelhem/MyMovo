@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -40,6 +40,12 @@ export default function ReportsScreen() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+
+  useEffect(() => {
+    if (selectedId != null) {
+      void setLastVehicleId(db, selectedId);
+    }
+  }, [db, selectedId]);
 
   function handleSelectVehicle(id: number) {
     setSelectedId(id);

@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -220,11 +222,26 @@ function OptionSheet<T extends string>({
   bottomInset: number;
   onClose: () => void;
 }) {
+  const slide = useMemo(() => new Animated.Value(0), []);
+
+  useEffect(() => {
+    if (visible) {
+      slide.setValue(60);
+      Animated.timing(slide, {
+        toValue: 0,
+        duration: 220,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [visible, slide]);
+
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="none"
+      statusBarTranslucent
       onRequestClose={onClose}
     >
       <View className="flex-1 justify-end bg-black/50">
@@ -234,9 +251,12 @@ function OptionSheet<T extends string>({
           onPress={onClose}
           className="absolute inset-0"
         />
-        <View
+        <Animated.View
           className="rounded-t-3xl border-t border-border bg-card"
-          style={{ paddingBottom: Math.max(bottomInset, 16) }}
+          style={{
+            paddingBottom: Math.max(bottomInset, 16),
+            transform: [{ translateY: slide }],
+          }}
         >
           <View className="items-center pt-3">
             <View className="h-1 w-10 rounded-full bg-border" />
@@ -260,7 +280,7 @@ function OptionSheet<T extends string>({
                 />
               ))}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

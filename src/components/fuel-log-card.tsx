@@ -47,6 +47,11 @@ export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
   const pricePerLiter =
     log.pricePerLiter != null ? log.pricePerLiter.toFixed(3) : null;
   const isCharge = log.fuelType === 'Electric';
+  const headline = log.fuelType ?? log.station ?? (isCharge ? 'Charging' : 'Fuel stop');
+  const showStation =
+    log.station != null && log.fuelType != null && log.station !== log.fuelType
+      ? ` · ${log.station}`
+      : '';
 
   return (
     <Pressable
@@ -62,12 +67,12 @@ export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-sans-semibold text-base text-foreground">
-          {log.station ?? (isCharge ? 'Charging' : 'Fuel stop')}
+          {headline}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
           {isCharge
-            ? 'Electric charge'
-            : `${log.fuelType ?? 'Fuel'} · ${convertLiters(log.liters).toFixed(2)} ${fillUnitSuffix()}`}
+            ? `Electric charge${showStation}`
+            : `${convertLiters(log.liters).toFixed(2)} ${fillUnitSuffix()}${showStation}`}
           {!isCharge && pricePerLiter ? ` · ${pricePerLiter}/L` : ''}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">

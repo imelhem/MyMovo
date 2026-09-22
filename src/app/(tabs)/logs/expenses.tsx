@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 
 import { ExpenseCard } from '@/components/expense-card';
@@ -21,6 +21,12 @@ export default function ExpensesScreen() {
   );
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (selectedVehicleId != null) {
+      void setLastVehicleId(db, selectedVehicleId);
+    }
+  }, [db, selectedVehicleId]);
 
   function handleSelectVehicle(id: number) {
     setSelectedVehicleId(id);

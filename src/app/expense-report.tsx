@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import { getExpensesByCategory, type Expense } from '@/db/expenses';
 import { displayName, getVehicles, type Vehicle } from '@/db/vehicles';
-import { formatMoney } from '@/utils/format';
+import { formatMoney, formatTypeName } from '@/utils/format';
 
 type RangeKey = 'week' | 'month' | 'year' | 'all';
 
@@ -154,10 +154,10 @@ export default function ExpenseReportScreen() {
             <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4">
               <View className="flex-1 gap-0.5">
                 <Text className="font-sans-semibold text-base text-foreground">
-                  {item.title || item.description || item.categories.join(' · ')}
+                  {formatTypeName(item.categories) || item.category}
                 </Text>
                 <Text className="font-sans text-xs text-foreground-muted">
-                  {item.categories.join(' · ')}
+                  {item.title || item.categories.join(' · ')}
                 </Text>
                 <Text className="font-mono text-xs text-foreground-muted">
                   {item.date}

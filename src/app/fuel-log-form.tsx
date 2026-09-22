@@ -32,7 +32,7 @@ import {
   hybridBaseFuel,
   HYBRID_FUEL_OPTIONS,
 } from '@/db/vehicles';
-import { getLastVehicleId } from '@/db/settings';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
 import {
   fillUnitSuffix,
@@ -115,6 +115,9 @@ export default function FuelLogFormScreen() {
         vehicle = await getPrimaryVehicle(db);
       }
       if (!active) return;
+      if (vehicle) {
+        void setLastVehicleId(db, vehicle.id);
+      }
       setVehicleId(vehicle?.id ?? null);
       setVehicleFuelType(vehicle?.fuelType ?? null);
       setOdometerUnit(vehicle?.odometerUnit);

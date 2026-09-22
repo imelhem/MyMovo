@@ -59,8 +59,7 @@ function convertEfficiency(litersPer100km: number, unit: EfficiencyUnit): number
   }
 }
 
-export function formatMoney(value: number): string {
-  const settings = getSettingsSnapshot();
+export function formatMoney(value: number): string {  const settings = getSettingsSnapshot();
   const decimals = settings.showDecimalDigits ? 2 : 0;
   const formatted = value.toLocaleString('en-US', {
     minimumFractionDigits: decimals,
@@ -178,4 +177,20 @@ export function formatDateForDisplay(iso: string): string {
     default:
       return clean;
   }
+}
+
+/**
+ * Record display name from its type list: the first type plus how many
+ * others, e.g. "Car wash", "Car wash + 1 other", "Car wash + 2 others".
+ */
+export function formatTypeName(types: string[]): string {
+  const clean = types.map((t) => t.trim()).filter((t) => t !== '');
+  if (clean.length === 0) {
+    return '';
+  }
+  if (clean.length === 1) {
+    return clean[0];
+  }
+  const rest = clean.length - 1;
+  return `${clean[0]} + ${rest} other${rest === 1 ? '' : 's'}`;
 }

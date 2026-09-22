@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -106,6 +106,12 @@ export default function LogScreen() {
   const [saving, setSaving] = useState(false);
 
   const vehicleId = vehicle?.id ?? null;
+
+  useEffect(() => {
+    if (vehicleId != null) {
+      void setLastVehicleId(db, vehicleId);
+    }
+  }, [db, vehicleId]);
 
   useFocusEffect(
     useCallback(() => {

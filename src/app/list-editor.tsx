@@ -39,6 +39,16 @@ function categoryIcon(category: ListCategory): keyof typeof Ionicons.glyphMap {
       return 'card';
     case 'payment_method':
       return 'wallet';
+    case 'place':
+      return 'location';
+    case 'driver':
+      return 'person';
+    case 'cargo_type':
+      return 'cube';
+    case 'unit':
+      return 'scale';
+    case 'reason':
+      return 'document-text';
   }
 }
 

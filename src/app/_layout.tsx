@@ -16,6 +16,8 @@ import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { useFonts } from 'expo-font';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { SettingsProvider } from '@/context/settings';
 import { DATABASE_NAME, initializeDatabase } from '@/db/database';
@@ -31,6 +33,15 @@ export default function RootLayout() {
     IBMPlexMono_600SemiBold,
     IBMPlexMono_700Bold,
   });
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      return;
+    }
+    import('@/services/notifications').then(({ configureNotifications }) => {
+      configureNotifications().catch(() => {});
+    });
+  }, []);
 
   if (!fontsLoaded) {
     return null;
@@ -70,6 +81,19 @@ export default function RootLayout() {
               name="reminder-form"
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />
+            <Stack.Screen
+              name="route-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen
+              name="reading-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen
+              name="checklist-form"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen name="checklists" />
           </Stack>
         </SettingsProvider>
       </SQLiteProvider>

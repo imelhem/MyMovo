@@ -100,6 +100,12 @@ export default function SettingsScreen() {
             sublabel="Manage lists used when logging"
             onPress={() => router.push('/manage-data')}
           />
+          <SettingsRow
+            icon="checkbox-outline"
+            label="Checklists"
+            sublabel="Templates and filled checklists"
+            onPress={() => router.push('/checklists')}
+          />
         </Section>
 
         <Section title="Data">

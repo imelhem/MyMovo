@@ -9,31 +9,46 @@ import {
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 
-import { FormField } from '@/components/form-field';
+import {
+  AttachmentField,
+  parseAttachments,
+} from '@/components/attachment-field';
 import { DateField } from '@/components/date-field';
+import { FormField } from '@/components/form-field';
+import { ListSelectField } from '@/components/list-select-field';
+import { MultiTypeModal } from '@/components/multi-type-modal';
+import { TimeField } from '@/components/time-field';
 import { useAppTheme } from '@/context/settings';
-import { createMaintenance,
+import { getListItems, type ListItem } from '@/db/lists';
+import {
+  createMaintenance,
   getMaintenanceById,
   updateMaintenance,
 } from '@/db/maintenance';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import type { OdometerUnit } from '@/db/settings';
-import { getLastVehicleId } from '@/db/settings';
 import {
+  displayName,
   getLatestOdometerReading,
   getPrimaryVehicle,
-  getVehicleById,
+  getVehicles,
+  type Vehicle,
 } from '@/db/vehicles';
-import { isValidISODate, todayISO } from '@/utils/date';
-import { formatKm, odometerUnitSuffix } from '@/utils/format';
-
-const SERVICE_TYPES = ['Oil change', 'Tires', 'Brakes', 'Battery', 'Inspection', 'Other'];
+import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
+import { formatKm, formatMoney, odometerUnitSuffix } from '@/utils/format';
 
 type FieldErrors = {
   date?: string;
-  serviceType?: string;
+  time?: string;
+  odometer?: string;
+  serviceTypes?: string;
+  costs?: string;
+  discount?: string;
+  total?: string;
 };
 
 export default function MaintenanceFormScreen() {
@@ -43,65 +58,131 @@ export default function MaintenanceFormScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
   const editingId = params.id ? Number(params.id) : null;
 
+  const [vehicleLabel, setVehicleLabel] = useState('');
   const [vehicleId, setVehicleId] = useState<number | null>(null);
   const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
     undefined,
   );
   const [lastReading, setLastReading] = useState<number | null>(null);
   const [date, setDate] = useState(todayISO());
+  const [time, setTime] = useState(nowTime());
   const [odometer, setOdometer] = useState('');
-  const [serviceType, setServiceType] = useState('');
-  const [description, setDescription] = useState('');
-  const [partsCost, setPartsCost] = useState('');
-  const [laborCost, setLaborCost] = useState('');
+  const [title, setTitle] = useState('');
+  const [selected, setSelected] = useState<string[]>([]);
+  const [extraTypes, setExtraTypes] = useState<string[]>([]);
+  const [typesOpen, setTypesOpen] = useState(false);
+  const [costs, setCosts] = useState<Record<string, string>>({});
+  const [discount, setDiscount] = useState('');
+  const [locationId, setLocationId] = useState<number | null>(null);
+  const [driverId, setDriverId] = useState<number | null>(null);
+  const [paymentName, setPaymentName] = useState('');
+  const [paymentItems, setPaymentItems] = useState<ListItem[]>([]);
+  const [notes, setNotes] = useState('');
+  const [attachments, setAttachments] = useState<string[]>([]);
+  const [partsCostKeep, setPartsCostKeep] = useState(0);
+  const [laborCostKeep, setLaborCostKeep] = useState(0);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
+
+  async function applyVehicle(vehicle: Vehicle | null) {
+    if (!vehicle) {
+      return;
+    }
+    setVehicleId(vehicle.id);
+    setVehicleLabel(displayName(vehicle));
+    setOdometerUnit(vehicle.odometerUnit);
+    setLastReading(
+      await getLatestOdometerReading(
+        db,
+        vehicle.id,
+        editingId != null ? { table: 'maintenance_records', id: editingId } : undefined,
+      ),
+    );
+  }
 
   useEffect(() => {
     let active = true;
     async function load() {
+      const list = await getVehicles(db);
+      if (!active) return;
       const lastId = await getLastVehicleId(db);
       const vehicle =
-        lastId != null
-          ? ((await getVehicleById(db, lastId)) ?? (await getPrimaryVehicle(db)))
-          : await getPrimaryVehicle(db);
+        (lastId != null ? list.find((v) => v.id === lastId) : null) ??
+        list[0] ??
+        (await getPrimaryVehicle(db));
       if (!active) return;
-      setVehicleId(vehicle?.id ?? null);
-      setOdometerUnit(vehicle?.odometerUnit);
-      setLastReading(
-        vehicle
-          ? await getLatestOdometerReading(
-              db,
-              vehicle.id,
-              editingId != null
-                ? { table: 'maintenance_records', id: editingId }
-                : undefined,
-            )
-          : null,
-      );
+      await applyVehicle(vehicle);
+      if (vehicle) {
+        void setLastVehicleId(db, vehicle.id);
+      }
+
+      const methods = await getListItems(db, 'payment_method');
+      if (!active) return;
+      setPaymentItems(methods);
 
       if (editingId) {
         const record = await getMaintenanceById(db, editingId);
         if (!active || !record) return;
+        const recordVehicle = list.find((v) => v.id === record.vehicleId) ?? null;
+        if (recordVehicle) {
+          await applyVehicle(recordVehicle);
+        }
         setDate(record.date);
+        setTime(record.time ?? '');
         setOdometer(record.odometer != null ? String(record.odometer) : '');
-        setServiceType(record.serviceType);
-        setDescription(record.description ?? '');
-        setPartsCost(record.partsCost > 0 ? String(record.partsCost) : '');
-        setLaborCost(record.laborCost > 0 ? String(record.laborCost) : '');
+        setTitle(record.title ?? '');
+        setSelected(record.serviceTypes);
+        const nextCosts: Record<string, string> = {};
+        for (const item of record.items) {
+          nextCosts[item.serviceType.toLowerCase()] =
+            item.amount > 0 ? String(item.amount) : '';
+        }
+        setCosts(nextCosts);
+        setDiscount(record.discount > 0 ? String(record.discount) : '');
+        setLocationId(record.locationId);
+        setDriverId(record.driverId);
+        setPaymentName(record.paymentMethod ?? '');
+        setNotes(record.notes ?? '');
+        setAttachments(parseAttachments(record.attachments));
+        setPartsCostKeep(record.partsCost);
+        setLaborCostKeep(record.laborCost);
       }
     }
     load();
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, editingId]);
 
-  const partsValue = parseFloat(partsCost);
-  const laborValue = parseFloat(laborCost);
-  const total =
-    (!Number.isNaN(partsValue) ? partsValue : 0) +
-    (!Number.isNaN(laborValue) ? laborValue : 0);
+  function toggleType(name: string) {
+    setSelected((prev) =>
+      prev.some((c) => c.toLowerCase() === name.toLowerCase())
+        ? prev.filter((c) => c.toLowerCase() !== name.toLowerCase())
+        : [...prev, name],
+    );
+  }
+
+  function handleAddedType(name: string) {
+    setExtraTypes((prev) =>
+      prev.some((c) => c.toLowerCase() === name.toLowerCase()) ? prev : [...prev, name],
+    );
+    setSelected((prev) =>
+      prev.some((c) => c.toLowerCase() === name.toLowerCase()) ? prev : [...prev, name],
+    );
+  }
+
+  function costOf(name: string): number {
+    const parsed = parseFloat(costs[name.toLowerCase()] ?? '');
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  }
+
+  const discountText = discount.trim();
+  const discountParsed = discountText === '' ? 0 : Number(discountText);
+  const discountClean =
+    Number.isFinite(discountParsed) && discountParsed > 0 ? discountParsed : 0;
+  const itemsTotal = selected.reduce((sum, name) => sum + costOf(name), 0);
+  const total = Math.max(0, itemsTotal - discountClean);
 
   async function handleSave() {
     if (vehicleId == null) {
@@ -113,8 +194,38 @@ export default function MaintenanceFormScreen() {
     if (!isValidISODate(date)) {
       next.date = 'Use the format YYYY-MM-DD.';
     }
-    if (serviceType.trim() === '') {
-      next.serviceType = 'Service type is required.';
+    if (time.trim() !== '' && !isValidTime(time)) {
+      next.time = 'Use the format HH:MM.';
+    }
+    const odometerText = odometer.trim();
+    const odometerValue = odometerText === '' ? null : Number(odometerText);
+    if (odometerValue != null && (Number.isNaN(odometerValue) || odometerValue < 0)) {
+      next.odometer = 'Enter a valid odometer reading.';
+    }
+    if (selected.length === 0) {
+      next.serviceTypes = 'Select at least one service type.';
+    }
+    let costsValid = true;
+    for (const name of selected) {
+      const text = (costs[name.toLowerCase()] ?? '').trim();
+      if (text !== '' && !(Number.isFinite(Number(text)) && Number(text) >= 0)) {
+        costsValid = false;
+        break;
+      }
+    }
+    if (!costsValid) {
+      next.costs = 'Costs must be valid numbers.';
+    }
+    if (
+      discountText !== '' &&
+      !(Number.isFinite(discountParsed) && discountParsed >= 0)
+    ) {
+      next.discount = 'Enter a valid discount.';
+    } else if (discountClean > itemsTotal) {
+      next.discount = 'Discount cannot exceed the total cost.';
+    }
+    if (total <= 0) {
+      next.total = 'Enter a cost greater than 0.';
     }
 
     setErrors(next);
@@ -124,15 +235,27 @@ export default function MaintenanceFormScreen() {
 
     setSaving(true);
     try {
+      const cleanTitle = title.trim();
       const input = {
         vehicleId,
         date: date.trim(),
-        odometer: odometer.trim() === '' ? null : Number(odometer),
-        serviceType: serviceType.trim(),
-        description: description.trim() === '' ? null : description.trim(),
-        partsCost: Number.isNaN(partsValue) ? 0 : partsValue,
-        laborCost: Number.isNaN(laborValue) ? 0 : laborValue,
+        time: time.trim() === '' ? null : time.trim(),
+        title: cleanTitle === '' ? null : cleanTitle,
+        serviceType: selected[0],
+        serviceTypes: selected,
+        items: selected.map((name) => ({ serviceType: name, amount: costOf(name) })),
+        description: null,
+        cost: total,
+        partsCost: partsCostKeep,
+        laborCost: laborCostKeep,
         totalCost: total,
+        discount: discountClean,
+        odometer: odometerValue,
+        locationId,
+        driverId,
+        paymentMethod: paymentName.trim() === '' ? null : paymentName.trim(),
+        notes: notes.trim() === '' ? null : notes.trim(),
+        attachments: attachments.length > 0 ? JSON.stringify(attachments) : null,
       };
       if (editingId) {
         await updateMaintenance(db, editingId, input);
@@ -148,34 +271,63 @@ export default function MaintenanceFormScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background">
+      className="flex-1 bg-background"
+    >
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-xl text-foreground">
-          {editingId ? 'Edit Maintenance' : 'New Maintenance'}
+          {editingId ? 'Edit Service' : 'New Service'}
         </Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.back()}
-          className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70">
+          className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+        >
           <Ionicons name="close" size={22} color={palette.foreground} />
         </Pressable>
       </View>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 32 }}>
+        contentContainerStyle={{ paddingBottom: 32 }}
+      >
         <View className="gap-4 p-4">
-          <DateField
-            label="Date"
-            value={date}
-            onChange={setDate}
-            error={errors.date}
+          <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3">
+            <Ionicons name="car-sport" size={18} color={palette.brand} />
+            <Text className="flex-1 font-sans-medium text-base text-foreground" numberOfLines={1}>
+              {vehicleLabel || 'Vehicle'}
+            </Text>
+          </View>
+          <FormField
+            label="Title"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="e.g. Annual inspection service"
+            autoCapitalize="sentences"
           />
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <DateField
+                label="Date"
+                value={date}
+                onChange={setDate}
+                error={errors.date}
+              />
+            </View>
+            <View className="flex-1">
+              <TimeField
+                label="Time"
+                value={time}
+                onChange={setTime}
+                error={errors.time}
+              />
+            </View>
+          </View>
           <FormField
             label={`Odometer (${odometerUnitSuffix(odometerUnit)})`}
             value={odometer}
             onChangeText={setOdometer}
             placeholder="e.g. 48000"
             keyboardType="number-pad"
+            error={errors.odometer}
             hint={
               lastReading != null
                 ? `Last recorded: ${formatKm(lastReading, odometerUnit)}`
@@ -186,82 +338,150 @@ export default function MaintenanceFormScreen() {
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
               Service type
+              {selected.length > 0 ? ` (${selected.length} selected)` : ''}
             </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {SERVICE_TYPES.map((option) => {
-                const active = option === serviceType;
-                return (
-                  <Pressable
-                    key={option}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setServiceType(option)}
-                    className={`rounded-full border px-3 py-1.5 ${
-                      active
-                        ? 'border-brand bg-brand'
-                        : 'border-border bg-card'
-                    }`}>
-                    <Text
-                      className={`text-sm ${
-                        active
-                          ? 'font-sans-semibold text-on-brand'
-                          : 'font-sans text-foreground'
-                      }`}>
-                      {option}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {errors.serviceType ? (
-              <Text className="font-sans text-xs text-danger">{errors.serviceType}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Choose service types"
+              onPress={() => setTypesOpen(true)}
+              className={`flex-row items-center gap-3 rounded-2xl border bg-card py-2.5 pl-4 pr-2.5 ${
+                errors.serviceTypes ? 'border-danger' : 'border-border'
+              }`}
+            >
+              <Text
+                className={`flex-1 font-sans text-base ${
+                  selected.length > 0 ? 'text-foreground' : 'text-foreground-muted'
+                }`}
+                numberOfLines={1}
+              >
+                {selected.length > 0 ? selected.join(', ') : 'Select service types'}
+              </Text>
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-brand">
+                <Ionicons name="add" size={22} color={palette.onBrand} />
+              </View>
+            </Pressable>
+            {errors.serviceTypes ? (
+              <Text className="font-sans text-xs text-danger">{errors.serviceTypes}</Text>
             ) : null}
           </View>
+          {selected.length > 0 ? (
+            <View className="gap-1.5">
+              <Text className="font-sans-medium text-sm text-foreground">
+                Cost per type
+              </Text>
+              {selected.map((name) => (
+                <View key={name} className="flex-row items-center gap-2">
+                  <Text
+                    className="flex-1 font-sans text-sm text-foreground"
+                    numberOfLines={1}
+                  >
+                    {name}
+                  </Text>
+                  <TextInput
+                    value={costs[name.toLowerCase()] ?? ''}
+                    onChangeText={(text) =>
+                      setCosts((prev) => ({ ...prev, [name.toLowerCase()]: text }))
+                    }
+                    placeholder="0.00"
+                    placeholderTextColor={palette.foregroundMuted}
+                    keyboardType="decimal-pad"
+                    className="w-28 rounded-2xl border border-border bg-card px-4 py-3 font-mono text-base text-foreground"
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${name}`}
+                    onPress={() => toggleType(name)}
+                    className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+                  >
+                    <Ionicons name="close" size={18} color={palette.foregroundMuted} />
+                  </Pressable>
+                </View>
+              ))}
+              {errors.costs ? (
+                <Text className="font-sans text-xs text-danger">{errors.costs}</Text>
+              ) : null}
+            </View>
+          ) : null}
           <FormField
-            label="Description (optional)"
-            value={description}
-            onChangeText={setDescription}
-            placeholder="e.g. Replaced oil and filter"
+            label="Discount"
+            value={discount}
+            onChangeText={setDiscount}
+            placeholder="e.g. 5.00"
+            keyboardType="decimal-pad"
+            error={errors.discount}
+            mono
+          />
+          <View className="flex-row items-center justify-between rounded-2xl border border-brand/40 bg-brand/10 p-4">
+            <Text className="font-sans-medium text-sm text-foreground-muted">
+              Total
+            </Text>
+            <Text className="font-mono-bold text-2xl text-brand">
+              {formatMoney(total)}
+            </Text>
+          </View>
+          {errors.total ? (
+            <Text className="font-sans text-xs text-danger">{errors.total}</Text>
+          ) : null}
+          <ListSelectField
+            label="Location"
+            listCategory="place"
+            valueId={locationId}
+            onChange={setLocationId}
+            placeholder="Select location"
+          />
+          <ListSelectField
+            label="Driver"
+            listCategory="driver"
+            valueId={driverId}
+            onChange={setDriverId}
+            placeholder="Select driver"
+          />
+          <ListSelectField
+            label="Payment method"
+            listCategory="payment_method"
+            valueId={
+              paymentItems.find(
+                (i) => i.name.toLowerCase() === paymentName.trim().toLowerCase(),
+              )?.id ?? null
+            }
+            onChange={(id) =>
+              setPaymentName(paymentItems.find((i) => i.id === id)?.name ?? '')
+            }
+            placeholder="Select payment method"
+          />
+          <FormField
+            label="Notes"
+            value={notes}
+            onChangeText={setNotes}
+            placeholder="Additional notes…"
             autoCapitalize="sentences"
+            multiline
+            numberOfLines={3}
+            textAlignVertical="top"
           />
-          <FormField
-            label="Parts cost"
-            value={partsCost}
-            onChangeText={setPartsCost}
-            placeholder="e.g. 45.00"
-            keyboardType="decimal-pad"
-            mono
-          />
-          <FormField
-            label="Labor cost"
-            value={laborCost}
-            onChangeText={setLaborCost}
-            placeholder="e.g. 30.00"
-            keyboardType="decimal-pad"
-            mono
-          />
-          <FormField
-            label="Total cost (parts + labor)"
-            value={total > 0 ? total.toFixed(2) : ''}
-            editable={false}
-            placeholder="Computed automatically"
-            mono
-          />
+          <AttachmentField value={attachments} onChange={setAttachments} />
           <Pressable
             accessibilityRole="button"
             onPress={handleSave}
             disabled={saving}
-            className="items-center rounded-2xl bg-brand py-4 active:opacity-90">
+            className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
+          >
             <Text className="font-sans-semibold text-base text-on-brand">
-              {saving
-                ? 'Saving…'
-                : editingId
-                  ? 'Save changes'
-                  : 'Add record'}
+              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add service'}
             </Text>
           </Pressable>
         </View>
       </ScrollView>
+      <MultiTypeModal
+        visible={typesOpen}
+        onClose={() => setTypesOpen(false)}
+        title="Service types"
+        listCategory="service_type"
+        selected={selected}
+        onToggle={toggleType}
+        onAdded={handleAddedType}
+        extraNames={extraTypes}
+      />
     </KeyboardAvoidingView>
   );
 }

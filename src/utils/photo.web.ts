@@ -16,3 +16,11 @@ export async function saveVehiclePhoto(sourceUri: string): Promise<string> {
 export function removeVehiclePhoto(_uri: string | null): void {
   // nothing to clean up on web
 }
+
+export async function saveAttachmentPhoto(sourceUri: string): Promise<string> {
+  return saveVehiclePhoto(sourceUri);
+}
+
+export function removeAttachmentPhoto(_uri: string | null): void {
+  // nothing to clean up on web
+}

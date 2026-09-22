@@ -28,9 +28,9 @@ const OPTIONS: AddOption[] = [
   { key: 'expense', label: 'Expense', icon: 'card', route: '/expense-form', accent: 'brand' },
   { key: 'service', label: 'Service', icon: 'build', route: '/maintenance-form', accent: 'brand' },
   { key: 'reminder', label: 'Reminder', icon: 'notifications', route: '/reminder-form', accent: 'teal' },
-  { key: 'reading', label: 'Reading', icon: 'speedometer', comingSoon: true, accent: 'teal' },
-  { key: 'route', label: 'Route', icon: 'map', comingSoon: true, accent: 'teal' },
-  { key: 'checklist', label: 'Check list', icon: 'checkbox', comingSoon: true, accent: 'teal' },
+  { key: 'reading', label: 'Reading', icon: 'speedometer', route: '/reading-form', accent: 'teal' },
+  { key: 'route', label: 'Route', icon: 'map', route: '/route-form', accent: 'teal' },
+  { key: 'checklist', label: 'Check list', icon: 'checkbox', route: '/checklist-form', accent: 'teal' },
   { key: 'income', label: 'Income', icon: 'cash', comingSoon: true, accent: 'teal' },
 ];
 

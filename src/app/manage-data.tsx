@@ -18,6 +18,11 @@ const CATEGORY_ICONS: Record<ListCategory, keyof typeof Ionicons.glyphMap> = {
   service_type: 'construct',
   expense_category: 'card',
   payment_method: 'wallet',
+  place: 'location',
+  driver: 'person',
+  cargo_type: 'cube',
+  unit: 'scale',
+  reason: 'document-text',
 };
 
 function ManagerRow({
@@ -77,6 +82,11 @@ export default function ManageDataScreen() {
     service_type: 0,
     expense_category: 0,
     payment_method: 0,
+    place: 0,
+    driver: 0,
+    cargo_type: 0,
+    unit: 0,
+    reason: 0,
   });
 
   useFocusEffect(
@@ -89,6 +99,11 @@ export default function ManageDataScreen() {
           service_type: 0,
           expense_category: 0,
           payment_method: 0,
+          place: 0,
+          driver: 0,
+          cargo_type: 0,
+          unit: 0,
+          reason: 0,
         };
         for (const { category } of LIST_CATEGORIES) {
           const items = await getListItems(db, category);

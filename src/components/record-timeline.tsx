@@ -22,6 +22,7 @@ import {
   formatKm,
   formatMoney,
   formatPrice,
+  formatTypeName,
 } from '@/utils/format';
 
 export type TimelineItem =
@@ -75,11 +76,11 @@ function itemKey(item: TimelineItem): string {
 function itemTitle(item: TimelineItem): string {
   switch (item.kind) {
     case 'fuel':
-      return item.log.station ?? 'Fuel stop';
+      return item.log.fuelType ?? item.log.station ?? 'Fuel stop';
     case 'expense':
-      return item.expense.category;
+      return formatTypeName(item.expense.categories) || item.expense.category;
     case 'service':
-      return item.record.serviceType;
+      return formatTypeName(item.record.serviceTypes) || item.record.serviceType;
   }
 }
 

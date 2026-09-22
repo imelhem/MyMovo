@@ -38,3 +38,32 @@ export function removeVehiclePhoto(uri: string | null): void {
     // ignore cleanup errors
   }
 }
+
+const ATTACHMENTS_DIR = 'attachments';
+
+function attachmentsDirectory(): Directory {
+  const dir = new Directory(Paths.document, ATTACHMENTS_DIR);
+  if (!dir.exists) {
+    dir.create({ intermediates: true, idempotent: true });
+  }
+  return dir;
+}
+
+export async function saveAttachmentPhoto(sourceUri: string): Promise<string> {
+  const name = `attachment-${Date.now()}.jpg`;
+  const destination = new File(attachmentsDirectory(), name);
+  const source = new File(sourceUri);
+  try {
+    await source.copy(destination);
+  } catch {
+    if (destination.exists) {
+      destination.delete();
+    }
+    destination.write(await source.bytes());
+  }
+  return destination.uri;
+}
+
+export function removeAttachmentPhoto(uri: string | null): void {
+  removeVehiclePhoto(uri);
+}

@@ -7,7 +7,12 @@ export type ListCategory =
   | 'gas_station'
   | 'service_type'
   | 'expense_category'
-  | 'payment_method';
+  | 'payment_method'
+  | 'place'
+  | 'driver'
+  | 'cargo_type'
+  | 'unit'
+  | 'reason';
 
 export type ListItem = {
   id: number;
@@ -22,6 +27,11 @@ export const LIST_CATEGORIES: { category: ListCategory; label: string }[] = [
   { category: 'service_type', label: 'Service types' },
   { category: 'expense_category', label: 'Expense categories' },
   { category: 'payment_method', label: 'Payment methods' },
+  { category: 'place', label: 'Places' },
+  { category: 'driver', label: 'Drivers' },
+  { category: 'cargo_type', label: 'Cargo types' },
+  { category: 'unit', label: 'Units' },
+  { category: 'reason', label: 'Reasons' },
 ];
 
 const DEFAULT_LISTS: Record<ListCategory, string[]> = {
@@ -70,6 +80,57 @@ const DEFAULT_LISTS: Record<ListCategory, string[]> = {
     'Debit card',
     'Fuel card',
     'Mobile payment',
+  ],
+  place: [
+    'Home',
+    'Work',
+    'Gas station',
+    'Service center',
+    'Parking',
+    'Toll plaza',
+    'Car wash',
+    'Dealership',
+    'Insurance office',
+    'Registration office',
+  ],
+  driver: [
+    'Self',
+    'Family member',
+    'Employee',
+    'Friend',
+    'Driver',
+  ],
+  cargo_type: [
+    'General cargo',
+    'Refrigerated',
+    'Fragile',
+    'Liquid',
+    'Construction materials',
+    'Furniture',
+    'Documents',
+    'Electronics',
+    'Food',
+    'Livestock',
+  ],
+  unit: [
+    'Ton',
+    'Kilogram',
+    'Cubic meter',
+    'Pallet',
+    'Box',
+    'Piece',
+    'Liter',
+    'Trip',
+  ],
+  reason: [
+    'Client delivery',
+    'Business trip',
+    'Personal',
+    'Airport pickup',
+    'Cargo transport',
+    'Maintenance visit',
+    'Meeting',
+    'Other',
   ],
 };
 
@@ -284,6 +345,111 @@ export async function getUsageCounts(
       }
       break;
     }
+    case 'place': {
+      const rows = await db.getAllAsync<{ location_id: number | null; c: number }>(
+        `SELECT location_id, COUNT(*) AS c FROM expenses WHERE location_id IS NOT NULL
+         GROUP BY location_id`,
+      );
+      for (const row of rows) {
+        if (row.location_id != null) {
+          const place = await db.getFirstAsync<{ name: string }>(
+            'SELECT name FROM data_lists WHERE id = ?',
+            row.location_id,
+          );
+          if (place?.name) {
+            counts[place.name] = row.c;
+          }
+        }
+      }
+      const maintRows = await db.getAllAsync<{ location_id: number | null; c: number }>(
+        `SELECT location_id, COUNT(*) AS c FROM maintenance_records WHERE location_id IS NOT NULL
+         GROUP BY location_id`,
+      );
+      for (const row of maintRows) {
+        if (row.location_id != null) {
+          const place = await db.getFirstAsync<{ name: string }>(
+            'SELECT name FROM data_lists WHERE id = ?',
+            row.location_id,
+          );
+          if (place?.name) {
+            counts[place.name] = (counts[place.name] ?? 0) + row.c;
+          }
+        }
+      }
+      break;
+    }
+    case 'driver': {
+      const rows = await db.getAllAsync<{ driver_id: number | null; c: number }>(
+        `SELECT driver_id, COUNT(*) AS c FROM expenses WHERE driver_id IS NOT NULL
+         GROUP BY driver_id`,
+      );
+      for (const row of rows) {
+        if (row.driver_id != null) {
+          const driver = await db.getFirstAsync<{ name: string }>(
+            'SELECT name FROM data_lists WHERE id = ?',
+            row.driver_id,
+          );
+          if (driver?.name) {
+            counts[driver.name] = row.c;
+          }
+        }
+      }
+      const maintRows = await db.getAllAsync<{ driver_id: number | null; c: number }>(
+        `SELECT driver_id, COUNT(*) AS c FROM maintenance_records WHERE driver_id IS NOT NULL
+         GROUP BY driver_id`,
+      );
+      for (const row of maintRows) {
+        if (row.driver_id != null) {
+          const driver = await db.getFirstAsync<{ name: string }>(
+            'SELECT name FROM data_lists WHERE id = ?',
+            row.driver_id,
+          );
+          if (driver?.name) {
+            counts[driver.name] = (counts[driver.name] ?? 0) + row.c;
+          }
+        }
+      }
+      break;
+    }
+    case 'cargo_type': {
+      const rows = await db.getAllAsync<{ cargo_type: string | null; c: number }>(
+        `SELECT cargo_type, COUNT(*) AS c FROM routes WHERE cargo_type IS NOT NULL
+         GROUP BY cargo_type`,
+      );
+      for (const row of rows) {
+        const name = cleanName(row.cargo_type ?? '');
+        if (name !== '') {
+          counts[name] = row.c;
+        }
+      }
+      break;
+    }
+    case 'unit': {
+      const rows = await db.getAllAsync<{ unit: string | null; c: number }>(
+        `SELECT unit, COUNT(*) AS c FROM routes WHERE unit IS NOT NULL
+         GROUP BY unit`,
+      );
+      for (const row of rows) {
+        const name = cleanName(row.unit ?? '');
+        if (name !== '') {
+          counts[name] = row.c;
+        }
+      }
+      break;
+    }
+    case 'reason': {
+      const rows = await db.getAllAsync<{ reason: string | null; c: number }>(
+        `SELECT reason, COUNT(*) AS c FROM routes WHERE reason IS NOT NULL
+         GROUP BY reason`,
+      );
+      for (const row of rows) {
+        const name = cleanName(row.reason ?? '');
+        if (name !== '') {
+          counts[name] = row.c;
+        }
+      }
+      break;
+    }
   }
   return counts;
 }
@@ -295,6 +461,11 @@ export async function ensureListSeeded(db: SQLiteDatabase): Promise<void> {
     'service_type',
     'expense_category',
     'payment_method',
+    'place',
+    'driver',
+    'cargo_type',
+    'unit',
+    'reason',
   ];
   for (const category of categories) {
     const existing = await db.getFirstAsync<{ c: number }>(
@@ -365,5 +536,31 @@ async function getSourceNames(
           'SELECT payment_method AS name FROM expenses WHERE payment_method IS NOT NULL',
         ),
       );
+    case 'place':
+      return distinctSourceNames(
+        await db.getAllAsync<{ name: string | null }>(
+          `SELECT dl.name FROM data_lists dl
+           JOIN expenses e ON e.location_id = dl.id
+           WHERE dl.category = 'place'
+           UNION
+           SELECT dl.name FROM data_lists dl
+           JOIN maintenance_records m ON m.location_id = dl.id
+           WHERE dl.category = 'place'`,
+        ),
+      );
+    case 'driver':
+      return distinctSourceNames(
+        await db.getAllAsync<{ name: string | null }>(
+          `SELECT dl.name FROM data_lists dl
+           JOIN expenses e ON e.driver_id = dl.id
+           WHERE dl.category = 'driver'
+           UNION
+           SELECT dl.name FROM data_lists dl
+           JOIN maintenance_records m ON m.driver_id = dl.id
+           WHERE dl.category = 'driver'`,
+        ),
+      );
+    default:
+      return [];
   }
 }

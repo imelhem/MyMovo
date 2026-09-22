@@ -19,7 +19,7 @@ import {
   getMaintenanceRecords,
   type MaintenanceRecord,
 } from '@/db/maintenance';
-import { formatKm, formatMoney } from '@/utils/format';
+import { formatKm, formatMoney, formatTypeName } from '@/utils/format';
 import { getPrimaryVehicle, type Vehicle } from '@/db/vehicles';
 
 export default function MaintenanceScreen() {
@@ -128,7 +128,7 @@ export default function MaintenanceScreen() {
               >
                 <View className="flex-row items-center justify-between">
                   <Text className="font-sans-semibold text-base text-foreground">
-                    {item.serviceType}
+                    {formatTypeName(item.serviceTypes) || item.serviceType}
                   </Text>
                   <Text className="font-mono text-sm text-foreground-muted">
                     {item.date}
