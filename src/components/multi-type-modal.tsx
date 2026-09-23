@@ -110,7 +110,7 @@ export function MultiTypeModal({
       onRequestClose={handleClose}
     >
       <View className="flex-1 items-center justify-center bg-black/60 px-6">
-        <View className="max-h-[80%] w-full rounded-3xl border border-border bg-card p-4">
+          <View className="max-h-[80%] w-full rounded-[20px] border border-border bg-card p-4">
           <View className="flex-row items-center justify-between pb-3">
             <View>
               <Text className="font-sans-bold text-lg text-foreground">{title}</Text>

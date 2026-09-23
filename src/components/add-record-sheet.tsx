@@ -108,7 +108,7 @@ export function AddRecordSheet({ visible, onClose }: Props) {
           className="absolute inset-0"
         />
         <Animated.View
-          className="max-w-[560px] self-center rounded-t-[28px] border-t px-5 pt-2"
+          className="max-w-[560px] self-center rounded-t-[20px] border-t px-5 pt-2"
           style={{
             width: '100%',
             paddingBottom: Math.max(insets.bottom, 24),

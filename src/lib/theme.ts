@@ -11,20 +11,26 @@ export type Palette = {
   brand: string;
   teal: string;
   danger: string;
+  live: string;
+  amber: string;
+  slate: string;
   onBrand: string;
 };
 
 export const DARK: Palette = {
-  background: '#12161A',
-  backgroundElevated: '#1B2127',
-  card: '#232B32',
-  border: '#2A323A',
-  foreground: '#F2F4F6',
-  foregroundMuted: '#8A939C',
-  brand: '#F2A93B',
+  background: '#0B0D0F',
+  backgroundElevated: '#1A1F25',
+  card: '#121519',
+  border: '#27292B',
+  foreground: '#F4F1EA',
+  foregroundMuted: '#92918E',
+  brand: '#FF5A1F',
   teal: '#55D0C2',
-  danger: '#E2574C',
-  onBrand: '#12161A',
+  danger: '#E5484D',
+  live: '#3DDC84',
+  amber: '#FFC247',
+  slate: '#6B7580',
+  onBrand: '#0B0D0F',
 };
 
 export const LIGHT: Palette = {
@@ -34,14 +40,50 @@ export const LIGHT: Palette = {
   border: '#D8DEE4',
   foreground: '#15191D',
   foregroundMuted: '#6A7480',
-  brand: '#DF8E1A',
+  brand: '#FF5A1F',
   teal: '#0FA397',
-  danger: '#D64540',
+  danger: '#E5484D',
+  live: '#1FA35C',
+  amber: '#B97A0A',
+  slate: '#6B7580',
   onBrand: '#1A1D21',
 };
 
 export function paletteFor(scheme: ColorScheme): Palette {
   return scheme === 'light' ? LIGHT : DARK;
+}
+
+export type VehicleStatus =
+  | 'moving'
+  | 'online'
+  | 'idle'
+  | 'warning'
+  | 'offline'
+  | 'muted'
+  | 'breach'
+  | 'error';
+
+/**
+ * Single status-color mapping for the whole app (map pins, list rows,
+ * notifications): live = moving/online, amber = idle/warning,
+ * slate = offline/muted, alert = breach/error. Do not introduce new
+ * status colors elsewhere — use this helper.
+ */
+export function vehicoStatusColor(status: VehicleStatus): string {
+  switch (status) {
+    case 'moving':
+    case 'online':
+      return DARK.live;
+    case 'idle':
+    case 'warning':
+      return DARK.amber;
+    case 'offline':
+    case 'muted':
+      return DARK.slate;
+    case 'breach':
+    case 'error':
+      return DARK.danger;
+  }
 }
 
 export type ThemeVars = Record<string, string>;
@@ -63,6 +105,9 @@ export function themeVars(scheme: ColorScheme): ThemeVars {
     '--color-brand': toTriplet(p.brand),
     '--color-teal': toTriplet(p.teal),
     '--color-danger': toTriplet(p.danger),
+    '--color-live': toTriplet(p.live),
+    '--color-amber': toTriplet(p.amber),
+    '--color-slate': toTriplet(p.slate),
     '--color-foreground': toTriplet(p.foreground),
     '--color-foreground-muted': toTriplet(p.foregroundMuted),
     '--color-border': toTriplet(p.border),

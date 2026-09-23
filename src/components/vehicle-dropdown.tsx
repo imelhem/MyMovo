@@ -72,7 +72,7 @@ export function VehicleDropdown({
             className="absolute inset-0"
           />
           <View
-            className="rounded-t-3xl border-t border-border bg-card p-4"
+            className="rounded-t-[20px] border-t border-border bg-card p-4"
             style={{ paddingBottom: Math.max(insets.bottom, 16) }}
           >
             <Text className="pb-2 font-sans-semibold text-lg text-foreground">

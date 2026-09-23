@@ -245,7 +245,7 @@ export default function ListEditorScreen() {
         onRequestClose={() => setEditOpen(false)}
       >
         <View className="flex-1 items-center justify-center bg-black/60 px-6">
-          <View className="w-full rounded-3xl border border-border bg-card p-4">
+          <View className="w-full rounded-[20px] border border-border bg-card p-4">
             <Text className="pb-3 font-sans-bold text-lg text-foreground">
               {editingId != null ? 'Edit entry' : 'Add entry'}
             </Text>

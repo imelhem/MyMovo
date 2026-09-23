@@ -4,7 +4,7 @@
     "slug": "Vehico",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/CurrentIcon/vehico-icon-1024.png",
     "scheme": "vehico",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -12,9 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
+        "backgroundColor": "#121519",
+        "foregroundImage": "./assets/images/CurrentIcon/vehico-icon-1024.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,

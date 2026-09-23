@@ -131,7 +131,7 @@ export function DateField({ label, value, onChange, error, hint }: DateFieldProp
         onRequestClose={() => setOpen(false)}
       >
         <View className="flex-1 items-center justify-center bg-black/60 px-6">
-          <View className="w-full rounded-3xl border border-border bg-card p-4">
+          <View className="w-full rounded-[20px] border border-border bg-card p-4">
             <View className="flex-row items-center justify-between pb-3">
               <Text className="font-sans-bold text-lg text-foreground">
                 {MONTHS[viewMonth]} {viewYear}

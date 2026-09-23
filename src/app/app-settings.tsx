@@ -252,7 +252,7 @@ function OptionSheet<T extends string>({
           className="absolute inset-0"
         />
         <Animated.View
-          className="rounded-t-3xl border-t border-border bg-card"
+          className="rounded-t-[20px] border-t border-border bg-card"
           style={{
             paddingBottom: Math.max(bottomInset, 16),
             transform: [{ translateY: slide }],

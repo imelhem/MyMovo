@@ -6,6 +6,7 @@ import { getSettingsSnapshot, type OdometerUnit } from '@/db/settings';
 import { useAppTheme } from '@/context/settings';
 import type { Palette } from '@/lib/theme';
 import { formatKm } from '@/utils/format';
+import { vehicoStatusColor } from '@/lib/theme';
 
 type Urgency = {
   severity: 'overdue' | 'due' | 'ok';
@@ -59,10 +60,10 @@ function urgencyOf(
       : 'ok';
   const color =
     severity === 'overdue'
-      ? palette.danger
+      ? vehicoStatusColor('error')
       : severity === 'due'
-        ? palette.brand
-        : palette.teal;
+        ? vehicoStatusColor('warning')
+        : vehicoStatusColor('online');
 
   const badge =
     kmLeft != null
