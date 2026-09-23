@@ -29,6 +29,7 @@ import {
   getMaintenanceById,
   updateMaintenance,
 } from '@/db/maintenance';
+import { completeReminder, getReminderById } from '@/db/reminders';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import type { OdometerUnit } from '@/db/settings';
 import {
@@ -55,7 +56,7 @@ export default function MaintenanceFormScreen() {
   const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; vehicleId?: string; reminderId?: string }>();
   const editingId = params.id ? Number(params.id) : null;
 
   const [vehicleLabel, setVehicleLabel] = useState('');
@@ -79,6 +80,7 @@ export default function MaintenanceFormScreen() {
   const [paymentItems, setPaymentItems] = useState<ListItem[]>([]);
   const [notes, setNotes] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
+  const [reminderId, setReminderId] = useState<number | null>(null);
   const [partsCostKeep, setPartsCostKeep] = useState(0);
   const [laborCostKeep, setLaborCostKeep] = useState(0);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -106,10 +108,16 @@ export default function MaintenanceFormScreen() {
       const list = await getVehicles(db);
       if (!active) return;
       const lastId = await getLastVehicleId(db);
-      const vehicle =
-        (lastId != null ? list.find((v) => v.id === lastId) : null) ??
-        list[0] ??
-        (await getPrimaryVehicle(db));
+      let vehicle =
+        params.vehicleId != null
+          ? list.find((v) => v.id === Number(params.vehicleId)) ?? null
+          : null;
+      if (!vehicle) {
+        vehicle =
+          (lastId != null ? list.find((v) => v.id === lastId) : null) ??
+          list[0] ??
+          (await getPrimaryVehicle(db));
+      }
       if (!active) return;
       await applyVehicle(vehicle);
       if (vehicle) {
@@ -146,6 +154,24 @@ export default function MaintenanceFormScreen() {
         setAttachments(parseAttachments(record.attachments));
         setPartsCostKeep(record.partsCost);
         setLaborCostKeep(record.laborCost);
+      }
+
+      if (!editingId && params.reminderId) {
+        const reminder = await getReminderById(db, Number(params.reminderId));
+        if (!active || !reminder) return;
+        setReminderId(reminder.id);
+        if (reminder.title) {
+          setTitle(reminder.title);
+        }
+        if (reminder.category) {
+          setSelected([reminder.category]);
+        }
+        if (reminder.dueOdometer != null) {
+          setOdometer(String(reminder.dueOdometer));
+        }
+        if (reminder.description) {
+          setNotes(reminder.description);
+        }
       }
     }
     load();
@@ -261,6 +287,9 @@ export default function MaintenanceFormScreen() {
         await updateMaintenance(db, editingId, input);
       } else {
         await createMaintenance(db, input);
+        if (reminderId != null) {
+          await completeReminder(db, reminderId, { odometer: odometerValue });
+        }
       }
       router.back();
     } finally {

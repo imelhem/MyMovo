@@ -294,7 +294,6 @@ export async function deleteChecklistRun(
   await db.runAsync('DELETE FROM checklist_run_items WHERE run_id = ?', id);
   await db.runAsync('DELETE FROM checklist_runs WHERE id = ?', id);
 }
-
 export async function setChecklistRunItemChecked(
   db: SQLiteDatabase,
   itemId: number,
@@ -305,4 +304,14 @@ export async function setChecklistRunItemChecked(
     checked ? 1 : 0,
     itemId,
   );
+}
+
+/**
+ * A run counts as completed (graduates to log history) when it has at
+ * least one item and every item is checked.
+ */
+export function isChecklistComplete(
+  run: Pick<ChecklistRun, 'items'>,
+): boolean {
+  return run.items.length > 0 && run.items.every((item) => item.checked);
 }

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Fab } from '@/components/fab';
 import { SwipeableRow } from '@/components/swipeable-row';
+import { VehicleDropdown } from '@/components/vehicle-dropdown';
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import {
   deleteMaintenance,
@@ -20,25 +21,46 @@ import {
   type MaintenanceRecord,
 } from '@/db/maintenance';
 import { formatKm, formatMoney, formatTypeName } from '@/utils/format';
-import { getPrimaryVehicle, type Vehicle } from '@/db/vehicles';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
+import {
+  getPrimaryVehicle,
+  getVehicleById,
+  getVehicles,
+  type Vehicle,
+} from '@/db/vehicles';
 
 export default function MaintenanceScreen() {
   const { palette } = useAppTheme();
   useSettingsSnapshot();
   const db = useSQLiteContext();
   const router = useRouter();
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (selectedId != null) {
+      void setLastVehicleId(db, selectedId);
+    }
+  }, [db, selectedId]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       async function load() {
-        const primary = await getPrimaryVehicle(db);
+        const list = await getVehicles(db);
         if (!active) return;
-        setVehicle(primary);
-        setRecords(primary ? await getMaintenanceRecords(db, primary.id) : []);
+        setVehicles(list);
+        const lastId = await getLastVehicleId(db);
+        const resolvedId =
+          (lastId != null && list.some((v) => v.id === lastId) ? lastId : null) ??
+          list[0]?.id ??
+          (await getPrimaryVehicle(db))?.id ??
+          null;
+        if (!active) return;
+        setSelectedId(resolvedId);
         setLoading(false);
       }
       load();
@@ -46,6 +68,27 @@ export default function MaintenanceScreen() {
         active = false;
       };
     }, [db]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      async function load() {
+        if (selectedId == null) {
+          setVehicle(null);
+          setRecords([]);
+          return;
+        }
+        const v = await getVehicleById(db, selectedId);
+        if (!active) return;
+        setVehicle(v);
+        setRecords(v ? await getMaintenanceRecords(db, v.id) : []);
+      }
+      load();
+      return () => {
+        active = false;
+      };
+    }, [db, selectedId]),
   );
 
   function openForm(id?: number) {
@@ -63,38 +106,16 @@ export default function MaintenanceScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
-      <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
-        <Text className="font-sans-bold text-2xl text-foreground">
+      <View className="flex-row items-center gap-2 px-4 pb-2 pt-4">
+        <Text className="flex-1 font-sans-bold text-2xl text-foreground">
           Maintenance
         </Text>
-        <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
-          {[
-            { key: 'records', label: 'Records' },
-            { key: 'reminders', label: 'Reminders' },
-          ].map((tab) => {
-            const active = tab.key === 'records';
-            return (
-              <Pressable
-                key={tab.key}
-                accessibilityRole="button"
-                onPress={() => router.push('/maintenance/reminders')}
-                className={`rounded-lg px-3 py-1.5 ${
-                  active ? 'bg-brand' : ''
-                }`}
-              >
-                <Text
-                  className={`text-sm ${
-                    active
-                      ? 'font-sans-semibold text-on-brand'
-                      : 'font-sans text-foreground-muted'
-                  }`}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <VehicleDropdown
+          vehicles={vehicles}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          compact
+        />
       </View>
 
       {loading ? (

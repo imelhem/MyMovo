@@ -1,13 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyScreen } from '@/components/empty-screen';
 import {
-  itemDate,
+  itemDateTime,
   RecordTimeline,
   type TimelineItem,
 } from '@/components/record-timeline';
@@ -19,7 +19,14 @@ import {
   getMaintenanceRecords,
   type MaintenanceRecord,
 } from '@/db/maintenance';
+import {
+  deleteChecklistRun,
+  getChecklistRuns,
+  isChecklistComplete,
+  type ChecklistRun,
+} from '@/db/checklists';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
+import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { useAppTheme } from '@/context/settings';
 
 function deleteLabel(item: TimelineItem): string {
@@ -30,6 +37,8 @@ function deleteLabel(item: TimelineItem): string {
       return 'expense';
     case 'service':
       return 'service record';
+    case 'checklist':
+      return 'checklist';
   }
 }
 
@@ -42,6 +51,13 @@ export default function HistoryScreen() {
   const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [serviceRecords, setServiceRecords] = useState<MaintenanceRecord[]>([]);
+  const [checklistRuns, setChecklistRuns] = useState<ChecklistRun[]>([]);
+
+  useEffect(() => {
+    if (selectedId != null) {
+      void setLastVehicleId(db, selectedId);
+    }
+  }, [db, selectedId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -50,9 +66,11 @@ export default function HistoryScreen() {
         const list = await getVehicles(db);
         if (!active) return;
         setVehicles(list);
-        setSelectedId((prev) =>
-          prev != null && list.some((v) => v.id === prev)
-            ? prev
+        const lastId = await getLastVehicleId(db);
+        if (!active) return;
+        setSelectedId(
+          lastId != null && list.some((v) => v.id === lastId)
+            ? lastId
             : (list[0]?.id ?? null),
         );
       }
@@ -66,14 +84,16 @@ export default function HistoryScreen() {
   const reload = useCallback(async () => {
     const vehicleId = selectedId;
     if (vehicleId == null) return;
-    const [logs, exp, maint] = await Promise.all([
+    const [logs, exp, maint, runs] = await Promise.all([
       getFuelLogs(db, vehicleId),
       getExpenses(db, vehicleId),
       getMaintenanceRecords(db, vehicleId),
+      getChecklistRuns(db, vehicleId),
     ]);
     setFuelLogs(logs);
     setExpenses(exp);
     setServiceRecords(maint);
+    setChecklistRuns(runs);
   }, [db, selectedId]);
 
   useFocusEffect(
@@ -92,15 +112,17 @@ export default function HistoryScreen() {
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => {
+          onPress: async () => {
             if (item.kind === 'fuel') {
-              deleteFuelLog(db, item.log.id);
+              await deleteFuelLog(db, item.log.id);
             } else if (item.kind === 'expense') {
-              deleteExpense(db, item.expense.id);
+              await deleteExpense(db, item.expense.id);
+            } else if (item.kind === 'service') {
+              await deleteMaintenance(db, item.record.id);
             } else {
-              deleteMaintenance(db, item.record.id);
+              await deleteChecklistRun(db, item.run.id);
             }
-            reload();
+            await reload();
           },
         },
       ],
@@ -125,7 +147,10 @@ export default function HistoryScreen() {
       kind: 'service' as const,
       record,
     })),
-  ].sort((a, b) => itemDate(b).localeCompare(itemDate(a)));
+    ...checklistRuns
+      .filter((run) => isChecklistComplete(run))
+      .map((run) => ({ kind: 'checklist' as const, run })),
+  ].sort((a, b) => itemDateTime(b).localeCompare(itemDateTime(a)));
 
   function openEdit(item: TimelineItem) {
     if (item.kind === 'fuel') {
@@ -138,11 +163,13 @@ export default function HistoryScreen() {
         pathname: '/expense-form',
         params: { id: String(item.expense.id) },
       });
-    } else {
+    } else if (item.kind === 'service') {
       router.push({
         pathname: '/maintenance-form',
         params: { id: String(item.record.id) },
       });
+    } else {
+      router.push('/checklists');
     }
   }
 

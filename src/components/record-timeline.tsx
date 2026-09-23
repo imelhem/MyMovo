@@ -11,6 +11,7 @@ import {
 import type { Expense } from '@/db/expenses';
 import type { FuelLog } from '@/db/fuelLogs';
 import type { MaintenanceRecord } from '@/db/maintenance';
+import type { ChecklistRun } from '@/db/checklists';
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import type { OdometerUnit } from '@/db/settings';
 import type { Palette } from '@/lib/theme';
@@ -28,7 +29,8 @@ import {
 export type TimelineItem =
   | { kind: 'fuel'; log: FuelLog }
   | { kind: 'expense'; expense: Expense }
-  | { kind: 'service'; record: MaintenanceRecord };
+  | { kind: 'service'; record: MaintenanceRecord }
+  | { kind: 'checklist'; run: ChecklistRun };
 
 type TimelineProps = {
   items: TimelineItem[];
@@ -48,6 +50,8 @@ function typeMeta(
       return { icon: 'receipt', color: palette.teal };
     case 'service':
       return { icon: 'construct', color: '#4C9AF2' };
+    case 'checklist':
+      return { icon: 'checkbox', color: palette.teal };
   }
 }
 
@@ -59,6 +63,21 @@ export function itemDate(item: TimelineItem): string {
       return item.expense.date;
     case 'service':
       return item.record.date;
+    case 'checklist':
+      return item.run.date;
+  }
+}
+
+export function itemDateTime(item: TimelineItem): string {
+  switch (item.kind) {
+    case 'fuel':
+      return `${item.log.date} ${item.log.time ?? '00:00'}`;
+    case 'expense':
+      return `${item.expense.date} ${item.expense.time ?? '00:00'}`;
+    case 'service':
+      return `${item.record.date} ${item.record.time ?? '00:00'}`;
+    case 'checklist':
+      return `${item.run.date} ${item.run.time ?? '00:00'}`;
   }
 }
 
@@ -70,6 +89,8 @@ function itemKey(item: TimelineItem): string {
       return `expense-${item.expense.id}`;
     case 'service':
       return `service-${item.record.id}`;
+    case 'checklist':
+      return `checklist-${item.run.id}`;
   }
 }
 
@@ -81,6 +102,8 @@ function itemTitle(item: TimelineItem): string {
       return formatTypeName(item.expense.categories) || item.expense.category;
     case 'service':
       return formatTypeName(item.record.serviceTypes) || item.record.serviceType;
+    case 'checklist':
+      return item.run.templateName ?? 'Checklist';
   }
 }
 
@@ -92,6 +115,8 @@ function itemOdometer(item: TimelineItem): number | null {
       return item.expense.odometer;
     case 'service':
       return item.record.odometer;
+    case 'checklist':
+      return null;
   }
 }
 
@@ -103,6 +128,10 @@ function itemTotal(item: TimelineItem): string {
       return formatMoney(item.expense.amount);
     case 'service':
       return formatMoney(item.record.totalCost);
+    case 'checklist': {
+      const done = item.run.items.filter((i) => i.checked).length;
+      return `${done}/${item.run.items.length}`;
+    }
   }
 }
 
@@ -196,8 +225,7 @@ function ExpenseDetails({ expense }: { expense: Expense }) {
   );
 }
 
-function ServiceDetails({
-  record,
+function ServiceDetails({  record,
   unit,
 }: {
   record: MaintenanceRecord;
@@ -213,6 +241,35 @@ function ServiceDetails({
       {record.description ? (
         <Text className="mt-1 font-sans text-sm text-foreground-muted">
           {record.description}
+        </Text>
+      ) : null}
+    </>
+  );
+}
+
+function ChecklistDetails({ run }: { run: ChecklistRun }) {
+  const { palette } = useAppTheme();
+  return (
+    <>
+      {run.items.map((item) => (
+        <View key={item.id} className="flex-row items-center gap-2 py-1">
+          <Ionicons
+            name={item.checked ? 'checkmark-circle' : 'ellipse-outline'}
+            size={18}
+            color={item.checked ? palette.teal : palette.foregroundMuted}
+          />
+          <Text
+            className={`flex-1 font-sans text-sm ${
+              item.checked ? 'text-foreground-muted line-through' : 'text-foreground'
+            }`}
+          >
+            {item.label}
+          </Text>
+        </View>
+      ))}
+      {run.notes ? (
+        <Text className="mt-1 font-sans text-sm text-foreground-muted">
+          {run.notes}
         </Text>
       ) : null}
     </>
@@ -335,8 +392,10 @@ function TimelineRow({
                 <FuelDetails log={item.log} efficiency={efficiency} />
               ) : item.kind === 'expense' ? (
                 <ExpenseDetails expense={item.expense} />
-              ) : (
+              ) : item.kind === 'service' ? (
                 <ServiceDetails record={item.record} unit={unit} />
+              ) : (
+                <ChecklistDetails run={item.run} />
               )}
               <Actions onEdit={onEdit} onDelete={onDelete} />
             </View>

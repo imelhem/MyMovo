@@ -129,9 +129,7 @@ export default function LogScreen() {
           (lastId != null ? list.find((v) => v.id === lastId) : null) ??
           list[0] ??
           null;
-        setVehicle((prev) =>
-          prev != null && list.some((v) => v.id === prev.id) ? prev : target,
-        );
+        setVehicle(target);
       }
       load();
       return () => {

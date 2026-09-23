@@ -2,20 +2,27 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyScreen } from '@/components/empty-screen';
 import {
   itemDate,
+  itemDateTime,
   RecordTimeline,
   type TimelineItem,
 } from '@/components/record-timeline';
+import { SearchPanel } from '@/components/search-panel';
 import { VehicleDropdown } from '@/components/vehicle-dropdown';
 import { useAppSettings, useAppTheme } from '@/context/settings';
 import { deleteExpense, getExpenses, type Expense } from '@/db/expenses';
 import { deleteFuelLog, getFuelLogs, type FuelLog } from '@/db/fuelLogs';
-import { getChecklistRuns, type ChecklistRun } from '@/db/checklists';
+import {
+  deleteChecklistRun,
+  getChecklistRuns,
+  isChecklistComplete,
+  type ChecklistRun,
+} from '@/db/checklists';
 import {
   deleteMaintenance,
   getMaintenanceRecords,
@@ -88,14 +95,140 @@ function nextService(
   };
 }
 
-function deleteLabel(item: TimelineItem): string {
-  switch (item.kind) {
+function addDaysISO(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Projects the next refueling from the fill-up history: average cycle in
+ * days and average distance per fill. Returns null with fewer than 2 logs.
+ */
+function nextRefuel(logs: FuelLog[]): { date: string; odometer: number | null } | null {
+  const sorted = [...logs].sort((a, b) =>
+    a.date === b.date ? a.id - b.id : a.date.localeCompare(b.date),
+  );
+  if (sorted.length < 2) {
+    return null;
+  }
+  let daySum = 0;
+  let dayCount = 0;
+  let kmSum = 0;
+  let kmCount = 0;
+  for (let i = 1; i < sorted.length; i++) {
+    const days =
+      (new Date(sorted[i].date).getTime() - new Date(sorted[i - 1].date).getTime()) /
+      (24 * 60 * 60 * 1000);
+    if (days > 0) {
+      daySum += days;
+      dayCount += 1;
+    }
+    const a = sorted[i].odometer;
+    const b = sorted[i - 1].odometer;
+    if (a != null && b != null && a > b) {
+      kmSum += a - b;
+      kmCount += 1;
+    }
+  }
+  if (dayCount === 0) {
+    return null;
+  }
+  const last = sorted[sorted.length - 1];
+  return {
+    date: addDaysISO(last.date, Math.round(daySum / dayCount)),
+    odometer:
+      kmCount > 0 && last.odometer != null
+        ? Math.round(last.odometer + kmSum / kmCount)
+        : null,
+  };
+}
+
+type RangeKey =
+  | 'all'
+  | 'currentMonth'
+  | 'prevMonth'
+  | 'last3'
+  | 'last6'
+  | 'lastYear'
+  | 'currentYear'
+  | 'custom';
+
+function toISODateLocal(d: Date): string {
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
+function oneYearAgoISO(): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 1);
+  return toISODateLocal(d);
+}
+
+function shiftMonths(year: number, month: number, offset: number): { year: number; month: number } {
+  const d = new Date(year, month + offset, 1);
+  return { year: d.getFullYear(), month: d.getMonth() };
+}
+
+/**
+ * Inclusive [from, to] ISO bounds for a search time range, or null for
+ * "all time" (or an incomplete custom range).
+ */
+function rangeBounds(
+  range: RangeKey,
+  customStart: string,
+  customEnd: string,
+): { from: string; to: string } | null {
+  const today = new Date();
+  const todayISO = toISODateLocal(today);
+  switch (range) {
+    case 'all':
+      return null;
+    case 'currentMonth':
+      return {
+        from: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`,
+        to: todayISO,
+      };
+    case 'prevMonth': {
+      const { year, month } = shiftMonths(today.getFullYear(), today.getMonth(), -1);
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      return { from: `${prefix}-01`, to: `${prefix}-${String(lastDay).padStart(2, '0')}` };
+    }
+    case 'last3':
+    case 'last6': {
+      const d = new Date(today);
+      d.setDate(d.getDate() - (range === 'last3' ? 90 : 180));
+      return { from: toISODateLocal(d), to: todayISO };
+    }
+    case 'lastYear': {
+      const year = today.getFullYear() - 1;
+      return { from: `${year}-01-01`, to: `${year}-12-31` };
+    }
+    case 'currentYear':
+      return { from: `${today.getFullYear()}-01-01`, to: todayISO };
+    case 'custom': {
+      const valid =
+        /^\d{4}-\d{2}-\d{2}$/.test(customStart) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(customEnd) &&
+        customStart <= customEnd;
+      return valid ? { from: customStart, to: customEnd } : null;
+    }
+  }
+}
+
+function deleteLabel(item: TimelineItem): string {  switch (item.kind) {
     case 'fuel':
       return 'fuel log';
     case 'expense':
       return 'expense';
     case 'service':
       return 'service record';
+    case 'checklist':
+      return 'checklist';
   }
 }
 
@@ -126,7 +259,7 @@ function itemHaystack(item: TimelineItem): string {
       expense.odometer,
       expense.notes,
     );
-  } else {
+  } else if (item.kind === 'service') {
     const record = item.record;
     parts.push(
       record.title,
@@ -138,6 +271,15 @@ function itemHaystack(item: TimelineItem): string {
       record.paymentMethod,
       record.odometer,
       record.notes,
+    );
+  } else {
+    const run = item.run;
+    parts.push(
+      run.templateName,
+      run.date,
+      run.time,
+      run.notes,
+      ...run.items.map((i) => i.label),
     );
   }
   return parts
@@ -169,6 +311,9 @@ export default function GarageScreen() {
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | TimelineItem['kind']>('all');
+  const [range, setRange] = useState<RangeKey>('all');
+  const [customStart, setCustomStart] = useState(oneYearAgoISO);
+  const [customEnd, setCustomEnd] = useState(() => toISODateLocal(new Date()));
 
   const vehicle = vehicles.find((v) => v.id === selectedId) ?? null;
 
@@ -192,12 +337,10 @@ export default function GarageScreen() {
         setVehicles(list);
         const last = await getLastVehicleId(db);
         if (!active) return;
-        setSelectedId((prev) =>
-          prev != null && list.some((v) => v.id === prev)
-            ? prev
-            : last != null && list.some((v) => v.id === last)
-              ? last
-              : (list[0]?.id ?? null),
+        setSelectedId(
+          last != null && list.some((v) => v.id === last)
+            ? last
+            : (list[0]?.id ?? null),
         );
       }
       load();
@@ -221,7 +364,7 @@ export default function GarageScreen() {
     setExpenses(exp);
     setReminders(rem);
     setServiceRecords(maint);
-    setChecklistRuns(runs.slice(0, 3));
+    setChecklistRuns(runs);
   }, [db, selectedId]);
 
   useFocusEffect(
@@ -255,9 +398,12 @@ export default function GarageScreen() {
             } else if (item.kind === 'expense') {
               setExpenses((prev) => prev.filter((e) => e.id !== item.expense.id));
               await deleteExpense(db, item.expense.id);
-            } else {
+            } else if (item.kind === 'service') {
               setServiceRecords((prev) => prev.filter((r) => r.id !== item.record.id));
               await deleteMaintenance(db, item.record.id);
+            } else {
+              setChecklistRuns((prev) => prev.filter((r) => r.id !== item.run.id));
+              await deleteChecklistRun(db, item.run.id);
             }
             await reload();
           },
@@ -285,10 +431,9 @@ export default function GarageScreen() {
     );
   }
 
-  const efficiency = computeEfficiency(fuelLogs);
   const now = new Date();
   const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const spend =
+  const monthSpend =
     fuelLogs
       .filter((l) => l.date.startsWith(monthPrefix))
       .reduce((sum, l) => sum + l.cost, 0) +
@@ -302,19 +447,45 @@ export default function GarageScreen() {
     vehicle?.odometerUnit,
   );
 
+  const refuel = nextRefuel(fuelLogs);
+
+  const pendingRuns = checklistRuns.filter((run) => !isChecklistComplete(run));
+  const completedRuns = checklistRuns.filter((run) => isChecklistComplete(run));
+
   const allItems: TimelineItem[] = [
     ...fuelLogs.map((log) => ({ kind: 'fuel' as const, log })),
     ...expenses.map((expense) => ({ kind: 'expense' as const, expense })),
     ...serviceRecords.map((record) => ({ kind: 'service' as const, record })),
-  ].sort((a, b) => itemDate(b).localeCompare(itemDate(a)));
+    ...completedRuns.map((run) => ({ kind: 'checklist' as const, run })),
+  ].sort((a, b) => itemDateTime(b).localeCompare(itemDateTime(a)));
 
   const searching = query.trim() !== '';
-  const filtering = searching || typeFilter !== 'all';
+  const filtering = searching || typeFilter !== 'all' || range !== 'all';
+  const bounds = rangeBounds(range, customStart.trim(), customEnd.trim());
+  const rangedItems =
+    bounds == null
+      ? allItems
+      : allItems.filter(
+          (item) => itemDate(item) >= bounds.from && itemDate(item) <= bounds.to,
+        );
   const typeFiltered =
-    typeFilter === 'all' ? allItems : allItems.filter((item) => item.kind === typeFilter);
+    typeFilter === 'all' ? rangedItems : rangedItems.filter((item) => item.kind === typeFilter);
   const feed = searching
     ? typeFiltered.filter((item) => matchesQuery(item, query)).slice(0, 30)
     : typeFiltered.slice(0, 6);
+  const feedFuelLogs = feed.flatMap((item) =>
+    item.kind === 'fuel' ? [item.log] : [],
+  );
+  const feedExpenses = feed.flatMap((item) =>
+    item.kind === 'expense' ? [item.expense] : [],
+  );
+  const efficiency = filtering
+    ? computeEfficiency(feedFuelLogs)
+    : computeEfficiency(fuelLogs);
+  const spend = filtering
+    ? feedFuelLogs.reduce((sum, l) => sum + l.cost, 0) +
+      feedExpenses.reduce((sum, e) => sum + e.amount, 0)
+    : monthSpend;
   const typeCounts = {
     fuel: allItems.filter((item) => item.kind === 'fuel').length,
     expense: allItems.filter((item) => item.kind === 'expense').length,
@@ -332,11 +503,13 @@ export default function GarageScreen() {
         pathname: '/expense-form',
         params: { id: String(item.expense.id) },
       });
-    } else {
+    } else if (item.kind === 'service') {
       router.push({
         pathname: '/maintenance-form',
         params: { id: String(item.record.id) },
       });
+    } else {
+      router.push('/checklists');
     }
   }
 
@@ -348,15 +521,18 @@ export default function GarageScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={searchOpen ? 'Close search' : 'Search records'}
-              onPress={() => {
-                if (searchOpen) {
-                  setSearchOpen(false);
-                  setQuery('');
-                  setTypeFilter('all');
-                } else {
-                  setSearchOpen(true);
-                }
-              }}
+                onPress={() => {
+                  if (searchOpen) {
+                    setSearchOpen(false);
+                    setQuery('');
+                    setTypeFilter('all');
+                    setRange('all');
+                    setCustomStart(oneYearAgoISO());
+                    setCustomEnd(toISODateLocal(new Date()));
+                  } else {
+                    setSearchOpen(true);
+                  }
+                }}
               hitSlop={8}
               className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
             >
@@ -366,80 +542,134 @@ export default function GarageScreen() {
                 color={searchOpen ? palette.brand : palette.foreground}
               />
             </Pressable>
-            <Text className="font-sans-bold text-2xl text-foreground">
+            <Text className="flex-1 font-sans-bold text-2xl text-foreground">
               Garage
             </Text>
-          </View>
-
-          {searchOpen ? (
-            <View className="gap-2 pb-1">
-              <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-1">
-                <Ionicons name="search" size={18} color={palette.foregroundMuted} />
-                <TextInput
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="Search records…"
-                  placeholderTextColor={palette.foregroundMuted}
-                  returnKeyType="search"
-                  autoFocus
-                  className="flex-1 py-2.5 font-sans text-base text-foreground"
-                />
-                {searching ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Clear search"
-                    onPress={() => setQuery('')}
-                    hitSlop={8}
-                  >
-                    <Ionicons name="close-circle" size={18} color={palette.foregroundMuted} />
-                  </Pressable>
-                ) : null}
-              </View>
-              <View className="flex-row flex-wrap items-center gap-2">
-                {(
-                  [
-                    { key: 'all', label: `All (${allItems.length})` },
-                    { key: 'fuel', label: `Fuel (${typeCounts.fuel})` },
-                    { key: 'expense', label: `Expense (${typeCounts.expense})` },
-                    { key: 'service', label: `Service (${typeCounts.service})` },
-                  ] as { key: 'all' | TimelineItem['kind']; label: string }[]
-                ).map((option) => {
-                  const active = option.key === typeFilter;
-                  return (
-                    <Pressable
-                      key={option.key}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: active }}
-                      onPress={() => setTypeFilter(option.key)}
-                      className={`rounded-full border px-3 py-1.5 ${
-                        active ? 'border-brand bg-brand' : 'border-border bg-card'
-                      }`}
-                    >
-                      <Text
-                        className={`text-xs ${
-                          active
-                            ? 'font-sans-semibold text-on-brand'
-                            : 'font-sans text-foreground'
-                        }`}
-                      >
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              <Text className="font-sans text-xs text-foreground-muted">
-                Showing {feed.length} of {typeFiltered.length} records
-              </Text>
-            </View>
-          ) : null}
-
-          <View className="gap-3">
             <VehicleDropdown
               vehicles={vehicles}
               selectedId={selectedId}
               onSelect={handleSelectVehicle}
+              compact
             />
+          </View>
+
+          {searchOpen ? (
+            <SearchPanel
+              query={query}
+              onQuery={setQuery}
+              typeOptions={[
+                { key: 'all', label: `All (${allItems.length})` },
+                { key: 'fuel', label: `Fuel (${typeCounts.fuel})` },
+                { key: 'expense', label: `Expense (${typeCounts.expense})` },
+                { key: 'service', label: `Service (${typeCounts.service})` },
+              ]}
+              typeFilter={typeFilter}
+              onTypeFilter={(key) => setTypeFilter(key as typeof typeFilter)}
+              range={range}
+              onRange={setRange}
+              customStart={customStart}
+              onCustomStart={setCustomStart}
+              customEnd={customEnd}
+              onCustomEnd={setCustomEnd}
+              totalText={`Showing ${feed.length} of ${typeFiltered.length} records`}
+            />
+          ) : null}
+
+          <View className="gap-3">
+            {(refuel || reminders.length > 0) && (
+              <View className="mt-1 flex-row items-center justify-between">
+                <Text className="font-sans-semibold text-lg text-foreground">
+                  Reminders
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/maintenance/reminders')}
+                  hitSlop={8}
+                >
+                  <Text className="font-sans-medium text-sm text-brand">
+                    View all
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+            {refuel || reminders.length > 0 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 12 }}
+              >
+                {refuel ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Log fuel now"
+                    onPress={() =>
+                      router.push({
+                        pathname: '/log',
+                        params: {
+                          segment: 'fuel',
+                          vehicleId: selectedId != null ? String(selectedId) : undefined,
+                        },
+                      })
+                    }
+                    style={{ width: 150, height: 150 }}
+                    className="justify-between rounded-2xl border border-teal/40 bg-teal/10 p-3 active:opacity-80"
+                  >
+                    <View className="h-10 w-10 items-center justify-center rounded-full bg-teal/15">
+                      <Ionicons name="water" size={18} color={palette.teal} />
+                    </View>
+                    <Text
+                      className="font-sans-semibold text-sm text-foreground"
+                      numberOfLines={2}
+                    >
+                      Next refueling
+                    </Text>
+                    <Text className="font-mono text-[11px] text-foreground-muted" numberOfLines={2}>
+                      {refuel.date}
+                      {refuel.odometer != null
+                        ? ` · ${formatKm(refuel.odometer, vehicle?.odometerUnit)}`
+                        : ''}
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {reminders.slice(0, 6).map((reminder) => {
+                  const due =
+                    reminder.dueDate != null
+                      ? reminder.dueDate + (reminder.time ? ` ${reminder.time}` : '')
+                      : reminder.dueOdometer != null
+                        ? formatKm(reminder.dueOdometer, vehicle?.odometerUnit)
+                        : '';
+                  return (
+                    <Pressable
+                      key={reminder.id}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        router.push({
+                          pathname: '/reminder-form',
+                          params: { id: String(reminder.id) },
+                        })
+                      }
+                      style={{ width: 150, height: 150 }}
+                      className="justify-between rounded-2xl border border-border bg-card p-3 active:opacity-80"
+                    >
+                      <View className="h-10 w-10 items-center justify-center rounded-full bg-amber/15">
+                        <Ionicons name="notifications" size={18} color={palette.brand} />
+                      </View>
+                      <Text
+                        className="font-sans-semibold text-sm text-foreground"
+                        numberOfLines={2}
+                      >
+                        {reminder.title}
+                      </Text>
+                      {due !== '' ? (
+                        <Text className="font-mono text-[11px] text-foreground-muted" numberOfLines={1}>
+                          {due}
+                        </Text>
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
             <Pressable
               accessibilityRole="button"
               onPress={() =>
@@ -474,7 +704,7 @@ export default function GarageScreen() {
                 {formatMoney(spend)}
               </Text>
               <Text className="font-sans text-xs text-foreground-muted">
-                this month
+                {filtering ? 'filtered' : 'this month'}
               </Text>
             </View>
             <View className="flex-1 rounded-2xl border border-border bg-card p-4">
@@ -485,7 +715,7 @@ export default function GarageScreen() {
                 {efficiency != null ? formatEfficiency(efficiency) : '—'}
               </Text>
               <Text className="font-sans text-xs text-foreground-muted">
-                last tank
+                {filtering ? 'filtered' : 'last tank'}
               </Text>
             </View>
             <View className="flex-1 rounded-2xl border border-border bg-card p-4">
@@ -511,7 +741,7 @@ export default function GarageScreen() {
 
           <View className="mt-5 flex-row items-center justify-between">
             <Text className="font-sans-semibold text-lg text-foreground">
-              Checklists
+              Checklists{pendingRuns.length > 0 ? ` (${pendingRuns.length})` : ''}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -524,9 +754,9 @@ export default function GarageScreen() {
             </Pressable>
           </View>
 
-          {checklistRuns.length > 0 ? (
+          {pendingRuns.length > 0 ? (
             <View className="mt-3 gap-2">
-              {checklistRuns.map((run) => {
+              {pendingRuns.slice(0, 3).map((run) => {
                 const done = run.items.filter((i) => i.checked).length;
                 return (
                   <Pressable

@@ -43,12 +43,10 @@ export default function FuelLogsScreen() {
         const primary = list[0] ?? null;
         const last = await getLastVehicleId(db);
         if (!active) return;
-        setSelectedVehicleId((prev) =>
-          prev != null && list.some((v) => v.id === prev)
-            ? prev
-            : last != null && list.some((v) => v.id === last)
-              ? last
-              : (primary?.id ?? null),
+        setSelectedVehicleId(
+          last != null && list.some((v) => v.id === last)
+            ? last
+            : (primary?.id ?? null),
         );
         setLoading(false);
       }

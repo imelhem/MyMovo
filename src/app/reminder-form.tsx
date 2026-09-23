@@ -35,7 +35,7 @@ import {
   type Vehicle,
 } from '@/db/vehicles';
 import { isValidISODate, isValidTime, nowTime } from '@/utils/date';
-import { odometerUnitSuffix } from '@/utils/format';
+import { formatKm, odometerUnitSuffix } from '@/utils/format';
 
 type DueMode = 'odometer' | 'date';
 
@@ -63,6 +63,7 @@ export default function ReminderFormScreen() {
 
   const [vehicleLabel, setVehicleLabel] = useState('');
   const [vehicleId, setVehicleId] = useState<number | null>(null);
+  const [vehicleOdometer, setVehicleOdometer] = useState(0);
   const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
     undefined,
   );
@@ -87,6 +88,7 @@ export default function ReminderFormScreen() {
     }
     setVehicleId(vehicle.id);
     setVehicleLabel(displayName(vehicle));
+    setVehicleOdometer(vehicle.odometer);
     setOdometerUnit(vehicle.odometerUnit);
   }
 
@@ -417,6 +419,7 @@ export default function ReminderFormScreen() {
               placeholder="e.g. 50000"
               keyboardType="number-pad"
               error={errors.dueOdometer}
+              hint={`Current: ${formatKm(vehicleOdometer, odometerUnit)}`}
               mono
             />
           )}

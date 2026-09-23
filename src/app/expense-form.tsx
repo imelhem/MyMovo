@@ -25,6 +25,7 @@ import { TimeField } from '@/components/time-field';
 import { useAppTheme } from '@/context/settings';
 import { createExpense, getExpenseById, updateExpense } from '@/db/expenses';
 import { addListItem, getListItems, type ListItem } from '@/db/lists';
+import { completeReminder, getReminderById } from '@/db/reminders';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import type { OdometerUnit } from '@/db/settings';
 import {
@@ -51,7 +52,7 @@ export default function ExpenseFormScreen() {
   const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
+  const params = useLocalSearchParams<{ id?: string; vehicleId?: string; reminderId?: string }>();
   const editingId = params.id ? Number(params.id) : null;
 
   const [vehicleLabel, setVehicleLabel] = useState('');
@@ -75,6 +76,7 @@ export default function ExpenseFormScreen() {
   const [paymentItems, setPaymentItems] = useState<ListItem[]>([]);
   const [notes, setNotes] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
+  const [reminderId, setReminderId] = useState<number | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
 
@@ -149,6 +151,24 @@ export default function ExpenseFormScreen() {
         setPaymentMethod(expense.paymentMethod ?? '');
         setNotes(expense.notes ?? '');
         setAttachments(parseAttachments(expense.attachments));
+      }
+
+      if (!editingId && params.reminderId) {
+        const reminder = await getReminderById(db, Number(params.reminderId));
+        if (!active || !reminder) return;
+        setReminderId(reminder.id);
+        if (reminder.title) {
+          setTitle(reminder.title);
+        }
+        if (reminder.category) {
+          setSelected([reminder.category]);
+        }
+        if (reminder.dueOdometer != null) {
+          setOdometer(String(reminder.dueOdometer));
+        }
+        if (reminder.description) {
+          setNotes(reminder.description);
+        }
       }
     }
     load();
@@ -268,6 +288,9 @@ export default function ExpenseFormScreen() {
         await updateExpense(db, editingId, input);
       } else {
         await createExpense(db, input);
+        if (reminderId != null) {
+          await completeReminder(db, reminderId, { odometer: odometerValue });
+        }
       }
       router.back();
     } finally {

@@ -1,7 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BarChart, type BarChartPoint } from '@/components/charts/bar-chart';
@@ -10,12 +11,22 @@ import {
   type LineChartPoint,
 } from '@/components/charts/line-chart';
 import { DonutChart, type DonutSlice } from '@/components/charts/donut-chart';
+import { SearchPanel } from '@/components/search-panel';
 import { VehicleDropdown } from '@/components/vehicle-dropdown';
-import { useSettingsSnapshot } from '@/context/settings';
+import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import { getExpenses, type Expense } from '@/db/expenses';
 import { getFuelLogs, type FuelLog } from '@/db/fuelLogs';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
+import {
+  matchesTimelineItem,
+  oneYearAgoISO,
+  rangeBounds,
+  toISODateLocal,
+  type RangeKey,
+} from '@/utils/record-filter';
+import type { TimelineItem } from '@/components/record-timeline';
+import { itemDate } from '@/components/record-timeline';
 import { formatEfficiency, formatMoney } from '@/utils/format';
 
 const MONTHS = [
@@ -35,11 +46,18 @@ const DONUT_COLORS = [
 
 export default function ReportsScreen() {
   useSettingsSnapshot();
+  const { palette } = useAppTheme();
   const db = useSQLiteContext();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'fuel' | 'expense'>('all');
+  const [range, setRange] = useState<RangeKey>('all');
+  const [customStart, setCustomStart] = useState(oneYearAgoISO);
+  const [customEnd, setCustomEnd] = useState(() => toISODateLocal(new Date()));
 
   useEffect(() => {
     if (selectedId != null) {
@@ -61,12 +79,10 @@ export default function ReportsScreen() {
         setVehicles(list);
         const last = await getLastVehicleId(db);
         if (!active) return;
-        setSelectedId((prev) =>
-          prev != null && list.some((v) => v.id === prev)
-            ? prev
-            : last != null && list.some((v) => v.id === last)
-              ? last
-              : (list[0]?.id ?? null),
+        setSelectedId(
+          last != null && list.some((v) => v.id === last)
+            ? last
+            : (list[0]?.id ?? null),
         );
       }
       load();
@@ -97,16 +113,41 @@ export default function ReportsScreen() {
     }, [db, selectedId]),
   );
 
+  const allItems: TimelineItem[] = [
+    ...fuelLogs.map((log) => ({ kind: 'fuel' as const, log })),
+    ...expenses.map((expense) => ({ kind: 'expense' as const, expense })),
+  ];
+  const bounds = rangeBounds(range, customStart.trim(), customEnd.trim());
+  const rangedItems =
+    bounds == null
+      ? allItems
+      : allItems.filter(
+          (item) => itemDate(item) >= bounds.from && itemDate(item) <= bounds.to,
+        );
+  const typeFiltered =
+    typeFilter === 'all'
+      ? rangedItems
+      : rangedItems.filter((item) => item.kind === typeFilter);
+  const searched = typeFiltered.filter((item) => matchesTimelineItem(item, query));
+  const visibleLogs = searched.flatMap((item) =>
+    item.kind === 'fuel' ? [item.log] : [],
+  );
+  const visibleExpenses = searched.flatMap((item) =>
+    item.kind === 'expense' ? [item.expense] : [],
+  );
+  const filtering =
+    query.trim() !== '' || typeFilter !== 'all' || range !== 'all';
+
   const now = new Date();
   const monthly: BarChartPoint[] = [];
   for (let i = 5; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const total =
-      fuelLogs
+      visibleLogs
         .filter((l) => l.date.startsWith(prefix))
         .reduce((s, l) => s + l.cost, 0) +
-      expenses
+      visibleExpenses
         .filter((e) => e.date.startsWith(prefix))
         .reduce((s, e) => s + e.amount, 0);
     monthly.push({ label: MONTHS[d.getMonth()], value: total });
@@ -114,14 +155,14 @@ export default function ReportsScreen() {
 
   const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const thisMonth =
-    fuelLogs
+    visibleLogs
       .filter((l) => l.date.startsWith(monthPrefix))
       .reduce((s, l) => s + l.cost, 0) +
-    expenses
+    visibleExpenses
       .filter((e) => e.date.startsWith(monthPrefix))
       .reduce((s, e) => s + e.amount, 0);
 
-  const sorted = [...fuelLogs].sort((a, b) =>
+  const sorted = [...visibleLogs].sort((a, b) =>
     a.date === b.date ? a.id - b.id : a.date.localeCompare(b.date),
   );
   const effPoints: LineChartPoint[] = [];
@@ -150,7 +191,7 @@ export default function ReportsScreen() {
       : null;
 
   const byCategory = new Map<string, number>();
-  for (const e of expenses) {
+  for (const e of visibleExpenses) {
     byCategory.set(e.category, (byCategory.get(e.category) ?? 0) + e.amount);
   }
   const donut: DonutSlice[] = [...byCategory.entries()]
@@ -164,16 +205,67 @@ export default function ReportsScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
-      <View className="px-4 pb-2 pt-4">
-        <Text className="font-sans-bold text-2xl text-foreground">Reports</Text>
-      </View>
-      <View className="relative px-4 pb-2">
+      <View className="flex-row items-center gap-2 px-4 pb-2 pt-4">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={searchOpen ? 'Close search' : 'Search records'}
+          onPress={() => {
+            if (searchOpen) {
+              setSearchOpen(false);
+              setQuery('');
+              setTypeFilter('all');
+              setRange('all');
+              setCustomStart(oneYearAgoISO());
+              setCustomEnd(toISODateLocal(new Date()));
+            } else {
+              setSearchOpen(true);
+            }
+          }}
+          hitSlop={8}
+          className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+        >
+          <Ionicons
+            name={searchOpen ? 'close' : 'search'}
+            size={20}
+            color={searchOpen ? palette.brand : palette.foreground}
+          />
+        </Pressable>
+        <Text className="flex-1 font-sans-bold text-2xl text-foreground">Reports</Text>
         <VehicleDropdown
           vehicles={vehicles}
           selectedId={selectedId}
           onSelect={handleSelectVehicle}
+          compact
         />
       </View>
+      {searchOpen ? (
+        <View className="px-4 pb-2">
+          <SearchPanel
+            query={query}
+            onQuery={setQuery}
+            typeOptions={[
+              { key: 'all', label: `All (${allItems.length})` },
+              {
+                key: 'fuel',
+                label: `Fuel (${allItems.filter((i) => i.kind === 'fuel').length})`,
+              },
+              {
+                key: 'expense',
+                label: `Expense (${allItems.filter((i) => i.kind === 'expense').length})`,
+              },
+            ]}
+            typeFilter={typeFilter}
+            onTypeFilter={(key) => setTypeFilter(key as typeof typeFilter)}
+            range={range}
+            onRange={setRange}
+            customStart={customStart}
+            onCustomStart={setCustomStart}
+            customEnd={customEnd}
+            onCustomEnd={setCustomEnd}
+            totalText={`Showing ${searched.length} of ${allItems.length} records${filtering ? ' (filtered)' : ''}`}
+          />
+        </View>
+      ) : null}
       <ScrollView contentContainerClassName="gap-4 px-4 pb-16 pt-1">
         <View className="flex-row gap-3">
           <View className="flex-1 rounded-2xl border border-border bg-card p-4">

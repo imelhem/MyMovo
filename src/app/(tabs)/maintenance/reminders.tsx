@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Fab } from '@/components/fab';
@@ -12,7 +12,6 @@ import { SwipeableRow } from '@/components/swipeable-row';
 import { VehicleDropdown } from '@/components/vehicle-dropdown';
 import { useAppTheme } from '@/context/settings';
 import {
-  completeReminder,
   deleteReminder,
   getActiveReminders,
   isReminderWithinKm,
@@ -51,9 +50,7 @@ export default function RemindersScreen() {
           (await getPrimaryVehicle(db))?.id ??
           null;
         if (!active) return;
-        setSelectedId((prev) =>
-          prev != null && list.some((v) => v.id === prev) ? prev : resolved,
-        );
+        setSelectedId(resolved);
         setLoading(false);
       }
       load();
@@ -109,56 +106,27 @@ export default function RemindersScreen() {
     setReminders((prev) => prev.filter((item) => item.id !== reminder.id));
   }
 
-  async function handleMarkDone(reminder: Reminder) {
-    await completeReminder(db, reminder.id, {
-      odometer: vehicle?.odometer ?? null,
-      serviceType: reminder.category ?? reminder.title,
-      description: reminder.description ?? undefined,
+  function handleMarkDone(reminder: Reminder) {
+    router.push({
+      pathname: reminder.kind === 'expense' ? '/expense-form' : '/maintenance-form',
+      params: {
+        vehicleId: String(reminder.vehicleId),
+        reminderId: String(reminder.id),
+      },
     });
-    setReminders((prev) => prev.filter((item) => item.id !== reminder.id));
   }
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
-      <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
-        <Text className="font-sans-bold text-2xl text-foreground">
+      <View className="flex-row items-center gap-2 px-4 pb-2 pt-4">
+        <Text className="flex-1 font-sans-bold text-2xl text-foreground">
           Reminders
         </Text>
-        <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
-          {[
-            { key: 'reminders', label: 'Reminders' },
-            { key: 'records', label: 'Records' },
-          ].map((tab) => {
-            const active = tab.key === 'reminders';
-            return (
-              <Pressable
-                key={tab.key}
-                accessibilityRole="button"
-                onPress={() => router.push('/maintenance')}
-                className={`rounded-lg px-3 py-1.5 ${
-                  active ? 'bg-brand' : ''
-                }`}
-              >
-                <Text
-                  className={`text-sm ${
-                    active
-                      ? 'font-sans-semibold text-on-brand'
-                      : 'font-sans text-foreground-muted'
-                  }`}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
-      <View className="relative px-4 pb-2">
         <VehicleDropdown
           vehicles={vehicles}
           selectedId={selectedId}
           onSelect={setSelectedId}
+          compact
         />
       </View>
 

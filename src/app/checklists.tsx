@@ -26,6 +26,7 @@ import {
   getChecklistRuns,
   getChecklistTemplateItems,
   getChecklistTemplates,
+  isChecklistComplete,
   setChecklistRunItemChecked,
   type ChecklistRun,
   type ChecklistTemplate,
@@ -33,6 +34,83 @@ import {
 } from '@/db/checklists';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { getPrimaryVehicle, getVehicles, type Vehicle } from '@/db/vehicles';
+
+function RunRow({
+  run,
+  open,
+  onToggleOpen,
+  onToggleItem,
+  onDelete,
+}: {
+  run: ChecklistRun;
+  open: boolean;
+  onToggleOpen: () => void;
+  onToggleItem: (itemId: number, checked: boolean) => void;
+  onDelete: () => void;
+}) {
+  const { palette } = useAppTheme();
+  const done = run.items.filter((i) => i.checked).length;
+  return (
+    <SwipeableRow onDelete={onDelete}>
+      <View className="overflow-hidden rounded-2xl border border-border bg-card">
+        <Pressable
+          accessibilityRole="button"
+          onPress={onToggleOpen}
+          className="flex-row items-center gap-3 p-4 active:opacity-80"
+        >
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-teal/15">
+            <Ionicons name="checkbox" size={20} color={palette.teal} />
+          </View>
+          <View className="flex-1 gap-0.5">
+            <Text className="font-sans-semibold text-base text-foreground" numberOfLines={1}>
+              {run.templateName ?? 'Checklist'}
+            </Text>
+            <Text className="font-mono text-xs text-foreground-muted">
+              {run.date}
+              {run.time ? ` · ${run.time}` : ''} · {done}/{run.items.length} checked
+            </Text>
+          </View>
+          <Ionicons
+            name="chevron-forward"
+            size={20}
+            color={palette.foregroundMuted}
+          />
+        </Pressable>
+        {open ? (
+          <View className="gap-1 border-t border-border px-4 py-3">
+            {run.items.map((item) => (
+              <Pressable
+                key={item.id}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: item.checked }}
+                onPress={() => onToggleItem(item.id, item.checked)}
+                className="flex-row items-center gap-2 py-1.5 active:opacity-70"
+              >
+                <Ionicons
+                  name={item.checked ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={20}
+                  color={item.checked ? palette.teal : palette.foregroundMuted}
+                />
+                <Text
+                  className={`flex-1 font-sans text-sm ${
+                    item.checked ? 'text-foreground-muted line-through' : 'text-foreground'
+                  }`}
+                >
+                  {item.label}
+                </Text>
+              </Pressable>
+            ))}
+            {run.notes ? (
+              <Text className="pt-1 font-sans text-sm text-foreground-muted">
+                {run.notes}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    </SwipeableRow>
+  );
+}
 
 export default function ChecklistsScreen() {
   const { palette } = useAppTheme();
@@ -75,9 +153,7 @@ export default function ChecklistsScreen() {
           (await getPrimaryVehicle(db))?.id ??
           null;
         if (!active) return;
-        setSelectedId((prev) =>
-          prev != null && list.some((v) => v.id === prev) ? prev : resolved,
-        );
+        setSelectedId(resolved);
         await refreshTemplates();
         if (!active) return;
         setLoading(false);
@@ -159,6 +235,9 @@ export default function ChecklistsScreen() {
     setRuns((prev) => prev.filter((r) => r.id !== run.id));
   }
 
+  const pendingRuns = runs.filter((run) => !isChecklistComplete(run));
+  const completedRuns = runs.filter((run) => isChecklistComplete(run));
+
   async function handleToggleRunItem(runId: number, itemId: number, checked: boolean) {
     await setChecklistRunItemChecked(db, itemId, !checked);
     setRuns((prev) =>
@@ -208,82 +287,50 @@ export default function ChecklistsScreen() {
 
           <View className="gap-2">
             <Text className="font-sans-semibold text-lg text-foreground">
-              History ({runs.length})
+              Pending ({pendingRuns.length})
             </Text>
-            {runs.length === 0 ? (
+            {pendingRuns.length === 0 ? (
               <View className="items-center gap-2 rounded-2xl border border-border bg-card px-8 py-10">
                 <Ionicons name="checkbox-outline" size={36} color={palette.foregroundMuted} />
                 <Text className="text-center font-sans text-sm text-foreground-muted">
-                  No checklists filled yet. Tap + to start one.
+                  Nothing pending. Tap + to start a checklist.
                 </Text>
               </View>
             ) : (
-              runs.map((run) => {
-                const done = run.items.filter((i) => i.checked).length;
-                const open = expandedRun === run.id;
-                return (
-                  <SwipeableRow key={run.id} onDelete={() => handleDeleteRun(run)}>
-                    <View className="overflow-hidden rounded-2xl border border-border bg-card">
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => setExpandedRun(open ? null : run.id)}
-                        className="flex-row items-center gap-3 p-4 active:opacity-80"
-                      >
-                        <View className="h-11 w-11 items-center justify-center rounded-full bg-teal/15">
-                          <Ionicons name="checkbox" size={20} color={palette.teal} />
-                        </View>
-                        <View className="flex-1 gap-0.5">
-                          <Text className="font-sans-semibold text-base text-foreground" numberOfLines={1}>
-                            {run.templateName ?? 'Checklist'}
-                          </Text>
-                          <Text className="font-mono text-xs text-foreground-muted">
-                            {run.date}
-                            {run.time ? ` · ${run.time}` : ''} · {done}/{run.items.length} checked
-                          </Text>
-                        </View>
-                        <Ionicons
-                          name="chevron-forward"
-                          size={20}
-                          color={palette.foregroundMuted}
-                        />
-                      </Pressable>
-                      {open ? (
-                        <View className="gap-1 border-t border-border px-4 py-3">
-                          {run.items.map((item) => (
-                            <Pressable
-                              key={item.id}
-                              accessibilityRole="checkbox"
-                              accessibilityState={{ checked: item.checked }}
-                              onPress={() => handleToggleRunItem(run.id, item.id, item.checked)}
-                              className="flex-row items-center gap-2 py-1.5 active:opacity-70"
-                            >
-                              <Ionicons
-                                name={item.checked ? 'checkmark-circle' : 'ellipse-outline'}
-                                size={20}
-                                color={item.checked ? palette.teal : palette.foregroundMuted}
-                              />
-                              <Text
-                                className={`flex-1 font-sans text-sm ${
-                                  item.checked ? 'text-foreground-muted line-through' : 'text-foreground'
-                                }`}
-                              >
-                                {item.label}
-                              </Text>
-                            </Pressable>
-                          ))}
-                          {run.notes ? (
-                            <Text className="pt-1 font-sans text-sm text-foreground-muted">
-                              {run.notes}
-                            </Text>
-                          ) : null}
-                        </View>
-                      ) : null}
-                    </View>
-                  </SwipeableRow>
-                );
-              })
+              pendingRuns.map((run) => (
+                <RunRow
+                  key={run.id}
+                  run={run}
+                  open={expandedRun === run.id}
+                  onToggleOpen={() => setExpandedRun(expandedRun === run.id ? null : run.id)}
+                  onToggleItem={(itemId, checked) =>
+                    handleToggleRunItem(run.id, itemId, checked)
+                  }
+                  onDelete={() => handleDeleteRun(run)}
+                />
+              ))
             )}
           </View>
+
+          {completedRuns.length > 0 ? (
+            <View className="gap-2">
+              <Text className="font-sans-semibold text-lg text-foreground">
+                Completed ({completedRuns.length})
+              </Text>
+              {completedRuns.map((run) => (
+                <RunRow
+                  key={run.id}
+                  run={run}
+                  open={expandedRun === run.id}
+                  onToggleOpen={() => setExpandedRun(expandedRun === run.id ? null : run.id)}
+                  onToggleItem={(itemId, checked) =>
+                    handleToggleRunItem(run.id, itemId, checked)
+                  }
+                  onDelete={() => handleDeleteRun(run)}
+                />
+              ))}
+            </View>
+          ) : null}
 
           <View className="gap-2">
             <Text className="font-sans-semibold text-lg text-foreground">
