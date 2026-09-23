@@ -37,6 +37,7 @@ type TimelineProps = {
   unit?: OdometerUnit;
   onPress: (item: TimelineItem) => void;
   onDelete: (item: TimelineItem) => void;
+  onView: (item: TimelineItem) => void;
 };
 
 function typeMeta(
@@ -277,15 +278,26 @@ function ChecklistDetails({ run }: { run: ChecklistRun }) {
 }
 
 function Actions({
+  onView,
   onEdit,
   onDelete,
 }: {
+  onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const { palette } = useAppTheme();
   return (
     <View className="mt-3 flex-row gap-2 border-t border-border pt-3">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="View details"
+        onPress={onView}
+        className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 py-2.5 active:opacity-70"
+      >
+        <Ionicons name="eye-outline" size={15} color={palette.brand} />
+        <Text className="font-sans-semibold text-sm text-brand">View</Text>
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         onPress={onEdit}
@@ -314,6 +326,7 @@ function TimelineRow({
   onToggle,
   onEdit,
   onDelete,
+  onView,
 }: {
   item: TimelineItem;
   expanded: boolean;
@@ -322,6 +335,7 @@ function TimelineRow({
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onView: () => void;
 }) {
   const { palette } = useAppTheme();
   const meta = typeMeta(item.kind, palette);
@@ -397,7 +411,7 @@ function TimelineRow({
               ) : (
                 <ChecklistDetails run={item.run} />
               )}
-              <Actions onEdit={onEdit} onDelete={onDelete} />
+              <Actions onView={onView} onEdit={onEdit} onDelete={onDelete} />
             </View>
           ) : null}
         </View>
@@ -406,7 +420,7 @@ function TimelineRow({
   );
 }
 
-export function RecordTimeline({ items, unit, onPress, onDelete }: TimelineProps) {
+export function RecordTimeline({ items, unit, onPress, onDelete, onView }: TimelineProps) {
   useSettingsSnapshot();
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
@@ -452,6 +466,7 @@ export function RecordTimeline({ items, unit, onPress, onDelete }: TimelineProps
             }}
             onEdit={() => onPress(item)}
             onDelete={() => onDelete(item)}
+            onView={() => onView(item)}
           />
         );
       })}

@@ -152,6 +152,18 @@ export default function HistoryScreen() {
       .map((run) => ({ kind: 'checklist' as const, run })),
   ].sort((a, b) => itemDateTime(b).localeCompare(itemDateTime(a)));
 
+  function openView(item: TimelineItem) {
+    const id =
+      item.kind === 'fuel'
+        ? item.log.id
+        : item.kind === 'expense'
+          ? item.expense.id
+          : item.kind === 'service'
+            ? item.record.id
+            : item.run.id;
+    router.push({ pathname: '/log-view', params: { kind: item.kind, id: String(id) } });
+  }
+
   function openEdit(item: TimelineItem) {
     if (item.kind === 'fuel') {
       router.push({
@@ -205,6 +217,7 @@ export default function HistoryScreen() {
                 }
                 onPress={openEdit}
                 onDelete={requestDelete}
+                onView={openView}
               />
             </View>
           ) : (

@@ -94,6 +94,7 @@ export default function RootLayout() {
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />
             <Stack.Screen name="checklists" />
+            <Stack.Screen name="log-view" />
           </Stack>
         </SettingsProvider>
       </SQLiteProvider>

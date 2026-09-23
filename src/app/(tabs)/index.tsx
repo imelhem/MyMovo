@@ -492,8 +492,19 @@ export default function GarageScreen() {
     service: allItems.filter((item) => item.kind === 'service').length,
   };
 
-  function openEdit(item: TimelineItem) {
-    if (item.kind === 'fuel') {
+  function openView(item: TimelineItem) {
+    const id =
+      item.kind === 'fuel'
+        ? item.log.id
+        : item.kind === 'expense'
+          ? item.expense.id
+          : item.kind === 'service'
+            ? item.record.id
+            : item.run.id;
+    router.push({ pathname: '/log-view', params: { kind: item.kind, id: String(id) } });
+  }
+
+  function openEdit(item: TimelineItem) {    if (item.kind === 'fuel') {
       router.push({
         pathname: '/fuel-log-form',
         params: { id: String(item.log.id) },
@@ -830,6 +841,7 @@ export default function GarageScreen() {
               unit={vehicle?.odometerUnit}
               onPress={openEdit}
               onDelete={requestDelete}
+              onView={openView}
             />
           ) : (
             <View className="items-center gap-2 px-8 py-14">
