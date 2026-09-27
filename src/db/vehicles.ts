@@ -6,7 +6,37 @@ export function toOdometerUnit(value: string | null | undefined): OdometerUnit {
   return value === 'mi' || value === 'hours' ? value : 'km';
 }
 
-export const FUEL_TYPES = ['Gasoline', 'Diesel', 'Electric', 'Hybrid', 'LPG'];
+export const VEHICLE_TYPES = [
+  'Car',
+  'Motorcycle',
+  'Bus',
+  'Truck',
+  'Airplane',
+  'Boat',
+  'Tractor',
+  'Generator',
+  'Other',
+];
+
+/** Equipment tracked by an hour meter instead of a distance odometer. */
+export const EQUIPMENT_TYPES = ['Airplane', 'Boat', 'Tractor', 'Generator'];
+
+export function isEquipmentVehicleType(
+  type: string | null | undefined,
+): boolean {
+  return type != null && EQUIPMENT_TYPES.includes(type);
+}
+
+export const FUEL_TYPES = [
+  'Gasoline',
+  'Diesel',
+  'Electric',
+  'Hybrid',
+  'LPG',
+  'CNG',
+  'Hydrogen',
+  'DEF',
+];
 
 export const VEHICLE_FUEL_TYPES = [
   'Gasoline',
@@ -15,9 +45,12 @@ export const VEHICLE_FUEL_TYPES = [
   'Hybrid Gasoline',
   'Hybrid Diesel',
   'LPG',
+  'CNG',
+  'Hydrogen',
+  'DEF',
 ];
 
-export const HYBRID_FUEL_OPTIONS = ['Gasoline', 'Diesel', 'LPG'];
+export const HYBRID_FUEL_OPTIONS = ['Gasoline', 'Diesel', 'LPG', 'CNG'];
 
 export function hybridBaseFuel(fuelType: string | null): string {
   return fuelType != null && fuelType.toLowerCase().includes('diesel')
@@ -32,11 +65,13 @@ export type Vehicle = {
   model: string;
   year: number | null;
   plate: string | null;
+  vehicleType: string;
   fuelType: string | null;
   isPluginHybrid: boolean;
   photoUri: string | null;
   odometer: number;
   odometerUnit: OdometerUnit;
+  driverId: number | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -48,11 +83,13 @@ export type VehicleInput = {
   model: string;
   year?: string | number | null;
   plate?: string | null;
+  vehicleType?: string;
   fuelType?: string | null;
   isPluginHybrid?: boolean | null;
   photoUri?: string | null;
   odometer?: number | null;
   odometerUnit?: OdometerUnit | null;
+  driverId?: number | null;
   notes?: string | null;
 };
 
@@ -63,11 +100,13 @@ type VehicleRow = {
   model: string;
   year: number | null;
   license_plate: string | null;
+  vehicle_type: string | null;
   fuel_type: string | null;
   is_plugin: number;
   photo_uri: string | null;
   odometer: number;
   odometer_unit: string | null;
+  driver_id: number | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -81,11 +120,13 @@ function mapVehicle(row: VehicleRow): Vehicle {
     model: row.model,
     year: Number.isFinite(row.year) ? row.year : null,
     plate: row.license_plate,
+    vehicleType: row.vehicle_type ?? 'Car',
     fuelType: row.fuel_type,
     isPluginHybrid: row.is_plugin === 1,
     photoUri: row.photo_uri,
     odometer: row.odometer,
     odometerUnit: toOdometerUnit(row.odometer_unit),
+    driverId: row.driver_id,
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -145,22 +186,24 @@ export async function createVehicle(
   db: SQLiteDatabase,
   input: VehicleInput,
 ): Promise<Vehicle | null> {
-  const make = input.make.trim() || 'Vehico';
+  const make = input.make.trim() || 'MyMovo';
   const model = input.model.trim() || 'My Vehicle';
   const result = await db.runAsync(
     `INSERT INTO vehicles
-       (name, make, model, year, license_plate, fuel_type, is_plugin, photo_uri, odometer, odometer_unit, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (name, make, model, year, license_plate, vehicle_type, fuel_type, is_plugin, photo_uri, odometer, odometer_unit, driver_id, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.name?.trim() || null,
     make,
     model,
     toIntYear(input.year),
     input.plate?.trim() || null,
+    input.vehicleType || 'Car',
     input.fuelType?.trim() || null,
     input.isPluginHybrid ? 1 : 0,
     input.photoUri || null,
     input.odometer ?? 0,
     toOdometerUnit(input.odometerUnit),
+    input.driverId ?? null,
     input.notes?.trim() || null,
   );
   return getVehicleById(db, result.lastInsertRowId);
@@ -176,7 +219,7 @@ export async function updateVehicle(
     return null;
   }
 
-  const make = input.make?.trim() || current.make || 'Vehico';
+  const make = input.make?.trim() || current.make || 'MyMovo';
   const model = input.model?.trim() || current.model || 'My Vehicle';
 
   const name = input.name !== undefined ? input.name || null : current.name;
@@ -193,9 +236,9 @@ export async function updateVehicle(
   const nextOdometer =
     input.odometer != null ? Number(input.odometer) : current.odometer;
   const nextOdometerUnit =
-  input.odometerUnit != null
-    ? toOdometerUnit(input.odometerUnit)
-    : current.odometerUnit;
+    input.odometerUnit != null
+      ? toOdometerUnit(input.odometerUnit)
+      : current.odometerUnit;
   const nextIsPlugin =
     input.isPluginHybrid !== undefined
       ? input.isPluginHybrid
@@ -205,6 +248,13 @@ export async function updateVehicle(
         ? 1
         : 0;
 
+  const nextVehicleType =
+    input.vehicleType !== undefined
+      ? input.vehicleType || 'Car'
+      : current.vehicleType;
+  const nextDriverId =
+    input.driverId !== undefined ? input.driverId : current.driverId;
+
   await db.runAsync(
     `UPDATE vehicles SET
        name = ?,
@@ -212,11 +262,13 @@ export async function updateVehicle(
        model = ?,
        year = ?,
        license_plate = ?,
+       vehicle_type = ?,
        fuel_type = ?,
        is_plugin = ?,
        photo_uri = ?,
        odometer = ?,
        odometer_unit = ?,
+       driver_id = ?,
        notes = ?,
        updated_at = datetime('now')
      WHERE id = ?`,
@@ -225,11 +277,13 @@ export async function updateVehicle(
     model,
     nextYear,
     nextPlate,
+    nextVehicleType,
     nextFuelType,
     nextIsPlugin,
     nextPhotoUri,
     nextOdometer,
     nextOdometerUnit,
+    nextDriverId,
     nextNotes,
     id,
   );
@@ -273,10 +327,88 @@ export async function setVehicleOdometer(
   );
 }
 
+/** Driver ids assigned to a vehicle, in assignment order. */
+export async function getVehicleDriverIds(
+  db: SQLiteDatabase,
+  vehicleId: number,
+): Promise<number[]> {
+  const rows = await db.getAllAsync<{ driver_id: number }>(
+    `SELECT driver_id FROM vehicle_drivers
+     WHERE vehicle_id = ?
+     ORDER BY driver_id ASC`,
+    vehicleId,
+  );
+  const ids = rows.map((row) => row.driver_id);
+  // Vehicles created before the join table existed only have the legacy column.
+  if (ids.length === 0) {
+    const vehicle = await getVehicleById(db, vehicleId);
+    return vehicle?.driverId != null ? [vehicle.driverId] : [];
+  }
+  return ids;
+}
+
+/**
+ * Replaces a vehicle's driver list. The first driver is mirrored into
+ * `vehicles.driver_id` so legacy single-driver readers stay correct.
+ */
+export async function setVehicleDrivers(
+  db: SQLiteDatabase,
+  vehicleId: number,
+  driverIds: number[],
+): Promise<void> {
+  const unique = [...new Set(driverIds.filter((id) => Number.isFinite(id)))];
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'DELETE FROM vehicle_drivers WHERE vehicle_id = ?',
+      vehicleId,
+    );
+    for (const driverId of unique) {
+      await db.runAsync(
+        'INSERT OR IGNORE INTO vehicle_drivers (vehicle_id, driver_id) VALUES (?, ?)',
+        vehicleId,
+        driverId,
+      );
+    }
+    await db.runAsync(
+      `UPDATE vehicles SET driver_id = ?, updated_at = datetime('now') WHERE id = ?`,
+      unique[0] ?? null,
+      vehicleId,
+    );
+  });
+}
+
+/** Driver names assigned to a vehicle, for lists and detail views. */
+export async function getVehicleDriverNames(
+  db: SQLiteDatabase,
+  vehicleId: number,
+): Promise<string[]> {
+  const rows = await db.getAllAsync<{ name: string }>(
+    `SELECT d.name AS name
+     FROM vehicle_drivers vd
+     JOIN drivers d ON d.id = vd.driver_id
+     WHERE vd.vehicle_id = ?
+     ORDER BY d.name COLLATE NOCASE ASC`,
+    vehicleId,
+  );
+  if (rows.length > 0) {
+    return rows.map((row) => row.name);
+  }
+  const vehicle = await getVehicleById(db, vehicleId);
+  if (vehicle?.driverId == null) {
+    return [];
+  }
+  const driver = await db.getFirstAsync<{ name: string }>(
+    'SELECT name FROM drivers WHERE id = ?',
+    vehicle.driverId,
+  );
+  return driver ? [driver.name] : [];
+}
+
 export async function syncVehicleOdometer(
   db: SQLiteDatabase,
   vehicleId: number,
-): Promise<void> {  const vehicle = await getVehicleById(db, vehicleId);
+): Promise<void> {
+  const vehicle = await getVehicleById(db, vehicleId);
   if (!vehicle) {
     return;
   }
@@ -317,11 +449,7 @@ export async function syncVehicleOdometer(
 }
 
 export type OdometerSourceTable =
-  | 'fuel_logs'
-  | 'expenses'
-  | 'maintenance_records'
-  | 'readings';
-
+  'fuel_logs' | 'expenses' | 'maintenance_records' | 'readings';
 /**
  * Highest known odometer reading for a vehicle across the vehicle record
  * itself plus fuel, expense, maintenance and reading logs. Used for entry
@@ -354,6 +482,28 @@ export async function getLatestOdometerReading(
   );
   const max = Math.max(vehicle?.odometer ?? 0, ...readings);
   return max > 0 ? max : null;
+}
+
+/**
+ * Whether any log records exist for a vehicle (fuel, expense,
+ * maintenance or reading logs). Used to lock the manual odometer field
+ * on the car form so the odometer can only move via log records.
+ */
+export async function hasLogRecords(
+  db: SQLiteDatabase,
+  vehicleId: number,
+): Promise<boolean> {
+  const tables = ['fuel_logs', 'expenses', 'maintenance_records', 'readings'];
+  for (const table of tables) {
+    const row = await db.getFirstAsync<{ id: number }>(
+      `SELECT id FROM ${table} WHERE vehicle_id = ? LIMIT 1`,
+      vehicleId,
+    );
+    if (row) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export { displayName };

@@ -5,8 +5,9 @@ import type { Reminder } from '@/db/reminders';
 import type { OdometerUnit } from '@/db/settings';
 import { getSettingsSnapshot } from '@/db/settings';
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import { formatKm, odometerUnitSuffix } from '@/utils/format';
-import { vehicoStatusColor } from '@/lib/theme';
+import { mymovoStatusColor } from '@/lib/theme';
 
 type MaintenanceDueBannerProps = {
   pending: Reminder[];
@@ -20,6 +21,7 @@ export function MaintenanceDueBanner({
   onPress,
 }: MaintenanceDueBannerProps) {
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   const warningKm = getSettingsSnapshot().reminderAdvanceKm;
   if (pending.length === 0) {
     return null;
@@ -27,8 +29,8 @@ export function MaintenanceDueBanner({
 
   const title =
     pending.length === 1
-      ? `${pending[0].title} due soon`
-      : `${pending.length} maintenance tasks due`;
+      ? t('maintenance.banner.dueSoon', { title: pending[0].title })
+      : t('maintenance.banner.tasksDue', { count: pending.length });
   const distance = pending
     .filter((r) => r.dueOdometer != null)
     .map((r) => r.dueOdometer as number)
@@ -36,17 +38,33 @@ export function MaintenanceDueBanner({
 
   const sub =
     distance != null
-      ? `Within ${warningKm} ${odometerUnitSuffix(unit)} — nearest at ${formatKm(distance, unit)}`
-      : `Within ${warningKm} ${odometerUnitSuffix(unit)} of the service interval`;
+      ? t('maintenance.banner.nearestAt', {
+          distance: `${warningKm} ${odometerUnitSuffix(unit)}`,
+          value: formatKm(distance, unit),
+        })
+      : t('maintenance.banner.withinInterval', {
+          distance: `${warningKm} ${odometerUnitSuffix(unit)}`,
+        });
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-2xl border border-amber/40 bg-amber/10 p-3 active:opacity-80"
+      className="flex-row items-center gap-3 rounded-2xl border p-3 active:opacity-80"
+      style={{
+        backgroundColor: `${palette.amber}1F`,
+        borderColor: `${palette.amber}66`,
+      }}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-amber/20">
-        <Ionicons name="warning" size={20} color={vehicoStatusColor('warning')} />
+      <View
+        className="h-10 w-10 items-center justify-center rounded-full"
+        style={{ backgroundColor: `${palette.amber}33` }}
+      >
+        <Ionicons
+          name="warning"
+          size={20}
+          color={mymovoStatusColor('warning', palette)}
+        />
       </View>
       <View className="flex-1">
         <Text className="font-sans-semibold text-base text-foreground">
@@ -54,7 +72,11 @@ export function MaintenanceDueBanner({
         </Text>
         <Text className="font-sans text-sm text-foreground-muted">{sub}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={20} color={palette.foregroundMuted} />
+      <Ionicons
+        name={isRTL ? 'chevron-back' : 'chevron-forward'}
+        size={20}
+        color={palette.foregroundMuted}
+      />
     </Pressable>
   );
 }

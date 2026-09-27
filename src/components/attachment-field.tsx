@@ -3,10 +3,8 @@ import { useState } from 'react';
 import { Alert, Image, Pressable, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/context/settings';
-import {
-  removeAttachmentPhoto,
-  saveAttachmentPhoto,
-} from '@/utils/photo';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+import { removeAttachmentPhoto, saveAttachmentPhoto } from '@/utils/photo';
 
 type AttachmentFieldProps = {
   label?: string;
@@ -21,7 +19,9 @@ export function parseAttachments(raw: string | null): string[] {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.filter((u): u is string => typeof u === 'string' && u !== '');
+      return parsed.filter(
+        (u): u is string => typeof u === 'string' && u !== '',
+      );
     }
   } catch {
     // legacy plain uri
@@ -37,12 +37,18 @@ export function parseAttachments(raw: string | null): string[] {
  * Stored by the form as a JSON array of uris.
  */
 export function AttachmentField({
-  label = 'Attachments',
+  label,
   value,
   onChange,
 }: AttachmentFieldProps) {
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   const [busy, setBusy] = useState(false);
+  const title =
+    label ??
+    (value.length > 0
+      ? t('common.attachments.title', { count: value.length })
+      : t('common.attachments.none'));
 
   async function pick(fromCamera: boolean) {
     const ImagePicker = await import('expo-image-picker');
@@ -51,10 +57,10 @@ export function AttachmentField({
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       Alert.alert(
-        'Permission required',
+        t('common.permissions.required'),
         fromCamera
-          ? 'Camera access is needed to take a photo.'
-          : 'Photo access is needed to attach a photo.',
+          ? t('common.permissions.cameraAccess')
+          : t('common.permissions.photoAccess'),
       );
       return;
     }
@@ -75,17 +81,26 @@ export function AttachmentField({
       const saved = await saveAttachmentPhoto(result.assets[0].uri);
       onChange([...value, saved]);
     } catch {
-      Alert.alert('Could not add photo', 'Please try another one.');
+      Alert.alert(
+        t('common.permissions.couldNotAddPhoto'),
+        t('common.permissions.tryAnother'),
+      );
     } finally {
       setBusy(false);
     }
   }
 
   function promptAdd() {
-    Alert.alert('Add attachment', undefined, [
-      { text: 'Take photo', onPress: () => void pick(true) },
-      { text: 'Choose from library', onPress: () => void pick(false) },
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('common.attachments.add'), undefined, [
+      {
+        text: t('common.attachments.takePhoto'),
+        onPress: () => void pick(true),
+      },
+      {
+        text: t('common.attachments.chooseFromLibrary'),
+        onPress: () => void pick(false),
+      },
+      { text: t('common.attachments.cancel'), style: 'cancel' },
     ]);
   }
 
@@ -96,10 +111,7 @@ export function AttachmentField({
 
   return (
     <View className="gap-1.5">
-      <Text className="font-sans-medium text-sm text-foreground">
-        {label}
-        {value.length > 0 ? ` (${value.length})` : ''}
-      </Text>
+      <Text className="font-sans-medium text-sm text-foreground">{title}</Text>
       <View className="flex-row flex-wrap gap-2">
         {value.map((uri) => (
           <View key={uri} className="relative">
@@ -109,9 +121,11 @@ export function AttachmentField({
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Remove attachment"
+              accessibilityLabel={t('common.attachments.remove')}
               onPress={() => handleRemove(uri)}
-              className="absolute -right-2 -top-2 h-7 w-7 items-center justify-center rounded-full bg-danger active:opacity-80"
+              className={`absolute -top-2 h-7 w-7 items-center justify-center rounded-full bg-danger active:opacity-80 ${
+                isRTL ? '-left-2' : '-right-2'
+              }`}
             >
               <Ionicons name="close" size={14} color="#FFFFFF" />
             </Pressable>
@@ -119,7 +133,7 @@ export function AttachmentField({
         ))}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Add attachment"
+          accessibilityLabel={t('common.attachments.add')}
           onPress={promptAdd}
           disabled={busy}
           className="h-[72px] w-[72px] items-center justify-center rounded-2xl border border-dashed border-border bg-card active:opacity-70"

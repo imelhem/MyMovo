@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import { Circle, Svg } from '@/lib/svg';
 
 export type DonutSlice = {
@@ -20,6 +21,7 @@ const C = 2 * Math.PI * R;
 
 export function DonutChart({ data }: DonutChartProps) {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const total = data.reduce((sum, d) => sum + d.value, 0);
   if (total <= 0) {
     return null;
@@ -68,7 +70,7 @@ export function DonutChart({ data }: DonutChartProps) {
             {total.toFixed(0)}
           </Text>
           <Text className="font-sans text-xs text-foreground-muted">
-            expenses
+            {t('common.expenseCount', { count: total })}
           </Text>
         </View>
       </View>

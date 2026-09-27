@@ -30,6 +30,7 @@ import {
   type Vehicle,
 } from '@/db/vehicles';
 import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 
 type FieldErrors = {
   date?: string;
@@ -39,6 +40,7 @@ type FieldErrors = {
 
 export default function ChecklistFormScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ vehicleId?: string; templateId?: string }>();
@@ -130,19 +132,19 @@ export default function ChecklistFormScreen() {
 
   async function handleSave() {
     if (vehicleId == null) {
-      Alert.alert('No vehicle', 'Create a vehicle in the Garage first.');
+      Alert.alert(t('maintenance.noVehicle'), t('maintenance.createVehicleFirst'));
       return;
     }
 
     const next: FieldErrors = {};
     if (!isValidISODate(date)) {
-      next.date = 'Use the format YYYY-MM-DD.';
+      next.date = t('common.validation.invalidDate');
     }
     if (time.trim() !== '' && !isValidTime(time)) {
-      next.time = 'Use the format HH:MM.';
+      next.time = t('common.validation.invalidTime');
     }
     if (templateId == null) {
-      next.template = 'Select a checklist.';
+      next.template = t('maintenance.checklistForm.selectChecklist');
     }
 
     setErrors(next);
@@ -173,10 +175,11 @@ export default function ChecklistFormScreen() {
     >
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-xl text-foreground">
-          New Checklist
+          {t('maintenance.checklistForm.new')}
         </Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -191,13 +194,13 @@ export default function ChecklistFormScreen() {
           <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3">
             <Ionicons name="car-sport" size={18} color={palette.brand} />
             <Text className="flex-1 font-sans-medium text-base text-foreground" numberOfLines={1}>
-              {vehicleLabel || 'Vehicle'}
+              {vehicleLabel || t('maintenance.checklistForm.vehicle')}
             </Text>
           </View>
 
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Checklist
+              {t('maintenance.checklistForm.checklist')}
             </Text>
             <View className="flex-row flex-wrap gap-2">
               {templates.map((tpl) => {
@@ -233,7 +236,7 @@ export default function ChecklistFormScreen() {
           <View className="flex-row gap-3">
             <View className="flex-1">
               <DateField
-                label="Date"
+                label={t('common.dateTime.date')}
                 value={date}
                 onChange={setDate}
                 error={errors.date}
@@ -241,7 +244,7 @@ export default function ChecklistFormScreen() {
             </View>
             <View className="flex-1">
               <TimeField
-                label="Time"
+                label={t('common.dateTime.time')}
                 value={time}
                 onChange={setTime}
                 error={errors.time}
@@ -252,7 +255,7 @@ export default function ChecklistFormScreen() {
           {checks.length > 0 ? (
             <View className="gap-1.5">
               <Text className="font-sans-medium text-sm text-foreground">
-                Items ({doneCount}/{checks.length})
+                {t('maintenance.checklistForm.items', { done: doneCount, total: checks.length })}
               </Text>
               <View className="overflow-hidden rounded-2xl border border-border bg-card">
                 {checks.map((item, index) => (
@@ -290,10 +293,10 @@ export default function ChecklistFormScreen() {
           ) : null}
 
           <FormField
-            label="Notes"
+            label={t('maintenance.checklistForm.notes')}
             value={notes}
             onChangeText={setNotes}
-            placeholder="Additional notes…"
+            placeholder={t('maintenance.form.notesPlaceholder')}
             autoCapitalize="sentences"
             multiline
             numberOfLines={3}
@@ -307,7 +310,9 @@ export default function ChecklistFormScreen() {
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
             <Text className="font-sans-semibold text-base text-on-brand">
-              {saving ? 'Saving…' : `Save checklist (${doneCount}/${checks.length})`}
+              {saving
+                ? t('common.saving')
+                : t('maintenance.checklistForm.save', { done: doneCount, total: checks.length })}
             </Text>
           </Pressable>
         </View>

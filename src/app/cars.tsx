@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyScreen } from '@/components/empty-screen';
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import {
   deleteVehicle,
   displayName,
@@ -18,6 +19,7 @@ import { removeVehiclePhoto } from '@/utils/photo';
 
 export default function CarsScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -39,12 +41,12 @@ export default function CarsScreen() {
 
   function requestDelete(vehicle: Vehicle) {
     Alert.alert(
-      'Remove car',
-      `Remove "${displayName(vehicle)}"? This deletes all of its fuel logs, expenses and service records.`,
+      t('vehicles.removeCar'),
+      t('vehicles.removeCarMessage', { name: displayName(vehicle) }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Remove',
+          text: t('common.remove'),
           style: 'destructive',
           onPress: async () => {
             await deleteVehicle(db, vehicle.id);
@@ -60,10 +62,10 @@ export default function CarsScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
-        <Text className="font-sans-bold text-2xl text-foreground">Cars</Text>
+        <Text className="font-sans-bold text-2xl text-foreground">{t('vehicles.cars')}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -73,8 +75,8 @@ export default function CarsScreen() {
 
       {vehicles.length === 0 ? (
         <EmptyScreen
-          title="No cars yet"
-          description="Add your first car to start tracking."
+          title={t('vehicles.noCarsTitle')}
+          description={t('vehicles.noCarsDescription')}
         />
       ) : (
         <ScrollView contentContainerClassName="p-4 pb-16">
@@ -115,7 +117,7 @@ export default function CarsScreen() {
                         : null,
                       ]
                         .filter(Boolean)
-                        .join(' · ') || 'Vehicle'}
+                        .join(' · ') || t('vehicles.vehicleFallback')}
                     </Text>
                     <Text className="font-mono text-xs text-foreground-muted">
                       {formatKm(vehicle.odometer, vehicle.odometerUnit)}
@@ -125,7 +127,7 @@ export default function CarsScreen() {
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove ${displayName(vehicle)}`}
+                  accessibilityLabel={t('vehicles.removeCarMessage', { name: displayName(vehicle) })}
                   onPress={() => requestDelete(vehicle)}
                   hitSlop={8}
                   className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
@@ -143,7 +145,7 @@ export default function CarsScreen() {
           >
             <Ionicons name="add" size={20} color="#12161A" />
             <Text className="font-sans-semibold text-base text-on-brand">
-              Add car
+              {t('vehicles.addCar')}
             </Text>
           </Pressable>
         </ScrollView>

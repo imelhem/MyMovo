@@ -1,12 +1,21 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import {
+  createDriver,
+  deleteDriver,
+  getDrivers,
+  getDriverUsageCounts,
+  updateDriver,
+} from '@/db/drivers';
 import { VEHICLE_FUEL_TYPES } from '@/db/vehicles';
 
 export type ListCategory =
   | 'fuel_type'
   | 'gas_station'
+  | 'charging_network'
   | 'service_type'
   | 'expense_category'
+  | 'income_source'
   | 'payment_method'
   | 'place'
   | 'driver'
@@ -24,8 +33,10 @@ export type ListItem = {
 export const LIST_CATEGORIES: { category: ListCategory; label: string }[] = [
   { category: 'fuel_type', label: 'Fuel types' },
   { category: 'gas_station', label: 'Gas stations' },
+  { category: 'charging_network', label: 'Charging networks' },
   { category: 'service_type', label: 'Service types' },
   { category: 'expense_category', label: 'Expense categories' },
+  { category: 'income_source', label: 'Income sources' },
   { category: 'payment_method', label: 'Payment methods' },
   { category: 'place', label: 'Places' },
   { category: 'driver', label: 'Drivers' },
@@ -37,7 +48,17 @@ export const LIST_CATEGORIES: { category: ListCategory; label: string }[] = [
 const DEFAULT_LISTS: Record<ListCategory, string[]> = {
   fuel_type: [...VEHICLE_FUEL_TYPES, 'Hydrogen', 'CNG'],
   gas_station: [],
+  charging_network: [
+    'Tesla Supercharger',
+    'Electrify America',
+    'Ionity',
+    'ChargePoint',
+    'EVgo',
+    'Wallbox',
+    'Other',
+  ],
   service_type: [
+    'Oil Change',
     'Front brake',
     'Rear brake',
     'Brake pads',
@@ -46,6 +67,7 @@ const DEFAULT_LISTS: Record<ListCategory, string[]> = {
     'Oil filter',
     'Air filter',
     'Cabin filter',
+    'Fuel filter',
     'Spark plugs',
     'Tires',
     'Battery',
@@ -55,7 +77,12 @@ const DEFAULT_LISTS: Record<ListCategory, string[]> = {
     'Clutch',
     'Transmission fluid',
     'Coolant',
-    'Fuel filter',
+    'Brakes fluid',
+    'Wheel balance',
+    'Tire rotation',
+    'Drain oil',
+    'Suspension',
+    'Wheel bearings',
   ],
   expense_category: [
     'Car wash',
@@ -72,6 +99,16 @@ const DEFAULT_LISTS: Record<ListCategory, string[]> = {
     'Registration',
     'Tax',
     'Tolls',
+  ],
+  income_source: [
+    'Client payment',
+    'Freight',
+    'Rental',
+    'Delivery',
+    'Tour',
+    'Gratuity',
+    'Bonus',
+    'Other',
   ],
   payment_method: [
     'Bank transfer',
@@ -93,13 +130,7 @@ const DEFAULT_LISTS: Record<ListCategory, string[]> = {
     'Insurance office',
     'Registration office',
   ],
-  driver: [
-    'Self',
-    'Family member',
-    'Employee',
-    'Friend',
-    'Driver',
-  ],
+  driver: [],
   cargo_type: [
     'General cargo',
     'Refrigerated',
@@ -161,6 +192,16 @@ export async function getListItems(
   db: SQLiteDatabase,
   category: ListCategory,
 ): Promise<ListItem[]> {
+  if (category === 'driver') {
+    return getDrivers(db).then((drivers) =>
+      drivers.map((driver) => ({
+        id: driver.id,
+        category: 'driver' as const,
+        name: driver.name,
+        createdAt: driver.createdAt,
+      })),
+    );
+  }
   const rows = await db.getAllAsync<{
     id: number;
     category: string;
@@ -183,6 +224,12 @@ export async function addListItem(
   category: ListCategory,
   name: string,
 ): Promise<ListItem | null> {
+  if (category === 'driver') {
+    const created = await createDriver(db, { name });
+    return created
+      ? { id: created.id, category: 'driver', name: created.name, createdAt: created.createdAt }
+      : null;
+  }
   const clean = cleanName(name);
   if (clean === '') {
     return null;
@@ -211,7 +258,14 @@ export async function renameListItem(
   db: SQLiteDatabase,
   id: number,
   name: string,
+  category?: ListCategory,
 ): Promise<ListItem | null> {
+  if (category === 'driver' || (category == null && (await isDriverRow(db, id)))) {
+    const updated = await updateDriver(db, id, { name });
+    return updated
+      ? { id: updated.id, category: 'driver', name: updated.name, createdAt: updated.createdAt }
+      : null;
+  }
   const clean = cleanName(name);
   if (clean === '') {
     return null;
@@ -240,8 +294,33 @@ export async function renameListItem(
 export async function deleteListItem(
   db: SQLiteDatabase,
   id: number,
+  category?: ListCategory,
 ): Promise<void> {
+  if (category === 'driver' || (category == null && (await isDriverRow(db, id)))) {
+    await deleteDriver(db, id);
+    return;
+  }
   await db.runAsync('DELETE FROM data_lists WHERE id = ?', id);
+}
+
+/**
+ * Renames/deletes can arrive without a category, so an id counts as a driver
+ * only when it has no matching `data_lists` row — driver ids and list ids are
+ * independent sequences and can collide.
+ */
+async function isDriverRow(db: SQLiteDatabase, id: number): Promise<boolean> {
+  const driver = await db.getFirstAsync<{ id: number }>(
+    'SELECT id FROM drivers WHERE id = ?',
+    id,
+  );
+  if (driver == null) {
+    return false;
+  }
+  const listRow = await db.getFirstAsync<{ id: number }>(
+    'SELECT id FROM data_lists WHERE id = ?',
+    id,
+  );
+  return listRow == null;
 }
 
 async function getListItemById(
@@ -304,6 +383,19 @@ export async function getUsageCounts(
       }
       break;
     }
+    case 'charging_network': {
+      const rows = await db.getAllAsync<{ charging_network: string | null; c: number }>(
+        `SELECT charging_network, COUNT(*) AS c FROM fuel_logs
+         WHERE charging_network IS NOT NULL GROUP BY charging_network`,
+      );
+      for (const row of rows) {
+        const name = cleanName(row.charging_network ?? '');
+        if (name !== '') {
+          counts[name] = row.c;
+        }
+      }
+      break;
+    }
     case 'service_type': {
       const rows = await db.getAllAsync<{ service_type: string | null }>(
         'SELECT service_type FROM maintenance_records WHERE service_type IS NOT NULL',
@@ -327,6 +419,18 @@ export async function getUsageCounts(
       );
       for (const row of rows) {
         const name = cleanName(row.category ?? '');
+        if (name !== '') {
+          counts[name] = row.c;
+        }
+      }
+      break;
+    }
+    case 'income_source': {
+      const sourceRows = await db.getAllAsync<{ source: string | null; c: number }>(
+        'SELECT source, COUNT(*) AS c FROM incomes WHERE source IS NOT NULL GROUP BY source',
+      );
+      for (const row of sourceRows) {
+        const name = cleanName(row.source ?? '');
         if (name !== '') {
           counts[name] = row.c;
         }
@@ -379,34 +483,12 @@ export async function getUsageCounts(
       break;
     }
     case 'driver': {
-      const rows = await db.getAllAsync<{ driver_id: number | null; c: number }>(
-        `SELECT driver_id, COUNT(*) AS c FROM expenses WHERE driver_id IS NOT NULL
-         GROUP BY driver_id`,
-      );
-      for (const row of rows) {
-        if (row.driver_id != null) {
-          const driver = await db.getFirstAsync<{ name: string }>(
-            'SELECT name FROM data_lists WHERE id = ?',
-            row.driver_id,
-          );
-          if (driver?.name) {
-            counts[driver.name] = row.c;
-          }
-        }
-      }
-      const maintRows = await db.getAllAsync<{ driver_id: number | null; c: number }>(
-        `SELECT driver_id, COUNT(*) AS c FROM maintenance_records WHERE driver_id IS NOT NULL
-         GROUP BY driver_id`,
-      );
-      for (const row of maintRows) {
-        if (row.driver_id != null) {
-          const driver = await db.getFirstAsync<{ name: string }>(
-            'SELECT name FROM data_lists WHERE id = ?',
-            row.driver_id,
-          );
-          if (driver?.name) {
-            counts[driver.name] = (counts[driver.name] ?? 0) + row.c;
-          }
+      const byId = await getDriverUsageCounts(db);
+      const drivers = await getDrivers(db);
+      for (const driver of drivers) {
+        const count = byId[driver.id] ?? 0;
+        if (count > 0) {
+          counts[driver.name] = count;
         }
       }
       break;
@@ -454,12 +536,28 @@ export async function getUsageCounts(
   return counts;
 }
 
+/**
+ * Bump when `DEFAULT_LISTS` gains new standard entries. Seeding is additive
+ * and runs once per version, so items a user deleted stay deleted until the
+ * next bump, and existing installs still receive the new standards.
+ */
+const LIST_SEED_VERSION = '2';
+
 export async function ensureListSeeded(db: SQLiteDatabase): Promise<void> {
+  const applied = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM app_settings WHERE key = ?',
+    'data_lists_seed_version',
+  );
+  if (applied?.value === LIST_SEED_VERSION) {
+    return;
+  }
   const categories: ListCategory[] = [
     'fuel_type',
     'gas_station',
+    'charging_network',
     'service_type',
     'expense_category',
+    'income_source',
     'payment_method',
     'place',
     'driver',
@@ -468,22 +566,22 @@ export async function ensureListSeeded(db: SQLiteDatabase): Promise<void> {
     'reason',
   ];
   for (const category of categories) {
-    const existing = await db.getFirstAsync<{ c: number }>(
-      'SELECT COUNT(*) AS c FROM data_lists WHERE category = ?',
+    const existingRows = await db.getAllAsync<{ name: string }>(
+      'SELECT name FROM data_lists WHERE category = ?',
       category,
     );
-    if ((existing?.c ?? 0) > 0) {
-      continue;
-    }
-
+    const existing = new Set(
+      existingRows.map((row) => cleanName(row.name).toLowerCase()),
+    );
     const sourceRows = await getSourceNames(db, category);
     const seen = new Set<string>();
     for (const raw of [...DEFAULT_LISTS[category], ...sourceRows]) {
       const name = cleanName(raw);
-      if (name === '' || seen.has(name.toLowerCase())) {
+      const key = name.toLowerCase();
+      if (name === '' || seen.has(key) || existing.has(key)) {
         continue;
       }
-      seen.add(name.toLowerCase());
+      seen.add(key);
       await db.runAsync(
         'INSERT OR IGNORE INTO data_lists (category, name) VALUES (?, ?)',
         category,
@@ -491,6 +589,11 @@ export async function ensureListSeeded(db: SQLiteDatabase): Promise<void> {
       );
     }
   }
+  await db.runAsync(
+    `INSERT OR REPLACE INTO app_settings (key, value, updated_at)
+     VALUES ('data_lists_seed_version', ?, datetime('now'))`,
+    LIST_SEED_VERSION,
+  );
 }
 
 async function getSourceNames(
@@ -518,6 +621,12 @@ async function getSourceNames(
           'SELECT station AS name FROM fuel_logs WHERE station IS NOT NULL',
         ),
       );
+    case 'charging_network':
+      return distinctSourceNames(
+        await db.getAllAsync<{ name: string | null }>(
+          'SELECT charging_network AS name FROM fuel_logs WHERE charging_network IS NOT NULL',
+        ),
+      );
     case 'service_type':
       return distinctSourceNames(
         await db.getAllAsync<{ name: string | null }>(
@@ -528,6 +637,12 @@ async function getSourceNames(
       return distinctSourceNames(
         await db.getAllAsync<{ name: string | null }>(
           'SELECT category AS name FROM expenses WHERE category IS NOT NULL',
+        ),
+      );
+    case 'income_source':
+      return distinctSourceNames(
+        await db.getAllAsync<{ name: string | null }>(
+          'SELECT source AS name FROM incomes WHERE source IS NOT NULL',
         ),
       );
     case 'payment_method':

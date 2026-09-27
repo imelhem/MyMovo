@@ -2,6 +2,18 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { syncVehicleOdometer } from '@/db/vehicles';
 
+export type MaintenanceKind = 'preventive' | 'corrective' | 'other';
+
+export const MAINTENANCE_KINDS: MaintenanceKind[] = [
+  'preventive',
+  'corrective',
+  'other',
+];
+
+export function toMaintenanceKind(value: string | null | undefined): MaintenanceKind {
+  return value === 'preventive' || value === 'corrective' ? value : 'other';
+}
+
 export type MaintenanceItem = {
   serviceType: string;
   amount: number;
@@ -13,7 +25,7 @@ export type MaintenanceRecord = {
   date: string;
   time: string | null;
   title: string | null;
-  type: string;
+  type: MaintenanceKind;
   serviceType: string;
   serviceTypes: string[];
   items: MaintenanceItem[];
@@ -37,7 +49,7 @@ export type MaintenanceInput = {
   date: string;
   time?: string | null;
   title?: string | null;
-  type?: string;
+  type?: MaintenanceKind;
   serviceType: string;
   serviceTypes?: string[];
   items?: MaintenanceItem[];
@@ -183,7 +195,7 @@ function mapMaintenance(row: MaintenanceRow, items: MaintenanceItem[]): Maintena
     date: row.date,
     time: row.time,
     title: row.title,
-    type: row.type || 'other',
+    type: toMaintenanceKind(row.type),
     serviceType: primary,
     serviceTypes: ordered.map((item) => item.serviceType),
     items: ordered,

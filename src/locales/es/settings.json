@@ -1,0 +1,99 @@
+{
+  "title": "Ajustes",
+  "more": "Más",
+  "close": "Cerrar",
+  "general": "General",
+  "formats": "Formatos",
+  "units": "Unidades",
+  "reminders": "Recordatorios",
+  "vehicle": "Vehículo",
+  "manage": "Gestionar",
+  "data": "Datos",
+  "about": "Acerca de",
+  "rows": {
+    "settings": "Ajustes",
+    "settingsHint": "Formatos, unidades y recordatorios",
+    "manageCars": "Gestionar vehículos",
+    "manageCarsHint": "Añadir, editar o eliminar vehículos",
+    "serviceHistory": "Historial de mantenimiento",
+    "serviceHistoryHint": "Registros de mantenimiento",
+    "reminderSettings": "Ajustes de recordatorios",
+    "reminderSettingsHint": "Intervalos y notificaciones",
+    "appAssets": "Recursos de la aplicación",
+    "appAssetsHint": "Gestiona las listas usadas al registrar",
+    "checklists": "Listas de verificación",
+    "checklistsHint": "Plantillas y listas completadas",
+    "exportData": "Exportar datos",
+    "exportDataHint": "CSV de registros, gastos y servicios",
+    "aboutVehico": "Acerca de MyMovo",
+    "version": "Versión {{version}}",
+    "aboutMessage": "Controla el combustible, los gastos y el mantenimiento de tus vehículos."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "auto": "Automático"
+  },
+  "language": {
+    "label": "Idioma",
+    "title": "Idioma",
+    "select": "Seleccionar idioma",
+    "english": "Inglés",
+    "arabic": "Árabe",
+    "russian": "Ruso",
+    "description": "Se aplica de inmediato. La dirección del diseño sigue al idioma.",
+    "restartNote": "Cambiar a o desde el árabe también invierte el diseño; se aplica por completo tras recargar la aplicación."
+  },
+  "dateFormat": {
+    "label": "Formato de fecha",
+    "title": "Formato de fecha"
+  },
+  "currency": {
+    "label": "Moneda",
+    "title": "Moneda",
+    "symbol": "Símbolo",
+    "symbolPlaceholder": "p. ej. ₽",
+    "code": "Código",
+    "codePlaceholder": "p. ej. RUB",
+    "addCustom": "Añadir moneda personalizada",
+    "editCustom": "Editar moneda personalizada",
+    "custom": "Personalizada"
+  },
+  "decimals": {
+    "threeDigits": "Mostrar tres decimales",
+    "threeDigitsHint": "Los precios del combustible se muestran con tres decimales",
+    "displayDigits": "Mostrar decimales",
+    "displayDigitsHint": "Mostrar céntimos en los importes"
+  },
+  "odometer": {
+    "label": "Odómetro",
+    "default": "Predeterminado",
+    "hint": "La unidad del odómetro se guarda con cada vehículo. Cámbiala dentro de un vehículo al añadirlo o editarlo."
+  },
+  "fillUnits": {
+    "label": "Unidades de carga",
+    "title": "Unidades de carga",
+    "liter": "Litro",
+    "gallonUs": "Galón US",
+    "gallonImperial": "Galón imperial",
+    "kg": "Peso (kg)",
+    "m3": "Metro cúbico (m³)",
+    "gge": "GGE"
+  },
+  "efficiency": {
+    "label": "Eficiencia del combustible",
+    "title": "Eficiencia del combustible"
+  },
+  "remindersSection": {
+    "advanceNotice": "Aviso previo ({{unit}})",
+    "advancePlaceholder": "p. ej. 500",
+    "advanceHint": "Muestra los recordatorios {{value}} {{unit}} antes de su vencimiento.",
+    "bestTime": "Mejor hora para las notificaciones",
+    "bestTimeHint": "Las notificaciones se envían a esta hora (formato de 24 horas).",
+    "refueling": "Notificaciones de recarga de combustible",
+    "tirePressure": "Notificaciones de presión de neumáticos",
+    "gasStation": "Notificaciones de gasolineras"
+  },
+  "example": "Ejemplo: {{example}}"
+}

@@ -28,17 +28,18 @@ import {
 import { getVehicles, type Vehicle } from '@/db/vehicles';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation, type AppTranslation } from '@/i18n/useAppTranslation';
 
-function deleteLabel(item: TimelineItem): string {
+function deleteLabel(item: TimelineItem, t: AppTranslation['t']): string {
   switch (item.kind) {
     case 'fuel':
-      return 'fuel log';
+      return t('maintenance.recordTypes.fuel');
     case 'expense':
-      return 'expense';
+      return t('maintenance.recordTypes.expense');
     case 'service':
-      return 'service record';
+      return t('maintenance.recordTypes.service');
     case 'checklist':
-      return 'checklist';
+      return t('maintenance.recordTypes.checklist');
   }
 }
 
@@ -46,6 +47,7 @@ export default function HistoryScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
@@ -103,14 +105,14 @@ export default function HistoryScreen() {
   );
 
   function requestDelete(item: TimelineItem) {
-    const label = deleteLabel(item);
+    const label = deleteLabel(item, t);
     Alert.alert(
-      'Delete record',
-      `Delete this ${label}? This cannot be undone.`,
+      t('common.dialog.deleteRecordTitle'),
+      t('common.dialog.deleteRecordMessage', { type: label }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: async () => {
             if (item.kind === 'fuel') {
@@ -133,8 +135,8 @@ export default function HistoryScreen() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-background">
         <EmptyScreen
-          title="History"
-          description="Add a vehicle to see its records."
+          title={t('maintenance.history')}
+          description={t('maintenance.addVehicleHint')}
         />
       </SafeAreaView>
     );
@@ -189,10 +191,10 @@ export default function HistoryScreen() {
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
       <View className="relative px-4 pb-6 pt-4">
         <View className="flex-row items-center justify-between">
-          <Text className="font-sans-bold text-2xl text-foreground">History</Text>
+          <Text className="font-sans-bold text-2xl text-foreground">{t('maintenance.history')}</Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.close')}
             onPress={() => router.back()}
             className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
           >
@@ -224,10 +226,10 @@ export default function HistoryScreen() {
             <View className="items-center gap-2 px-8 py-14">
               <Ionicons name="receipt-outline" size={40} color={palette.foregroundMuted} />
               <Text className="font-sans-semibold text-lg text-foreground">
-                No records yet
+                {t('maintenance.emptyHistoryTitle')}
               </Text>
               <Text className="text-center font-sans text-sm text-foreground-muted">
-                Your fuel logs, expenses, and service records will appear here.
+                {t('maintenance.emptyHistoryHint')}
               </Text>
             </View>
           )}

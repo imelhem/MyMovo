@@ -12,17 +12,18 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import { getExpensesByCategory, type Expense } from '@/db/expenses';
 import { displayName, getVehicles, type Vehicle } from '@/db/vehicles';
 import { formatMoney, formatTypeName } from '@/utils/format';
 
 type RangeKey = 'week' | 'month' | 'year' | 'all';
 
-const RANGES: { key: RangeKey; label: string; days: number | null }[] = [
-  { key: 'week', label: '7 days', days: 7 },
-  { key: 'month', label: '30 days', days: 30 },
-  { key: 'year', label: '12 months', days: 365 },
-  { key: 'all', label: 'All', days: null },
+const RANGES: { key: RangeKey; labelKey: string; days: number | null }[] = [
+  { key: 'week', labelKey: 'maintenance.reports.range7', days: 7 },
+  { key: 'month', labelKey: 'maintenance.reports.range30', days: 30 },
+  { key: 'year', labelKey: 'maintenance.reports.range12m', days: 365 },
+  { key: 'all', labelKey: 'maintenance.reports.rangeAll', days: null },
 ];
 
 function fromDateFor(range: RangeKey): string | null {
@@ -41,6 +42,7 @@ export default function ExpenseReportScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   useSettingsSnapshot();
   const params = useLocalSearchParams<{ category?: string }>();
   const category = params.category ?? '';
@@ -74,7 +76,7 @@ export default function ExpenseReportScreen() {
 
   const vehicleName = (vehicleId: number): string => {
     const vehicle = vehicles.find((v) => v.id === vehicleId);
-    return vehicle ? displayName(vehicle) : 'Vehicle';
+    return vehicle ? displayName(vehicle) : t('vehicles.vehicleFallback');
   };
 
   const total = expenses.reduce((sum, e) => sum + e.amount, 0);
@@ -83,11 +85,11 @@ export default function ExpenseReportScreen() {
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-2xl text-foreground">
-          {category || 'Report'}
+          {category || t('maintenance.expenseReport.report')}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -116,7 +118,7 @@ export default function ExpenseReportScreen() {
                       : 'font-sans text-foreground'
                   }`}
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </Text>
               </Pressable>
             );
@@ -126,7 +128,7 @@ export default function ExpenseReportScreen() {
 
       <View className="mx-4 mb-3 rounded-2xl border border-border bg-card p-4">
         <Text className="font-sans-medium text-xs uppercase tracking-wider text-foreground-muted">
-          Total · {expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'}
+          {t('maintenance.reports.totalExpenses', { count: expenses.length })}
         </Text>
         <Text className="mt-1 font-mono-bold text-3xl text-amber">
           {formatMoney(total)}
@@ -146,7 +148,7 @@ export default function ExpenseReportScreen() {
             <View className="items-center gap-2 px-8 py-24">
               <Ionicons name="card-outline" size={40} color={palette.foregroundMuted} />
               <Text className="text-center font-sans text-sm text-foreground-muted">
-                No {category} expenses in this period.
+                {t('maintenance.reports.noCategoryExpenses', { category })}
               </Text>
             </View>
           }

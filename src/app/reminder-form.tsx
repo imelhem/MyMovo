@@ -35,7 +35,13 @@ import {
   type Vehicle,
 } from '@/db/vehicles';
 import { isValidISODate, isValidTime, nowTime } from '@/utils/date';
-import { formatKm, odometerUnitSuffix } from '@/utils/format';
+import {
+  formatKm,
+  odometerUnitSuffix,
+  usageMeterLabel,
+  usageMeterLabelWithUnit,
+} from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 
 type DueMode = 'odometer' | 'date';
 
@@ -48,14 +54,16 @@ type FieldErrors = {
   repeatCount?: string;
 };
 
-const PERIOD_UNITS: { key: PeriodUnit; label: string; days: number }[] = [
-  { key: 'day', label: 'Days', days: 1 },
-  { key: 'week', label: 'Weeks', days: 7 },
-  { key: 'month', label: 'Months', days: 30 },
-];
+const PERIOD_UNIT_KEYS: { key: PeriodUnit; labelKey: string; days: number }[] =
+  [
+    { key: 'day', labelKey: 'maintenance.reminderForm.days', days: 1 },
+    { key: 'week', labelKey: 'maintenance.reminderForm.weeks', days: 7 },
+    { key: 'month', labelKey: 'maintenance.reminderForm.months', days: 30 },
+  ];
 
 export default function ReminderFormScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
@@ -99,7 +107,7 @@ export default function ReminderFormScreen() {
       if (!active) return;
       let vehicle =
         params.vehicleId != null
-          ? list.find((v) => v.id === Number(params.vehicleId)) ?? null
+          ? (list.find((v) => v.id === Number(params.vehicleId)) ?? null)
           : null;
       if (!vehicle) {
         const lastId = await getLastVehicleId(db);
@@ -142,7 +150,9 @@ export default function ReminderFormScreen() {
         if (isRecurring) {
           if (reminder.frequencyType === 'km') {
             setInterval(
-              reminder.frequencyValue != null ? String(reminder.frequencyValue) : '',
+              reminder.frequencyValue != null
+                ? String(reminder.frequencyValue)
+                : '',
             );
           } else {
             setPeriodUnit(reminder.periodUnit ?? 'day');
@@ -171,13 +181,14 @@ export default function ReminderFormScreen() {
 
   useEffect(() => {
     let active = true;
-    getListItems(db, kind === 'expense' ? 'expense_category' : 'service_type').then(
-      (list) => {
-        if (active) {
-          setCategoryItems(list);
-        }
-      },
-    );
+    getListItems(
+      db,
+      kind === 'expense' ? 'expense_category' : 'service_type',
+    ).then((list) => {
+      if (active) {
+        setCategoryItems(list);
+      }
+    });
     return () => {
       active = false;
     };
@@ -198,39 +209,55 @@ export default function ReminderFormScreen() {
   const intervalValue = interval.trim() === '' ? null : Number(interval);
   const repeatValue = repeatCount.trim() === '' ? null : Number(repeatCount);
   const periodDays =
-    PERIOD_UNITS.find((u) => u.key === periodUnit)?.days ?? 1;
+    PERIOD_UNIT_KEYS.find((u) => u.key === periodUnit)?.days ?? 1;
 
-  async function handleSave() {
+  async function handleSave(keepOpen = false) {
     if (vehicleId == null) {
-      Alert.alert('No vehicle', 'Create a vehicle in the Garage first.');
+      Alert.alert(
+        t('maintenance.noVehicle'),
+        t('maintenance.createVehicleFirst'),
+      );
       return;
     }
 
     const next: FieldErrors = {};
     if (category.trim() === '') {
-      next.category = kind === 'expense' ? 'Select an expense type.' : 'Select a service type.';
+      next.category =
+        kind === 'expense'
+          ? t('maintenance.reminderForm.selectExpenseType')
+          : t('maintenance.reminderForm.selectServiceType');
     }
-    if (dueMode === 'date' && dueDate.trim() !== '' && !isValidISODate(dueDate.trim())) {
-      next.date = 'Use the format YYYY-MM-DD.';
+    if (
+      dueMode === 'date' &&
+      dueDate.trim() !== '' &&
+      !isValidISODate(dueDate.trim())
+    ) {
+      next.date = t('common.validation.invalidDate');
     }
     if (dueMode === 'date' && dueTime.trim() !== '' && !isValidTime(dueTime)) {
-      next.time = 'Use the format HH:MM.';
+      next.time = t('common.validation.invalidTime');
     }
     if (dueMode === 'odometer' && dueOdometer.trim() !== '') {
       const odo = Number(dueOdometer);
       if (Number.isNaN(odo) || odo < 0) {
-        next.dueOdometer = 'Enter a valid odometer reading.';
+        next.dueOdometer = t('common.validation.invalidOdometer');
       }
     }
     if (recurring) {
-      if (intervalValue == null || Number.isNaN(intervalValue) || intervalValue <= 0) {
-        next.interval = 'Enter a repeat interval greater than 0.';
+      if (
+        intervalValue == null ||
+        Number.isNaN(intervalValue) ||
+        intervalValue <= 0
+      ) {
+        next.interval = t('maintenance.reminderForm.intervalInvalid');
       }
       if (
         repeatValue != null &&
-        (Number.isNaN(repeatValue) || !Number.isInteger(repeatValue) || repeatValue <= 0)
+        (Number.isNaN(repeatValue) ||
+          !Number.isInteger(repeatValue) ||
+          repeatValue <= 0)
       ) {
-        next.repeatCount = 'Enter a whole number of times.';
+        next.repeatCount = t('maintenance.reminderForm.repeatInvalid');
       }
     }
 
@@ -240,14 +267,25 @@ export default function ReminderFormScreen() {
     }
 
     const cleanCategory = category.trim();
-    const title = cleanCategory !== '' ? cleanCategory : kind === 'expense' ? 'Expense' : 'Maintenance';
+    const title =
+      cleanCategory !== ''
+        ? cleanCategory
+        : kind === 'expense'
+          ? t('maintenance.reminderForm.expense')
+          : t('maintenance.reminderForm.maintenance');
     const input: ReminderInput = {
       vehicleId,
       title,
       description: notes.trim() === '' ? null : notes.trim(),
       kind,
       category: cleanCategory === '' ? null : cleanCategory,
-      frequencyType: recurring ? (dueMode === 'date' ? 'days' : 'km') : null,
+      frequencyType: recurring
+        ? dueMode === 'date'
+          ? 'days'
+          : odometerUnit === 'hours'
+            ? 'hours'
+            : 'km'
+        : null,
       frequencyValue:
         recurring && intervalValue != null
           ? dueMode === 'date'
@@ -256,7 +294,8 @@ export default function ReminderFormScreen() {
           : null,
       periodUnit: recurring && dueMode === 'date' ? periodUnit : null,
       periodValue: recurring ? intervalValue : null,
-      repeatCount: repeatValue != null && repeatValue > 0 ? Math.trunc(repeatValue) : null,
+      repeatCount:
+        repeatValue != null && repeatValue > 0 ? Math.trunc(repeatValue) : null,
     };
 
     if (dueMode === 'date') {
@@ -264,7 +303,8 @@ export default function ReminderFormScreen() {
       input.time = dueTime.trim() === '' ? null : dueTime.trim();
       input.dueOdometer = null;
     } else {
-      input.dueOdometer = dueOdometer.trim() === '' ? null : Number(dueOdometer);
+      input.dueOdometer =
+        dueOdometer.trim() === '' ? null : Number(dueOdometer);
       input.dueDate = null;
       input.time = null;
     }
@@ -275,6 +315,18 @@ export default function ReminderFormScreen() {
         await updateReminder(db, editingId, input);
       } else {
         await createReminder(db, input);
+      }
+      if (keepOpen) {
+        // Stay on the form with a clean slate for the next reminder.
+        setCategory('');
+        setDueDate('');
+        setDueTime(nowTime());
+        setDueOdometer('');
+        setInterval('');
+        setRepeatCount('');
+        setNotes('');
+        setErrors({});
+        return;
       }
       router.back();
     } finally {
@@ -289,10 +341,13 @@ export default function ReminderFormScreen() {
     >
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-xl text-foreground">
-          {editingId ? 'Edit Reminder' : 'New Reminder'}
+          {editingId
+            ? t('maintenance.reminderForm.edit')
+            : t('maintenance.reminderForm.new')}
         </Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -306,21 +361,30 @@ export default function ReminderFormScreen() {
         <View className="gap-4 p-4">
           <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3">
             <Ionicons name="car-sport" size={18} color={palette.brand} />
-            <Text className="flex-1 font-sans-medium text-base text-foreground" numberOfLines={1}>
-              {vehicleLabel || 'Vehicle'}
+            <Text
+              className="flex-1 font-sans-medium text-base text-foreground"
+              numberOfLines={1}
+            >
+              {vehicleLabel || t('maintenance.reminderForm.vehicle')}
             </Text>
           </View>
 
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Reminder type
+              {t('maintenance.reminderForm.reminderType')}
             </Text>
             <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
               {(
                 [
-                  { key: 'maintenance', label: 'Maintenance' },
-                  { key: 'expense', label: 'Expense' },
-                ] as { key: ReminderKind; label: string }[]
+                  {
+                    key: 'maintenance',
+                    labelKey: 'maintenance.reminderForm.maintenance',
+                  },
+                  {
+                    key: 'expense',
+                    labelKey: 'maintenance.reminderForm.expense',
+                  },
+                ] as { key: ReminderKind; labelKey: string }[]
               ).map((option) => {
                 const active = option.key === kind;
                 return (
@@ -338,7 +402,7 @@ export default function ReminderFormScreen() {
                           : 'font-sans text-foreground-muted'
                       }`}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </Text>
                   </Pressable>
                 );
@@ -347,25 +411,34 @@ export default function ReminderFormScreen() {
           </View>
 
           <ListSelectField
-            label={kind === 'expense' ? 'Expense type' : 'Service type'}
-            listCategory={kind === 'expense' ? 'expense_category' : 'service_type'}
+            label={
+              kind === 'expense'
+                ? t('maintenance.reminderForm.expenseType')
+                : t('maintenance.reminderForm.serviceType')
+            }
+            listCategory={
+              kind === 'expense' ? 'expense_category' : 'service_type'
+            }
             valueId={categoryValueId}
             onChange={(id) =>
               setCategory(categoryItems.find((i) => i.id === id)?.name ?? '')
             }
-            placeholder="Select type"
+            placeholder={t('maintenance.reminderForm.selectType')}
             error={errors.category}
           />
 
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Remind me by
+              {t('maintenance.reminderForm.remindMeBy')}
             </Text>
             <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
               {(
                 [
-                  { key: 'odometer', label: `Odometer (${odometerUnitSuffix(odometerUnit)})` },
-                  { key: 'date', label: 'Date' },
+                  {
+                    key: 'odometer',
+                    label: `${usageMeterLabel(odometerUnit)} (${odometerUnitSuffix(odometerUnit)})`,
+                  },
+                  { key: 'date', label: t('maintenance.reminderForm.byDate') },
                 ] as { key: DueMode; label: string }[]
               ).map((mode) => {
                 const active = mode.key === dueMode;
@@ -396,7 +469,7 @@ export default function ReminderFormScreen() {
             <View className="flex-row gap-3">
               <View className="flex-1">
                 <DateField
-                  label="Due date"
+                  label={t('common.dateTime.dueDate')}
                   value={dueDate}
                   onChange={setDueDate}
                   error={errors.date}
@@ -404,7 +477,7 @@ export default function ReminderFormScreen() {
               </View>
               <View className="flex-1">
                 <TimeField
-                  label="Time"
+                  label={t('common.dateTime.time')}
                   value={dueTime}
                   onChange={setDueTime}
                   error={errors.time}
@@ -413,32 +486,34 @@ export default function ReminderFormScreen() {
             </View>
           ) : (
             <FormField
-              label={`Due odometer (${odometerUnitSuffix(odometerUnit)})`}
+              label={usageMeterLabelWithUnit(odometerUnit)}
               value={dueOdometer}
               onChangeText={setDueOdometer}
-              placeholder="e.g. 50000"
+              placeholder={t('maintenance.reminderForm.dueOdometerPlaceholder')}
               keyboardType="number-pad"
               error={errors.dueOdometer}
-              hint={`Current: ${formatKm(vehicleOdometer, odometerUnit)}`}
+              hint={t('maintenance.reminderForm.current', {
+                value: formatKm(vehicleOdometer, odometerUnit),
+              })}
               mono
             />
           )}
 
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Frequency
+              {t('maintenance.reminderForm.frequency')}
             </Text>
             <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
               {(
                 [
-                  { key: false, label: 'One time' },
-                  { key: true, label: 'Recurring' },
-                ] as { key: boolean; label: string }[]
+                  { key: false, labelKey: 'maintenance.reminderForm.oneTime' },
+                  { key: true, labelKey: 'maintenance.reminderForm.recurring' },
+                ] as { key: boolean; labelKey: string }[]
               ).map((option) => {
                 const active = option.key === recurring;
                 return (
                   <Pressable
-                    key={option.label}
+                    key={option.labelKey}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: active }}
                     onPress={() => setRecurring(option.key)}
@@ -451,7 +526,7 @@ export default function ReminderFormScreen() {
                           : 'font-sans text-foreground-muted'
                       }`}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </Text>
                   </Pressable>
                 );
@@ -465,10 +540,12 @@ export default function ReminderFormScreen() {
                 <View className="flex-row gap-3">
                   <View className="flex-1">
                     <FormField
-                      label="Every"
+                      label={t('maintenance.reminderForm.every')}
                       value={interval}
                       onChangeText={setInterval}
-                      placeholder="e.g. 2"
+                      placeholder={t(
+                        'maintenance.reminderForm.everyPlaceholder',
+                      )}
                       keyboardType="number-pad"
                       error={errors.interval}
                       mono
@@ -476,10 +553,10 @@ export default function ReminderFormScreen() {
                   </View>
                   <View className="flex-1 gap-1.5">
                     <Text className="font-sans-medium text-sm text-foreground">
-                      Period
+                      {t('maintenance.reminderForm.period')}
                     </Text>
                     <View className="flex-row gap-1 rounded-2xl border border-border bg-card p-1">
-                      {PERIOD_UNITS.map((unit) => {
+                      {PERIOD_UNIT_KEYS.map((unit) => {
                         const active = unit.key === periodUnit;
                         return (
                           <Pressable
@@ -498,7 +575,7 @@ export default function ReminderFormScreen() {
                                   : 'font-sans text-foreground-muted'
                               }`}
                             >
-                              {unit.label}
+                              {t(unit.labelKey)}
                             </Text>
                           </Pressable>
                         );
@@ -508,20 +585,26 @@ export default function ReminderFormScreen() {
                 </View>
               ) : (
                 <FormField
-                  label={`Repeat every (${odometerUnitSuffix(odometerUnit)})`}
+                  label={t('maintenance.reminderForm.repeatEvery', {
+                    unit: odometerUnitSuffix(odometerUnit),
+                  })}
                   value={interval}
                   onChangeText={setInterval}
-                  placeholder="e.g. 5000"
+                  placeholder={t(
+                    'maintenance.reminderForm.repeatEveryPlaceholder',
+                  )}
                   keyboardType="number-pad"
                   error={errors.interval}
                   mono
                 />
               )}
               <FormField
-                label="Repeat times (empty = forever)"
+                label={t('maintenance.reminderForm.repeatTimes')}
                 value={repeatCount}
                 onChangeText={setRepeatCount}
-                placeholder="e.g. 3"
+                placeholder={t(
+                  'maintenance.reminderForm.repeatTimesPlaceholder',
+                )}
                 keyboardType="number-pad"
                 error={errors.repeatCount}
                 mono
@@ -530,10 +613,10 @@ export default function ReminderFormScreen() {
           ) : null}
 
           <FormField
-            label="Notes"
+            label={t('maintenance.reminderForm.notes')}
             value={notes}
             onChangeText={setNotes}
-            placeholder="Additional notes…"
+            placeholder={t('maintenance.form.notesPlaceholder')}
             autoCapitalize="sentences"
             multiline
             numberOfLines={3}
@@ -542,22 +625,47 @@ export default function ReminderFormScreen() {
 
           <View className="rounded-2xl border border-border bg-card p-3">
             <Text className="font-sans text-xs text-foreground-muted">
-              Marking this reminder as done records it as a{' '}
-              {kind === 'expense' ? 'new expense' : 'new service'}.
-              {recurring ? ' It then advances to the next occurrence.' : ''}
+              {kind === 'expense'
+                ? recurring
+                  ? t('maintenance.reminderForm.doneHintExpenseRecurring')
+                  : t('maintenance.reminderForm.doneHintExpense')
+                : recurring
+                  ? t('maintenance.reminderForm.doneHintServiceRecurring')
+                  : t('maintenance.reminderForm.doneHintService')}
             </Text>
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={handleSave}
-            disabled={saving}
-            className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
-          >
-            <Text className="font-sans-semibold text-base text-on-brand">
-              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create reminder'}
-            </Text>
-          </Pressable>
+          <View className="flex-row gap-2">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void handleSave()}
+              disabled={saving}
+              className="flex-1 items-center rounded-2xl bg-brand py-4 active:opacity-90"
+            >
+              <Text className="font-sans-semibold text-base text-on-brand">
+                {saving
+                  ? t('maintenance.reminderForm.saving')
+                  : editingId
+                    ? t('maintenance.reminderForm.saveChanges')
+                    : t('maintenance.reminderForm.create')}
+              </Text>
+            </Pressable>
+            {/* Lets several reminders (or the service/expense records behind
+                them) be entered in one session instead of reopening the form. */}
+            {editingId == null ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t(
+                  'maintenance.reminderForm.saveAndAddAnother',
+                )}
+                onPress={() => void handleSave(true)}
+                disabled={saving}
+                className="w-16 items-center justify-center rounded-2xl border border-border bg-background-elevated active:opacity-80"
+              >
+                <Ionicons name="add" size={22} color={palette.foreground} />
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

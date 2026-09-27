@@ -36,7 +36,8 @@ import {
   type Vehicle,
 } from '@/db/vehicles';
 import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
-import { formatKm, odometerUnitSuffix } from '@/utils/format';
+import { formatKm, usageMeterLabelWithUnit } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 
 type FieldErrors = {
   date?: string;
@@ -46,6 +47,7 @@ type FieldErrors = {
 
 export default function ReadingFormScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
@@ -73,13 +75,15 @@ export default function ReadingFormScreen() {
     setVehicleId(vehicle.id);
     setVehicleLabel(displayName(vehicle));
     setOdometerUnit(vehicle.odometerUnit);
-    setLastReading(
-      await getLatestOdometerReading(
-        db,
-        vehicle.id,
-        editingId != null ? { table: 'readings', id: editingId } : undefined,
-      ),
+    const reading = await getLatestOdometerReading(
+      db,
+      vehicle.id,
+      editingId != null ? { table: 'readings', id: editingId } : undefined,
     );
+    setLastReading(reading);
+    if (!editingId && reading != null) {
+      setOdometer(String(reading + 1));
+    }
   }
 
   useEffect(() => {
@@ -132,22 +136,24 @@ export default function ReadingFormScreen() {
 
   async function handleSave() {
     if (vehicleId == null) {
-      Alert.alert('No vehicle', 'Create a vehicle in the Garage first.');
+      Alert.alert(t('maintenance.noVehicle'), t('maintenance.createVehicleFirst'));
       return;
     }
 
     const next: FieldErrors = {};
     if (!isValidISODate(date)) {
-      next.date = 'Use the format YYYY-MM-DD.';
+      next.date = t('common.validation.invalidDate');
     }
     if (time.trim() !== '' && !isValidTime(time)) {
-      next.time = 'Use the format HH:MM.';
+      next.time = t('common.validation.invalidTime');
     }
     const odometerValue = odometer.trim() === '' ? null : Number(odometer);
     if (odometerValue == null || Number.isNaN(odometerValue) || odometerValue <= 0) {
-      next.odometer = 'Enter a valid odometer reading.';
+      next.odometer = t('common.validation.invalidOdometer');
     } else if (lastReading != null && odometerValue <= lastReading) {
-      next.odometer = `Must be greater than the last recorded value (${formatKm(lastReading, odometerUnit)}).`;
+      next.odometer = t('maintenance.readingForm.odometerGreater', {
+        value: formatKm(lastReading, odometerUnit),
+      });
     }
 
     setErrors(next);
@@ -184,10 +190,11 @@ export default function ReadingFormScreen() {
     >
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-xl text-foreground">
-          {editingId ? 'Edit Reading' : 'New Reading'}
+          {editingId ? t('maintenance.readingForm.edit') : t('maintenance.readingForm.new')}
         </Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -202,13 +209,13 @@ export default function ReadingFormScreen() {
           <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3">
             <Ionicons name="car-sport" size={18} color={palette.brand} />
             <Text className="flex-1 font-sans-medium text-base text-foreground" numberOfLines={1}>
-              {vehicleLabel || 'Vehicle'}
+              {vehicleLabel || t('maintenance.readingForm.vehicle')}
             </Text>
           </View>
           <View className="flex-row gap-3">
             <View className="flex-1">
               <DateField
-                label="Date"
+                label={t('common.dateTime.date')}
                 value={date}
                 onChange={setDate}
                 error={errors.date}
@@ -216,7 +223,7 @@ export default function ReadingFormScreen() {
             </View>
             <View className="flex-1">
               <TimeField
-                label="Time"
+                label={t('common.dateTime.time')}
                 value={time}
                 onChange={setTime}
                 error={errors.time}
@@ -224,31 +231,33 @@ export default function ReadingFormScreen() {
             </View>
           </View>
           <FormField
-            label={`Current odometer (${odometerUnitSuffix(odometerUnit)})`}
+            label={usageMeterLabelWithUnit(odometerUnit)}
             value={odometer}
             onChangeText={setOdometer}
-            placeholder="e.g. 45000"
-            keyboardType="number-pad"
+            placeholder={t('maintenance.readingForm.odometerPlaceholder')}
+            keyboardType="decimal-pad"
             error={errors.odometer}
             hint={
               lastReading != null
-                ? `Last recorded: ${formatKm(lastReading, odometerUnit)} (must be greater)`
+                ? t('maintenance.readingForm.lastRecorded', {
+                    value: formatKm(lastReading, odometerUnit),
+                  })
                 : undefined
             }
             mono
           />
           <ListSelectField
-            label="Driver"
+            label={t('maintenance.readingForm.driver')}
             listCategory="driver"
             valueId={driverId}
             onChange={setDriverId}
-            placeholder="Select driver"
+            placeholder={t('maintenance.readingForm.selectDriver')}
           />
           <FormField
-            label="Note"
+            label={t('maintenance.readingForm.note')}
             value={notes}
             onChangeText={setNotes}
-            placeholder="Additional note…"
+            placeholder={t('maintenance.readingForm.notePlaceholder')}
             autoCapitalize="sentences"
             multiline
             numberOfLines={3}
@@ -262,7 +271,11 @@ export default function ReadingFormScreen() {
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
             <Text className="font-sans-semibold text-base text-on-brand">
-              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add reading'}
+              {saving
+                ? t('common.saving')
+                : editingId
+                  ? t('common.saveChanges')
+                  : t('maintenance.readingForm.addReading')}
             </Text>
           </Pressable>
         </View>

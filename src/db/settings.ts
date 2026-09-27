@@ -1,18 +1,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import {
-  type ThemePreference,
-} from '@/lib/theme';
+import { type ThemePreference } from '@/lib/theme';
 
 export type DateFormat = 'YYYY-MM-DD' | 'DD-MM-YYYY' | 'MM-DD-YYYY';
 
 export type FillUnit =
-  | 'liter'
-  | 'gallon_us'
-  | 'gallon_imperial'
-  | 'kg'
-  | 'm3'
-  | 'gge';
+  'liter' | 'gallon_us' | 'gallon_imperial' | 'kg' | 'm3' | 'gge';
 
 export type EfficiencyUnit =
   | 'l100km'
@@ -180,16 +173,18 @@ export async function loadSettings(db: SQLiteDatabase): Promise<AppSettings> {
       (next as Record<string, unknown>)[key] = parseValue(key, row.value);
     }
   }
-  snapshot = next;
+  setSettingsSnapshot(next);
   return next;
 }
 
 export async function saveSettings(
   db: SQLiteDatabase,
   patch: Partial<AppSettings>,
-): Promise<AppSettings> {  const next = { ...snapshot, ...patch };
+): Promise<AppSettings> {
+  const next = { ...snapshot, ...patch };
   for (const [key, value] of Object.entries(patch)) {
-    const stored = typeof value === 'boolean' ? (value ? '1' : '0') : String(value);
+    const stored =
+      typeof value === 'boolean' ? (value ? '1' : '0') : String(value);
     await db.runAsync(
       `INSERT INTO app_settings (key, value, updated_at)
        VALUES (?, ?, datetime('now'))
@@ -199,6 +194,9 @@ export async function saveSettings(
     );
   }
   snapshot = next;
+  // Subscribers (useSettingsSnapshot) format money/units/dates from this
+  // snapshot, so every write has to notify them.
+  notifySettings();
   return next;
 }
 
@@ -223,7 +221,10 @@ export async function setLastVehicleId(
   id: number | null,
 ): Promise<void> {
   if (id == null) {
-    await db.runAsync('DELETE FROM app_settings WHERE key = ?', LAST_VEHICLE_KEY);
+    await db.runAsync(
+      'DELETE FROM app_settings WHERE key = ?',
+      LAST_VEHICLE_KEY,
+    );
     return;
   }
   await db.runAsync(

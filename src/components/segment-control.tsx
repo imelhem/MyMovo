@@ -1,5 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+
 export type SegmentValue = 'fuel' | 'expenses';
 
 type SegmentControlProps = {
@@ -7,15 +9,15 @@ type SegmentControlProps = {
   onChange: (value: SegmentValue) => void;
 };
 
-const OPTIONS: { value: SegmentValue; label: string }[] = [
-  { value: 'fuel', label: 'Fuel' },
-  { value: 'expenses', label: 'Expense' },
-];
-
 export function SegmentControl({ value, onChange }: SegmentControlProps) {
+  const { t } = useAppTranslation();
+  const options: { value: SegmentValue; label: string }[] = [
+    { value: 'fuel', label: t('maintenance.quickLog.fuel') },
+    { value: 'expenses', label: t('maintenance.quickLog.expense') },
+  ];
   return (
     <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
-      {OPTIONS.map((option) => {
+      {options.map((option) => {
         const active = option.value === value;
         return (
           <Pressable

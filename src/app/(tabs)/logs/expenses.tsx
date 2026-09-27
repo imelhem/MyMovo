@@ -7,12 +7,14 @@ import { ExpenseCard } from '@/components/expense-card';
 import { LogsScaffold } from '@/components/logs-scaffold';
 import { SwipeableRow } from '@/components/swipeable-row';
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import { deleteExpense, getExpenses, type Expense } from '@/db/expenses';
 import { getVehicles, type Vehicle } from '@/db/vehicles';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 
 export default function ExpensesScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -117,12 +119,12 @@ export default function ExpensesScreen() {
           ListEmptyComponent={
             <View className="items-center gap-2 px-8 py-24">
               <Text className="font-sans-semibold text-lg text-foreground">
-                No expenses
+                {t('maintenance.emptyExpensesTitle')}
               </Text>
               <Text className="text-center font-sans text-sm text-foreground-muted">
                 {vehicles.length > 0
-                  ? 'Tap + to record your first expense.'
-                  : 'Add a vehicle in Garage first.'}
+                  ? t('maintenance.emptyExpensesHint')
+                  : t('maintenance.addVehicleFirst')}
               </Text>
             </View>
           }

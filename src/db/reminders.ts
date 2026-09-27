@@ -18,7 +18,7 @@ export type Reminder = {
   dueDate: string | null;
   time: string | null;
   dueOdometer: number | null;
-  frequencyType: 'none' | 'days' | 'km' | null;
+  frequencyType: 'none' | 'days' | 'km' | 'hours' | null;
   frequencyValue: number | null;
   periodUnit: PeriodUnit | null;
   periodValue: number | null;
@@ -39,7 +39,7 @@ export type ReminderInput = {
   dueDate?: string | null;
   time?: string | null;
   dueOdometer?: number | null;
-  frequencyType?: 'none' | 'days' | 'km' | null;
+  frequencyType?: 'none' | 'days' | 'km' | 'hours' | null;
   frequencyValue?: number | null;
   periodUnit?: PeriodUnit | null;
   periodValue?: number | null;
@@ -311,7 +311,7 @@ export async function completeReminder(
       );
       nextDueDate = advanced.toISOString().slice(0, 10);
       nextStatus = 'pending';
-    } else if (current.frequencyType === 'km') {
+    } else if (current.frequencyType === 'km' || current.frequencyType === 'hours') {
       nextDueOdometer =
         (current.dueOdometer ?? odometer ?? 0) + current.frequencyValue;
       nextStatus = 'pending';

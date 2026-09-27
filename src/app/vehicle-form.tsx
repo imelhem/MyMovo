@@ -14,21 +14,27 @@ import {
 } from 'react-native';
 
 import { FormField } from '@/components/form-field';
+import { DriverSelectField } from '@/components/driver-select-field';
 import { useAppTheme } from '@/context/settings';
 import { getSettingsSnapshot, type OdometerUnit } from '@/db/settings';
 import {
   createVehicle,
   getVehicleById,
+  getVehicleDriverIds,
+  hasLogRecords,
+  setVehicleDrivers,
   updateVehicle,
   VEHICLE_FUEL_TYPES,
+  VEHICLE_TYPES,
 } from '@/db/vehicles';
 import { saveVehiclePhoto } from '@/utils/photo';
-import { odometerUnitSuffix } from '@/utils/format';
+import { odometerUnitSuffix, fuelTypeLabel } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 
-const ODOMETER_UNITS: { key: OdometerUnit; label: string }[] = [
-  { key: 'km', label: 'km' },
-  { key: 'mi', label: 'mi' },
-  { key: 'hours', label: 'hrs' },
+const ODOMETER_UNITS: { key: OdometerUnit; labelKey: string }[] = [
+  { key: 'km', labelKey: 'vehicles.form.unitKm' },
+  { key: 'mi', labelKey: 'vehicles.form.unitMi' },
+  { key: 'hours', labelKey: 'vehicles.form.unitHrs' },
 ];
 
 type FieldErrors = {
@@ -40,6 +46,7 @@ type FieldErrors = {
 
 export default function VehicleFormScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -55,8 +62,12 @@ export default function VehicleFormScreen() {
     getSettingsSnapshot().odometerUnit,
   );
   const [fuelType, setFuelType] = useState('');
+  const [vehicleType, setVehicleType] = useState('Car');
   const [isPluginHybrid, setIsPluginHybrid] = useState(false);
+  const [driverIds, setDriverIds] = useState<number[]>([]);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [odometerLocked, setOdometerLocked] = useState(false);
+  const [originalOdometer, setOriginalOdometer] = useState<number | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
 
@@ -75,12 +86,14 @@ export default function VehicleFormScreen() {
       setModel(vehicle.model);
       setYear(vehicle.year != null ? String(vehicle.year) : '');
       setPlate(vehicle.plate ?? '');
-      setOdometer(
-        vehicle.odometer > 0 ? String(vehicle.odometer) : '',
-      );
+      setOdometer(vehicle.odometer > 0 ? String(vehicle.odometer) : '');
+      setOriginalOdometer(vehicle.odometer);
+      setOdometerLocked(await hasLogRecords(db, editingId));
       setOdometerUnit(vehicle.odometerUnit);
       setFuelType(vehicle.fuelType ?? '');
+      setVehicleType(vehicle.vehicleType);
       setIsPluginHybrid(vehicle.isPluginHybrid);
+      setDriverIds(await getVehicleDriverIds(db, vehicle.id));
       setPhotoUri(vehicle.photoUri);
     }
     load();
@@ -96,10 +109,10 @@ export default function VehicleFormScreen() {
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       Alert.alert(
-        'Permission required',
+        t('common.permissions.required'),
         fromCamera
-          ? 'Camera access is needed to take a vehicle photo.'
-          : 'Photo access is needed to add a vehicle photo.',
+          ? t('vehicles.form.photoCameraAccess')
+          : t('vehicles.form.photoLibraryAccess'),
       );
       return;
     }
@@ -124,8 +137,8 @@ export default function VehicleFormScreen() {
       setPhotoUri(saved);
     } catch {
       Alert.alert(
-        'Could not add photo',
-        'There was a problem saving that image. Please try another one.',
+        t('common.permissions.couldNotAddPhoto'),
+        t('vehicles.form.couldNotSavePhoto'),
       );
     }
   }
@@ -133,10 +146,10 @@ export default function VehicleFormScreen() {
   async function handleSave() {
     const next: FieldErrors = {};
     if (make.trim() === '') {
-      next.make = 'Make is required.';
+      next.make = t('vehicles.form.makeRequired');
     }
     if (model.trim() === '') {
-      next.model = 'Model is required.';
+      next.model = t('vehicles.form.modelRequired');
     }
     if (
       year.trim() !== '' &&
@@ -144,14 +157,19 @@ export default function VehicleFormScreen() {
         Number(year) < 1900 ||
         Number(year) > 2100)
     ) {
-      next.year = 'Enter a valid year (e.g. 2020).';
+      next.year = t('common.validation.invalidYear');
     }
-    const odometerValue = odometer.trim() === '' ? null : Number(odometer);
+    const odometerValue =
+      odometerLocked && originalOdometer != null
+        ? originalOdometer
+        : odometer.trim() === ''
+          ? null
+          : Number(odometer);
     if (
       odometerValue != null &&
       (!Number.isFinite(odometerValue) || odometerValue < 0)
     ) {
-      next.odometer = 'Enter a valid odometer reading.';
+      next.odometer = t('common.validation.invalidOdometer');
     }
     setErrors(next);
     if (Object.keys(next).length > 0) {
@@ -166,16 +184,24 @@ export default function VehicleFormScreen() {
         model,
         year,
         plate,
+        vehicleType,
         odometer: odometerValue,
         odometerUnit,
         fuelType,
         isPluginHybrid,
+        driverId: driverIds[0] ?? null,
         photoUri,
       };
       if (editingId) {
         await updateVehicle(db, editingId, input);
+        // A vehicle can be shared by several drivers; the links live in their
+        // own table, and the first driver is mirrored by setVehicleDrivers.
+        await setVehicleDrivers(db, editingId, driverIds);
       } else {
-        await createVehicle(db, input);
+        const created = await createVehicle(db, input);
+        if (created && driverIds.length > 0) {
+          await setVehicleDrivers(db, created.id, driverIds);
+        }
       }
       router.back();
     } finally {
@@ -194,7 +220,7 @@ export default function VehicleFormScreen() {
       >
         <View className="gap-4 p-4">
           <Text className="font-sans-bold text-2xl text-foreground">
-            {editingId ? 'Edit Vehicle' : 'Add Vehicle'}
+            {editingId ? t('vehicles.editVehicle') : t('vehicles.addVehicle')}
           </Text>
 
           <View className="items-center">
@@ -211,9 +237,13 @@ export default function VehicleFormScreen() {
                 />
               ) : (
                 <View className="items-center gap-1">
-                  <Ionicons name="camera" size={28} color={palette.foregroundMuted} />
+                  <Ionicons
+                    name="camera"
+                    size={28}
+                    color={palette.foregroundMuted}
+                  />
                   <Text className="font-sans text-xs text-foreground-muted">
-                    Add photo
+                    {t('vehicles.form.addPhoto')}
                   </Text>
                 </View>
               )}
@@ -224,72 +254,83 @@ export default function VehicleFormScreen() {
                 onPress={() => pickVehiclePhoto(false)}
                 className="rounded-full border border-border px-3 py-1.5 active:opacity-70"
               >
-                <Text className="font-sans text-sm text-foreground">Library</Text>
+                <Text className="font-sans text-sm text-foreground">
+                  {t('vehicles.form.library')}
+                </Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => pickVehiclePhoto(true)}
                 className="rounded-full border border-border px-3 py-1.5 active:opacity-70"
               >
-                <Text className="font-sans text-sm text-foreground">Camera</Text>
+                <Text className="font-sans text-sm text-foreground">
+                  {t('vehicles.form.camera')}
+                </Text>
               </Pressable>
             </View>
           </View>
 
           <FormField
-            label="Name (optional)"
+            label={t('vehicles.form.name')}
             value={name}
             onChangeText={setName}
-            placeholder="e.g. My Daily Car"
+            placeholder={t('vehicles.form.namePlaceholder')}
             autoCapitalize="words"
           />
           <FormField
-            label="Make"
+            label={t('vehicles.form.make')}
             value={make}
             onChangeText={setMake}
-            placeholder="e.g. Toyota"
+            placeholder={t('vehicles.form.makePlaceholder')}
             autoCapitalize="words"
             error={errors.make}
           />
           <FormField
-            label="Model"
+            label={t('vehicles.form.model')}
             value={model}
             onChangeText={setModel}
-            placeholder="e.g. Corolla"
+            placeholder={t('vehicles.form.modelPlaceholder')}
             autoCapitalize="words"
             error={errors.model}
           />
           <FormField
-            label="Year"
+            label={t('vehicles.form.year')}
             value={year}
             onChangeText={setYear}
-            placeholder="e.g. 2020"
+            placeholder={t('vehicles.form.yearPlaceholder')}
             keyboardType="number-pad"
             maxLength={4}
             error={errors.year}
             mono
           />
           <FormField
-            label="Plate"
+            label={t('vehicles.form.plate')}
             value={plate}
             onChangeText={setPlate}
-            placeholder="e.g. ABC-1234"
+            placeholder={t('vehicles.form.platePlaceholder')}
             autoCapitalize="characters"
             mono
           />
           <FormField
-            label={`Odometer (${odometerUnitSuffix(odometerUnit)})`}
+            label={t('vehicles.form.odometer', {
+              unit: odometerUnitSuffix(odometerUnit),
+            })}
             value={odometer}
             onChangeText={setOdometer}
-            placeholder="e.g. 45000"
+            placeholder={t('vehicles.form.odometerPlaceholder')}
             keyboardType="number-pad"
             error={errors.odometer}
-            hint="Initial reading — updates automatically with your latest record"
+            hint={
+              odometerLocked
+                ? t('vehicles.form.lockedOdometer')
+                : t('vehicles.form.initialReadingHint')
+            }
+            editable={!odometerLocked}
             mono
           />
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Odometer unit
+              {t('vehicles.form.odometerUnit')}
             </Text>
             <View className="flex-row rounded-full bg-background-elevated p-1">
               {ODOMETER_UNITS.map((option) => {
@@ -311,7 +352,7 @@ export default function VehicleFormScreen() {
                           : 'font-sans text-foreground'
                       }`}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </Text>
                   </Pressable>
                 );
@@ -321,7 +362,39 @@ export default function VehicleFormScreen() {
 
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Fuel type
+              {t('vehicles.form.vehicleType')}
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {VEHICLE_TYPES.map((option) => {
+                const active = option === vehicleType;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setVehicleType(option)}
+                    className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 ${
+                      active ? 'border-brand bg-brand' : 'border-border bg-card'
+                    }`}
+                  >
+                    <Text
+                      className={`text-sm ${
+                        active
+                          ? 'font-sans-semibold text-on-brand'
+                          : 'font-sans text-foreground'
+                      }`}
+                    >
+                      {t(`vehicles.type.${option}`, { defaultValue: option })}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View className="gap-1.5">
+            <Text className="font-sans-medium text-sm text-foreground">
+              {t('vehicles.form.fuelType')}
             </Text>
             <View className="flex-row flex-wrap gap-2">
               {VEHICLE_FUEL_TYPES.map((option) => {
@@ -333,9 +406,7 @@ export default function VehicleFormScreen() {
                     accessibilityState={{ selected: active }}
                     onPress={() => setFuelType(active ? '' : option)}
                     className={`rounded-full border px-3 py-1.5 ${
-                      active
-                        ? 'border-brand bg-brand'
-                        : 'border-border bg-card'
+                      active ? 'border-brand bg-brand' : 'border-border bg-card'
                     }`}
                   >
                     <Text
@@ -345,7 +416,7 @@ export default function VehicleFormScreen() {
                           : 'font-sans text-foreground'
                       }`}
                     >
-                      {option}
+                      {fuelTypeLabel(option)}
                     </Text>
                   </Pressable>
                 );
@@ -372,37 +443,48 @@ export default function VehicleFormScreen() {
               </View>
               <View className="flex-1">
                 <Text className="font-sans text-base text-foreground">
-                  Plug-in hybrid
+                  {t('vehicles.form.pluginHybrid')}
                 </Text>
                 <Text className="font-sans text-sm text-foreground-muted">
-                  Can be charged with electricity
+                  {t('vehicles.form.pluginHybridHint')}
                 </Text>
               </View>
             </Pressable>
           ) : null}
 
+          <DriverSelectField
+            label={t('maintenance.drivers.assign')}
+            value={driverIds}
+            onChange={setDriverIds}
+            placeholder={t('maintenance.drivers.assignPlaceholder')}
+          />
+
           <View className="flex-row gap-2">
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.back()}
-            disabled={saving}
-            className="flex-1 items-center rounded-2xl border border-border bg-card py-4 active:opacity-90"
-          >
-            <Text className="font-sans-semibold text-base text-foreground">
-              Cancel
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={handleSave}
-            disabled={saving}
-            className="flex-1 items-center rounded-2xl bg-brand py-4 active:opacity-90"
-          >
-            <Text className="font-sans-semibold text-base text-on-brand">
-              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add vehicle'}
-            </Text>
-          </Pressable>
-        </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.back()}
+              disabled={saving}
+              className="flex-1 items-center rounded-2xl border border-border bg-card py-4 active:opacity-90"
+            >
+              <Text className="font-sans-semibold text-base text-foreground">
+                {t('common.cancel')}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleSave}
+              disabled={saving}
+              className="flex-1 items-center rounded-2xl bg-brand py-4 active:opacity-90"
+            >
+              <Text className="font-sans-semibold text-base text-on-brand">
+                {saving
+                  ? t('common.saving')
+                  : editingId
+                    ? t('vehicles.form.saveChanges')
+                    : t('vehicles.form.addVehicle')}
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -33,6 +33,8 @@ import {
 } from '@/db/vehicles';
 import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
 import { formatKm, formatMoney, odometerUnitSuffix } from '@/utils/format';
+import { formatInteger } from '@/i18n/formatting';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 
 type FieldErrors = {
   startDate?: string;
@@ -61,6 +63,7 @@ function parseNum(text: string): number | null {
 
 export default function RouteFormScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
@@ -94,6 +97,8 @@ export default function RouteFormScreen() {
   const [freightValue, setFreightValue] = useState('');
   const [installments, setInstallments] = useState('');
   const [driverId, setDriverId] = useState<number | null>(null);
+  const [income, setIncome] = useState('');
+  const [driverPay, setDriverPay] = useState('');
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
@@ -108,6 +113,9 @@ export default function RouteFormScreen() {
     setVehicleLabel(displayName(vehicle));
     setVehicleOdometer(vehicle.odometer);
     setOdometerUnit(vehicle.odometerUnit);
+    if (!editingId && vehicle.odometer > 0) {
+      setStartOdometer(String(vehicle.odometer + 1));
+    }
   }
 
   useEffect(() => {
@@ -176,6 +184,8 @@ export default function RouteFormScreen() {
         setFreightValue(route.freightValue > 0 ? String(route.freightValue) : '');
         setInstallments(route.installments != null ? String(route.installments) : '');
         setDriverId(route.driverId);
+        setIncome(route.income > 0 ? String(route.income) : '');
+        setDriverPay(route.driverPay > 0 ? String(route.driverPay) : '');
         setReason(route.reason ?? '');
         setNotes(route.notes ?? '');
         setAttachments(parseAttachments(route.attachments));
@@ -193,6 +203,9 @@ export default function RouteFormScreen() {
     startOdo != null && endOdo != null ? Math.max(0, endOdo - startOdo) : 0;
   const rateParsed = parseNum(rate);
   const tripTotal = distance * (rateParsed ?? 0);
+  const incomeValue = parseNum(income) ?? 0;
+  const driverPayValue = parseNum(driverPay) ?? 0;
+  const tripNet = incomeValue - driverPayValue;
 
   const cargoValueId =
     cargoItems.find((i) => i.name.toLowerCase() === cargoType.trim().toLowerCase())
@@ -203,37 +216,39 @@ export default function RouteFormScreen() {
 
   async function handleSave() {
     if (vehicleId == null) {
-      Alert.alert('No vehicle', 'Create a vehicle in the Garage first.');
+      Alert.alert(t('maintenance.noVehicle'), t('maintenance.createVehicleFirst'));
       return;
     }
 
     const next: FieldErrors = {};
     if (!isValidISODate(startDate)) {
-      next.startDate = 'Use the format YYYY-MM-DD.';
+      next.startDate = t('common.validation.invalidDate');
     }
     if (startTime.trim() !== '' && !isValidTime(startTime)) {
-      next.startTime = 'Use the format HH:MM.';
+      next.startTime = t('common.validation.invalidTime');
     }
     if (!isValidISODate(endDate)) {
-      next.endDate = 'Use the format YYYY-MM-DD.';
+      next.endDate = t('common.validation.invalidDate');
     }
     if (endTime.trim() !== '' && !isValidTime(endTime)) {
-      next.endTime = 'Use the format HH:MM.';
+      next.endTime = t('common.validation.invalidTime');
     }
     if (originId == null) {
-      next.origin = 'Select the origin place.';
+      next.origin = t('maintenance.routeForm.selectOriginError');
     }
     if (destId == null) {
-      next.destination = 'Select the destination place.';
+      next.destination = t('maintenance.routeForm.destinationRequired');
     }
     if (startOdo == null || startOdo < 0) {
-      next.odometer = 'Enter a valid start odometer.';
+      next.odometer = t('maintenance.routeForm.startOdoInvalid');
     } else if (startOdo < vehicleOdometer) {
-      next.odometer = `Must not be less than the car's current odometer (${formatKm(vehicleOdometer, odometerUnit)}).`;
+      next.odometer = t('maintenance.routeForm.startOdoTooSmall', {
+        value: formatKm(vehicleOdometer, odometerUnit),
+      });
     } else if (endOdo == null || endOdo < 0) {
-      next.odometer = 'Enter a valid end odometer.';
+      next.odometer = t('maintenance.routeForm.endOdoInvalid');
     } else if (endOdo <= startOdo) {
-      next.odometer = 'End odometer must be greater than start odometer.';
+      next.odometer = t('common.validation.endOdometerGreater');
     }
     if (
       next.startDate == null &&
@@ -244,21 +259,21 @@ export default function RouteFormScreen() {
           endTime.trim() !== '' &&
           endTime.trim() < startTime.trim()))
     ) {
-      next.datetime = 'End must not be before start.';
+      next.datetime = t('common.validation.endBeforeStart');
     }
     const rateParsed = parseNum(rate);
     const rateValue = rateParsed ?? 0;
     if (rate.trim() !== '' && (rateParsed == null || rateParsed < 0)) {
-      next.rate = 'Enter a valid value per unit.';
+      next.rate = t('maintenance.routeForm.rateInvalid');
     }
     const tripTotal = distance * rateValue;
     if (routeType === 'freight') {
       if (cargoType.trim() === '') {
-        next.cargoType = 'Select a cargo type.';
+        next.cargoType = t('maintenance.routeForm.cargoRequired');
       }
       const freightParsed = parseNum(freightValue);
       if (freightValue.trim() !== '' && (freightParsed == null || freightParsed < 0)) {
-        next.freightValue = 'Enter a valid freight value.';
+        next.freightValue = t('maintenance.routeForm.freightInvalid');
       }
       const instParsed =
         installments.trim() === '' ? null : Number(installments);
@@ -266,7 +281,7 @@ export default function RouteFormScreen() {
         instParsed != null &&
         (!Number.isInteger(instParsed) || instParsed <= 0)
       ) {
-        next.installments = 'Enter a whole number of installments.';
+        next.installments = t('maintenance.routeForm.installmentsInvalid');
       }
     }
 
@@ -304,6 +319,8 @@ export default function RouteFormScreen() {
             ? Number(installments)
             : null,
         driverId,
+        income: incomeValue,
+        driverPay: driverPayValue,
         reason: cleanReason === '' ? null : cleanReason,
         notes: notes.trim() === '' ? null : notes.trim(),
         attachments: attachments.length > 0 ? JSON.stringify(attachments) : null,
@@ -326,10 +343,11 @@ export default function RouteFormScreen() {
     >
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-xl text-foreground">
-          {editingId ? 'Edit Route' : 'New Route'}
+          {editingId ? t('maintenance.routeForm.edit') : t('maintenance.routeForm.new')}
         </Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -344,20 +362,20 @@ export default function RouteFormScreen() {
           <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3">
             <Ionicons name="car-sport" size={18} color={palette.brand} />
             <Text className="flex-1 font-sans-medium text-base text-foreground" numberOfLines={1}>
-              {vehicleLabel || 'Vehicle'}
+              {vehicleLabel || t('maintenance.routeForm.vehicle')}
             </Text>
           </View>
 
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Route type
+              {t('maintenance.routeForm.routeType')}
             </Text>
             <View className="flex-row gap-1 rounded-xl bg-background-elevated p-1">
               {(
                 [
-                  { key: 'trip', label: 'Trip' },
-                  { key: 'freight', label: 'Freight' },
-                ] as { key: RouteType; label: string }[]
+                  { key: 'trip', labelKey: 'maintenance.routeForm.trip' },
+                  { key: 'freight', labelKey: 'maintenance.routeForm.freight' },
+                ] as { key: RouteType; labelKey: string }[]
               ).map((option) => {
                 const active = option.key === routeType;
                 return (
@@ -375,7 +393,7 @@ export default function RouteFormScreen() {
                           : 'font-sans text-foreground-muted'
                       }`}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </Text>
                   </Pressable>
                 );
@@ -384,17 +402,17 @@ export default function RouteFormScreen() {
           </View>
 
           <ListSelectField
-            label="Origin"
+            label={t('maintenance.routeForm.origin')}
             listCategory="place"
             valueId={originId}
             onChange={setOriginId}
-            placeholder="Select origin place"
+            placeholder={t('maintenance.routeForm.selectOrigin')}
             error={errors.origin}
           />
           <View className="flex-row gap-3">
             <View className="flex-1">
               <DateField
-                label="Start date"
+                label={t('common.dateTime.startDate')}
                 value={startDate}
                 onChange={setStartDate}
                 error={errors.startDate}
@@ -402,7 +420,7 @@ export default function RouteFormScreen() {
             </View>
             <View className="flex-1">
               <TimeField
-                label="Start time"
+                label={t('common.dateTime.startTime')}
                 value={startTime}
                 onChange={setStartTime}
                 error={errors.startTime}
@@ -410,28 +428,30 @@ export default function RouteFormScreen() {
             </View>
           </View>
           <FormField
-            label={`Start odometer (${odometerUnitSuffix(odometerUnit)})`}
+            label={t('maintenance.routeForm.startOdometer', { unit: odometerUnitSuffix(odometerUnit) })}
             value={startOdometer}
             onChangeText={setStartOdometer}
             placeholder="e.g. 45000"
             keyboardType="number-pad"
             error={errors.odometer}
-            hint={`Car's current odometer: ${formatKm(vehicleOdometer, odometerUnit)} (start must not be less)`}
+            hint={t('maintenance.routeForm.startHint', {
+              value: formatKm(vehicleOdometer, odometerUnit),
+            })}
             mono
           />
 
           <ListSelectField
-            label="Destination"
+            label={t('maintenance.routeForm.destination')}
             listCategory="place"
             valueId={destId}
             onChange={setDestId}
-            placeholder="Select destination place"
+            placeholder={t('maintenance.routeForm.selectDestination')}
             error={errors.destination}
           />
           <View className="flex-row gap-3">
             <View className="flex-1">
               <DateField
-                label="End date"
+                label={t('common.dateTime.endDate')}
                 value={endDate}
                 onChange={setEndDate}
                 error={errors.endDate}
@@ -439,7 +459,7 @@ export default function RouteFormScreen() {
             </View>
             <View className="flex-1">
               <TimeField
-                label="End time"
+                label={t('common.dateTime.endTime')}
                 value={endTime}
                 onChange={setEndTime}
                 error={errors.endTime}
@@ -447,7 +467,7 @@ export default function RouteFormScreen() {
             </View>
           </View>
           <FormField
-            label={`End odometer (${odometerUnitSuffix(odometerUnit)})`}
+            label={t('maintenance.routeForm.endOdometer', { unit: odometerUnitSuffix(odometerUnit) })}
             value={endOdometer}
             onChangeText={setEndOdometer}
             placeholder="e.g. 45230"
@@ -455,7 +475,10 @@ export default function RouteFormScreen() {
             error={errors.odometer}
             hint={
               distance > 0
-                ? `Distance: ${distance.toLocaleString('en-US')} ${odometerUnitSuffix(odometerUnit)}`
+                ? t('maintenance.routeForm.distanceValue', {
+                    value: formatInteger(distance),
+                    unit: odometerUnitSuffix(odometerUnit),
+                  })
                 : undefined
             }
             mono
@@ -467,7 +490,7 @@ export default function RouteFormScreen() {
           {routeType === 'trip' ? (
             <>
               <FormField
-                label={`Value per ${odometerUnitSuffix(odometerUnit)}`}
+                label={t('maintenance.routeForm.valuePer', { unit: odometerUnitSuffix(odometerUnit) })}
                 value={rate}
                 onChangeText={setRate}
                 placeholder="e.g. 0.50"
@@ -477,7 +500,7 @@ export default function RouteFormScreen() {
               />
               <View className="flex-row items-center justify-between rounded-2xl border border-brand/40 bg-brand/10 p-4">
                 <Text className="font-sans-medium text-sm text-foreground-muted">
-                  Total
+                  {t('maintenance.routeForm.total')}
                 </Text>
                 <Text className="font-mono-bold text-2xl text-brand">
                   {formatMoney(tripTotal)}
@@ -487,35 +510,35 @@ export default function RouteFormScreen() {
           ) : (
             <>
               <ListSelectField
-                label="Cargo type"
+                label={t('maintenance.routeForm.cargoType')}
                 listCategory="cargo_type"
                 valueId={cargoValueId}
                 onChange={(id) =>
                   setCargoType(cargoItems.find((i) => i.id === id)?.name ?? '')
                 }
-                placeholder="Select cargo type"
+                placeholder={t('maintenance.routeForm.selectCargo')}
                 error={errors.cargoType}
               />
               <FormField
-                label="Contractor"
+                label={t('maintenance.routeForm.contractor')}
                 value={contractor}
                 onChangeText={setContractor}
-                placeholder="e.g. ABC Logistics"
+                placeholder={t('maintenance.routeForm.contractorPlaceholder')}
                 autoCapitalize="words"
               />
               <ListSelectField
-                label="Unit"
+                label={t('maintenance.routeForm.unit')}
                 listCategory="unit"
                 valueId={unitValueId}
                 onChange={(id) =>
                   setUnit(unitItems.find((i) => i.id === id)?.name ?? '')
                 }
-                placeholder="Select unit"
+                placeholder={t('maintenance.routeForm.selectUnit')}
               />
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <FormField
-                    label="Amount"
+                    label={t('maintenance.routeForm.amount')}
                     value={amount}
                     onChangeText={setAmount}
                     placeholder="e.g. 12"
@@ -525,7 +548,7 @@ export default function RouteFormScreen() {
                 </View>
                 <View className="flex-1">
                   <FormField
-                    label="Weight"
+                    label={t('maintenance.routeForm.weight')}
                     value={weight}
                     onChangeText={setWeight}
                     placeholder="e.g. 1500"
@@ -535,7 +558,7 @@ export default function RouteFormScreen() {
                 </View>
                 <View className="flex-1">
                   <FormField
-                    label="Volume"
+                    label={t('maintenance.routeForm.volume')}
                     value={volume}
                     onChangeText={setVolume}
                     placeholder="e.g. 8"
@@ -545,16 +568,16 @@ export default function RouteFormScreen() {
                 </View>
               </View>
               <FormField
-                label="Freight value"
+                label={t('maintenance.routeForm.freightValue')}
                 value={freightValue}
                 onChangeText={setFreightValue}
-                placeholder="e.g. 300.00"
+                placeholder={t('maintenance.routeForm.freightPlaceholder')}
                 keyboardType="decimal-pad"
                 error={errors.freightValue}
                 mono
               />
               <FormField
-                label="Installments (empty = full payment)"
+                label={t('maintenance.routeForm.installments')}
                 value={installments}
                 onChangeText={setInstallments}
                 placeholder="e.g. 3"
@@ -566,14 +589,41 @@ export default function RouteFormScreen() {
           )}
 
           <ListSelectField
-            label="Driver"
+            label={t('maintenance.routeForm.driver')}
             listCategory="driver"
             valueId={driverId}
             onChange={setDriverId}
-            placeholder="Select driver"
+            placeholder={t('maintenance.routeForm.selectDriver')}
           />
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <FormField
+                label={t('maintenance.routeForm.tripIncome')}
+                value={income}
+                onChangeText={setIncome}
+                placeholder="e.g. 850"
+                keyboardType="decimal-pad"
+                mono
+              />
+            </View>
+            <View className="flex-1">
+              <FormField
+                label={t('maintenance.routeForm.driverReimbursement')}
+                value={driverPay}
+                onChangeText={setDriverPay}
+                placeholder="e.g. 300"
+                keyboardType="decimal-pad"
+                hint={
+                  incomeValue > 0 || driverPayValue > 0
+                    ? t('maintenance.routeForm.tripNet', { value: formatMoney(tripNet) })
+                    : undefined
+                }
+                mono
+              />
+            </View>
+          </View>
           <ListSelectField
-            label="Reason"
+            label={t('maintenance.routeForm.reason')}
             listCategory="reason"
             valueId={
               reasonItems.find(
@@ -583,13 +633,13 @@ export default function RouteFormScreen() {
             onChange={(id) =>
               setReason(reasonItems.find((i) => i.id === id)?.name ?? '')
             }
-            placeholder="Select reason"
+            placeholder={t('maintenance.routeForm.selectReason')}
           />
           <FormField
-            label="Note"
+            label={t('maintenance.routeForm.note')}
             value={notes}
             onChangeText={setNotes}
-            placeholder="Additional note…"
+            placeholder={t('maintenance.routeForm.notePlaceholder')}
             autoCapitalize="sentences"
             multiline
             numberOfLines={3}
@@ -603,7 +653,11 @@ export default function RouteFormScreen() {
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
             <Text className="font-sans-semibold text-base text-on-brand">
-              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add route'}
+              {saving
+                ? t('common.saving')
+                : editingId
+                  ? t('common.saveChanges')
+                  : t('maintenance.routeForm.addRoute')}
             </Text>
           </Pressable>
         </View>

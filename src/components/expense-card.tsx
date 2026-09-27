@@ -3,7 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { Expense } from '@/db/expenses';
 import { useAppTheme } from '@/context/settings';
-import { formatTypeName } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+import { formatMoney, formatTypeName } from '@/utils/format';
 
 type ExpenseCardProps = {
   expense: Expense;
@@ -12,6 +13,7 @@ type ExpenseCardProps = {
 
 export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,7 +28,9 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
           {formatTypeName(expense.categories) || expense.category}
         </Text>
         <Text className="font-sans text-sm text-foreground-muted">
-          {expense.title || expense.description || 'No description'}
+          {expense.title ||
+            expense.description ||
+            t('maintenance.card.noDescription')}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
           {expense.date}
@@ -34,7 +38,7 @@ export function ExpenseCard({ expense, onPress }: ExpenseCardProps) {
         </Text>
       </View>
       <Text className="font-mono-semibold text-lg text-foreground">
-        {expense.amount.toFixed(2)}
+        {formatMoney(expense.amount)}
       </Text>
     </Pressable>
   );

@@ -21,6 +21,7 @@ import {
   type MaintenanceRecord,
 } from '@/db/maintenance';
 import { formatKm, formatMoney, formatTypeName } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import {
   getPrimaryVehicle,
@@ -31,6 +32,7 @@ import {
 
 export default function MaintenanceScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   useSettingsSnapshot();
   const db = useSQLiteContext();
   const router = useRouter();
@@ -108,8 +110,17 @@ export default function MaintenanceScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
       <View className="flex-row items-center gap-2 px-4 pb-2 pt-4">
         <Text className="flex-1 font-sans-bold text-2xl text-foreground">
-          Maintenance
+          {t('maintenance.title')}
         </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('maintenance.drivers.title')}
+          onPress={() => router.push('/maintenance/drivers')}
+          hitSlop={8}
+          className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+        >
+          <Ionicons name="people" size={20} color={palette.foreground} />
+        </Pressable>
         <VehicleDropdown
           vehicles={vehicles}
           selectedId={selectedId}
@@ -131,12 +142,12 @@ export default function MaintenanceScreen() {
             <View className="items-center gap-2 px-8 py-24">
               <Ionicons name="construct" size={40} color={palette.foregroundMuted} />
               <Text className="font-sans-semibold text-lg text-foreground">
-                No maintenance records
+                {t('maintenance.emptyMaintenanceTitle')}
               </Text>
               <Text className="text-center font-sans text-sm text-foreground-muted">
                 {vehicle
-                  ? 'Tap + to record your first service.'
-                  : 'Add a vehicle in Garage first.'}
+                  ? t('maintenance.emptyMaintenanceHint')
+                  : t('maintenance.addVehicleFirst')}
               </Text>
             </View>
           }
@@ -164,6 +175,18 @@ export default function MaintenanceScreen() {
                   <Text className="font-mono-semibold text-sm text-amber">
                     {formatMoney(item.totalCost)}
                   </Text>
+                  {item.type !== 'other' ? (
+                    <View className="flex-row items-center gap-1 rounded-full bg-background-elevated px-2 py-0.5">
+                      <Ionicons
+                        name={item.type === 'preventive' ? 'shield-checkmark-outline' : 'build-outline'}
+                        size={12}
+                        color={palette.foregroundMuted}
+                      />
+                      <Text className="font-sans text-xs text-foreground-muted">
+                        {t(`maintenance.serviceForm.kind.${item.type}`)}
+                      </Text>
+                    </View>
+                  ) : null}
                   {item.odometer != null ? (
                     <View className="flex-row items-center gap-1">
                       <Ionicons name="speedometer" size={14} color={palette.foregroundMuted} />

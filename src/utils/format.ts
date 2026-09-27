@@ -5,6 +5,8 @@ import {
   type FillUnit,
   type OdometerUnit,
 } from '@/db/settings';
+import i18n, { isI18nReady } from '@/i18n';
+import { getActiveLocaleTag, LATIN_DIGITS } from '@/i18n/formatting';
 
 const KM_TO_MI = 0.621371;
 
@@ -30,7 +32,10 @@ const EFFICIENCY_LABELS: Record<EfficiencyUnit, string> = {
   gal_imp_100mi: 'Imp gal/100mi',
 };
 
-function convertEfficiency(litersPer100km: number, unit: EfficiencyUnit): number {
+function convertEfficiency(
+  litersPer100km: number,
+  unit: EfficiencyUnit,
+): number {
   if (!Number.isFinite(litersPer100km) || litersPer100km <= 0) {
     return NaN;
   }
@@ -59,9 +64,11 @@ function convertEfficiency(litersPer100km: number, unit: EfficiencyUnit): number
   }
 }
 
-export function formatMoney(value: number): string {  const settings = getSettingsSnapshot();
+export function formatMoney(value: number): string {
+  const settings = getSettingsSnapshot();
   const decimals = settings.showDecimalDigits ? 2 : 0;
-  const formatted = value.toLocaleString('en-US', {
+  const formatted = value.toLocaleString(getActiveLocaleTag(), {
+    ...LATIN_DIGITS,
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
@@ -71,24 +78,34 @@ export function formatMoney(value: number): string {  const settings = getSettin
 export function formatPrice(value: number): string {
   const settings = getSettingsSnapshot();
   const decimals = settings.showThreeDecimals ? 3 : 2;
-  return `${currencySymbolFor(settings)}${value.toLocaleString('en-US', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  })}`;
+  return `${currencySymbolFor(settings)}${value.toLocaleString(
+    getActiveLocaleTag(),
+    {
+      ...LATIN_DIGITS,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    },
+  )}`;
 }
 
+/**
+ * Formats an odometer reading. Stored values are always in the vehicle's
+ * own unit, so this never converts — it only attaches the unit suffix.
+ * User input, validation floors, hints and displays therefore all agree.
+ */
 export function formatKm(value: number, unit?: OdometerUnit): string {
   const settings = getSettingsSnapshot();
   const odometerUnit = unit ?? settings.odometerUnit;
   if (odometerUnit === 'mi') {
-    return `${(value * KM_TO_MI).toLocaleString('en-US', {
+    return `${value.toLocaleString(getActiveLocaleTag(), {
+      ...LATIN_DIGITS,
       maximumFractionDigits: 1,
     })} mi`;
   }
   if (odometerUnit === 'hours') {
-    return `${value.toLocaleString('en-US')} hrs`;
+    return `${value.toLocaleString(getActiveLocaleTag(), LATIN_DIGITS)} hrs`;
   }
-  return `${value.toLocaleString('en-US')} km`;
+  return `${value.toLocaleString(getActiveLocaleTag(), LATIN_DIGITS)} km`;
 }
 
 export function odometerUnitSuffix(unit?: OdometerUnit): string {
@@ -100,6 +117,33 @@ export function odometerUnitSuffix(unit?: OdometerUnit): string {
     default:
       return 'km';
   }
+}
+
+/** "Hour meter" for equipment tracked in hours, otherwise "Odometer". */
+export function usageMeterLabel(unit?: OdometerUnit): string {
+  const key =
+    (unit ?? getSettingsSnapshot().odometerUnit) === 'hours'
+      ? 'common:meter.hourMeter'
+      : 'common:meter.odometer';
+  return isI18nReady()
+    ? i18n.t(key)
+    : key === 'common:meter.hourMeter'
+      ? 'Hour meter'
+      : 'Odometer';
+}
+
+export function usageMeterLabelWithUnit(unit?: OdometerUnit): string {
+  const suffix = odometerUnitSuffix(unit);
+  const resolved = unit ?? getSettingsSnapshot().odometerUnit;
+  if (!isI18nReady()) {
+    return `${usageMeterLabel(resolved)} (${suffix})`;
+  }
+  return i18n.t(
+    resolved === 'hours'
+      ? 'common:meter.labelWithUnitHours'
+      : 'common:meter.labelWithUnit',
+    { unit: suffix },
+  );
 }
 
 export function formatDistance(value: number): string {
@@ -154,7 +198,7 @@ export function formatEfficiency(litersPer100km: number): string {
   if (!Number.isFinite(value)) {
     return '—';
   }
-  return `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${
+  return `${value.toLocaleString(getActiveLocaleTag(), { ...LATIN_DIGITS, maximumFractionDigits: 2 })} ${
     EFFICIENCY_LABELS[settings.efficiencyUnit]
   }`;
 }
@@ -180,8 +224,39 @@ export function formatDateForDisplay(iso: string): string {
 }
 
 /**
+ * Wraps left-to-right content in a Unicode isolate.
+ *
+ * A meta line that chains two or more LTR runs (a date, a number, a unit) with
+ * a neutral separator renders in the wrong order inside an RTL paragraph,
+ * because the separator takes the paragraph direction and the runs swap sides.
+ * LRI…PDI keeps the whole string in its own left-to-right context, which works
+ * the same on iOS, Android and web.
+ */
+export function ltrIsolate(text: string): string {
+  return text === '' ? text : `\u2066${text}\u2069`;
+}
+
+/**
+ * Translated display name for a stored fuel type, e.g. "Diesel" -> "دیزل".
+ * Custom types added through the data lists have no translation and fall back
+ * to their raw value.
+ */
+export function fuelTypeLabel(fuelType: string | null | undefined): string {
+  const value = fuelType?.trim() ?? '';
+  if (value === '') {
+    return '';
+  }
+  if (isI18nReady()) {
+    return i18n.t(`vehicles.fuelTypeOption.${value}`, { defaultValue: value });
+  }
+  return value;
+}
+
+/**
  * Record display name from its type list: the first type plus how many
  * others, e.g. "Car wash", "Car wash + 1 other", "Car wash + 2 others".
+ * Uses i18next pluralization so Arabic/Russian forms are correct.
+ * Type names themselves are user/backend data and stay untranslated.
  */
 export function formatTypeName(types: string[]): string {
   const clean = types.map((t) => t.trim()).filter((t) => t !== '');
@@ -192,5 +267,8 @@ export function formatTypeName(types: string[]): string {
     return clean[0];
   }
   const rest = clean.length - 1;
+  if (isI18nReady()) {
+    return i18n.t('common:typeName.others', { name: clean[0], count: rest });
+  }
   return `${clean[0]} + ${rest} other${rest === 1 ? '' : 's'}`;
 }

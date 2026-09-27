@@ -1,6 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { ensureDriversSeededFromLists } from '@/db/drivers';
 import { ensureListSeeded } from '@/db/lists';
+import { ensureDefaultOwner } from '@/db/users';
 
 export const DATABASE_NAME = 'vehico.db';
 
@@ -15,12 +17,14 @@ const MIGRATIONS = `
     model TEXT NOT NULL,
     year INTEGER,
     license_plate TEXT,
+    vehicle_type TEXT NOT NULL DEFAULT 'Car',
     fuel_type TEXT,
     photo_uri TEXT,
     vin TEXT,
     is_plugin INTEGER NOT NULL DEFAULT 0,
     odometer INTEGER NOT NULL DEFAULT 0,
     odometer_unit TEXT NOT NULL DEFAULT 'km',
+    driver_id INTEGER,
     notes TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -39,6 +43,15 @@ const MIGRATIONS = `
     full_tank INTEGER NOT NULL DEFAULT 0,
     station TEXT,
     notes TEXT,
+    charging_kwh REAL,
+    charging_speed_kw REAL,
+    charging_duration_min INTEGER,
+    charging_type TEXT,
+    charging_station TEXT,
+    charging_network TEXT,
+    charging_cost_per_kwh REAL,
+    charging_location TEXT,
+    battery_capacity_kwh REAL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -81,6 +94,53 @@ const MIGRATIONS = `
     payment_method TEXT,
     notes TEXT,
     attachments TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'owner',
+    pin TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS drivers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    name TEXT NOT NULL,
+    phone TEXT,
+    email TEXT,
+    license_number TEXT,
+    license_class TEXT,
+    license_expiry TEXT,
+    notes TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  -- A vehicle can be shared by several drivers (shifts, crews), so the
+  -- many-to-many link lives in its own table. The vehicles.driver_id column
+  -- is kept as the primary/first driver for older records and simple lists.
+  CREATE TABLE IF NOT EXISTS vehicle_drivers (
+    vehicle_id INTEGER NOT NULL REFERENCES vehicles (id) ON DELETE CASCADE,
+    driver_id INTEGER NOT NULL REFERENCES drivers (id) ON DELETE CASCADE,
+    PRIMARY KEY (vehicle_id, driver_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS incomes (    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    vehicle_id INTEGER NOT NULL REFERENCES vehicles (id) ON DELETE CASCADE,
+    date TEXT NOT NULL DEFAULT (date('now')),
+    time TEXT,
+    source TEXT NOT NULL DEFAULT 'Other',
+    description TEXT,
+    amount REAL NOT NULL DEFAULT 0,
+    route_id INTEGER,
+    driver_id INTEGER,
+    odometer INTEGER,
+    payment_method TEXT,
+    notes TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -177,6 +237,8 @@ const MIGRATIONS = `
     freight_value REAL NOT NULL DEFAULT 0,
     installments INTEGER,
     driver_id INTEGER,
+    income REAL NOT NULL DEFAULT 0,
+    driver_pay REAL NOT NULL DEFAULT 0,
     reason TEXT,
     notes TEXT,
     attachments TEXT,
@@ -230,6 +292,7 @@ CREATE INDEX IF NOT EXISTS idx_scan_jobs_vehicle_id ON scan_jobs (vehicle_id);
 CREATE INDEX IF NOT EXISTS idx_expense_items_expense_id ON expense_items (expense_id);
 CREATE INDEX IF NOT EXISTS idx_maintenance_items_maintenance_id ON maintenance_items (maintenance_id);
 CREATE INDEX IF NOT EXISTS idx_readings_vehicle_id ON readings (vehicle_id);
+CREATE INDEX IF NOT EXISTS idx_incomes_vehicle_id ON incomes (vehicle_id);
 CREATE INDEX IF NOT EXISTS idx_routes_vehicle_id ON routes (vehicle_id);
 CREATE INDEX IF NOT EXISTS idx_checklist_runs_vehicle_id ON checklist_runs (vehicle_id);
 `;
@@ -238,8 +301,14 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(MIGRATIONS);
   await migrateTableColumns(db, 'vehicles', [
     { column: 'name', sql: 'ALTER TABLE vehicles ADD COLUMN name TEXT' },
-    { column: 'fuel_type', sql: 'ALTER TABLE vehicles ADD COLUMN fuel_type TEXT' },
-    { column: 'photo_uri', sql: 'ALTER TABLE vehicles ADD COLUMN photo_uri TEXT' },
+    {
+      column: 'fuel_type',
+      sql: 'ALTER TABLE vehicles ADD COLUMN fuel_type TEXT',
+    },
+    {
+      column: 'photo_uri',
+      sql: 'ALTER TABLE vehicles ADD COLUMN photo_uri TEXT',
+    },
     {
       column: 'is_plugin',
       sql: 'ALTER TABLE vehicles ADD COLUMN is_plugin INTEGER NOT NULL DEFAULT 0',
@@ -247,6 +316,14 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     {
       column: 'odometer_unit',
       sql: "ALTER TABLE vehicles ADD COLUMN odometer_unit TEXT NOT NULL DEFAULT 'km'",
+    },
+    {
+      column: 'vehicle_type',
+      sql: "ALTER TABLE vehicles ADD COLUMN vehicle_type TEXT NOT NULL DEFAULT 'Car'",
+    },
+    {
+      column: 'driver_id',
+      sql: 'ALTER TABLE vehicles ADD COLUMN driver_id INTEGER',
     },
   ]);
   await migrateTableColumns(db, 'fuel_logs', [
@@ -257,6 +334,42 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     {
       column: 'time',
       sql: 'ALTER TABLE fuel_logs ADD COLUMN time TEXT',
+    },
+    {
+      column: 'charging_kwh',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_kwh REAL',
+    },
+    {
+      column: 'charging_speed_kw',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_speed_kw REAL',
+    },
+    {
+      column: 'charging_duration_min',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_duration_min INTEGER',
+    },
+    {
+      column: 'charging_type',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_type TEXT',
+    },
+    {
+      column: 'charging_station',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_station TEXT',
+    },
+    {
+      column: 'charging_network',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_network TEXT',
+    },
+    {
+      column: 'charging_cost_per_kwh',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_cost_per_kwh REAL',
+    },
+    {
+      column: 'charging_location',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN charging_location TEXT',
+    },
+    {
+      column: 'battery_capacity_kwh',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN battery_capacity_kwh REAL',
     },
   ]);
   await migrateTableColumns(db, 'maintenance_records', [
@@ -303,6 +416,16 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     {
       column: 'attachments',
       sql: 'ALTER TABLE maintenance_records ADD COLUMN attachments TEXT',
+    },
+  ]);
+  await migrateTableColumns(db, 'routes', [
+    {
+      column: 'income',
+      sql: 'ALTER TABLE routes ADD COLUMN income REAL NOT NULL DEFAULT 0',
+    },
+    {
+      column: 'driver_pay',
+      sql: 'ALTER TABLE routes ADD COLUMN driver_pay REAL NOT NULL DEFAULT 0',
     },
   ]);
   await migrateTableColumns(db, 'reminders', [
@@ -443,7 +566,22 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     'CREATE INDEX IF NOT EXISTS idx_data_lists_category ON data_lists (category)',
   );
   await ensureListSeeded(db);
+  await ensureDriversSeededFromLists(db);
+  await ensureVehicleDriverLinks(db);
+  await ensureDefaultOwner(db);
   await ensureChecklistsSeeded(db);
+}
+
+/**
+ * Backfills `vehicle_drivers` from the single `vehicles.driver_id` column so
+ * existing assignments keep working after the switch to many drivers per
+ * vehicle. Runs on every boot; the INSERT OR IGNORE makes it idempotent.
+ */
+async function ensureVehicleDriverLinks(db: SQLiteDatabase): Promise<void> {
+  await db.execAsync(
+    `INSERT OR IGNORE INTO vehicle_drivers (vehicle_id, driver_id)
+       SELECT id, driver_id FROM vehicles WHERE driver_id IS NOT NULL`,
+  );
 }
 
 const DEFAULT_CHECKLISTS: { name: string; items: string[] }[] = [
@@ -521,7 +659,8 @@ async function ensureChecklistsSeeded(db: SQLiteDatabase): Promise<void> {
   }
 }
 
-async function migrateTableColumns(  db: SQLiteDatabase,
+async function migrateTableColumns(
+  db: SQLiteDatabase,
   table: string,
   additions: { column: string; sql: string }[],
 ): Promise<void> {

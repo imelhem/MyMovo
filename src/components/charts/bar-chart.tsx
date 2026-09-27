@@ -14,8 +14,11 @@ type BarChartProps = {
 
 const HEIGHT = 140;
 
-export function BarChart({ data, color = '#F2A93B' }: BarChartProps) {
+export function BarChart({ data, color }: BarChartProps) {
   const { palette } = useAppTheme();
+  // No default on the prop: resolve the scheme-correct amber here so callers
+  // that pass nothing still get a color that reads on the card.
+  const barColor = color ?? palette.amber;
   const max = Math.max(...data.map((d) => d.value), 1);
 
   return (
@@ -31,7 +34,7 @@ export function BarChart({ data, color = '#F2A93B' }: BarChartProps) {
               className="w-full rounded-t-lg"
               style={{
                 height,
-                backgroundColor: d.value > 0 ? color : palette.border,
+                backgroundColor: d.value > 0 ? barColor : palette.border,
               }}
             />
             <Text className="font-sans text-xs text-foreground-muted">

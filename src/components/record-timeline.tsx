@@ -1,12 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Animated,
-  LayoutAnimation,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
+import { Animated, LayoutAnimation, Pressable, Text, View } from 'react-native';
 
 import type { Expense } from '@/db/expenses';
 import type { FuelLog } from '@/db/fuelLogs';
@@ -14,7 +8,7 @@ import type { MaintenanceRecord } from '@/db/maintenance';
 import type { ChecklistRun } from '@/db/checklists';
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import type { OdometerUnit } from '@/db/settings';
-import type { Palette } from '@/lib/theme';
+import { hexWithAlpha, type Palette } from '@/lib/theme';
 import {
   convertLiters,
   convertPricePerFillUnit,
@@ -24,7 +18,11 @@ import {
   formatMoney,
   formatPrice,
   formatTypeName,
+  fuelTypeLabel,
+  ltrIsolate,
 } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+import type { TFunction } from 'i18next';
 
 export type TimelineItem =
   | { kind: 'fuel'; log: FuelLog }
@@ -50,7 +48,7 @@ function typeMeta(
     case 'expense':
       return { icon: 'receipt', color: palette.teal };
     case 'service':
-      return { icon: 'construct', color: '#4C9AF2' };
+      return { icon: 'construct', color: palette.slate };
     case 'checklist':
       return { icon: 'checkbox', color: palette.teal };
   }
@@ -95,16 +93,23 @@ function itemKey(item: TimelineItem): string {
   }
 }
 
-function itemTitle(item: TimelineItem): string {
+function itemTitle(item: TimelineItem, t: TFunction): string {
   switch (item.kind) {
     case 'fuel':
-      return item.log.fuelType ?? item.log.station ?? 'Fuel stop';
+      // Named after the fuel type that was logged, translated when known.
+      return (
+        fuelTypeLabel(item.log.fuelType) ||
+        item.log.station ||
+        t('maintenance.timeline.fuelStop')
+      );
     case 'expense':
       return formatTypeName(item.expense.categories) || item.expense.category;
     case 'service':
-      return formatTypeName(item.record.serviceTypes) || item.record.serviceType;
+      return (
+        formatTypeName(item.record.serviceTypes) || item.record.serviceType
+      );
     case 'checklist':
-      return item.run.templateName ?? 'Checklist';
+      return item.run.templateName ?? t('maintenance.timeline.checklist');
   }
 }
 
@@ -161,11 +166,13 @@ function computeFuelEfficiency(logs: FuelLog[]): Map<number, number | null> {
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
+  const { isRTL } = useAppTranslation();
   return (
     <View className="flex-row items-center justify-between gap-4 py-1">
       <Text className="font-sans text-sm text-foreground-muted">{label}</Text>
       <Text
-        className="flex-1 text-right font-mono-medium text-sm text-foreground"
+        className="flex-1 font-mono-medium text-sm text-foreground"
+        style={{ textAlign: isRTL ? 'left' : 'right' }}
         numberOfLines={2}
       >
         {value}
@@ -181,32 +188,106 @@ function FuelDetails({
   log: FuelLog;
   efficiency: number | null;
 }) {
+  const { t } = useAppTranslation();
   const isCharge = log.fuelType === 'Electric';
   if (isCharge) {
+    const typeLabels: Record<string, string> = {
+      slow: t('maintenance.fuelForm.chargingSlow'),
+      fast: t('maintenance.fuelForm.chargingFast'),
+      rapid: t('maintenance.fuelForm.chargingRapid'),
+      ultra_rapid: t('maintenance.fuelForm.chargingUltra'),
+    };
     return (
       <>
-        <DetailRow label="Type" value="Electric charge" />
-        <DetailRow label="Charging cost" value={formatMoney(log.cost)} />
+        <DetailRow
+          label={t('maintenance.card.type')}
+          value={t('maintenance.card.electricCharge')}
+        />
+        {log.chargingType ? (
+          <DetailRow
+            label={t('maintenance.fuelForm.chargingType')}
+            value={typeLabels[log.chargingType] ?? log.chargingType}
+          />
+        ) : null}
+        {log.chargingLocation ? (
+          <DetailRow
+            label={t('maintenance.fuelForm.chargingLocation')}
+            value={
+              log.chargingLocation === 'home'
+                ? t('maintenance.logView.locationHome')
+                : t('maintenance.logView.locationPublic')
+            }
+          />
+        ) : null}
+        {log.chargingKwh != null ? (
+          <DetailRow
+            label={t('maintenance.logView.energy')}
+            value={`${log.chargingKwh.toFixed(2)} kWh`}
+          />
+        ) : null}
+        {log.chargingSpeedKw != null ? (
+          <DetailRow
+            label={t('maintenance.logView.speed')}
+            value={`${log.chargingSpeedKw.toFixed(1)} kW`}
+          />
+        ) : null}
+        {log.chargingDurationMin != null ? (
+          <DetailRow
+            label={t('maintenance.logView.duration')}
+            value={`${log.chargingDurationMin} min`}
+          />
+        ) : null}
+        {log.chargingCostPerKwh != null ? (
+          <DetailRow
+            label={t('maintenance.logView.costPerKwh')}
+            value={formatMoney(log.chargingCostPerKwh)}
+          />
+        ) : null}
+        {log.chargingStation ? (
+          <DetailRow
+            label={t('maintenance.logView.chargingStation')}
+            value={log.chargingStation}
+          />
+        ) : null}
+        {log.chargingNetwork ? (
+          <DetailRow
+            label={t('maintenance.fuelForm.chargingNetwork')}
+            value={log.chargingNetwork}
+          />
+        ) : null}
+        {log.batteryCapacityKwh != null ? (
+          <DetailRow
+            label={t('maintenance.logView.batteryCapacity')}
+            value={`${log.batteryCapacityKwh.toFixed(1)} kWh`}
+          />
+        ) : null}
+        <DetailRow
+          label={t('maintenance.logView.chargingCost')}
+          value={formatMoney(log.cost)}
+        />
       </>
     );
   }
   return (
     <>
       <DetailRow
-        label="Liters filled"
+        label={t('maintenance.card.litersFilled')}
         value={`${convertLiters(log.liters).toFixed(2)} ${fillUnitSuffix()}`}
       />
       <DetailRow
-        label="Price per unit"
+        label={t('maintenance.card.pricePerUnit')}
         value={
           log.pricePerLiter != null
             ? formatPrice(convertPricePerFillUnit(log.pricePerLiter))
             : '—'
         }
       />
-      <DetailRow label="Total cost" value={formatMoney(log.cost)} />
       <DetailRow
-        label="Efficiency"
+        label={t('maintenance.card.totalCost')}
+        value={formatMoney(log.cost)}
+      />
+      <DetailRow
+        label={t('maintenance.card.efficiency')}
         value={efficiency != null ? formatEfficiency(efficiency) : '—'}
       />
     </>
@@ -214,29 +295,43 @@ function FuelDetails({
 }
 
 function ExpenseDetails({ expense }: { expense: Expense }) {
+  const { t } = useAppTranslation();
   return (
     <>
-      <DetailRow label="Category" value={expense.category} />
-      <DetailRow label="Amount" value={formatMoney(expense.amount)} />
       <DetailRow
-        label="Note"
-        value={expense.notes ?? expense.description ?? 'No note'}
+        label={t('maintenance.card.category')}
+        value={expense.category}
+      />
+      <DetailRow
+        label={t('maintenance.card.amount')}
+        value={formatMoney(expense.amount)}
+      />
+      <DetailRow
+        label={t('maintenance.card.note')}
+        value={
+          expense.notes ?? expense.description ?? t('maintenance.card.noNote')
+        }
       />
     </>
   );
 }
 
-function ServiceDetails({  record,
+function ServiceDetails({
+  record,
   unit,
 }: {
   record: MaintenanceRecord;
   unit?: OdometerUnit;
 }) {
+  const { t } = useAppTranslation();
   return (
     <>
-      <DetailRow label="Cost" value={formatMoney(record.totalCost)} />
       <DetailRow
-        label="Odometer"
+        label={t('maintenance.card.cost')}
+        value={formatMoney(record.totalCost)}
+      />
+      <DetailRow
+        label={t('maintenance.card.odometer')}
         value={record.odometer != null ? formatKm(record.odometer, unit) : '—'}
       />
       {record.description ? (
@@ -261,7 +356,9 @@ function ChecklistDetails({ run }: { run: ChecklistRun }) {
           />
           <Text
             className={`flex-1 font-sans text-sm ${
-              item.checked ? 'text-foreground-muted line-through' : 'text-foreground'
+              item.checked
+                ? 'text-foreground-muted line-through'
+                : 'text-foreground'
             }`}
           >
             {item.label}
@@ -287,16 +384,19 @@ function Actions({
   onDelete: () => void;
 }) {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   return (
     <View className="mt-3 flex-row gap-2 border-t border-border pt-3">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="View details"
+        accessibilityLabel={t('common.view')}
         onPress={onView}
         className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 py-2.5 active:opacity-70"
       >
         <Ionicons name="eye-outline" size={15} color={palette.brand} />
-        <Text className="font-sans-semibold text-sm text-brand">View</Text>
+        <Text className="font-sans-semibold text-sm text-brand">
+          {t('common.view')}
+        </Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -304,7 +404,9 @@ function Actions({
         className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-border bg-background-elevated py-2.5 active:opacity-70"
       >
         <Ionicons name="create-outline" size={15} color={palette.foreground} />
-        <Text className="font-sans-semibold text-sm text-foreground">Edit</Text>
+        <Text className="font-sans-semibold text-sm text-foreground">
+          {t('common.edit')}
+        </Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -312,7 +414,9 @@ function Actions({
         className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-danger/30 bg-danger/10 py-2.5 active:opacity-70"
       >
         <Ionicons name="trash-outline" size={15} color={palette.danger} />
-        <Text className="font-sans-semibold text-sm text-danger">Delete</Text>
+        <Text className="font-sans-semibold text-sm text-danger">
+          {t('common.delete')}
+        </Text>
       </Pressable>
     </View>
   );
@@ -338,6 +442,7 @@ function TimelineRow({
   onView: () => void;
 }) {
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   const meta = typeMeta(item.kind, palette);
   const [spin] = useState(() => new Animated.Value(0));
   const odometer = itemOdometer(item);
@@ -379,25 +484,37 @@ function TimelineRow({
                   className="flex-1 font-sans-semibold text-base text-foreground"
                   numberOfLines={1}
                 >
-                  {itemTitle(item)}
+                  {itemTitle(item, t)}
                 </Text>
                 <Text className="font-mono-semibold text-base text-foreground">
                   {itemTotal(item)}
                 </Text>
               </View>
               <Text className="font-mono text-xs text-foreground-muted">
-                {itemDate(item)}
-                {odometer != null ? ` · ${formatKm(odometer, unit)}` : ''}
+                {ltrIsolate(
+                  `${itemDate(item)}${odometer != null ? ` · ${formatKm(odometer, unit)}` : ''}`,
+                )}
               </Text>
             </View>
             <Animated.View
               style={{
                 transform: [
-                  { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) },
+                  {
+                    rotate: spin.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: isRTL
+                        ? ['0deg', '-90deg']
+                        : ['0deg', '90deg'],
+                    }),
+                  },
                 ],
               }}
             >
-              <Ionicons name="chevron-forward" size={20} color={palette.foregroundMuted} />
+              <Ionicons
+                name={isRTL ? 'chevron-back' : 'chevron-forward'}
+                size={20}
+                color={palette.foregroundMuted}
+              />
             </Animated.View>
           </Pressable>
           {expanded ? (
@@ -420,8 +537,16 @@ function TimelineRow({
   );
 }
 
-export function RecordTimeline({ items, unit, onPress, onDelete, onView }: TimelineProps) {
+export function RecordTimeline({
+  items,
+  unit,
+  onPress,
+  onDelete,
+  onView,
+}: TimelineProps) {
   useSettingsSnapshot();
+  const { palette } = useAppTheme();
+  const { isRTL } = useAppTranslation();
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   const fuelEfficiency = useMemo(() => {
@@ -431,18 +556,34 @@ export function RecordTimeline({ items, unit, onPress, onDelete, onView }: Timel
     return computeFuelEfficiency(logs);
   }, [items]);
 
+  // Derived from the theme border so the dashed spine stays visible in both schemes.
+  const spineColor = hexWithAlpha(palette.border, 0.85);
+
   return (
     <View className="relative">
-      <View className="absolute bottom-4 left-[23px] top-6 w-[2px] rounded-full bg-background-elevated" />
+      <View
+        className="absolute bottom-4 top-6 w-[2px] rounded-full bg-background-elevated"
+        style={isRTL ? { right: 23 } : { left: 23 }}
+      />
       <View
         className="absolute bottom-4 top-6"
-        style={{
-          left: 23.5,
-          width: 1,
-          borderStyle: 'dashed',
-          borderLeftWidth: 1,
-          borderLeftColor: 'rgba(138,149,156,0.45)',
-        }}
+        style={
+          isRTL
+            ? {
+                right: 23.5,
+                width: 1,
+                borderStyle: 'dashed',
+                borderRightWidth: 1,
+                borderRightColor: spineColor,
+              }
+            : {
+                left: 23.5,
+                width: 1,
+                borderStyle: 'dashed',
+                borderLeftWidth: 1,
+                borderLeftColor: spineColor,
+              }
+        }
       />
       {items.map((item) => {
         const key = itemKey(item);

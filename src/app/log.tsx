@@ -24,11 +24,15 @@ import {
 import { VehicleSelector } from '@/components/vehicle-selector';
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
 import { createExpense } from '@/db/expenses';
+import { createFuelLog, getLatestFuelLog } from '@/db/fuelLogs';
 import {
-  createFuelLog,
-  getLatestFuelLog,
-} from '@/db/fuelLogs';
-import { displayName, getVehicles, hybridBaseFuel, HYBRID_FUEL_OPTIONS, getLatestOdometerReading, type Vehicle } from '@/db/vehicles';
+  displayName,
+  getVehicles,
+  hybridBaseFuel,
+  HYBRID_FUEL_OPTIONS,
+  getLatestOdometerReading,
+  type Vehicle,
+} from '@/db/vehicles';
 import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { isValidISODate, nowTime, todayISO } from '@/utils/date';
 import {
@@ -38,9 +42,11 @@ import {
   odometerUnitSuffix,
   toBaseLiters,
   toPricePerBaseLiter,
+  fuelTypeLabel,
 } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 
-const CATEGORIES = [
+const CATEGORY_KEYS = [
   'Fuel',
   'Maintenance',
   'Tolls',
@@ -67,10 +73,14 @@ function fmt2(n: number): string {
 
 export default function LogScreen() {
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   useSettingsSnapshot();
   const db = useSQLiteContext();
   const router = useRouter();
-  const params = useLocalSearchParams<{ segment?: string; vehicleId?: string }>();
+  const params = useLocalSearchParams<{
+    segment?: string;
+    vehicleId?: string;
+  }>();
 
   const [segment, setSegment] = useState<SegmentValue>(
     params.segment === 'expense' ? 'expenses' : 'fuel',
@@ -143,9 +153,21 @@ export default function LogScreen() {
       let active = true;
       async function load() {
         if (segment !== 'fuel' || vehicleId == null) return;
+        if (vehicle?.fuelType === 'Electric') {
+          router.replace({
+            pathname: '/fuel-log-form',
+            params: { vehicleId: String(vehicleId) },
+          });
+          return;
+        }
         const latest = await getLatestFuelLog(db, vehicleId);
         if (!active) return;
-        setLastOdometer(await getLatestOdometerReading(db, vehicleId));
+        const reading = await getLatestOdometerReading(db, vehicleId);
+        if (!active) return;
+        setLastOdometer(reading);
+        if (reading != null) {
+          setOdometer((prev) => (prev === '' ? String(reading + 1) : prev));
+        }
         setLastDate(latest?.date ?? null);
         if (latest?.pricePerLiter != null) {
           setPricePerUnit(String(latest.pricePerLiter));
@@ -163,7 +185,25 @@ export default function LogScreen() {
       return () => {
         active = false;
       };
-    }, [db, segment, vehicleId, vehicle]),
+    }, [db, segment, vehicleId, vehicle, router]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      async function load() {
+        if (segment !== 'expenses' || vehicleId == null) return;
+        const reading = await getLatestOdometerReading(db, vehicleId);
+        if (!active || reading == null) return;
+        setExpenseOdometer((prev) =>
+          prev === '' ? String(reading + 1) : prev,
+        );
+      }
+      load();
+      return () => {
+        active = false;
+      };
+    }, [db, segment, vehicleId]),
   );
 
   function selectVehicle(id: number) {
@@ -219,35 +259,40 @@ export default function LogScreen() {
 
   async function saveFuel() {
     if (vehicleId == null) {
-      Alert.alert('No vehicle', 'Create a vehicle in the Garage first.');
+      Alert.alert(
+        t('maintenance.noVehicle'),
+        t('maintenance.createVehicleFirst'),
+      );
       return;
     }
     const next: Record<string, string> = {};
     if (!isValidISODate(date)) {
-      next.date = 'Use the format YYYY-MM-DD.';
+      next.date = t('common.validation.invalidDate');
     } else if (lastDate != null && date.trim() < lastDate) {
-      next.date = `Must not be before the last record's date (${lastDate}).`;
+      next.date = t('maintenance.fuelForm.dateBeforeLast', { date: lastDate });
     }
     const odometerValue = odometer.trim() === '' ? null : Number(odometer);
     if (odometerValue == null || Number.isNaN(odometerValue)) {
-      next.odometer = 'Odometer is required.';
+      next.odometer = t('maintenance.fuelForm.odometerRequired');
     } else if (lastOdometer != null && odometerValue <= lastOdometer) {
-      next.odometer = `Must be greater than the last recorded value (${formatKm(lastOdometer, vehicle?.odometerUnit)}).`;
+      next.odometer = t('maintenance.fuelForm.odometerGreater', {
+        value: formatKm(lastOdometer, vehicle?.odometerUnit),
+      });
     }
     if (!charge) {
       if (priceValue == null || priceValue <= 0) {
-        next.price = 'Enter a price per liter greater than 0.';
+        next.price = t('maintenance.fuelForm.priceRequired');
       }
       if (litersValue == null || litersValue <= 0) {
-        next.liters = 'Enter an amount of liters greater than 0.';
+        next.liters = t('maintenance.fuelForm.amountLitersGreater');
       }
     }
     if (charge) {
       if (costValue == null || costValue <= 0) {
-        next.cost = 'Enter a charging cost greater than 0.';
+        next.cost = t('maintenance.fuelForm.chargingCostRequired');
       }
     } else if (costValue != null && costValue <= 0) {
-      next.cost = 'Total cost must be greater than 0.';
+      next.cost = t('maintenance.quickLog.totalMustBeGreater');
     }
 
     setErrors(next);
@@ -283,7 +328,7 @@ export default function LogScreen() {
           : litersFinal != null
             ? toBaseLiters(litersFinal)
             : 0,
-        cost: charge ? costValue ?? 0 : costFinal ?? 0,
+        cost: charge ? (costValue ?? 0) : (costFinal ?? 0),
         pricePerLiter: charge
           ? null
           : priceFinal != null
@@ -301,18 +346,21 @@ export default function LogScreen() {
 
   async function saveExpense() {
     if (vehicleId == null) {
-      Alert.alert('No vehicle', 'Create a vehicle in the Garage first.');
+      Alert.alert(
+        t('maintenance.noVehicle'),
+        t('maintenance.createVehicleFirst'),
+      );
       return;
     }
     const next: Record<string, string> = {};
     if (!isValidISODate(date)) {
-      next.date = 'Use the format YYYY-MM-DD.';
+      next.date = t('common.validation.invalidDate');
     }
     if (category.trim() === '') {
-      next.category = 'Category is required.';
+      next.category = t('maintenance.quickLog.categoryRequired');
     }
     if (Number.isNaN(amountValue) || amountValue <= 0) {
-      next.amount = 'Enter an amount greater than 0.';
+      next.amount = t('maintenance.quickLog.amountGreater');
     }
     const expenseDiscountText = expenseDiscount.trim();
     const expenseDiscountValue =
@@ -321,9 +369,9 @@ export default function LogScreen() {
       expenseDiscountText !== '' &&
       (Number.isNaN(expenseDiscountValue) || expenseDiscountValue < 0)
     ) {
-      next.expenseDiscount = 'Enter a valid discount.';
+      next.expenseDiscount = t('common.validation.invalidDiscount');
     } else if (expenseDiscountValue >= amountValue) {
-      next.expenseDiscount = 'Discount cannot exceed the amount.';
+      next.expenseDiscount = t('maintenance.quickLog.discountExceedsAmount');
     }
     const expenseOdometerText = expenseOdometer.trim();
     const expenseOdometerValue =
@@ -332,7 +380,7 @@ export default function LogScreen() {
       expenseOdometerValue != null &&
       (Number.isNaN(expenseOdometerValue) || expenseOdometerValue < 0)
     ) {
-      next.expenseOdometer = 'Enter a valid odometer reading.';
+      next.expenseOdometer = t('common.validation.invalidOdometer');
     }
 
     setErrors(next);
@@ -377,14 +425,20 @@ export default function LogScreen() {
         <View className="flex-row items-center gap-2">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common.back')}
             onPress={() => router.back()}
             hitSlop={8}
             className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
           >
-            <Ionicons name="chevron-back" size={22} color={palette.foreground} />
+            <Ionicons
+              name={isRTL ? 'chevron-forward' : 'chevron-back'}
+              size={22}
+              color={palette.foreground}
+            />
           </Pressable>
-          <Text className="font-sans-bold text-2xl text-foreground">Log</Text>
+          <Text className="font-sans-bold text-2xl text-foreground">
+            {t('maintenance.quickLog.title')}
+          </Text>
         </View>
       </View>
 
@@ -397,7 +451,7 @@ export default function LogScreen() {
           {lockedVehicleId != null ? (
             <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
               <Text className="font-sans-medium text-sm text-foreground-muted">
-                Vehicle
+                {t('maintenance.quickLog.vehicle')}
               </Text>
               <Text className="font-sans-semibold text-base text-foreground">
                 {vehicle ? displayName(vehicle) : '—'}
@@ -414,7 +468,7 @@ export default function LogScreen() {
           <View className="flex-row gap-3">
             <View className="flex-1">
               <DateField
-                label="Date"
+                label={t('common.dateTime.date')}
                 value={date}
                 onChange={setDate}
                 error={errors.date}
@@ -422,7 +476,7 @@ export default function LogScreen() {
             </View>
             <View className="flex-1">
               <TimeField
-                label="Time"
+                label={t('common.dateTime.time')}
                 value={time}
                 onChange={setTime}
               />
@@ -435,12 +489,16 @@ export default function LogScreen() {
                 plugIn ? (
                   <View className="gap-1.5">
                     <Text className="font-sans-medium text-sm text-foreground">
-                      Fill-up or charging
+                      {t('maintenance.fuelForm.mode')}
                     </Text>
                     <View className="flex-row flex-wrap gap-2">
                       {['Fuel fill-up', 'Electric charge'].map((option) => {
                         const active =
                           (option === 'Electric charge') === charge;
+                        const optionLabel =
+                          option === 'Electric charge'
+                            ? t('maintenance.fuelForm.electricCharge')
+                            : t('maintenance.fuelForm.fuelFillup');
                         return (
                           <Pressable
                             key={option}
@@ -464,7 +522,7 @@ export default function LogScreen() {
                                   : 'font-sans text-foreground'
                               }`}
                             >
-                              {option}
+                              {optionLabel}
                             </Text>
                           </Pressable>
                         );
@@ -474,7 +532,7 @@ export default function LogScreen() {
                 ) : (
                   <View className="gap-1.5">
                     <Text className="font-sans-medium text-sm text-foreground">
-                      Fuel
+                      {t('maintenance.fuelForm.fuel')}
                     </Text>
                     <View className="flex-row flex-wrap gap-2">
                       {HYBRID_FUEL_OPTIONS.map((option) => {
@@ -500,7 +558,7 @@ export default function LogScreen() {
                                   : 'font-sans text-foreground'
                               }`}
                             >
-                              {option}
+                              {fuelTypeLabel(option)}
                             </Text>
                           </Pressable>
                         );
@@ -510,7 +568,9 @@ export default function LogScreen() {
                 )
               ) : null}
               <FormField
-                label={`Odometer (${odometerUnitSuffix(vehicle?.odometerUnit)})`}
+                label={t('maintenance.fuelForm.odometerWithUnit', {
+                  unit: odometerUnitSuffix(vehicle?.odometerUnit),
+                })}
                 value={odometer}
                 onChangeText={setOdometer}
                 placeholder="e.g. 45000"
@@ -518,55 +578,65 @@ export default function LogScreen() {
                 error={errors.odometer}
                 hint={
                   lastOdometer != null
-                    ? `Last recorded: ${formatKm(lastOdometer, vehicle?.odometerUnit)} (must be greater)`
+                    ? t('maintenance.fuelForm.lastRecorded', {
+                        value: formatKm(lastOdometer, vehicle?.odometerUnit),
+                      })
                     : undefined
                 }
               />
               {!charge ? (
                 <>
                   <FormField
-                    label={`Amount (${fillUnitSuffix()})`}
+                    label={t('maintenance.fuelForm.amountWithUnit', {
+                      unit: fillUnitSuffix(),
+                    })}
                     value={liters}
-                    onChangeText={(t) => applyChange('liters', t)}
+                    onChangeText={(text) => applyChange('liters', text)}
                     placeholder="e.g. 42.5"
                     keyboardType="decimal-pad"
                     error={errors.liters}
                   />
                   <FormField
-                    label={`Price per ${fillUnitSuffix()}`}
+                    label={t('maintenance.fuelForm.pricePerUnitLabel', {
+                      unit: fillUnitSuffix(),
+                    })}
                     value={pricePerUnit}
-                    onChangeText={(t) => applyChange('price', t)}
+                    onChangeText={(text) => applyChange('price', text)}
                     placeholder="e.g. 1.85"
                     keyboardType="decimal-pad"
                     error={errors.price}
-                    hint="Required — liters and total cost are calculated from it"
+                    hint={t('maintenance.quickLog.priceHint')}
                   />
                 </>
               ) : null}
               <FormField
-                label={charge ? 'Charging cost' : 'Total cost'}
+                label={
+                  charge
+                    ? t('maintenance.fuelForm.chargingCost')
+                    : t('maintenance.fuelForm.totalCost')
+                }
                 value={totalCost}
-                onChangeText={(t) => applyChange('cost', t)}
+                onChangeText={(text) => applyChange('cost', text)}
                 placeholder={charge ? 'e.g. 12.50' : 'e.g. 78.50'}
                 keyboardType="decimal-pad"
                 error={errors.cost}
                 hint={
                   charge
-                    ? 'Electricity cost — required'
-                    : 'Calculated from liters and price — enter it to calculate liters'
+                    ? t('maintenance.fuelForm.chargingCostHint')
+                    : t('maintenance.fuelForm.calculatedHint')
                 }
               />
               <FormField
-                label="Station name"
+                label={t('maintenance.fuelForm.stationName')}
                 value={station}
                 onChangeText={setStation}
-                placeholder="e.g. Shell"
+                placeholder={t('maintenance.fuelForm.stationPlaceholder')}
                 autoCapitalize="words"
               />
               {!charge ? (
                 <View className="flex-row items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
                   <Text className="font-sans text-base text-foreground">
-                    Full tank
+                    {t('maintenance.fuelForm.fullTank')}
                   </Text>
                   <Switch
                     value={isFullTank}
@@ -581,10 +651,10 @@ export default function LogScreen() {
             <>
               <View className="gap-1.5">
                 <Text className="font-sans-medium text-sm text-foreground">
-                  Category
+                  {t('maintenance.quickLog.category')}
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
-                  {CATEGORIES.map((option) => {
+                  {CATEGORY_KEYS.map((option) => {
                     const active = option === category;
                     return (
                       <Pressable
@@ -605,7 +675,9 @@ export default function LogScreen() {
                               : 'font-sans text-foreground'
                           }`}
                         >
-                          {option}
+                          {t(`maintenance.quickLog.categories.${option}`, {
+                            defaultValue: option,
+                          })}
                         </Text>
                       </Pressable>
                     );
@@ -614,7 +686,7 @@ export default function LogScreen() {
                 <TextInput
                   value={category}
                   onChangeText={setCategory}
-                  placeholder="Or type a custom category"
+                  placeholder={t('maintenance.quickLog.customCategory')}
                   placeholderTextColor={palette.foregroundMuted}
                   autoCapitalize="words"
                   className={`rounded-2xl border bg-card px-4 py-3 font-sans text-base text-foreground ${
@@ -628,38 +700,40 @@ export default function LogScreen() {
                 ) : null}
               </View>
               <FormField
-                label="Description"
+                label={t('maintenance.quickLog.description')}
                 value={description}
                 onChangeText={setDescription}
-                placeholder="e.g. Oil change"
+                placeholder={t('maintenance.quickLog.descriptionPlaceholder')}
                 autoCapitalize="sentences"
               />
               <FormField
-                label="Amount"
+                label={t('maintenance.quickLog.amount')}
                 value={amount}
                 onChangeText={setAmount}
-                placeholder="e.g. 25.50"
+                placeholder={t('maintenance.quickLog.amountPlaceholder')}
                 keyboardType="decimal-pad"
                 error={errors.amount}
               />
               <FormField
-                label="Discount"
+                label={t('maintenance.quickLog.discount')}
                 value={expenseDiscount}
                 onChangeText={setExpenseDiscount}
-                placeholder="e.g. 5.00"
+                placeholder={t('maintenance.expenseForm.discountPlaceholder')}
                 keyboardType="decimal-pad"
                 error={errors.expenseDiscount}
               />
               <FormField
-                label="Odometer reading"
+                label={t('maintenance.quickLog.odometer')}
                 value={expenseOdometer}
                 onChangeText={setExpenseOdometer}
-                placeholder="e.g. 45000"
+                placeholder={t('maintenance.expenseForm.odometerPlaceholder')}
                 keyboardType="number-pad"
                 error={errors.expenseOdometer}
                 hint={
                   vehicle?.odometer != null
-                    ? `Vehicle odometer: ${vehicle.odometer}`
+                    ? t('maintenance.quickLog.vehicleOdometer', {
+                        value: vehicle.odometer,
+                      })
                     : undefined
                 }
               />
@@ -667,13 +741,19 @@ export default function LogScreen() {
           )}
 
           {(segment === 'fuel' && totalCostNumber > 0) ||
-          (segment === 'expenses' && !Number.isNaN(amountValue) && amountValue > 0) ? (
+          (segment === 'expenses' &&
+            !Number.isNaN(amountValue) &&
+            amountValue > 0) ? (
             <View className="flex-row items-center justify-between rounded-2xl border border-brand/40 bg-brand/10 p-4">
               <Text className="font-sans-medium text-sm text-foreground-muted">
-                {segment === 'fuel' ? 'Total cost' : 'Amount'}
+                {segment === 'fuel'
+                  ? t('maintenance.quickLog.totalCost')
+                  : t('maintenance.quickLog.amount')}
               </Text>
               <Text className="font-mono-bold text-2xl text-brand">
-                {formatMoney(segment === 'fuel' ? totalCostNumber : amountValue)}
+                {formatMoney(
+                  segment === 'fuel' ? totalCostNumber : amountValue,
+                )}
               </Text>
             </View>
           ) : null}
@@ -685,7 +765,7 @@ export default function LogScreen() {
             className="items-center rounded-2xl bg-brand py-4 active:opacity-90"
           >
             <Text className="font-sans-semibold text-base text-on-brand">
-              {saving ? 'Saving…' : 'Save log'}
+              {saving ? t('common.saving') : t('common.saveLog')}
             </Text>
           </Pressable>
         </View>

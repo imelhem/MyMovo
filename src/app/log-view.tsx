@@ -20,17 +20,16 @@ import { useAppTheme } from '@/context/settings';
 import { getExpenseById, type Expense } from '@/db/expenses';
 import { getFuelLogById, type FuelLog } from '@/db/fuelLogs';
 import { getListItems } from '@/db/lists';
-import {
-  getMaintenanceById,
-  type MaintenanceRecord,
-} from '@/db/maintenance';
+import { getMaintenanceById, type MaintenanceRecord } from '@/db/maintenance';
 import { getChecklistRunById, type ChecklistRun } from '@/db/checklists';
 import { displayName, getVehicleById } from '@/db/vehicles';
 import {
   formatKm,
   formatMoney,
   formatTypeName,
+  fuelTypeLabel,
 } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import type { OdometerUnit } from '@/db/settings';
 
 type Kind = 'fuel' | 'expense' | 'service' | 'checklist';
@@ -45,6 +44,7 @@ function ServiceLogDetails({
   unit?: OdometerUnit;
 }) {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const styles = useMemo(() => makeDetailStyles(palette), [palette]);
   const name = formatTypeName(service.serviceTypes) || service.serviceType;
   const dateLine = service.date + (service.time ? ` · ${service.time}` : '');
@@ -68,25 +68,58 @@ function ServiceLogDetails({
             <View style={styles.tileIcon}>
               <Ionicons name="car-sport" size={16} color={palette.brand} />
             </View>
-            <Text style={styles.tileLabel}>Vehicle</Text>
+            <Text style={styles.tileLabel}>
+              {t('maintenance.logView.vehicle')}
+            </Text>
             <Text style={styles.tileValue} numberOfLines={1}>
               {vehicleName || '—'}
             </Text>
           </View>
           <View style={styles.tile}>
             <View style={styles.tileIcon}>
-              <MaterialCommunityIcons name="gauge" size={16} color={palette.brand} />
+              <MaterialCommunityIcons
+                name="gauge"
+                size={16}
+                color={palette.brand}
+              />
             </View>
-            <Text style={styles.tileLabel}>Odometer</Text>
+            <Text style={styles.tileLabel}>
+              {t('maintenance.logView.odometer')}
+            </Text>
             <Text style={styles.tileValue} numberOfLines={1}>
-              {service.odometer != null ? formatKm(service.odometer, unit) : '—'}
+              {service.odometer != null
+                ? formatKm(service.odometer, unit)
+                : '—'}
             </Text>
           </View>
         </View>
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Cost summary</Text>
+        <Text style={styles.sectionTitle}>
+          {t('maintenance.logView.costSummary')}
+        </Text>
+        {service.type !== 'other' ? (
+          <View style={styles.costRow}>
+            <View style={styles.costIcon}>
+              <Ionicons
+                name={
+                  service.type === 'preventive'
+                    ? 'shield-checkmark-outline'
+                    : 'build-outline'
+                }
+                size={15}
+                color={palette.brand}
+              />
+            </View>
+            <Text style={styles.costName} numberOfLines={1}>
+              {t('maintenance.logView.nature')}
+            </Text>
+            <Text style={styles.costAmount}>
+              {t(`maintenance.serviceForm.kind.${service.type}`)}
+            </Text>
+          </View>
+        ) : null}
         {service.items.map((item) => (
           <View key={item.serviceType} style={styles.costRow}>
             <View style={styles.costIcon}>
@@ -104,14 +137,20 @@ function ServiceLogDetails({
               <Ionicons name="cut-outline" size={15} color={palette.brand} />
             </View>
             <Text style={styles.costName} numberOfLines={1}>
-              Discount
+              {t('maintenance.logView.discount')}
             </Text>
-            <Text style={styles.costAmount}>−{formatMoney(service.discount)}</Text>
+            <Text style={styles.costAmount}>
+              −{formatMoney(service.discount)}
+            </Text>
           </View>
         ) : null}
         <View style={styles.totalBlock}>
-          <Text style={styles.totalLabel}>Total Cost</Text>
-          <Text style={styles.totalValue}>{formatMoney(service.totalCost)}</Text>
+          <Text style={styles.totalLabel}>
+            {t('maintenance.logView.totalCost')}
+          </Text>
+          <Text style={styles.totalValue}>
+            {formatMoney(service.totalCost)}
+          </Text>
         </View>
       </View>
 
@@ -119,9 +158,15 @@ function ServiceLogDetails({
         <View style={styles.card}>
           <View style={styles.noteHeader}>
             <View style={styles.costIcon}>
-              <Ionicons name="document-text-outline" size={15} color={palette.brand} />
+              <Ionicons
+                name="document-text-outline"
+                size={15}
+                color={palette.brand}
+              />
             </View>
-            <Text style={styles.sectionTitle}>Description</Text>
+            <Text style={styles.sectionTitle}>
+              {t('maintenance.logView.description')}
+            </Text>
           </View>
           <Text style={styles.noteText}>{service.description}</Text>
         </View>
@@ -133,7 +178,9 @@ function ServiceLogDetails({
             <View style={styles.costIcon}>
               <Feather name="align-left" size={15} color={palette.brand} />
             </View>
-            <Text style={styles.sectionTitle}>Notes</Text>
+            <Text style={styles.sectionTitle}>
+              {t('maintenance.logView.notes')}
+            </Text>
           </View>
           <Text style={styles.noteText}>{service.notes}</Text>
         </View>
@@ -185,7 +232,7 @@ function makeDetailStyles(palette: {
       gap: 4,
     },
     heroTitle: {
-      fontFamily: 'Archivo_800ExtraBold',
+      fontFamily: 'IBMPlexSansArabic_700Bold',
       fontSize: 20,
       letterSpacing: -0.4,
       color: palette.foreground,
@@ -217,19 +264,19 @@ function makeDetailStyles(palette: {
       backgroundColor: tint,
     },
     tileLabel: {
-      fontFamily: 'Archivo_500Medium',
+      fontFamily: 'IBMPlexSansArabic_500Medium',
       fontSize: 11,
       textTransform: 'uppercase',
       letterSpacing: 1,
       color: palette.foregroundMuted,
     },
     tileValue: {
-      fontFamily: 'Archivo_700Bold',
+      fontFamily: 'IBMPlexSansArabic_600SemiBold',
       fontSize: 14,
       color: palette.foreground,
     },
     sectionTitle: {
-      fontFamily: 'Archivo_700Bold',
+      fontFamily: 'IBMPlexSansArabic_600SemiBold',
       fontSize: 13,
       textTransform: 'uppercase',
       letterSpacing: 1.2,
@@ -252,7 +299,7 @@ function makeDetailStyles(palette: {
     },
     costName: {
       flex: 1,
-      fontFamily: 'Archivo_500Medium',
+      fontFamily: 'IBMPlexSansArabic_500Medium',
       fontSize: 15,
       color: palette.foreground,
     },
@@ -273,7 +320,7 @@ function makeDetailStyles(palette: {
       justifyContent: 'space-between',
     },
     totalLabel: {
-      fontFamily: 'Archivo_800ExtraBold',
+      fontFamily: 'IBMPlexSansArabic_700Bold',
       fontSize: 15,
       color: palette.foreground,
     },
@@ -290,7 +337,7 @@ function makeDetailStyles(palette: {
       marginBottom: 6,
     },
     noteText: {
-      fontFamily: 'Archivo_400Regular',
+      fontFamily: 'IBMPlexSansArabic_400Regular',
       fontSize: 15,
       lineHeight: 22,
       color: palette.foreground,
@@ -358,9 +405,12 @@ function CostSummary({
   totalLabel: string;
   total: string;
 }) {
+  const { t } = useAppTranslation();
   return (
     <View style={styles.card}>
-      <Text style={styles.sectionTitle}>Cost summary</Text>
+      <Text style={styles.sectionTitle}>
+        {t('maintenance.logView.costSummary')}
+      </Text>
       {rows.map((row) => (
         <View key={row.key} style={styles.costRow}>
           <View style={styles.costIcon}>{row.icon}</View>
@@ -376,7 +426,7 @@ function CostSummary({
             <Ionicons name="cut-outline" size={15} color={palette.brand} />
           </View>
           <Text style={styles.costName} numberOfLines={1}>
-            Discount
+            {t('maintenance.logView.discount')}
           </Text>
           <Text style={styles.costAmount}>−{formatMoney(discount)}</Text>
         </View>
@@ -423,49 +473,242 @@ function FuelLogDetails({
   unit?: OdometerUnit;
 }) {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const styles = useMemo(() => makeDetailStyles(palette), [palette]);
   const isCharge = log.fuelType === 'Electric';
-  const name = log.fuelType ?? log.station ?? 'Fuel stop';
+  // Named after the fuel type that was logged, translated when known.
+  const name =
+    fuelTypeLabel(log.fuelType) ||
+    log.chargingStation ||
+    log.station ||
+    t('maintenance.timeline.fuelStop');
+  const chargingTypeLabels: Record<string, string> = {
+    slow: t('maintenance.fuelForm.chargingSlow'),
+    fast: t('maintenance.fuelForm.chargingFast'),
+    rapid: t('maintenance.fuelForm.chargingRapid'),
+    ultra_rapid: t('maintenance.fuelForm.chargingUltra'),
+  };
   return (
     <View style={styles.section}>
       <HeroCard
         styles={styles}
         palette={palette}
-        icon={<Ionicons name="water" size={26} color={palette.brand} />}
+        icon={
+          isCharge ? (
+            <Ionicons name="flash" size={26} color={palette.brand} />
+          ) : (
+            <Ionicons name="water" size={26} color={palette.brand} />
+          )
+        }
         title={name}
         dateLine={log.date + (log.time ? ` · ${log.time}` : '')}
         tiles={[
           {
             icon: <Ionicons name="car-sport" size={16} color={palette.brand} />,
-            label: 'Vehicle',
+            label: t('maintenance.logView.vehicle'),
             value: vehicleName || '—',
           },
           {
             icon: (
-              <MaterialCommunityIcons name="gauge" size={16} color={palette.brand} />
+              <MaterialCommunityIcons
+                name="gauge"
+                size={16}
+                color={palette.brand}
+              />
             ),
-            label: 'Odometer',
+            label: t('maintenance.logView.odometer'),
             value: log.odometer != null ? formatKm(log.odometer, unit) : '—',
           },
         ]}
       />
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Fill-up details</Text>
+        <Text style={styles.sectionTitle}>
+          {isCharge
+            ? t('maintenance.logView.chargingDetails')
+            : t('maintenance.logView.fillupDetails')}
+        </Text>
         {[
+          ...(isCharge
+            ? [
+                ...(log.chargingType
+                  ? [
+                      {
+                        key: 'ctype',
+                        icon: (
+                          <Ionicons
+                            name="flash-outline"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.fuelForm.chargingType'),
+                        amount:
+                          chargingTypeLabels[log.chargingType] ??
+                          log.chargingType,
+                      },
+                    ]
+                  : []),
+                ...(log.chargingLocation
+                  ? [
+                      {
+                        key: 'cloc',
+                        icon: (
+                          <Ionicons
+                            name={
+                              log.chargingLocation === 'home'
+                                ? 'home-outline'
+                                : 'business-outline'
+                            }
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.fuelForm.chargingLocation'),
+                        amount:
+                          log.chargingLocation === 'home'
+                            ? t('maintenance.logView.locationHome')
+                            : t('maintenance.logView.locationPublic'),
+                      },
+                    ]
+                  : []),
+                ...(log.chargingKwh != null
+                  ? [
+                      {
+                        key: 'kwh',
+                        icon: (
+                          <MaterialCommunityIcons
+                            name="lightning-bolt"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.logView.energy'),
+                        amount: `${log.chargingKwh.toFixed(2)} kWh`,
+                      },
+                    ]
+                  : []),
+                ...(log.chargingSpeedKw != null
+                  ? [
+                      {
+                        key: 'speed',
+                        icon: (
+                          <Ionicons
+                            name="speedometer-outline"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.logView.speed'),
+                        amount: `${log.chargingSpeedKw.toFixed(1)} kW`,
+                      },
+                    ]
+                  : []),
+                ...(log.chargingDurationMin != null
+                  ? [
+                      {
+                        key: 'duration',
+                        icon: (
+                          <Ionicons
+                            name="time-outline"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.logView.duration'),
+                        amount: `${log.chargingDurationMin} min`,
+                      },
+                    ]
+                  : []),
+                ...(log.chargingCostPerKwh != null
+                  ? [
+                      {
+                        key: 'cpkwh',
+                        icon: (
+                          <Ionicons
+                            name="pricetag-outline"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.logView.costPerKwh'),
+                        amount: formatMoney(log.chargingCostPerKwh),
+                      },
+                    ]
+                  : []),
+                ...(log.chargingStation
+                  ? [
+                      {
+                        key: 'cstation',
+                        icon: (
+                          <Ionicons
+                            name="location-outline"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.logView.chargingStation'),
+                        amount: log.chargingStation,
+                      },
+                    ]
+                  : []),
+                ...(log.chargingNetwork
+                  ? [
+                      {
+                        key: 'cnetwork',
+                        icon: (
+                          <Ionicons
+                            name="git-network-outline"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.fuelForm.chargingNetwork'),
+                        amount: log.chargingNetwork,
+                      },
+                    ]
+                  : []),
+                ...(log.batteryCapacityKwh != null
+                  ? [
+                      {
+                        key: 'capacity',
+                        icon: (
+                          <MaterialCommunityIcons
+                            name="battery"
+                            size={15}
+                            color={palette.brand}
+                          />
+                        ),
+                        name: t('maintenance.logView.batteryCapacity'),
+                        amount: `${log.batteryCapacityKwh.toFixed(1)} kWh`,
+                      },
+                    ]
+                  : []),
+              ]
+            : []),
           {
             key: 'amount',
-            icon: <Ionicons name="beaker-outline" size={15} color={palette.brand} />,
-            name: isCharge ? 'Charging' : 'Amount',
-            amount: isCharge ? '' : `${log.liters.toFixed(2)} L`,
+            icon: (
+              <Ionicons name="beaker-outline" size={15} color={palette.brand} />
+            ),
+            name: isCharge
+              ? t('maintenance.logView.charging')
+              : t('maintenance.logView.amount'),
+            amount: isCharge
+              ? ''
+              : `${log.liters.toFixed(2)} ${t('common.units.liter')}`,
           },
           ...(log.pricePerLiter != null && !isCharge
             ? [
                 {
                   key: 'price',
                   icon: (
-                    <Ionicons name="pricetag-outline" size={15} color={palette.brand} />
+                    <Ionicons
+                      name="pricetag-outline"
+                      size={15}
+                      color={palette.brand}
+                    />
                   ),
-                  name: 'Price per liter',
+                  name: t('maintenance.logView.pricePerLiter'),
                   amount: log.pricePerLiter.toFixed(3),
                 },
               ]
@@ -475,9 +718,13 @@ function FuelLogDetails({
                 {
                   key: 'station',
                   icon: (
-                    <Ionicons name="business-outline" size={15} color={palette.brand} />
+                    <Ionicons
+                      name="business-outline"
+                      size={15}
+                      color={palette.brand}
+                    />
                   ),
-                  name: 'Station',
+                  name: t('maintenance.logView.station'),
                   amount: log.station,
                 },
               ]
@@ -487,10 +734,14 @@ function FuelLogDetails({
                 {
                   key: 'tank',
                   icon: (
-                    <Ionicons name="checkmark-circle-outline" size={15} color={palette.brand} />
+                    <Ionicons
+                      name="checkmark-circle-outline"
+                      size={15}
+                      color={palette.brand}
+                    />
                   ),
-                  name: 'Tank',
-                  amount: 'Full',
+                  name: t('maintenance.logView.tank'),
+                  amount: t('maintenance.logView.full'),
                 },
               ]
             : []),
@@ -504,7 +755,9 @@ function FuelLogDetails({
           </View>
         ))}
         <View style={styles.totalBlock}>
-          <Text style={styles.totalLabel}>Total Cost</Text>
+          <Text style={styles.totalLabel}>
+            {t('maintenance.logView.totalCost')}
+          </Text>
           <Text style={styles.totalValue}>{formatMoney(log.cost)}</Text>
         </View>
       </View>
@@ -512,7 +765,7 @@ function FuelLogDetails({
         <NoteCard
           styles={styles}
           palette={palette}
-          title="Notes"
+          title={t('maintenance.logView.notes')}
           icon={<Feather name="align-left" size={15} color={palette.brand} />}
           text={log.notes}
         />
@@ -535,6 +788,7 @@ function ExpenseLogDetails({
   driverName: string | null;
 }) {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const styles = useMemo(() => makeDetailStyles(palette), [palette]);
   const name = formatTypeName(expense.categories) || expense.category;
   return (
@@ -542,21 +796,28 @@ function ExpenseLogDetails({
       <HeroCard
         styles={styles}
         palette={palette}
-        icon={<Ionicons name="receipt-outline" size={26} color={palette.brand} />}
+        icon={
+          <Ionicons name="receipt-outline" size={26} color={palette.brand} />
+        }
         title={name}
         dateLine={expense.date + (expense.time ? ` · ${expense.time}` : '')}
         tiles={[
           {
             icon: <Ionicons name="car-sport" size={16} color={palette.brand} />,
-            label: 'Vehicle',
+            label: t('maintenance.logView.vehicle'),
             value: vehicleName || '—',
           },
           {
             icon: (
-              <MaterialCommunityIcons name="gauge" size={16} color={palette.brand} />
+              <MaterialCommunityIcons
+                name="gauge"
+                size={16}
+                color={palette.brand}
+              />
             ),
-            label: 'Odometer',
-            value: expense.odometer != null ? formatKm(expense.odometer, unit) : '—',
+            label: t('maintenance.logView.odometer'),
+            value:
+              expense.odometer != null ? formatKm(expense.odometer, unit) : '—',
           },
         ]}
       />
@@ -565,24 +826,32 @@ function ExpenseLogDetails({
         palette={palette}
         rows={expense.items.map((item) => ({
           key: item.category,
-          icon: <Ionicons name="pricetag-outline" size={15} color={palette.brand} />,
+          icon: (
+            <Ionicons name="pricetag-outline" size={15} color={palette.brand} />
+          ),
           name: item.category,
           amount: formatMoney(item.amount),
         }))}
         discount={expense.discount}
-        totalLabel="Total Cost"
+        totalLabel={t('maintenance.logView.totalCost')}
         total={formatMoney(expense.amount)}
       />
-      {expense.title || locationName || driverName || expense.paymentMethod || expense.description ? (
+      {expense.title ||
+      locationName ||
+      driverName ||
+      expense.paymentMethod ||
+      expense.description ? (
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Details</Text>
+          <Text style={styles.sectionTitle}>
+            {t('maintenance.logView.details')}
+          </Text>
           {expense.title ? (
             <View style={styles.costRow}>
               <View style={styles.costIcon}>
                 <Ionicons name="text-outline" size={15} color={palette.brand} />
               </View>
               <Text style={styles.costName} numberOfLines={1}>
-                Title
+                {t('maintenance.logView.title')}
               </Text>
               <Text style={styles.costAmount}>{expense.title}</Text>
             </View>
@@ -590,10 +859,14 @@ function ExpenseLogDetails({
           {locationName ? (
             <View style={styles.costRow}>
               <View style={styles.costIcon}>
-                <Ionicons name="location-outline" size={15} color={palette.brand} />
+                <Ionicons
+                  name="location-outline"
+                  size={15}
+                  color={palette.brand}
+                />
               </View>
               <Text style={styles.costName} numberOfLines={1}>
-                Location
+                {t('maintenance.logView.location')}
               </Text>
               <Text style={styles.costAmount}>{locationName}</Text>
             </View>
@@ -601,10 +874,14 @@ function ExpenseLogDetails({
           {driverName ? (
             <View style={styles.costRow}>
               <View style={styles.costIcon}>
-                <Ionicons name="person-outline" size={15} color={palette.brand} />
+                <Ionicons
+                  name="person-outline"
+                  size={15}
+                  color={palette.brand}
+                />
               </View>
               <Text style={styles.costName} numberOfLines={1}>
-                Driver
+                {t('maintenance.logView.driver')}
               </Text>
               <Text style={styles.costAmount}>{driverName}</Text>
             </View>
@@ -615,7 +892,7 @@ function ExpenseLogDetails({
                 <Ionicons name="card-outline" size={15} color={palette.brand} />
               </View>
               <Text style={styles.costName} numberOfLines={1}>
-                Payment
+                {t('maintenance.logView.payment')}
               </Text>
               <Text style={styles.costAmount}>{expense.paymentMethod}</Text>
             </View>
@@ -623,10 +900,14 @@ function ExpenseLogDetails({
           {expense.description ? (
             <View style={styles.costRow}>
               <View style={styles.costIcon}>
-                <Ionicons name="document-text-outline" size={15} color={palette.brand} />
+                <Ionicons
+                  name="document-text-outline"
+                  size={15}
+                  color={palette.brand}
+                />
               </View>
               <Text style={styles.costName} numberOfLines={1}>
-                Description
+                {t('maintenance.logView.description')}
               </Text>
               <Text style={styles.costAmount}>{expense.description}</Text>
             </View>
@@ -637,7 +918,7 @@ function ExpenseLogDetails({
         <NoteCard
           styles={styles}
           palette={palette}
-          title="Notes"
+          title={t('maintenance.logView.notes')}
           icon={<Feather name="align-left" size={15} color={palette.brand} />}
           text={expense.notes}
         />
@@ -654,6 +935,7 @@ function ChecklistLogDetails({
   vehicleName: string;
 }) {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const styles = useMemo(() => makeDetailStyles(palette), [palette]);
   const done = run.items.filter((i) => i.checked).length;
   return (
@@ -661,24 +943,30 @@ function ChecklistLogDetails({
       <HeroCard
         styles={styles}
         palette={palette}
-        icon={<Ionicons name="checkbox-outline" size={26} color={palette.brand} />}
-        title={run.templateName ?? 'Checklist'}
+        icon={
+          <Ionicons name="checkbox-outline" size={26} color={palette.brand} />
+        }
+        title={run.templateName ?? t('maintenance.timeline.checklist')}
         dateLine={run.date + (run.time ? ` · ${run.time}` : '')}
         tiles={[
           {
             icon: <Ionicons name="car-sport" size={16} color={palette.brand} />,
-            label: 'Vehicle',
+            label: t('maintenance.logView.vehicle'),
             value: vehicleName || '—',
           },
           {
-            icon: <Feather name="check-square" size={16} color={palette.brand} />,
-            label: 'Progress',
+            icon: (
+              <Feather name="check-square" size={16} color={palette.brand} />
+            ),
+            label: t('maintenance.logView.progress'),
             value: `${done}/${run.items.length}`,
           },
         ]}
       />
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Items</Text>
+        <Text style={styles.sectionTitle}>
+          {t('maintenance.logView.items')}
+        </Text>
         {run.items.map((item) => (
           <View key={item.id} style={styles.costRow}>
             <View style={styles.costIcon}>
@@ -698,7 +986,7 @@ function ChecklistLogDetails({
         <NoteCard
           styles={styles}
           palette={palette}
-          title="Notes"
+          title={t('maintenance.logView.notes')}
           icon={<Feather name="align-left" size={15} color={palette.brand} />}
           text={run.notes}
         />
@@ -711,6 +999,7 @@ export default function LogViewScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   const params = useLocalSearchParams<{ kind?: string; id?: string }>();
   const kind = params.kind as Kind | undefined;
   const id = params.id ? Number(params.id) : NaN;
@@ -827,9 +1116,15 @@ export default function LogViewScreen() {
 
   function openEdit() {
     if (kind === 'fuel' && fuel) {
-      router.push({ pathname: '/fuel-log-form', params: { id: String(fuel.id) } });
+      router.push({
+        pathname: '/fuel-log-form',
+        params: { id: String(fuel.id) },
+      });
     } else if (kind === 'expense' && expense) {
-      router.push({ pathname: '/expense-form', params: { id: String(expense.id) } });
+      router.push({
+        pathname: '/expense-form',
+        params: { id: String(expense.id) },
+      });
     } else if (kind === 'service' && service) {
       router.push({
         pathname: '/maintenance-form',
@@ -842,12 +1137,12 @@ export default function LogViewScreen() {
 
   const title =
     kind === 'fuel'
-      ? (fuel?.fuelType ?? fuel?.station ?? 'Fuel stop')
+      ? (fuel?.fuelType ?? fuel?.station ?? t('maintenance.timeline.fuelStop'))
       : kind === 'expense'
         ? formatTypeName(expense?.categories ?? []) || expense?.category
         : kind === 'service'
           ? formatTypeName(service?.serviceTypes ?? []) || service?.serviceType
-          : (checklist?.templateName ?? 'Checklist');
+          : (checklist?.templateName ?? t('maintenance.timeline.checklist'));
 
   const attachments =
     kind === 'expense'
@@ -863,18 +1158,22 @@ export default function LogViewScreen() {
           <>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Back"
+              accessibilityLabel={t('common.back')}
               onPress={() => router.back()}
               className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
             >
-              <Ionicons name="chevron-back" size={22} color={palette.foreground} />
+              <Ionicons
+                name={isRTL ? 'chevron-forward' : 'chevron-back'}
+                size={22}
+                color={palette.foreground}
+              />
             </Pressable>
             <Text className="font-sans-bold text-xl text-foreground">
-              Service
+              {t('maintenance.logView.service')}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Edit service"
+              accessibilityLabel={t('maintenance.logView.editService')}
               onPress={openEdit}
               className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
             >
@@ -883,12 +1182,15 @@ export default function LogViewScreen() {
           </>
         ) : (
           <>
-            <Text className="font-sans-bold text-xl text-foreground" numberOfLines={1}>
-              {loading ? 'Record' : title}
+            <Text
+              className="font-sans-bold text-xl text-foreground"
+              numberOfLines={1}
+            >
+              {loading ? t('maintenance.logView.record') : title}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('common.close')}
               onPress={() => router.back()}
               className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
             >
@@ -905,14 +1207,16 @@ export default function LogViewScreen() {
       ) : notFound ? (
         <View className="flex-1 items-center justify-center gap-2 px-8">
           <Text className="font-sans-semibold text-lg text-foreground">
-            Record not found
+            {t('maintenance.logView.notFound')}
           </Text>
           <Text className="text-center font-sans text-sm text-foreground-muted">
-            It may have been deleted.
+            {t('maintenance.logView.notFoundHint')}
           </Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 12 }}>
+        <ScrollView
+          contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 12 }}
+        >
           {fuel ? (
             <FuelLogDetails log={fuel} vehicleName={vehicleName} unit={unit} />
           ) : expense ? (
@@ -936,7 +1240,9 @@ export default function LogViewScreen() {
           {attachments.length > 0 ? (
             <View className="gap-2 rounded-2xl border border-border bg-card p-4">
               <Text className="font-sans-medium text-sm text-foreground">
-                Attachments ({attachments.length})
+                {t('maintenance.logView.attachments', {
+                  count: attachments.length,
+                })}
               </Text>
               <View className="flex-row flex-wrap gap-2">
                 {attachments.map((uri) => (
@@ -956,9 +1262,13 @@ export default function LogViewScreen() {
               onPress={openEdit}
               className="flex-row items-center justify-center gap-2 rounded-2xl bg-brand py-4 active:opacity-90"
             >
-              <Ionicons name="create-outline" size={18} color={palette.onBrand} />
+              <Ionicons
+                name="create-outline"
+                size={18}
+                color={palette.onBrand}
+              />
               <Text className="font-sans-semibold text-base text-on-brand">
-                Edit
+                {t('maintenance.logView.edit')}
               </Text>
             </Pressable>
           ) : null}

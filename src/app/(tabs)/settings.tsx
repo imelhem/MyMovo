@@ -5,6 +5,9 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/context/settings';
+import { useSession } from '@/context/session';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+import { LANGUAGE_NAMES } from '@/i18n/types';
 
 type RowProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -15,6 +18,7 @@ type RowProps = {
 
 function SettingsRow({ icon, label, sublabel, onPress }: RowProps) {
   const { palette } = useAppTheme();
+  const { isRTL } = useAppTranslation();
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,7 +36,11 @@ function SettingsRow({ icon, label, sublabel, onPress }: RowProps) {
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={palette.foregroundMuted} />
+      <Ionicons
+        name={isRTL ? 'chevron-back' : 'chevron-forward'}
+        size={18}
+        color={palette.foregroundMuted}
+      />
     </Pressable>
   );
 }
@@ -52,78 +60,132 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { t, language } = useAppTranslation();
+  const { can, user } = useSession();
+  const { palette } = useAppTheme();
+  const canManageUsers = can('manageUsers');
+  const canManageSettings = can('manageSettings');
 
   function comingSoon(label: string) {
-    Alert.alert(label, 'This is not available yet.');
+    Alert.alert(label, t('common.dialog.notAvailable'));
   }
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
       <View className="px-4 pb-2 pt-4">
-        <Text className="font-sans-bold text-2xl text-foreground">More</Text>
+        <Text className="font-sans-bold text-2xl text-foreground">
+          {t('settings.more')}
+        </Text>
       </View>
       <ScrollView contentContainerClassName="gap-5 p-4 pb-16">
-        <Section title="General">
+        <Section title={t('settings.general')}>
           <SettingsRow
             icon="options"
-            label="Settings"
-            sublabel="Formats, units and reminders"
+            label={t('settings.rows.settings')}
+            sublabel={t('settings.rows.settingsHint')}
             onPress={() => router.push('/app-settings')}
           />
+          <SettingsRow
+            icon="language-outline"
+            label={t('settings.language.label')}
+            sublabel={LANGUAGE_NAMES[language]}
+            onPress={() => router.push('/language')}
+          />
+          {user ? (
+            <View className="flex-row items-center gap-3 px-2 py-3">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-background-elevated">
+                <Ionicons
+                  name="person-circle-outline"
+                  size={20}
+                  color={palette.brand}
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="font-sans-medium text-foreground">
+                  {user.name}
+                </Text>
+                <Text className="font-sans text-sm text-foreground-muted">
+                  {t(`maintenance.users.role.${user.role}`)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
         </Section>
 
-        <Section title="Vehicle">
+        <Section title={t('settings.vehicle')}>
+          <SettingsRow
+            icon="bus"
+            label={t('maintenance.fleet.title')}
+            sublabel={t('maintenance.fleet.subtitle')}
+            onPress={() => router.push('/fleet')}
+          />
+          <SettingsRow
+            icon="people"
+            label={t('maintenance.drivers.title')}
+            sublabel={t('maintenance.drivers.subtitle')}
+            onPress={() => router.push('/maintenance/drivers')}
+          />
           <SettingsRow
             icon="car-sport"
-            label="Manage cars"
-            sublabel="Add, edit or remove vehicles"
+            label={t('settings.rows.manageCars')}
+            sublabel={t('settings.rows.manageCarsHint')}
             onPress={() => router.push('/cars')}
           />
           <SettingsRow
             icon="construct"
-            label="Service history"
-            sublabel="Maintenance records"
+            label={t('settings.rows.serviceHistory')}
+            sublabel={t('settings.rows.serviceHistoryHint')}
             onPress={() => router.push('/maintenance')}
           />
           <SettingsRow
             icon="notifications"
-            label="Reminder settings"
-            sublabel="Intervals and notifications"
+            label={t('settings.rows.reminderSettings')}
+            sublabel={t('settings.rows.reminderSettingsHint')}
             onPress={() => router.push('/maintenance/reminders')}
           />
         </Section>
 
-        <Section title="Manage">
+        <Section title={t('settings.manage')}>
+          {canManageUsers ? (
+            <SettingsRow
+              icon="lock-closed-outline"
+              label={t('maintenance.users.title')}
+              sublabel={t('maintenance.users.subtitle')}
+              onPress={() => router.push('/users')}
+            />
+          ) : null}
           <SettingsRow
             icon="library-outline"
-            label="Application assets"
-            sublabel="Manage lists used when logging"
+            label={t('settings.rows.appAssets')}
+            sublabel={t('settings.rows.appAssetsHint')}
             onPress={() => router.push('/manage-data')}
           />
           <SettingsRow
             icon="checkbox-outline"
-            label="Checklists"
-            sublabel="Templates and filled checklists"
+            label={t('settings.rows.checklists')}
+            sublabel={t('settings.rows.checklistsHint')}
             onPress={() => router.push('/checklists')}
           />
         </Section>
 
-        <Section title="Data">
-          <SettingsRow
-            icon="download-outline"
-            label="Export data"
-            sublabel="CSV of logs, expenses and services"
-            onPress={() => comingSoon('Export data')}
-          />
+        <Section title={t('settings.data')}>
+          {canManageSettings ? (
+            <SettingsRow
+              icon="download-outline"
+              label={t('settings.rows.exportData')}
+              sublabel={t('settings.rows.exportDataHint')}
+              onPress={() => comingSoon(t('settings.rows.exportData'))}
+            />
+          ) : null}
         </Section>
 
-        <Section title="About">
+        <Section title={t('settings.about')}>
           <SettingsRow
             icon="information-circle-outline"
-            label="About Vehico"
-            sublabel="Version 1.0.0"
+            label={t('settings.rows.aboutVehico')}
+            sublabel={t('common.appSlogan')}
             onPress={() =>
-              Alert.alert('Vehico', 'Track fuel, expenses and maintenance for your cars.')
+              Alert.alert(t('common.appName'), t('settings.rows.aboutMessage'))
             }
           />
         </Section>

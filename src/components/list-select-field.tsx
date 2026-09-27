@@ -10,7 +10,9 @@ import {
   View,
 } from 'react-native';
 
+import { ThemeScope } from '@/components/theme-scope';
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import {
   addListItem,
   getListItems,
@@ -41,6 +43,7 @@ export function ListSelectField({
   error,
 }: ListSelectFieldProps) {
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   const db = useSQLiteContext();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<ListItem[]>([]);
@@ -75,7 +78,9 @@ export function ListSelectField({
     if (clean === '') {
       return;
     }
-    const existing = items.find((i) => i.name.toLowerCase() === clean.toLowerCase());
+    const existing = items.find(
+      (i) => i.name.toLowerCase() === clean.toLowerCase(),
+    );
     if (existing) {
       onChange(existing.id);
       setNewName('');
@@ -89,7 +94,9 @@ export function ListSelectField({
       onChange(created.id);
       setOpen(false);
     } else {
-      const fallback = list.find((i) => i.name.toLowerCase() === clean.toLowerCase());
+      const fallback = list.find(
+        (i) => i.name.toLowerCase() === clean.toLowerCase(),
+      );
       if (fallback) {
         onChange(fallback.id);
         setOpen(false);
@@ -105,9 +112,9 @@ export function ListSelectField({
       <Pressable
         accessibilityRole="button"
         onPress={openPicker}
-        className={`flex-row items-center gap-3 rounded-2xl border bg-card py-2.5 pl-4 pr-2.5 ${
-          error ? 'border-danger' : 'border-border'
-        }`}
+        className={`flex-row items-center gap-3 rounded-2xl border bg-card py-2.5 ${
+          isRTL ? 'pl-2.5 pr-4' : 'pl-4 pr-2.5'
+        } ${error ? 'border-danger' : 'border-border'}`}
       >
         <Text
           className={`flex-1 font-sans text-base ${
@@ -115,13 +122,15 @@ export function ListSelectField({
           }`}
           numberOfLines={1}
         >
-          {selectedName ?? placeholder ?? 'Select'}
+          {selectedName ?? placeholder ?? t('common.listSelect.select')}
         </Text>
         <View className="h-9 w-9 items-center justify-center rounded-full bg-brand">
           <Ionicons name="add" size={22} color={palette.onBrand} />
         </View>
       </Pressable>
-      {error ? <Text className="font-sans text-xs text-danger">{error}</Text> : null}
+      {error ? (
+        <Text className="font-sans text-xs text-danger">{error}</Text>
+      ) : null}
 
       <Modal
         visible={open}
@@ -129,101 +138,119 @@ export function ListSelectField({
         animationType="fade"
         onRequestClose={() => setOpen(false)}
       >
-        <View className="flex-1 items-center justify-center bg-black/60 px-6">
-          <View className="max-h-[80%] w-full rounded-[20px] border border-border bg-card p-4">
-            <View className="flex-row items-center justify-between pb-3">
-              <Text className="font-sans-bold text-lg text-foreground">{label}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close"
-                onPress={() => setOpen(false)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
-              >
-                <Ionicons name="close" size={20} color={palette.foreground} />
-              </Pressable>
-            </View>
-            <View className="flex-row gap-2 pb-3">
-              <TextInput
-                value={newName}
-                onChangeText={setNewName}
-                placeholder="Add new…"
-                placeholderTextColor={palette.foregroundMuted}
-                autoCapitalize="words"
-                returnKeyType="done"
-                onSubmitEditing={() => void handleAdd()}
-                className="flex-1 rounded-2xl border border-border bg-background px-4 py-3 font-sans text-base text-foreground"
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Add new ${label}`}
-                onPress={() => void handleAdd()}
-                className="w-12 items-center justify-center rounded-2xl bg-brand active:opacity-90"
-              >
-                <Ionicons name="add" size={22} color={palette.onBrand} />
-              </Pressable>
-            </View>
-            <ScrollView
-              nestedScrollEnabled
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ gap: 4, paddingBottom: 4 }}
-            >
-              {valueId != null ? (
+        <ThemeScope className="flex-1">
+          <View className="flex-1 items-center justify-center bg-black/60 px-6">
+            <View className="max-h-[80%] w-full rounded-[20px] border border-border bg-card p-4">
+              <View className="flex-row items-center justify-between pb-3">
+                <Text className="font-sans-bold text-lg text-foreground">
+                  {label}
+                </Text>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => {
-                    onChange(null);
-                    setOpen(false);
-                  }}
-                  className="flex-row items-center gap-3 rounded-2xl px-3 py-3 active:bg-background-elevated"
+                  accessibilityLabel={t('common.close')}
+                  onPress={() => setOpen(false)}
+                  className="h-9 w-9 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
                 >
-                  <Ionicons name="close-circle-outline" size={22} color={palette.foregroundMuted} />
-                  <Text className="flex-1 font-sans text-base text-foreground-muted">
-                    Clear selection
-                  </Text>
+                  <Ionicons name="close" size={20} color={palette.foreground} />
                 </Pressable>
-              ) : null}
-              {items.map((item) => {
-                const active = item.id === valueId;
-                return (
+              </View>
+              <View className="flex-row gap-2 pb-3">
+                <TextInput
+                  value={newName}
+                  onChangeText={setNewName}
+                  placeholder={t('common.listSelect.addNew')}
+                  placeholderTextColor={palette.foregroundMuted}
+                  autoCapitalize="words"
+                  returnKeyType="done"
+                  onSubmitEditing={() => void handleAdd()}
+                  className="flex-1 rounded-2xl border border-border bg-background px-4 py-3 font-sans text-base text-foreground"
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.listSelect.addNewFor', {
+                    label,
+                  })}
+                  onPress={() => void handleAdd()}
+                  className="w-12 items-center justify-center rounded-2xl bg-brand active:opacity-90"
+                >
+                  <Ionicons name="add" size={22} color={palette.onBrand} />
+                </Pressable>
+              </View>
+              <ScrollView
+                nestedScrollEnabled
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ gap: 4, paddingBottom: 4 }}
+              >
+                {valueId != null ? (
                   <Pressable
-                    key={item.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
+                    accessibilityRole="button"
                     onPress={() => {
-                      onChange(active ? null : item.id);
+                      onChange(null);
                       setOpen(false);
                     }}
                     className="flex-row items-center gap-3 rounded-2xl px-3 py-3 active:bg-background-elevated"
                   >
-                    <View
-                      className={`h-6 w-6 items-center justify-center rounded-full border ${
-                        active ? 'border-brand bg-brand' : 'border-border'
-                      }`}
-                    >
-                      {active ? (
-                        <Ionicons name="checkmark" size={14} color={palette.onBrand} />
-                      ) : null}
-                    </View>
-                    <Text
-                      className={`flex-1 text-base ${
-                        active ? 'font-sans-semibold text-foreground' : 'font-sans text-foreground'
-                      }`}
-                    >
-                      {item.name}
+                    <Ionicons
+                      name="close-circle-outline"
+                      size={22}
+                      color={palette.foregroundMuted}
+                    />
+                    <Text className="flex-1 font-sans text-base text-foreground-muted">
+                      {t('common.listSelect.clearSelection')}
                     </Text>
                   </Pressable>
-                );
-              })}
-            </ScrollView>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setOpen(false)}
-              className="mt-3 items-center rounded-2xl bg-brand py-3.5 active:opacity-90"
-            >
-              <Text className="font-sans-semibold text-base text-on-brand">Done</Text>
-            </Pressable>
+                ) : null}
+                {items.map((item) => {
+                  const active = item.id === valueId;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => {
+                        onChange(active ? null : item.id);
+                        setOpen(false);
+                      }}
+                      className="flex-row items-center gap-3 rounded-2xl px-3 py-3 active:bg-background-elevated"
+                    >
+                      <View
+                        className={`h-6 w-6 items-center justify-center rounded-full border ${
+                          active ? 'border-brand bg-brand' : 'border-border'
+                        }`}
+                      >
+                        {active ? (
+                          <Ionicons
+                            name="checkmark"
+                            size={14}
+                            color={palette.onBrand}
+                          />
+                        ) : null}
+                      </View>
+                      <Text
+                        className={`flex-1 text-base ${
+                          active
+                            ? 'font-sans-semibold text-foreground'
+                            : 'font-sans text-foreground'
+                        }`}
+                      >
+                        {item.name}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setOpen(false)}
+                className="mt-3 items-center rounded-2xl bg-brand py-3.5 active:opacity-90"
+              >
+                <Text className="font-sans-semibold text-base text-on-brand">
+                  {t('common.listSelect.done')}
+                </Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        </ThemeScope>
       </Modal>
     </View>
   );

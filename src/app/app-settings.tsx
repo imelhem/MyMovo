@@ -1,6 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import {
   Animated,
   Easing,
@@ -13,7 +19,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import {
   CURRENCIES,
@@ -22,9 +31,13 @@ import {
   FILL_UNITS,
   currencySymbolFor,
   type AppSettings,
+  type FillUnit,
 } from '@/db/settings';
+import { ThemeScope } from '@/components/theme-scope';
 import { useAppSettings } from '@/context/settings';
-import type { Palette } from '@/lib/theme';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+import { LANGUAGE_NAMES } from '@/i18n/types';
+import { hexWithAlpha, type Palette } from '@/lib/theme';
 import { odometerUnitSuffix } from '@/utils/format';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -101,6 +114,7 @@ function PickerRow({
   onPress?: () => void;
   palette: Palette;
 }) {
+  const { isRTL } = useAppTranslation();
   return (
     <Pressable
       accessibilityRole={disabled ? undefined : 'button'}
@@ -109,7 +123,9 @@ function PickerRow({
       onPress={onPress}
       className={`flex-row items-center gap-3 py-3 ${disabled ? 'opacity-40' : ''}`}
     >
-      <Text className="flex-1 font-sans text-base text-foreground">{label}</Text>
+      <Text className="flex-1 font-sans text-base text-foreground">
+        {label}
+      </Text>
       <Text className="font-mono text-sm text-foreground-muted">{value}</Text>
       {badge ? (
         <View className="rounded-full bg-background-elevated px-2 py-0.5">
@@ -118,7 +134,11 @@ function PickerRow({
           </Text>
         </View>
       ) : null}
-      <Ionicons name="chevron-forward" size={16} color={palette.foregroundMuted} />
+      <Ionicons
+        name={isRTL ? 'chevron-back' : 'chevron-forward'}
+        size={16}
+        color={palette.foregroundMuted}
+      />
     </Pressable>
   );
 }
@@ -144,9 +164,12 @@ function OptionRow({
       className="flex-row items-center gap-3 rounded-2xl px-4 py-3 active:opacity-70"
     >
       <View
-        className={`h-8 w-8 items-center justify-center rounded-full ${
-          selected ? 'bg-amber/20' : 'bg-background-elevated'
-        }`}
+        className="h-8 w-8 items-center justify-center rounded-full"
+        style={{
+          backgroundColor: selected
+            ? hexWithAlpha(palette.brand, 0.2)
+            : palette.backgroundElevated,
+        }}
       >
         <Ionicons
           name={selected ? 'checkmark' : icon}
@@ -155,9 +178,11 @@ function OptionRow({
         />
       </View>
       <Text
-        className={`flex-1 font-sans text-base ${
-          selected ? 'font-sans-semibold text-foreground' : 'text-foreground'
-        }`}
+        className="flex-1 font-sans text-base"
+        style={{
+          color: palette.foreground,
+          fontWeight: selected ? '600' : '400',
+        }}
       >
         {label}
       </Text>
@@ -184,7 +209,9 @@ function CheckRow({ label, hint, value, disabled, onChange }: CheckRowProps) {
     >
       <View
         className={`h-6 w-6 items-center justify-center rounded-md border-2 ${
-          value ? 'border-brand bg-brand' : 'border-border bg-background-elevated'
+          value
+            ? 'border-brand bg-brand'
+            : 'border-border bg-background-elevated'
         }`}
       >
         {value ? <Ionicons name="checkmark" size={16} color="#12161A" /> : null}
@@ -192,7 +219,9 @@ function CheckRow({ label, hint, value, disabled, onChange }: CheckRowProps) {
       <View className="flex-1">
         <Text className="font-sans text-base text-foreground">{label}</Text>
         {hint ? (
-          <Text className="font-sans text-sm text-foreground-muted">{hint}</Text>
+          <Text className="font-sans text-sm text-foreground-muted">
+            {hint}
+          </Text>
         ) : null}
       </View>
     </Pressable>
@@ -210,6 +239,7 @@ function OptionSheet<T extends string>({
   palette,
   bottomInset,
   onClose,
+  closeLabel,
 }: {
   visible: boolean;
   title: string;
@@ -221,6 +251,7 @@ function OptionSheet<T extends string>({
   palette: Palette;
   bottomInset: number;
   onClose: () => void;
+  closeLabel: string;
 }) {
   const slide = useMemo(() => new Animated.Value(0), []);
 
@@ -244,44 +275,55 @@ function OptionSheet<T extends string>({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end bg-black/50">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close"
-          onPress={onClose}
-          className="absolute inset-0"
-        />
-        <Animated.View
-          className="rounded-t-[20px] border-t border-border bg-card"
-          style={{
-            paddingBottom: Math.max(bottomInset, 16),
-            transform: [{ translateY: slide }],
-          }}
-        >
-          <View className="items-center pt-3">
-            <View className="h-1 w-10 rounded-full bg-border" />
-          </View>
-          <Text className="px-4 pb-1 pt-3 font-sans-semibold text-lg text-foreground">
-            {title}
-          </Text>
-          <ScrollView className="max-h-80">
-            {content ??
-              options?.map((option) => (
-                <OptionRow
-                  key={option.key}
-                  palette={palette}
-                  icon={icon}
-                  label={option.label}
-                  selected={option.key === value}
-                  onPress={() => {
-                    onChange?.(option.key);
-                    onClose();
-                  }}
-                />
-              ))}
-          </ScrollView>
-        </Animated.View>
-      </View>
+      <ThemeScope className="flex-1">
+        <View className="flex-1 justify-end bg-black/50">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={closeLabel}
+            onPress={onClose}
+            className="absolute inset-0"
+          />
+          <Animated.View
+            // Surface colors come from the palette rather than classNames: a
+            // sheet that fails to resolve `bg-card` renders fully transparent.
+            style={{
+              backgroundColor: palette.card,
+              borderTopColor: palette.border,
+              borderTopWidth: 1,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              paddingBottom: Math.max(bottomInset, 16),
+              transform: [{ translateY: slide }],
+            }}
+          >
+            <View className="items-center pt-3">
+              <View
+                className="h-1 w-10 rounded-full"
+                style={{ backgroundColor: palette.border }}
+              />
+            </View>
+            <Text className="px-4 pb-1 pt-3 font-sans-semibold text-lg text-foreground">
+              {title}
+            </Text>
+            <ScrollView className="max-h-80">
+              {content ??
+                options?.map((option) => (
+                  <OptionRow
+                    key={option.key}
+                    palette={palette}
+                    icon={icon}
+                    label={option.label}
+                    selected={option.key === value}
+                    onPress={() => {
+                      onChange?.(option.key);
+                      onClose();
+                    }}
+                  />
+                ))}
+            </ScrollView>
+          </Animated.View>
+        </View>
+      </ThemeScope>
     </Modal>
   );
 }
@@ -292,20 +334,50 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { settings, palette, update } = useAppSettings();
-  const [advanceKm, setAdvanceKm] = useState(String(settings.reminderAdvanceKm));
+  const { t, language } = useAppTranslation();
+  const [advanceKm, setAdvanceKm] = useState(
+    String(settings.reminderAdvanceKm),
+  );
   const [reminderTime, setReminderTime] = useState(settings.reminderTime);
   const [openSheet, setOpenSheet] = useState<SheetKey | null>(null);
   const [customAddOpen, setCustomAddOpen] = useState(false);
-  const [customSymbol, setCustomSymbol] = useState(settings.customCurrencySymbol);
+  const [customSymbol, setCustomSymbol] = useState(
+    settings.customCurrencySymbol,
+  );
   const [customCode, setCustomCode] = useState(settings.customCurrencyCode);
 
   const currencyCodeLabel =
     settings.currency === 'custom'
-      ? settings.customCurrencyCode || 'Custom'
+      ? settings.customCurrencyCode || t('settings.currency.custom')
       : settings.currency;
 
-  const fillLabel =
-    FILL_UNITS.find((f) => f.key === settings.fillUnit)?.label ?? settings.fillUnit;
+  // The symbol and the space are bidi-neutral, so inside an RTL paragraph the
+  // "$ USD" pair can render reordered. LRI…PDI pins the whole value to LTR.
+  const currencyValue = `\u2066${currencySymbolFor(settings)} ${currencyCodeLabel}\u2069`;
+
+  const fillLabelFor = (key: FillUnit): string => {
+    switch (key) {
+      case 'liter':
+        return t('settings.fillUnits.liter');
+      case 'gallon_us':
+        return t('settings.fillUnits.gallonUs');
+      case 'gallon_imperial':
+        return t('settings.fillUnits.gallonImperial');
+      case 'kg':
+        return t('settings.fillUnits.kg');
+      case 'm3':
+        return t('settings.fillUnits.m3');
+      case 'gge':
+        return t('settings.fillUnits.gge');
+    }
+  };
+
+  const fillLabel = fillLabelFor(settings.fillUnit);
+
+  const fillOptions = FILL_UNITS.map((f) => ({
+    key: f.key,
+    label: fillLabelFor(f.key),
+  }));
 
   const efficiencyLabel =
     EFFICIENCY_UNITS.find((e) => e.key === settings.efficiencyUnit)?.label ??
@@ -333,22 +405,24 @@ export default function SettingsScreen() {
         <View className="gap-3 pb-2 pt-1">
           <View className="gap-1.5">
             <Text className="font-sans-medium text-sm text-foreground">
-              Symbol
+              {t('settings.currency.symbol')}
             </Text>
             <TextInput
               value={customSymbol}
               onChangeText={setCustomSymbol}
-              placeholder="e.g. ₽"
+              placeholder={t('settings.currency.symbolPlaceholder')}
               placeholderTextColor={palette.foregroundMuted}
               className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
             />
           </View>
           <View className="gap-1.5">
-            <Text className="font-sans-medium text-sm text-foreground">Code</Text>
+            <Text className="font-sans-medium text-sm text-foreground">
+              {t('settings.currency.code')}
+            </Text>
             <TextInput
               value={customCode}
               onChangeText={setCustomCode}
-              placeholder="e.g. RUB"
+              placeholder={t('settings.currency.codePlaceholder')}
               placeholderTextColor={palette.foregroundMuted}
               autoCapitalize="characters"
               className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
@@ -365,7 +439,7 @@ export default function SettingsScreen() {
               className="flex-1 items-center rounded-xl border border-border bg-background-elevated py-3 active:opacity-80"
             >
               <Text className="font-sans-semibold text-sm text-foreground">
-                Cancel
+                {t('common.cancel')}
               </Text>
             </Pressable>
             <Pressable
@@ -385,7 +459,9 @@ export default function SettingsScreen() {
               }}
               className="flex-1 items-center rounded-xl bg-brand py-3 active:opacity-80"
             >
-              <Text className="font-sans-semibold text-sm text-on-brand">Add</Text>
+              <Text className="font-sans-semibold text-sm text-on-brand">
+                {t('common.add')}
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -405,9 +481,12 @@ export default function SettingsScreen() {
                 className="flex-row items-center gap-3 rounded-2xl px-2 py-3 active:opacity-70"
               >
                 <View
-                  className={`h-9 w-9 items-center justify-center rounded-full ${
-                    isSelected ? 'bg-amber/20' : 'bg-background-elevated'
-                  }`}
+                  className="h-9 w-9 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor: isSelected
+                      ? hexWithAlpha(palette.brand, 0.2)
+                      : palette.backgroundElevated,
+                  }}
                 >
                   <Ionicons
                     name={isSelected ? 'checkmark' : 'cash-outline'}
@@ -435,11 +514,13 @@ export default function SettingsScreen() {
               className="flex-row items-center gap-3 rounded-2xl px-2 py-3 active:opacity-70"
             >
               <View
-                className={`h-9 w-9 items-center justify-center rounded-full ${
-                  settings.currency === 'custom'
-                    ? 'bg-amber/20'
-                    : 'bg-background-elevated'
-                }`}
+                style={{
+                  backgroundColor:
+                    settings.currency === 'custom'
+                      ? hexWithAlpha(palette.brand, 0.2)
+                      : palette.backgroundElevated,
+                }}
+                className="h-9 w-9 items-center justify-center rounded-full"
               >
                 <Ionicons
                   name={
@@ -459,7 +540,7 @@ export default function SettingsScreen() {
                 {settings.customCurrencySymbol}
               </Text>
               <Text className="font-mono text-sm text-foreground-muted">
-                {settings.customCurrencyCode || 'Custom'}
+                {settings.customCurrencyCode || t('settings.currency.custom')}
               </Text>
             </Pressable>
           ) : null}
@@ -475,8 +556,8 @@ export default function SettingsScreen() {
             <Ionicons name="add" size={18} color={palette.brand} />
             <Text className="font-sans-medium text-brand">
               {settings.customCurrencySymbol
-                ? 'Edit custom currency'
-                : 'Add custom currency'}
+                ? t('settings.currency.editCustom')
+                : t('settings.currency.addCustom')}
             </Text>
           </Pressable>
         </View>
@@ -487,10 +568,12 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
-        <Text className="font-sans-bold text-2xl text-foreground">Settings</Text>
+        <Text className="font-sans-bold text-2xl text-foreground">
+          {t('settings.title')}
+        </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('settings.close')}
           onPress={() => {
             if (router.canGoBack()) {
               router.back();
@@ -509,122 +592,120 @@ export default function SettingsScreen() {
         className="flex-1"
       >
         <ScrollView contentContainerClassName="gap-5 p-4 pb-16">
-          <Section title="Formats">
+          <Section title={t('settings.formats')}>
             <SegmentedRow
-              label="Theme"
+              label={t('settings.theme.label')}
               options={[
-                { key: 'light', label: 'Light' },
-                { key: 'dark', label: 'Dark' },
-                { key: 'auto', label: 'Auto' },
+                { key: 'light', label: t('settings.theme.light') },
+                { key: 'dark', label: t('settings.theme.dark') },
+                { key: 'auto', label: t('settings.theme.auto') },
               ]}
               value={settings.theme}
               onChange={(theme) => set('theme', theme)}
             />
-            <View className="py-1">
-              <PickerRow
-                label="Language"
-                value="English"
-                disabled
-                badge="Soon"
-                palette={palette}
-              />
-              <Text className="pb-2 pl-1 font-sans text-sm text-foreground-muted">
-                Language selection is not available yet.
-              </Text>
-            </View>
             <PickerRow
-              label="Date format"
+              label={t('settings.language.label')}
+              value={LANGUAGE_NAMES[language]}
+              palette={palette}
+              onPress={() => router.push('/language')}
+            />
+            <PickerRow
+              label={t('settings.dateFormat.label')}
               value={settings.dateFormat}
               palette={palette}
               onPress={() => setOpenSheet('date')}
             />
             <PickerRow
-              label="Currency"
-              value={`${currencySymbolFor(settings)} ${currencyCodeLabel}`}
+              label={t('settings.currency.label')}
+              value={currencyValue}
               palette={palette}
               onPress={() => setOpenSheet('currency')}
             />
             <CheckRow
-              label="Show three decimal digits"
-              hint="Fuel prices display with three decimals"
+              label={t('settings.decimals.threeDigits')}
+              hint={t('settings.decimals.threeDigitsHint')}
               value={settings.showThreeDecimals}
               onChange={(v) => set('showThreeDecimals', v)}
             />
             <CheckRow
-              label="Display decimal digits"
-              hint="Show cents in amounts"
+              label={t('settings.decimals.displayDigits')}
+              hint={t('settings.decimals.displayDigitsHint')}
               value={settings.showDecimalDigits}
               onChange={(v) => set('showDecimalDigits', v)}
             />
           </Section>
 
-          <Section title="Units">
+          <Section title={t('settings.units')}>
             <View className="pb-1">
               <View className="flex-row items-center gap-3 py-3 opacity-60">
                 <Text className="flex-1 font-sans text-base text-foreground">
-                  Odometer
+                  {t('settings.odometer.label')}
                 </Text>
                 <Text className="font-mono text-sm text-foreground-muted">
                   {settings.odometerUnit.toUpperCase()}
                 </Text>
                 <View className="rounded-full bg-background-elevated px-2 py-0.5">
                   <Text className="font-sans-medium text-xs text-foreground-muted">
-                    Default
+                    {t('settings.odometer.default')}
                   </Text>
                 </View>
               </View>
               <Text className="pb-2 font-sans text-sm text-foreground-muted">
-                The odometer unit is saved with each car. Change it inside a car
-                when adding or editing it.
+                {t('settings.odometer.hint')}
               </Text>
             </View>
             <PickerRow
-              label="Fill-up units"
+              label={t('settings.fillUnits.label')}
               value={fillLabel}
               palette={palette}
               onPress={() => setOpenSheet('fill')}
             />
             <PickerRow
-              label="Fuel efficiency"
+              label={t('settings.efficiency.label')}
               value={efficiencyLabel}
               palette={palette}
               onPress={() => setOpenSheet('efficiency')}
             />
           </Section>
 
-          <Section title="Reminders">
+          <Section title={t('settings.reminders')}>
             <View className="gap-1.5 py-2">
               <Text className="font-sans-medium text-sm text-foreground">
-                Advance notice ({odometerUnitSuffix()})
+                {t('settings.remindersSection.advanceNotice', {
+                  unit: odometerUnitSuffix(),
+                })}
               </Text>
               <TextInput
                 value={advanceKm}
-                onChangeText={(t) => {
-                  setAdvanceKm(t);
-                  const n = Number(t);
+                onChangeText={(tx) => {
+                  setAdvanceKm(tx);
+                  const n = Number(tx);
                   if (Number.isFinite(n) && n >= 0) {
                     set('reminderAdvanceKm', n);
                   }
                 }}
-                placeholder="e.g. 500"
+                placeholder={t('settings.remindersSection.advancePlaceholder')}
                 placeholderTextColor={palette.foregroundMuted}
                 keyboardType="number-pad"
                 className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
               />
               <Text className="font-sans text-sm text-foreground-muted">
-                Show reminders {advanceKm} {odometerUnitSuffix()} before they are due.
+                {t('settings.remindersSection.advanceHint', {
+                  value: advanceKm,
+                  unit: odometerUnitSuffix(),
+                })}
               </Text>
             </View>
             <View className="gap-1.5 py-2">
               <Text className="font-sans-medium text-sm text-foreground">
-                Best time for notifications
+                {t('settings.remindersSection.bestTime')}
               </Text>
               <TextInput
                 value={reminderTime}
-                onChangeText={(t) => {
-                  setReminderTime(t);
-                  if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(t.trim())) {
-                    set('reminderTime', t.trim());
+                onChangeText={(tx) => {
+                  setReminderTime(tx);
+                  if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(tx.trim())) {
+                    set('reminderTime', tx.trim());
                   }
                 }}
                 placeholder="09:00"
@@ -632,73 +713,81 @@ export default function SettingsScreen() {
                 className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-mono text-base text-foreground"
               />
               <Text className="font-sans text-sm text-foreground-muted">
-                Notifications are sent at this time (24-hour format).
+                {t('settings.remindersSection.bestTimeHint')}
               </Text>
             </View>
             <CheckRow
-              label="Refueling notifications"
+              label={t('settings.remindersSection.refueling')}
               value={settings.reminderRefueling}
               onChange={(v) => set('reminderRefueling', v)}
             />
             <CheckRow
-              label="Tire pressure notifications"
+              label={t('settings.remindersSection.tirePressure')}
               value={settings.reminderTirePressure}
               onChange={(v) => set('reminderTirePressure', v)}
             />
             <CheckRow
-              label="Gas station notifications"
+              label={t('settings.remindersSection.gasStation')}
               value={settings.reminderGasStation}
               onChange={(v) => set('reminderGasStation', v)}
             />
           </Section>
 
           <Text className="text-center font-sans text-xs text-foreground-muted">
-            Example: {formatLabel('2026-09-13')} · {currencySymbolFor(settings)}{' '}
-            {currencyCodeLabel} · {settings.odometerUnit.toUpperCase()}
+            {t('settings.example', {
+              // Each group mixes bidi-neutral separators (·, spaces) with
+              // values of differing direction, so isolate them one by one to
+              // stop the sentence reordering under RTL.
+              example: `\u2066${formatLabel('2026-09-13')}\u2069 · \u2066${currencySymbolFor(settings)} ${currencyCodeLabel}\u2069 · \u2066${settings.odometerUnit.toUpperCase()}\u2069`,
+            })}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
 
       <OptionSheet
         visible={openSheet === 'date'}
-        title="Date format"
+        title={t('settings.dateFormat.title')}
         icon="calendar-outline"
         options={DATE_FORMATS.map((d) => ({ key: d, label: d }))}
         value={settings.dateFormat}
         onChange={(dateFormat) => set('dateFormat', dateFormat)}
         palette={palette}
         bottomInset={insets.bottom}
+        closeLabel={t('common.close')}
         onClose={closeSheet}
       />
       <OptionSheet
         visible={openSheet === 'currency'}
-        title="Currency"
+        title={t('settings.currency.title')}
         icon="cash-outline"
         content={currencySheet}
         palette={palette}
         bottomInset={insets.bottom}
+        closeLabel={t('common.close')}
         onClose={closeSheet}
       />
       <OptionSheet
         visible={openSheet === 'fill'}
-        title="Fill-up units"
+        title={t('settings.fillUnits.title')}
         icon="water-outline"
-        options={FILL_UNITS}
+        options={fillOptions}
         value={settings.fillUnit}
         onChange={(fillUnit) => set('fillUnit', fillUnit)}
         palette={palette}
         bottomInset={insets.bottom}
+        closeLabel={t('common.close')}
         onClose={closeSheet}
       />
       <OptionSheet
         visible={openSheet === 'efficiency'}
-        title="Fuel efficiency"
+        title={t('settings.efficiency.title')}
         icon="speedometer-outline"
         options={EFFICIENCY_UNITS}
         value={settings.efficiencyUnit}
         onChange={(efficiencyUnit) => set('efficiencyUnit', efficiencyUnit)}
         palette={palette}
         bottomInset={insets.bottom}
+        closeLabel={t('common.close')}
         onClose={closeSheet}
       />
     </SafeAreaView>

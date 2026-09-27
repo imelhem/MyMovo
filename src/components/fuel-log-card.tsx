@@ -7,10 +7,14 @@ import type { OdometerUnit } from '@/db/settings';
 import type { Palette } from '@/lib/theme';
 import {
   convertLiters,
+  convertPricePerFillUnit,
   fillUnitSuffix,
   formatKm,
   formatMoney,
+  formatPrice,
+  fuelTypeLabel,
 } from '@/utils/format';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 
 function fuelTypeIcon(
   fuelType: string | null,
@@ -30,7 +34,7 @@ function fuelTypeIcon(
       return { name: 'flame', color: palette.brand };
     case 'Gasoline':
     default:
-      return { name: 'water', color: '#4C9AF2' };
+      return { name: 'water', color: palette.slate };
   }
 }
 
@@ -43,15 +47,32 @@ type FuelLogCardProps = {
 export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
   useSettingsSnapshot();
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const icon = fuelTypeIcon(log.fuelType, palette);
   const pricePerLiter =
-    log.pricePerLiter != null ? log.pricePerLiter.toFixed(3) : null;
+    log.pricePerLiter != null
+      ? formatPrice(convertPricePerFillUnit(log.pricePerLiter))
+      : null;
   const isCharge = log.fuelType === 'Electric';
-  const headline = log.fuelType ?? log.station ?? (isCharge ? 'Charging' : 'Fuel stop');
+  const typeLabels: Record<string, string> = {
+    slow: t('maintenance.fuelForm.chargingSlow'),
+    fast: t('maintenance.fuelForm.chargingFast'),
+    rapid: t('maintenance.fuelForm.chargingRapid'),
+    ultra_rapid: t('maintenance.fuelForm.chargingUltra'),
+  };
+  // Named after the fuel type that was logged; the station stays as context.
+  const fuelName = fuelTypeLabel(log.fuelType);
+  const headline =
+    fuelName ||
+    log.chargingStation ||
+    log.station ||
+    t('maintenance.card.fuelStop');
   const showStation =
-    log.station != null && log.fuelType != null && log.station !== log.fuelType
+    log.station != null && log.station !== log.fuelType
       ? ` · ${log.station}`
-      : '';
+      : isCharge && log.chargingStation != null
+        ? ` · ${log.chargingStation}`
+        : '';
 
   return (
     <Pressable
@@ -71,15 +92,21 @@ export function FuelLogCard({ log, unit, onPress }: FuelLogCardProps) {
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
           {isCharge
-            ? `Electric charge${showStation}`
+            ? `${log.chargingKwh != null ? `${log.chargingKwh} kWh` : t('maintenance.card.electricCharge')}${log.chargingType ? ` · ${typeLabels[log.chargingType] ?? log.chargingType}` : ''}${log.chargingLocation ? ` · ${log.chargingLocation === 'home' ? t('maintenance.logView.locationHome') : t('maintenance.logView.locationPublic')}` : ''}`
             : `${convertLiters(log.liters).toFixed(2)} ${fillUnitSuffix()}${showStation}`}
-          {!isCharge && pricePerLiter ? ` · ${pricePerLiter}/L` : ''}
+          {!isCharge && pricePerLiter
+            ? ` · ${pricePerLiter}/${fillUnitSuffix()}`
+            : ''}
+          {isCharge && log.chargingSpeedKw ? ` · ${log.chargingSpeedKw}kW` : ''}
+          {isCharge && log.chargingCostPerKwh
+            ? ` · ${formatMoney(log.chargingCostPerKwh)}/kWh`
+            : ''}
         </Text>
         <Text className="font-mono text-xs text-foreground-muted">
           {log.odometer != null ? `${formatKm(log.odometer, unit)} · ` : ''}
           {log.date}
           {log.time ? ` · ${log.time}` : ''}
-          {log.fullTank ? ' · Full tank' : ''}
+          {log.fullTank ? ` · ${t('maintenance.card.fullTank')}` : ''}
         </Text>
       </View>
       <Text className="font-mono-semibold text-lg text-foreground">

@@ -17,6 +17,7 @@ import { Fab } from '@/components/fab';
 import { SwipeableRow } from '@/components/swipeable-row';
 import { VehicleDropdown } from '@/components/vehicle-dropdown';
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import {
   addChecklistTemplateItem,
   createChecklistTemplate,
@@ -49,6 +50,7 @@ function RunRow({
   onDelete: () => void;
 }) {
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   const done = run.items.filter((i) => i.checked).length;
   return (
     <SwipeableRow onDelete={onDelete}>
@@ -63,15 +65,15 @@ function RunRow({
           </View>
           <View className="flex-1 gap-0.5">
             <Text className="font-sans-semibold text-base text-foreground" numberOfLines={1}>
-              {run.templateName ?? 'Checklist'}
+              {run.templateName ?? t('maintenance.timeline.checklist')}
             </Text>
             <Text className="font-mono text-xs text-foreground-muted">
               {run.date}
-              {run.time ? ` · ${run.time}` : ''} · {done}/{run.items.length} checked
+              {run.time ? ` · ${run.time}` : ''} · {t('maintenance.checklists.runProgress', { done, total: run.items.length })}
             </Text>
           </View>
           <Ionicons
-            name="chevron-forward"
+            name={isRTL ? 'chevron-back' : 'chevron-forward'}
             size={20}
             color={palette.foregroundMuted}
           />
@@ -114,6 +116,7 @@ function RunRow({
 
 export default function ChecklistsScreen() {
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const db = useSQLiteContext();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -199,12 +202,12 @@ export default function ChecklistsScreen() {
 
   function confirmDeleteTemplate(tpl: ChecklistTemplate) {
     Alert.alert(
-      'Delete checklist',
-      `Delete "${tpl.name}" and its items? Saved runs keep their own copy.`,
+      t('common.dialog.deleteChecklistTitle'),
+      t('common.dialog.deleteChecklistMessage', { name: tpl.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () =>
             deleteChecklistTemplate(db, tpl.id).then(() => refreshTemplates()),
@@ -258,11 +261,11 @@ export default function ChecklistsScreen() {
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-2xl text-foreground">
-          Checklists
+          {t('maintenance.checklists.title')}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -277,7 +280,7 @@ export default function ChecklistsScreen() {
       ) : (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 16 }}>
           <View className="gap-1.5">
-            <Text className="font-sans-medium text-sm text-foreground">Vehicle</Text>
+            <Text className="font-sans-medium text-sm text-foreground">{t('maintenance.checklists.vehicle')}</Text>
             <VehicleDropdown
               vehicles={vehicles}
               selectedId={selectedId}
@@ -287,13 +290,13 @@ export default function ChecklistsScreen() {
 
           <View className="gap-2">
             <Text className="font-sans-semibold text-lg text-foreground">
-              Pending ({pendingRuns.length})
+              {t('maintenance.checklists.pending', { count: pendingRuns.length })}
             </Text>
             {pendingRuns.length === 0 ? (
               <View className="items-center gap-2 rounded-2xl border border-border bg-card px-8 py-10">
                 <Ionicons name="checkbox-outline" size={36} color={palette.foregroundMuted} />
                 <Text className="text-center font-sans text-sm text-foreground-muted">
-                  Nothing pending. Tap + to start a checklist.
+                  {t('maintenance.checklists.nothingPending')}
                 </Text>
               </View>
             ) : (
@@ -315,7 +318,7 @@ export default function ChecklistsScreen() {
           {completedRuns.length > 0 ? (
             <View className="gap-2">
               <Text className="font-sans-semibold text-lg text-foreground">
-                Completed ({completedRuns.length})
+                {t('maintenance.checklists.completed', { count: completedRuns.length })}
               </Text>
               {completedRuns.map((run) => (
                 <RunRow
@@ -334,7 +337,7 @@ export default function ChecklistsScreen() {
 
           <View className="gap-2">
             <Text className="font-sans-semibold text-lg text-foreground">
-              Templates
+              {t('maintenance.checklists.templates')}
             </Text>
             {templates.map((tpl) => {
               const open = expandedTemplate === tpl.id;
@@ -354,12 +357,12 @@ export default function ChecklistsScreen() {
                         {tpl.name}
                       </Text>
                       <Text className="font-mono text-xs text-foreground-muted">
-                        {tpl.itemCount} items
+                        {t('maintenance.checklists.itemsCount', { count: tpl.itemCount })}
                       </Text>
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`Delete ${tpl.name}`}
+                      accessibilityLabel={t('maintenance.checklists.deleteTemplate', { name: tpl.name })}
                       onPress={() => confirmDeleteTemplate(tpl)}
                       hitSlop={8}
                     >
@@ -375,7 +378,7 @@ export default function ChecklistsScreen() {
                           </Text>
                           <Pressable
                             accessibilityRole="button"
-                            accessibilityLabel={`Remove ${item.label}`}
+                            accessibilityLabel={t('maintenance.checklists.removeItem', { label: item.label })}
                             onPress={() => handleDeleteItem(tpl.id, item.id)}
                             hitSlop={8}
                           >
@@ -387,7 +390,7 @@ export default function ChecklistsScreen() {
                         <TextInput
                           value={expandedTemplate === tpl.id ? newItem : ''}
                           onChangeText={setNewItem}
-                          placeholder="Add item…"
+                          placeholder={t('maintenance.checklists.addItem')}
                           placeholderTextColor={palette.foregroundMuted}
                           returnKeyType="done"
                           onSubmitEditing={() => void handleAddItem(tpl.id)}
@@ -395,7 +398,7 @@ export default function ChecklistsScreen() {
                         />
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel="Add item"
+                          accessibilityLabel={t('maintenance.checklists.addItem')}
                           onPress={() => void handleAddItem(tpl.id)}
                           className="w-11 items-center justify-center rounded-xl bg-brand active:opacity-90"
                         >
@@ -411,7 +414,7 @@ export default function ChecklistsScreen() {
               <TextInput
                 value={newTemplate}
                 onChangeText={setNewTemplate}
-                placeholder="New template name…"
+                placeholder={t('maintenance.checklists.newTemplate')}
                 placeholderTextColor={palette.foregroundMuted}
                 returnKeyType="done"
                 onSubmitEditing={handleAddTemplate}
@@ -419,7 +422,7 @@ export default function ChecklistsScreen() {
               />
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Add template"
+                accessibilityLabel={t('maintenance.checklists.addTemplate')}
                 onPress={handleAddTemplate}
                 className="w-12 items-center justify-center rounded-2xl bg-brand active:opacity-90"
               >

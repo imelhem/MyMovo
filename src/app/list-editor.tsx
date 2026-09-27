@@ -16,7 +16,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Fab } from '@/components/fab';
 import { SwipeableRow } from '@/components/swipeable-row';
+import { ThemeScope } from '@/components/theme-scope';
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import {
   addListItem,
   deleteListItem,
@@ -33,10 +35,14 @@ function categoryIcon(category: ListCategory): keyof typeof Ionicons.glyphMap {
       return 'water';
     case 'gas_station':
       return 'business';
+    case 'charging_network':
+      return 'flash';
     case 'service_type':
       return 'construct';
     case 'expense_category':
       return 'card';
+    case 'income_source':
+      return 'cash';
     case 'payment_method':
       return 'wallet';
     case 'place':
@@ -56,9 +62,14 @@ export default function ListEditorScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const { palette } = useAppTheme();
+  const { t, isRTL } = useAppTranslation();
   const params = useLocalSearchParams<{ category?: string; title?: string }>();
   const category = (params.category ?? 'fuel_type') as ListCategory;
-  const title = params.title ?? 'List';
+  const title =
+    params.title ??
+    t(`maintenance.manageData.categories.${category}`, {
+      defaultValue: t('maintenance.listEditor.list'),
+    });
 
   const [items, setItems] = useState<ListItem[]>([]);
   const [usage, setUsage] = useState<Record<string, number>>({});
@@ -103,7 +114,7 @@ export default function ListEditorScreen() {
       return;
     }
     if (editingId != null) {
-      await renameListItem(db, editingId, clean);
+      await renameListItem(db, editingId, clean, category);
     } else {
       await addListItem(db, category, clean);
     }
@@ -116,15 +127,18 @@ export default function ListEditorScreen() {
 
   function requestDelete(item: ListItem) {
     Alert.alert(
-      'Delete',
-      `Delete "${item.name}" from the ${title.toLowerCase()} list? Existing records keep their value.`,
+      t('common.dialog.deleteEntryTitle'),
+      t('common.dialog.deleteEntryMessage', {
+        name: item.name,
+        list: title.toLowerCase(),
+      }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: async () => {
-            await deleteListItem(db, item.id);
+            await deleteListItem(db, item.id, category);
             const list = await getListItems(db, category);
             const counts = await getUsageCounts(db, category);
             setItems(list);
@@ -152,7 +166,7 @@ export default function ListEditorScreen() {
         <Text className="font-sans-bold text-2xl text-foreground">{title}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -177,10 +191,10 @@ export default function ListEditorScreen() {
                 color={palette.foregroundMuted}
               />
               <Text className="font-sans-semibold text-lg text-foreground">
-                Nothing saved yet
+                {t('maintenance.listEditor.emptyTitle')}
               </Text>
               <Text className="text-center font-sans text-sm text-foreground-muted">
-                Tap + to add an entry.
+                {t('maintenance.listEditor.emptyHint')}
               </Text>
             </View>
           }
@@ -207,18 +221,18 @@ export default function ListEditorScreen() {
                     {category !== 'expense_category' ? (
                       <Text className="font-sans text-xs text-foreground-muted">
                         {count > 0
-                          ? `${count} ${count === 1 ? 'record' : 'records'} use it`
-                          : 'Not used yet'}
+                          ? t('maintenance.listEditor.usedCount', { count })
+                          : t('maintenance.listEditor.notUsed')}
                       </Text>
                     ) : (
                       <Text className="font-sans text-xs text-foreground-muted">
-                        Tap to open the report
+                        {t('maintenance.listEditor.tapToReport')}
                       </Text>
                     )}
                   </View>
                   {category === 'expense_category' ? (
                     <Ionicons
-                      name="chevron-forward"
+                      name={isRTL ? 'chevron-back' : 'chevron-forward'}
                       size={18}
                       color={palette.foregroundMuted}
                     />
@@ -244,43 +258,49 @@ export default function ListEditorScreen() {
         animationType="fade"
         onRequestClose={() => setEditOpen(false)}
       >
-        <View className="flex-1 items-center justify-center bg-black/60 px-6">
-          <View className="w-full rounded-[20px] border border-border bg-card p-4">
-            <Text className="pb-3 font-sans-bold text-lg text-foreground">
-              {editingId != null ? 'Edit entry' : 'Add entry'}
-            </Text>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              placeholder="Name"
-              placeholderTextColor={palette.foregroundMuted}
-              autoCapitalize="words"
-              autoFocus
-              className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-sans text-base text-foreground"
-            />
-            <View className="mt-4 flex-row gap-2">
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setEditOpen(false)}
-                className="flex-1 items-center rounded-xl border border-border bg-background-elevated py-3 active:opacity-80"
-              >
-                <Text className="font-sans-semibold text-sm text-foreground">
-                  Cancel
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={handleSave}
-                disabled={name.trim() === ''}
-                className="flex-1 items-center rounded-xl bg-brand py-3 active:opacity-80"
-              >
-                <Text className="font-sans-semibold text-sm text-on-brand">
-                  {editingId != null ? 'Save' : 'Add'}
-                </Text>
-              </Pressable>
+        <ThemeScope className="flex-1">
+          <View className="flex-1 items-center justify-center bg-black/60 px-6">
+            <View className="w-full rounded-[20px] border border-border bg-card p-4">
+              <Text className="pb-3 font-sans-bold text-lg text-foreground">
+                {editingId != null
+                  ? t('maintenance.listEditor.editEntry')
+                  : t('maintenance.listEditor.addEntry')}
+              </Text>
+              <TextInput
+                value={name}
+                onChangeText={setName}
+                placeholder={t('maintenance.listEditor.name')}
+                placeholderTextColor={palette.foregroundMuted}
+                autoCapitalize="words"
+                autoFocus
+                className="rounded-2xl border border-border bg-background-elevated px-4 py-3 font-sans text-base text-foreground"
+              />
+              <View className="mt-4 flex-row gap-2">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setEditOpen(false)}
+                  className="flex-1 items-center rounded-xl border border-border bg-background-elevated py-3 active:opacity-80"
+                >
+                  <Text className="font-sans-semibold text-sm text-foreground">
+                    {t('common.cancel')}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={handleSave}
+                  disabled={name.trim() === ''}
+                  className="flex-1 items-center rounded-xl bg-brand py-3 active:opacity-80"
+                >
+                  <Text className="font-sans-semibold text-sm text-on-brand">
+                    {editingId != null
+                      ? t('maintenance.checklists.save')
+                      : t('maintenance.checklists.add')}
+                  </Text>
+                </Pressable>
+              </View>
             </View>
           </View>
-        </View>
+        </ThemeScope>
       </Modal>
     </SafeAreaView>
   );

@@ -10,6 +10,8 @@ export type LineChartPoint = {
 type LineChartProps = {
   points: LineChartPoint[];
   color?: string;
+  yUnit?: string;
+  xAxisLabels?: { first: string; last: string };
 };
 
 const WIDTH = 320;
@@ -19,9 +21,14 @@ const PAD_Y = 12;
 
 export function LineChart({
   points,
-  color = '#55D0C2',
+  color,
+  yUnit = 'L/100',
+  xAxisLabels,
 }: LineChartProps) {
   const { palette } = useAppTheme();
+  // No default on the prop: resolve the scheme-correct teal here so callers
+  // that pass nothing still get a color that reads on the card.
+  const stroke = color ?? palette.teal;
   if (points.length === 0) {
     return null;
   }
@@ -37,20 +44,15 @@ export function LineChart({
   const spanY = maxY - minY || 1;
 
   const coords = points.map((p) => ({
-    px:
-      PAD_X +
-      ((p.x - minX) / spanX) * (WIDTH - PAD_X * 2),
-    py:
-      HEIGHT -
-      PAD_Y -
-      ((p.y - minY) / spanY) * (HEIGHT - PAD_Y * 2),
+    px: PAD_X + ((p.x - minX) / spanX) * (WIDTH - PAD_X * 2),
+    py: HEIGHT - PAD_Y - ((p.y - minY) / spanY) * (HEIGHT - PAD_Y * 2),
   }));
 
-  const line = coords.map((c, i) => `${i === 0 ? '' : ' '}${c.px},${c.py}`).join(' ');
+  const line = coords
+    .map((c, i) => `${i === 0 ? '' : ' '}${c.px},${c.py}`)
+    .join(' ');
 
-  const gridYs = [0.25, 0.5, 0.75].map(
-    (t) => PAD_Y + t * (HEIGHT - PAD_Y * 2),
-  );
+  const gridYs = [0.25, 0.5, 0.75].map((t) => PAD_Y + t * (HEIGHT - PAD_Y * 2));
   const last = coords[coords.length - 1];
   const first = coords[0];
 
@@ -69,21 +71,39 @@ export function LineChart({
             strokeDasharray="3 4"
           />
         ))}
-        <Polyline points={line} fill="none" stroke={color} strokeWidth={2.5} />
+        <Polyline points={line} fill="none" stroke={stroke} strokeWidth={2.5} />
         {coords.slice(1, -1).map((c, i) => (
-          <Circle key={i} cx={c.px} cy={c.py} r={3} fill="#12161A" stroke={color} strokeWidth={2} />
+          <Circle
+            key={i}
+            cx={c.px}
+            cy={c.py}
+            r={3}
+            fill={palette.card}
+            stroke={stroke}
+            strokeWidth={2}
+          />
         ))}
-        <Circle cx={first.px} cy={first.py} r={4} fill={color} />
-        <Circle cx={last.px} cy={last.py} r={4} fill={color} />
+        <Circle cx={first.px} cy={first.py} r={4} fill={stroke} />
+        <Circle cx={last.px} cy={last.py} r={4} fill={stroke} />
       </Svg>
       <View className="mt-1 flex-row justify-between">
         <Text className="font-sans text-xs text-foreground-muted">
           {minY.toFixed(1)}
         </Text>
         <Text className="font-sans text-xs text-foreground-muted">
-          {maxY.toFixed(1)} L/100
+          {maxY.toFixed(1)} {yUnit}
         </Text>
       </View>
+      {xAxisLabels ? (
+        <View className="flex-row justify-between">
+          <Text className="font-sans text-xs text-foreground-muted">
+            {xAxisLabels.first}
+          </Text>
+          <Text className="font-sans text-xs text-foreground-muted">
+            {xAxisLabels.last}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

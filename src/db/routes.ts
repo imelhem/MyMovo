@@ -25,11 +25,17 @@ export type Route = {
   freightValue: number;
   installments: number | null;
   driverId: number | null;
+  income: number;
+  driverPay: number;
   reason: string | null;
   notes: string | null;
   attachments: string | null;
   createdAt: string;
 };
+
+export function routeNet(route: Pick<Route, 'income' | 'driverPay'>): number {
+  return route.income - route.driverPay;
+}
 
 export type RouteInput = {
   vehicleId: number;
@@ -53,6 +59,8 @@ export type RouteInput = {
   freightValue?: number | null;
   installments?: number | null;
   driverId?: number | null;
+  income?: number | null;
+  driverPay?: number | null;
   reason?: string | null;
   notes?: string | null;
   attachments?: string | null;
@@ -81,6 +89,8 @@ type RouteRow = {
   freight_value: number | null;
   installments: number | null;
   driver_id: number | null;
+  income: number | null;
+  driver_pay: number | null;
   reason: string | null;
   notes: string | null;
   attachments: string | null;
@@ -111,6 +121,8 @@ function mapRoute(row: RouteRow): Route {
     freightValue: row.freight_value ?? 0,
     installments: row.installments,
     driverId: row.driver_id,
+    income: row.income ?? 0,
+    driverPay: row.driver_pay ?? 0,
     reason: row.reason,
     notes: row.notes,
     attachments: row.attachments,
@@ -151,8 +163,8 @@ export async function createRoute(
        (vehicle_id, route_type, origin_place_id, start_date, start_time, start_odometer,
         dest_place_id, end_date, end_time, end_odometer, distance, total,
         cargo_type, contractor, unit, amount, weight, volume, freight_value, installments,
-        driver_id, reason, notes, attachments)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        driver_id, income, driver_pay, reason, notes, attachments)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.vehicleId,
     input.routeType,
     input.originPlaceId ?? null,
@@ -174,6 +186,8 @@ export async function createRoute(
     input.freightValue ?? 0,
     input.installments ?? null,
     input.driverId ?? null,
+    input.income ?? 0,
+    input.driverPay ?? 0,
     input.reason ?? null,
     input.notes ?? null,
     input.attachments ?? null,
@@ -191,7 +205,8 @@ export async function updateRoute(
        route_type = ?, origin_place_id = ?, start_date = ?, start_time = ?, start_odometer = ?,
        dest_place_id = ?, end_date = ?, end_time = ?, end_odometer = ?, distance = ?, total = ?,
        cargo_type = ?, contractor = ?, unit = ?, amount = ?, weight = ?, volume = ?,
-       freight_value = ?, installments = ?, driver_id = ?, reason = ?, notes = ?, attachments = ?
+       freight_value = ?, installments = ?, driver_id = ?, income = ?, driver_pay = ?,
+       reason = ?, notes = ?, attachments = ?
      WHERE id = ?`,
     input.routeType,
     input.originPlaceId ?? null,
@@ -213,6 +228,8 @@ export async function updateRoute(
     input.freightValue ?? 0,
     input.installments ?? null,
     input.driverId ?? null,
+    input.income ?? 0,
+    input.driverPay ?? 0,
     input.reason ?? null,
     input.notes ?? null,
     input.attachments ?? null,

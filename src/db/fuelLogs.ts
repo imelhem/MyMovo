@@ -2,6 +2,10 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { syncVehicleOdometer } from '@/db/vehicles';
 
+export type ChargingType = 'slow' | 'fast' | 'rapid' | 'ultra_rapid';
+
+export type ChargingLocation = 'home' | 'public';
+
 export type FuelLog = {
   id: number;
   vehicleId: number;
@@ -16,6 +20,16 @@ export type FuelLog = {
   station: string | null;
   notes: string | null;
   createdAt: string;
+  // Electric charging fields
+  chargingKwh: number | null;
+  chargingSpeedKw: number | null;
+  chargingDurationMin: number | null;
+  chargingType: ChargingType | null;
+  chargingStation: string | null;
+  chargingNetwork: string | null;
+  chargingCostPerKwh: number | null;
+  chargingLocation: ChargingLocation | null;
+  batteryCapacityKwh: number | null;
 };
 
 export type FuelLogInput = {
@@ -30,6 +44,16 @@ export type FuelLogInput = {
   fullTank: boolean;
   station: string | null;
   notes?: string | null;
+  // Electric charging fields
+  chargingKwh?: number | null;
+  chargingSpeedKw?: number | null;
+  chargingDurationMin?: number | null;
+  chargingType?: ChargingType | null;
+  chargingStation?: string | null;
+  chargingNetwork?: string | null;
+  chargingCostPerKwh?: number | null;
+  chargingLocation?: ChargingLocation | null;
+  batteryCapacityKwh?: number | null;
 };
 
 type FuelLogRow = {
@@ -46,9 +70,29 @@ type FuelLogRow = {
   station: string | null;
   notes: string | null;
   created_at: string;
+  charging_kwh: number | null;
+  charging_speed_kw: number | null;
+  charging_duration_min: number | null;
+  charging_type: string | null;
+  charging_station: string | null;
+  charging_network: string | null;
+  charging_cost_per_kwh: number | null;
+  charging_location: string | null;
+  battery_capacity_kwh: number | null;
 };
 
 function mapFuelLog(row: FuelLogRow): FuelLog {
+  const chargingType: ChargingType | null =
+    row.charging_type === 'slow' ||
+    row.charging_type === 'fast' ||
+    row.charging_type === 'rapid' ||
+    row.charging_type === 'ultra_rapid'
+      ? row.charging_type
+      : null;
+  const chargingLocation: ChargingLocation | null =
+    row.charging_location === 'home' || row.charging_location === 'public'
+      ? row.charging_location
+      : null;
   return {
     id: row.id,
     vehicleId: row.vehicle_id,
@@ -63,6 +107,15 @@ function mapFuelLog(row: FuelLogRow): FuelLog {
     station: row.station,
     notes: row.notes,
     createdAt: row.created_at,
+    chargingKwh: row.charging_kwh,
+    chargingSpeedKw: row.charging_speed_kw,
+    chargingDurationMin: row.charging_duration_min,
+    chargingType,
+    chargingStation: row.charging_station,
+    chargingNetwork: row.charging_network,
+    chargingCostPerKwh: row.charging_cost_per_kwh,
+    chargingLocation,
+    batteryCapacityKwh: row.battery_capacity_kwh,
   };
 }
 
@@ -211,8 +264,10 @@ export async function createFuelLog(
 ): Promise<FuelLog | null> {
   const result = await db.runAsync(
     `INSERT INTO fuel_logs
-       (vehicle_id, date, time, odometer, fuel_type, liters, cost, price_per_liter, full_tank, station, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (vehicle_id, date, time, odometer, fuel_type, liters, cost, price_per_liter, full_tank, station, notes,
+        charging_kwh, charging_speed_kw, charging_duration_min,         charging_type, charging_station, charging_network, charging_cost_per_kwh,
+        charging_location, battery_capacity_kwh)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.vehicleId,
     input.date,
     input.time ?? null,
@@ -224,6 +279,15 @@ export async function createFuelLog(
     input.fullTank ? 1 : 0,
     input.station,
     input.notes ?? null,
+    input.chargingKwh ?? null,
+    input.chargingSpeedKw ?? null,
+    input.chargingDurationMin ?? null,
+    input.chargingType ?? null,
+    input.chargingStation ?? null,
+    input.chargingNetwork ?? null,
+    input.chargingCostPerKwh ?? null,
+    input.chargingLocation ?? null,
+    input.batteryCapacityKwh ?? null,
   );
   await syncVehicleOdometer(db, input.vehicleId);
   return getFuelLogById(db, result.lastInsertRowId);
@@ -237,7 +301,10 @@ export async function updateFuelLog(
   await db.runAsync(
     `UPDATE fuel_logs
      SET date = ?, time = ?, odometer = ?, fuel_type = ?, liters = ?, cost = ?, price_per_liter = ?,
-         full_tank = ?, station = ?, notes = ?
+         full_tank = ?, station = ?, notes = ?,
+         charging_kwh = ?, charging_speed_kw = ?, charging_duration_min = ?, charging_type = ?,
+         charging_station = ?, charging_network = ?, charging_cost_per_kwh = ?,
+         charging_location = ?, battery_capacity_kwh = ?
      WHERE id = ?`,
     input.date,
     input.time ?? null,
@@ -249,6 +316,15 @@ export async function updateFuelLog(
     input.fullTank ? 1 : 0,
     input.station,
     input.notes ?? null,
+    input.chargingKwh ?? null,
+    input.chargingSpeedKw ?? null,
+    input.chargingDurationMin ?? null,
+    input.chargingType ?? null,
+    input.chargingStation ?? null,
+    input.chargingNetwork ?? null,
+    input.chargingCostPerKwh ?? null,
+    input.chargingLocation ?? null,
+    input.batteryCapacityKwh ?? null,
     id,
   );
   await syncVehicleOdometer(db, input.vehicleId);

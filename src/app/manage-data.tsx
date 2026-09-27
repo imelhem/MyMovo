@@ -6,6 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/context/settings';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
 import {
   getListItems,
   LIST_CATEGORIES,
@@ -15,8 +16,10 @@ import {
 const CATEGORY_ICONS: Record<ListCategory, keyof typeof Ionicons.glyphMap> = {
   fuel_type: 'water',
   gas_station: 'business',
+  charging_network: 'flash',
   service_type: 'construct',
   expense_category: 'card',
+  income_source: 'cash',
   payment_method: 'wallet',
   place: 'location',
   driver: 'person',
@@ -37,6 +40,7 @@ function ManagerRow({
   onPress: () => void;
 }) {
   const { palette } = useAppTheme();
+  const { isRTL } = useAppTranslation();
   return (
     <Pressable
       accessibilityRole="button"
@@ -54,7 +58,7 @@ function ManagerRow({
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={palette.foregroundMuted} />
+      <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={palette.foregroundMuted} />
     </Pressable>
   );
 }
@@ -76,11 +80,14 @@ export default function ManageDataScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const { palette } = useAppTheme();
+  const { t } = useAppTranslation();
   const [counts, setCounts] = useState<Record<ListCategory, number>>({
     fuel_type: 0,
     gas_station: 0,
+    charging_network: 0,
     service_type: 0,
     expense_category: 0,
+    income_source: 0,
     payment_method: 0,
     place: 0,
     driver: 0,
@@ -96,8 +103,10 @@ export default function ManageDataScreen() {
         const next: Record<ListCategory, number> = {
           fuel_type: 0,
           gas_station: 0,
+          charging_network: 0,
           service_type: 0,
           expense_category: 0,
+          income_source: 0,
           payment_method: 0,
           place: 0,
           driver: 0,
@@ -125,11 +134,7 @@ export default function ManageDataScreen() {
   function open(category: ListCategory) {
     router.push({
       pathname: '/list-editor',
-      params: {
-        category,
-        title:
-          LIST_CATEGORIES.find((c) => c.category === category)?.label ?? '',
-      },
+      params: { category },
     });
   }
 
@@ -137,11 +142,11 @@ export default function ManageDataScreen() {
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
         <Text className="font-sans-bold text-2xl text-foreground">
-          Manage data
+          {t('maintenance.manageData.title')}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
           onPress={() => router.back()}
           className="h-10 w-10 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
         >
@@ -151,16 +156,16 @@ export default function ManageDataScreen() {
 
       <ScrollView contentContainerClassName="gap-5 p-4 pb-16">
         <Text className="px-2 font-sans text-sm text-foreground-muted">
-          Manage the lists used when logging fuel, expenses and services.
+          {t('maintenance.manageData.subtitle')}
         </Text>
 
-        <Section title="Lists">
+        <Section title={t('maintenance.manageData.lists')}>
           {LIST_CATEGORIES.map(({ category, label }) => (
             <ManagerRow
               key={category}
               icon={CATEGORY_ICONS[category]}
-              label={label}
-              sublabel={`${counts[category]} saved`}
+              label={t(`maintenance.manageData.categories.${category}`, { defaultValue: label })}
+              sublabel={t('maintenance.manageData.savedCount', { count: counts[category] })}
               onPress={() => open(category)}
             />
           ))}

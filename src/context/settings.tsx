@@ -21,8 +21,16 @@ import {
   subscribeSettings,
   type AppSettings,
 } from '@/db/settings';
+import i18n from '@/i18n';
+import {
+  getCurrentLanguage,
+  hadPersistedLanguageChoice,
+  setAppLanguage,
+} from '@/i18n/languageService';
+import { isSupportedLanguage } from '@/i18n/types';
 import {
   paletteFor,
+  publishDocumentThemeVars,
   resolveScheme,
   themeVars,
   type ColorScheme,
@@ -49,10 +57,30 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     loadSettings(db).then((value) => {
-      if (active) {
-        setSettings(value);
-        setLoaded(true);
+      if (!active) {
+        return;
       }
+      // Language lives in i18n/AsyncStorage now. On first run after this
+      // feature ships, adopt a legacy SQLite `language` value when the
+      // user never made an explicit choice; afterwards the DB row is
+      // only a mirror of the i18n source of truth.
+      const bootLanguage = getCurrentLanguage();
+      if (
+        !hadPersistedLanguageChoice() &&
+        isSupportedLanguage(value.language) &&
+        value.language !== bootLanguage
+      ) {
+        setAppLanguage(value.language)
+          .catch(() => {})
+          .finally(() => {
+            i18n.changeLanguage(value.language).catch(() => {});
+          });
+      } else if (value.language !== bootLanguage) {
+        saveSettings(db, { language: bootLanguage }).catch(() => {});
+        value = { ...value, language: bootLanguage };
+      }
+      setSettings(value);
+      setLoaded(true);
     });
     return () => {
       active = false;
@@ -71,6 +99,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const palette = useMemo(() => paletteFor(scheme), [scheme]);
   const isDark = scheme === 'dark';
 
+  // Modals render in a portal, outside the themed view below, so the palette
+  // also goes to the document root on web.
+  useEffect(() => {
+    publishDocumentThemeVars(scheme);
+  }, [scheme]);
+
   const value = useMemo(
     () => ({ settings, scheme, palette, isDark, update }),
     [settings, scheme, palette, isDark, update],
@@ -79,8 +113,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   return (
     <SettingsContext.Provider value={value}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View style={[{ flex: 1 }, vars(themeVars(scheme))]} className={loaded ? '' : ''}>
-        {children}
+      <View style={[{ flex: 1 }, vars(themeVars(scheme))]}>
+        {/* Nothing renders before the persisted settings load, so no screen can
+            format money, units or dates against the default snapshot. */}
+        {loaded ? children : null}
       </View>
     </SettingsContext.Provider>
   );

@@ -1,0 +1,99 @@
+{
+  "title": "الإعدادات",
+  "more": "المزيد",
+  "close": "إغلاق",
+  "general": "عام",
+  "formats": "التنسيقات",
+  "units": "الوحدات",
+  "reminders": "التذكيرات",
+  "vehicle": "المركبة",
+  "manage": "إدارة",
+  "data": "البيانات",
+  "about": "حول",
+  "rows": {
+    "settings": "الإعدادات",
+    "settingsHint": "التنسيقات والوحدات والتذكيرات",
+    "manageCars": "إدارة السيارات",
+    "manageCarsHint": "إضافة المركبات أو تعديلها أو إزالتها",
+    "serviceHistory": "سجل الصيانة",
+    "serviceHistoryHint": "سجلات الصيانة",
+    "reminderSettings": "إعدادات التذكير",
+    "reminderSettingsHint": "الفترات والإشعارات",
+    "appAssets": "بيانات التطبيق",
+    "appAssetsHint": "إدارة القوائم المستخدمة عند التسجيل",
+    "checklists": "قوائم الفحص",
+    "checklistsHint": "القوالب وقوائم الفحص المعبأة",
+    "exportData": "تصدير البيانات",
+    "exportDataHint": "CSV للسجلات والمصاريف والخدمات",
+    "aboutVehico": "حول مايموفو",
+    "version": "الإصدار {{version}}",
+    "aboutMessage": "تتبع الوقود والمصاريف والصيانة لسياراتك."
+  },
+  "theme": {
+    "label": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "auto": "تلقائي"
+  },
+  "language": {
+    "label": "اللغة",
+    "title": "اللغة",
+    "select": "اختر اللغة",
+    "english": "الإنجليزية",
+    "arabic": "العربية",
+    "russian": "الروسية",
+    "description": "يُطبق فورًا. يتبع اتجاه التخطيط اللغة المختارة.",
+    "restartNote": "التبديل إلى العربية أو منها يعكس التخطيط أيضًا؛ يُطبق بالكامل بعد إعادة تحميل التطبيق."
+  },
+  "dateFormat": {
+    "label": "تنسيق التاريخ",
+    "title": "تنسيق التاريخ"
+  },
+  "currency": {
+    "label": "العملة",
+    "title": "العملة",
+    "symbol": "الرمز",
+    "symbolPlaceholder": "مثال: ر.س",
+    "code": "الرمز الدولي",
+    "codePlaceholder": "مثال: SAR",
+    "addCustom": "إضافة عملة مخصصة",
+    "editCustom": "تعديل العملة المخصصة",
+    "custom": "مخصصة"
+  },
+  "decimals": {
+    "threeDigits": "إظهار ثلاثة أرقام عشرية",
+    "threeDigitsHint": "تُعرض أسعار الوقود بثلاثة أرقام عشرية",
+    "displayDigits": "إظهار الأرقام العشرية",
+    "displayDigitsHint": "إظهار القروش في المبالغ"
+  },
+  "odometer": {
+    "label": "العداد",
+    "default": "افتراضي",
+    "hint": "تُحفظ وحدة العداد مع كل سيارة. غيّرها داخل السيارة عند إضافتها أو تعديلها."
+  },
+  "fillUnits": {
+    "label": "وحدات التعبئة",
+    "title": "وحدات التعبئة",
+    "liter": "لتر",
+    "gallonUs": "غالون أمريكي",
+    "gallonImperial": "غالون إمبراطوري",
+    "kg": "وزن (كغ)",
+    "m3": "متر مكعب (م³)",
+    "gge": "GGE"
+  },
+  "efficiency": {
+    "label": "كفاءة الوقود",
+    "title": "كفاءة الوقود"
+  },
+  "remindersSection": {
+    "advanceNotice": "إشعار مسبق ({{unit}})",
+    "advancePlaceholder": "مثال: 500",
+    "advanceHint": "إظهار التذكيرات قبل استحقاقها بـ {{value}} {{unit}}.",
+    "bestTime": "أفضل وقت للإشعارات",
+    "bestTimeHint": "تُرسل الإشعارات في هذا الوقت (بصيغة 24 ساعة).",
+    "refueling": "إشعارات التزود بالوقود",
+    "tirePressure": "إشعارات ضغط الإطارات",
+    "gasStation": "إشعارات محطات الوقود"
+  },
+  "example": "مثال: {{example}}"
+}

@@ -1,19 +1,20 @@
 {
   "expo": {
-    "name": "Vehico",
-    "slug": "Vehico",
+    "name": "MyMovo",
+    "slug": "mymovo",
+    "description": "MOVE SMARTER. MANAGE EASIER.",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/CurrentIcon/vehico-icon-1024.png",
-    "scheme": "vehico",
+    "icon": "./assets/images/CurrentIcon - V2/mymovo-icon-1024.png",
+    "scheme": "mymovo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/CurrentIcon - V2/mymovo-icon-1024.png"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#121519",
-        "foregroundImage": "./assets/images/CurrentIcon/vehico-icon-1024.png",
+        "foregroundImage": "./assets/images/CurrentIcon - V2/mymovo-icon-1024.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -22,7 +23,7 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png",
+      "favicon": "./assets/images/CurrentIcon - V2/mymovo-icon-512.png",
       "backgroundColor": "#12161A"
     },
     "plugins": [
@@ -31,16 +32,16 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#12161A",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "image": "./assets/images/CurrentIcon - V2/mymovo-icon-512.png",
+          "imageWidth": 120
         }
       ],
       "expo-sqlite",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Vehico to access your photos so you can add them to your vehicles.",
-          "cameraPermission": "Allow Vehico to take a photo for your vehicle."
+          "photosPermission": "Allow MyMovo to access your photos so you can add them to your vehicles.",
+          "cameraPermission": "Allow MyMovo to take a photo for your vehicle."
         }
       ],
       [
@@ -50,7 +51,8 @@
           "color": "#208AEF",
           "defaultChannel": "reminders"
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
