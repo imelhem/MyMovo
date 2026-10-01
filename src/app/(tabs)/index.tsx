@@ -36,7 +36,6 @@ import {
   type MaintenanceRecord,
 } from '@/db/maintenance';
 import {
-  completeReminder,
   deleteReminder,
   getActiveReminders,
   type Reminder,
@@ -365,7 +364,6 @@ type HealthChipProps = {
   onPress: () => void;
   onDelete?: () => void;
   deleteAccessibilityLabel?: string;
-  footer?: ReactNode;
 };
 
 function HealthChip({
@@ -375,7 +373,6 @@ function HealthChip({
   onPress,
   onDelete,
   deleteAccessibilityLabel,
-  footer,
 }: HealthChipProps) {
   const { palette } = useAppTheme();
   const color = toneColor(tone, palette);
@@ -384,7 +381,7 @@ function HealthChip({
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
-      style={{ width: 132, height: footer ? 172 : 132 }}
+      style={{ width: 132, height: 132 }}
       className={`justify-between rounded-2xl border p-2.5 active:opacity-80 ${
         tone === 'overdue'
           ? 'border-danger/50 bg-card'
@@ -427,7 +424,6 @@ function HealthChip({
           </Text>
         ) : null}
       </View>
-      {footer}
     </Pressable>
   );
 }
@@ -1151,38 +1147,6 @@ export default function GarageScreen() {
                     deleteAccessibilityLabel={t(
                       'common.dialog.deleteReminderTitle',
                     )}
-                    footer={
-                      tone === 'overdue' ? (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={t(
-                            'maintenance.reports.markDoneTitle',
-                            {
-                              title: reminder.title,
-                            },
-                          )}
-                          onPress={async () => {
-                            await completeReminder(db, reminder.id, {
-                              odometer,
-                            });
-                            await reload();
-                          }}
-                          className="flex-row items-center justify-center gap-1 rounded-full bg-brand py-2 active:opacity-90"
-                        >
-                          <Ionicons
-                            name="checkmark"
-                            size={13}
-                            color={palette.onBrand}
-                          />
-                          <Text
-                            className="font-sans-semibold text-[11px] text-on-brand"
-                            numberOfLines={1}
-                          >
-                            {t('vehicles.dashboard.markAsDone')}
-                          </Text>
-                        </Pressable>
-                      ) : null
-                    }
                   />
                 );
               })}
@@ -1257,7 +1221,12 @@ export default function GarageScreen() {
             {activeRun != null ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.push('/checklists')}
+                onPress={() =>
+                  router.push({
+                    pathname: '/checklist-run',
+                    params: { runId: String(activeRun.id) },
+                  })
+                }
                 className="rounded-2xl border border-border bg-card p-4 active:opacity-80"
               >
                 <View className="flex-row items-center gap-3">

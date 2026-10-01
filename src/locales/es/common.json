@@ -20,6 +20,12 @@
   "loading": "Cargando…",
   "addLog": "Añadir registro",
   "saveLog": "Guardar registro",
+  "database": {
+    "title": "Base de datos no disponible",
+    "busy": "Otra pestaña o ventana ya tiene la base de datos abierta. Ciérrala y vuelve a cargar.",
+    "error": "No se pudo abrir la base de datos local. Recarga para intentarlo de nuevo.",
+    "reload": "Recargar"
+  },
   "tabs": {
     "garage": "MyMovo",
     "reports": "Informes",

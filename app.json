@@ -5,16 +5,16 @@
     "description": "MOVE SMARTER. MANAGE EASIER.",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/CurrentIcon - V2/mymovo-icon-1024.png",
+    "icon": "./assets/images/CurrentIcon - V3/mymovo-icon-1024.png",
     "scheme": "mymovo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/CurrentIcon - V2/mymovo-icon-1024.png"
+      "icon": "./assets/images/CurrentIcon - V3/mymovo-icon-1024.png"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#121519",
-        "foregroundImage": "./assets/images/CurrentIcon - V2/mymovo-icon-1024.png",
+        "foregroundImage": "./assets/images/CurrentIcon - V3/mymovo-icon-1024.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -23,7 +23,7 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/CurrentIcon - V2/mymovo-icon-512.png",
+      "favicon": "./assets/images/CurrentIcon - V3/mymovo-icon-1024.png",
       "backgroundColor": "#12161A"
     },
     "plugins": [
@@ -32,7 +32,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#12161A",
-          "image": "./assets/images/CurrentIcon - V2/mymovo-icon-512.png",
+          "image": "./assets/images/CurrentIcon - V3/mymovo-icon-1024.png",
           "imageWidth": 120
         }
       ],

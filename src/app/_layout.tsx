@@ -16,13 +16,57 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { useFonts } from 'expo-font';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Platform } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SettingsProvider } from '@/context/settings';
 import { SessionProvider, useSession } from '@/context/session';
 import { DATABASE_NAME, initializeDatabase } from '@/db/database';
 import { initI18n } from '@/i18n';
-import { useEffect, useState } from 'react';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+import { useCallback, useEffect, useState } from 'react';
+
+/** True when the web database could not get its file handle. */
+function isAccessHandleError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'object' && error != null
+        ? String((error as { message?: unknown }).message ?? '')
+        : String(error);
+  return /createSyncAccessHandle|Access Handle/i.test(message);
+}
+
+function DatabaseErrorScreen({
+  busy,
+  onRetry,
+}: {
+  busy: boolean;
+  onRetry: () => void;
+}) {
+  const { t } = useAppTranslation();
+  return (
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
+      <View className="flex-1 items-center justify-center gap-3 px-8">
+        <Text className="text-center font-sans-bold text-xl text-foreground">
+          {t('database.title')}
+        </Text>
+        <Text className="text-center font-sans text-sm text-foreground-muted">
+          {busy ? t('database.busy') : t('database.error')}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onRetry}
+          className="mt-2 items-center rounded-2xl bg-brand px-6 py-3 active:opacity-90"
+        >
+          <Text className="font-sans-semibold text-base text-on-brand">
+            {t('common.reload')}
+          </Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -39,6 +83,16 @@ export default function RootLayout() {
   });
 
   const [i18nReady, setI18nReady] = useState(false);
+  const [dbError, setDbError] = useState<{ busy: boolean } | null>(null);
+
+  const handleDbError = useCallback((error: unknown) => {
+    // `SQLiteProvider` invokes `onError` during its own render pass. Calling
+    // setState here would update RootLayout while a different component is
+    // rendering, which React rejects. Defer to a microtask so the state update
+    // runs after the current render commits.
+    const payload = { busy: isAccessHandleError(error) };
+    queueMicrotask(() => setDbError(payload));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -66,9 +120,22 @@ export default function RootLayout() {
     return null;
   }
 
+  if (dbError) {
+    return (
+      <DatabaseErrorScreen
+        busy={dbError.busy}
+        onRetry={() => setDbError(null)}
+      />
+    );
+  }
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase}>
+      <SQLiteProvider
+        databaseName={DATABASE_NAME}
+        onInit={initializeDatabase}
+        onError={handleDbError}
+      >
         <SettingsProvider>
           <SessionProvider>
             <AppGate />
@@ -149,6 +216,7 @@ function AppGate() {
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
       <Stack.Screen name="checklists" />
+      <Stack.Screen name="checklist-run" />
       <Stack.Screen name="log-view" />
     </Stack>
   );

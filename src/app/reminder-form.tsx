@@ -34,7 +34,7 @@ import {
   getVehicles,
   type Vehicle,
 } from '@/db/vehicles';
-import { isValidISODate, isValidTime, nowTime } from '@/utils/date';
+import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
 import {
   formatKm,
   odometerUnitSuffix,
@@ -79,7 +79,7 @@ export default function ReminderFormScreen() {
   const [category, setCategory] = useState('');
   const [categoryItems, setCategoryItems] = useState<ListItem[]>([]);
   const [dueMode, setDueMode] = useState<DueMode>('odometer');
-  const [dueDate, setDueDate] = useState('');
+  const [dueDate, setDueDate] = useState(todayISO());
   const [dueTime, setDueTime] = useState(nowTime());
   const [dueOdometer, setDueOdometer] = useState('');
   const [recurring, setRecurring] = useState(false);
@@ -319,7 +319,7 @@ export default function ReminderFormScreen() {
       if (keepOpen) {
         // Stay on the form with a clean slate for the next reminder.
         setCategory('');
-        setDueDate('');
+        setDueDate(todayISO());
         setDueTime(nowTime());
         setDueOdometer('');
         setInterval('');

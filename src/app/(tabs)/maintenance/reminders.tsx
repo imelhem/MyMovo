@@ -157,17 +157,6 @@ export default function RemindersScreen() {
     );
   }
 
-  function handleMarkDone(reminder: Reminder) {
-    router.push({
-      pathname:
-        reminder.kind === 'expense' ? '/expense-form' : '/maintenance-form',
-      params: {
-        vehicleId: String(reminder.vehicleId),
-        reminderId: String(reminder.id),
-      },
-    });
-  }
-
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
       <View className="px-4">
@@ -301,7 +290,6 @@ export default function RemindersScreen() {
                 odometer={vehicle?.odometer ?? null}
                 unit={vehicle?.odometerUnit}
                 onPress={() => openForm(item.id)}
-                onMarkDone={() => handleMarkDone(item)}
                 onDelete={canDelete ? () => confirmDelete(item) : undefined}
               />
             </SwipeableRow>

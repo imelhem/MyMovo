@@ -20,6 +20,12 @@
   "loading": "Loading…",
   "addLog": "Add log",
   "saveLog": "Save log",
+  "database": {
+    "title": "Database unavailable",
+    "busy": "Another tab or window already has the database open. Close the other one, then reload.",
+    "error": "The local database could not be opened. Reload to try again.",
+    "reload": "Reload"
+  },
   "tabs": {
     "garage": "MyMovo",
     "reports": "Reports",

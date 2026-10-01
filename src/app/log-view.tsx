@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Feather from '@expo/vector-icons/Feather';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -38,10 +38,14 @@ function ServiceLogDetails({
   service,
   vehicleName,
   unit,
+  locationName,
+  driverName,
 }: {
   service: MaintenanceRecord;
   vehicleName: string;
   unit?: OdometerUnit;
+  locationName: string | null;
+  driverName: string | null;
 }) {
   const { palette } = useAppTheme();
   const { t } = useAppTranslation();
@@ -99,27 +103,25 @@ function ServiceLogDetails({
         <Text style={styles.sectionTitle}>
           {t('maintenance.logView.costSummary')}
         </Text>
-        {service.type !== 'other' ? (
-          <View style={styles.costRow}>
-            <View style={styles.costIcon}>
-              <Ionicons
-                name={
-                  service.type === 'preventive'
-                    ? 'shield-checkmark-outline'
-                    : 'build-outline'
-                }
-                size={15}
-                color={palette.brand}
-              />
-            </View>
-            <Text style={styles.costName} numberOfLines={1}>
-              {t('maintenance.logView.nature')}
-            </Text>
-            <Text style={styles.costAmount}>
-              {t(`maintenance.serviceForm.kind.${service.type}`)}
-            </Text>
+        <View style={styles.costRow}>
+          <View style={styles.costIcon}>
+            <Ionicons
+              name={
+                service.type === 'preventive'
+                  ? 'shield-checkmark-outline'
+                  : 'build-outline'
+              }
+              size={15}
+              color={palette.brand}
+            />
           </View>
-        ) : null}
+          <Text style={styles.costName} numberOfLines={1}>
+            {t('maintenance.logView.nature')}
+          </Text>
+          <Text style={styles.costAmount}>
+            {t(`maintenance.serviceForm.kind.${service.type ?? 'other'}`)}
+          </Text>
+        </View>
         {service.items.map((item) => (
           <View key={item.serviceType} style={styles.costRow}>
             <View style={styles.costIcon}>
@@ -154,36 +156,93 @@ function ServiceLogDetails({
         </View>
       </View>
 
-      {service.description ? (
+      {service.title ||
+      locationName ||
+      driverName ||
+      service.paymentMethod ||
+      service.description ? (
         <View style={styles.card}>
-          <View style={styles.noteHeader}>
-            <View style={styles.costIcon}>
-              <Ionicons
-                name="document-text-outline"
-                size={15}
-                color={palette.brand}
-              />
+          <Text style={styles.sectionTitle}>
+            {t('maintenance.logView.details')}
+          </Text>
+          {service.title ? (
+            <View style={styles.costRow}>
+              <View style={styles.costIcon}>
+                <Ionicons name="text-outline" size={15} color={palette.brand} />
+              </View>
+              <Text style={styles.costName} numberOfLines={1}>
+                {t('maintenance.logView.title')}
+              </Text>
+              <Text style={styles.costAmount}>{service.title}</Text>
             </View>
-            <Text style={styles.sectionTitle}>
-              {t('maintenance.logView.description')}
-            </Text>
-          </View>
-          <Text style={styles.noteText}>{service.description}</Text>
+          ) : null}
+          {locationName ? (
+            <View style={styles.costRow}>
+              <View style={styles.costIcon}>
+                <Ionicons
+                  name="location-outline"
+                  size={15}
+                  color={palette.brand}
+                />
+              </View>
+              <Text style={styles.costName} numberOfLines={1}>
+                {t('maintenance.logView.location')}
+              </Text>
+              <Text style={styles.costAmount}>{locationName}</Text>
+            </View>
+          ) : null}
+          {driverName ? (
+            <View style={styles.costRow}>
+              <View style={styles.costIcon}>
+                <Ionicons
+                  name="person-outline"
+                  size={15}
+                  color={palette.brand}
+                />
+              </View>
+              <Text style={styles.costName} numberOfLines={1}>
+                {t('maintenance.logView.driver')}
+              </Text>
+              <Text style={styles.costAmount}>{driverName}</Text>
+            </View>
+          ) : null}
+          {service.paymentMethod ? (
+            <View style={styles.costRow}>
+              <View style={styles.costIcon}>
+                <Ionicons name="card-outline" size={15} color={palette.brand} />
+              </View>
+              <Text style={styles.costName} numberOfLines={1}>
+                {t('maintenance.logView.payment')}
+              </Text>
+              <Text style={styles.costAmount}>{service.paymentMethod}</Text>
+            </View>
+          ) : null}
+          {service.description ? (
+            <View style={styles.costRow}>
+              <View style={styles.costIcon}>
+                <Ionicons
+                  name="document-text-outline"
+                  size={15}
+                  color={palette.brand}
+                />
+              </View>
+              <Text style={styles.costName} numberOfLines={1}>
+                {t('maintenance.logView.description')}
+              </Text>
+              <Text style={styles.costAmount}>{service.description}</Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
       {service.notes ? (
-        <View style={styles.card}>
-          <View style={styles.noteHeader}>
-            <View style={styles.costIcon}>
-              <Feather name="align-left" size={15} color={palette.brand} />
-            </View>
-            <Text style={styles.sectionTitle}>
-              {t('maintenance.logView.notes')}
-            </Text>
-          </View>
-          <Text style={styles.noteText}>{service.notes}</Text>
-        </View>
+        <NoteCard
+          styles={styles}
+          palette={palette}
+          title={t('maintenance.logView.notes')}
+          icon={<Feather name="align-left" size={15} color={palette.brand} />}
+          text={service.notes}
+        />
       ) : null}
     </View>
   );
@@ -1015,104 +1074,108 @@ export default function LogViewScreen() {
   const [locationName, setLocationName] = useState<string | null>(null);
   const [driverName, setDriverName] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      if (kind == null || !Number.isFinite(id)) {
-        setNotFound(true);
-        setLoading(false);
-        return;
-      }
-      const [places, drivers] = await Promise.all([
-        getListItems(db, 'place'),
-        getListItems(db, 'driver'),
-      ]);
-      if (!active) return;
+  // Reload on focus so returning from the edit form shows the saved changes
+  // instead of the record as it was when the screen first opened.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      async function load() {
+        if (kind == null || !Number.isFinite(id)) {
+          setNotFound(true);
+          setLoading(false);
+          return;
+        }
+        const [places, drivers] = await Promise.all([
+          getListItems(db, 'place'),
+          getListItems(db, 'driver'),
+        ]);
+        if (!active) return;
 
-      if (kind === 'fuel') {
-        const log = await getFuelLogById(db, id);
-        if (!active) return;
-        if (!log) {
-          setNotFound(true);
-        } else {
-          setFuel(log);
-          const vehicle = await getVehicleById(db, log.vehicleId);
+        if (kind === 'fuel') {
+          const log = await getFuelLogById(db, id);
           if (!active) return;
-          if (vehicle) {
-            setVehicleName(displayName(vehicle));
-            setUnit(vehicle.odometerUnit);
+          if (!log) {
+            setNotFound(true);
+          } else {
+            setFuel(log);
+            const vehicle = await getVehicleById(db, log.vehicleId);
+            if (!active) return;
+            if (vehicle) {
+              setVehicleName(displayName(vehicle));
+              setUnit(vehicle.odometerUnit);
+            }
+          }
+        } else if (kind === 'expense') {
+          const record = await getExpenseById(db, id);
+          if (!active) return;
+          if (!record) {
+            setNotFound(true);
+          } else {
+            setExpense(record);
+            const vehicle = await getVehicleById(db, record.vehicleId);
+            if (!active) return;
+            if (vehicle) {
+              setVehicleName(displayName(vehicle));
+              setUnit(vehicle.odometerUnit);
+            }
+            if (record.locationId != null) {
+              setLocationName(
+                places.find((p) => p.id === record.locationId)?.name ?? null,
+              );
+            }
+            if (record.driverId != null) {
+              setDriverName(
+                drivers.find((d) => d.id === record.driverId)?.name ?? null,
+              );
+            }
+          }
+        } else if (kind === 'service') {
+          const record = await getMaintenanceById(db, id);
+          if (!active) return;
+          if (!record) {
+            setNotFound(true);
+          } else {
+            setService(record);
+            const vehicle = await getVehicleById(db, record.vehicleId);
+            if (!active) return;
+            if (vehicle) {
+              setVehicleName(displayName(vehicle));
+              setUnit(vehicle.odometerUnit);
+            }
+            if (record.locationId != null) {
+              setLocationName(
+                places.find((p) => p.id === record.locationId)?.name ?? null,
+              );
+            }
+            if (record.driverId != null) {
+              setDriverName(
+                drivers.find((d) => d.id === record.driverId)?.name ?? null,
+              );
+            }
+          }
+        } else {
+          const run = await getChecklistRunById(db, id);
+          if (!active) return;
+          if (!run) {
+            setNotFound(true);
+          } else {
+            setChecklist(run);
+            const vehicle = await getVehicleById(db, run.vehicleId);
+            if (!active) return;
+            if (vehicle) {
+              setVehicleName(displayName(vehicle));
+              setUnit(vehicle.odometerUnit);
+            }
           }
         }
-      } else if (kind === 'expense') {
-        const record = await getExpenseById(db, id);
-        if (!active) return;
-        if (!record) {
-          setNotFound(true);
-        } else {
-          setExpense(record);
-          const vehicle = await getVehicleById(db, record.vehicleId);
-          if (!active) return;
-          if (vehicle) {
-            setVehicleName(displayName(vehicle));
-            setUnit(vehicle.odometerUnit);
-          }
-          if (record.locationId != null) {
-            setLocationName(
-              places.find((p) => p.id === record.locationId)?.name ?? null,
-            );
-          }
-          if (record.driverId != null) {
-            setDriverName(
-              drivers.find((d) => d.id === record.driverId)?.name ?? null,
-            );
-          }
-        }
-      } else if (kind === 'service') {
-        const record = await getMaintenanceById(db, id);
-        if (!active) return;
-        if (!record) {
-          setNotFound(true);
-        } else {
-          setService(record);
-          const vehicle = await getVehicleById(db, record.vehicleId);
-          if (!active) return;
-          if (vehicle) {
-            setVehicleName(displayName(vehicle));
-            setUnit(vehicle.odometerUnit);
-          }
-          if (record.locationId != null) {
-            setLocationName(
-              places.find((p) => p.id === record.locationId)?.name ?? null,
-            );
-          }
-          if (record.driverId != null) {
-            setDriverName(
-              drivers.find((d) => d.id === record.driverId)?.name ?? null,
-            );
-          }
-        }
-      } else {
-        const run = await getChecklistRunById(db, id);
-        if (!active) return;
-        if (!run) {
-          setNotFound(true);
-        } else {
-          setChecklist(run);
-          const vehicle = await getVehicleById(db, run.vehicleId);
-          if (!active) return;
-          if (vehicle) {
-            setVehicleName(displayName(vehicle));
-            setUnit(vehicle.odometerUnit);
-          }
-        }
+        setLoading(false);
       }
-      setLoading(false);
-    }
-    load();
-    return () => {
-      active = false;
-    };
-  }, [db, kind, id]);
+      load();
+      return () => {
+        active = false;
+      };
+    }, [db, kind, id]),
+  );
 
   function openEdit() {
     if (kind === 'fuel' && fuel) {
@@ -1234,6 +1297,8 @@ export default function LogViewScreen() {
               service={service}
               vehicleName={vehicleName}
               unit={unit}
+              locationName={locationName}
+              driverName={driverName}
             />
           ) : null}
 

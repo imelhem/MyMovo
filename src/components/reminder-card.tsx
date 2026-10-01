@@ -93,7 +93,6 @@ type ReminderCardProps = {
   odometer: number | null;
   unit?: OdometerUnit;
   onPress: () => void;
-  onMarkDone: () => void;
   /** Optional explicit delete action; when omitted no delete button renders. */
   onDelete?: () => void;
   deleteLabel?: string;
@@ -104,7 +103,6 @@ export function ReminderCard({
   odometer,
   unit,
   onPress,
-  onMarkDone,
   onDelete,
   deleteLabel,
 }: ReminderCardProps) {
@@ -177,27 +175,16 @@ export function ReminderCard({
             ) : null}
           </View>
         </Pressable>
-        <View className="mt-3 flex-row gap-2">
-          <Pressable
-            accessibilityRole="button"
-            onPress={onMarkDone}
-            className="flex-1 items-center justify-center rounded-xl border border-teal/40 bg-teal/10 py-2.5 active:opacity-80"
-          >
-            <Text className="font-sans-semibold text-sm text-teal">
-              {t('maintenance.card.markAsDone')}
-            </Text>
-          </Pressable>
-          {onDelete ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={deleteLabel ?? t('common.delete')}
-              onPress={onDelete}
-              className="w-12 items-center justify-center rounded-xl border border-danger/40 bg-danger/10 py-2.5 active:opacity-80"
-            >
-              <Ionicons name="trash-outline" size={18} color={palette.danger} />
-            </Pressable>
-          ) : null}
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={reminder.title}
+          onPress={onPress}
+          className="mt-3 items-center rounded-xl border border-teal/40 bg-teal/10 py-2.5 active:opacity-80"
+        >
+          <Text className="font-sans-semibold text-sm text-teal">
+            {t('maintenance.card.openForm')}
+          </Text>
+        </Pressable>
       </View>
     </View>
   );

@@ -13,12 +13,11 @@ import {
   View,
 } from 'react-native';
 
-import { FormField } from '@/components/form-field';
 import { DateField } from '@/components/date-field';
+import { FormField } from '@/components/form-field';
 import { ListSelectField } from '@/components/list-select-field';
 import { TimeField } from '@/components/time-field';
 import { useAppTheme, useSettingsSnapshot } from '@/context/settings';
-import type { OdometerUnit } from '@/db/settings';
 import {
   createFuelLog,
   getFuelLogById,
@@ -28,24 +27,32 @@ import {
   type ChargingLocation,
   type ChargingType,
 } from '@/db/fuelLogs';
-import {
-  getVehicleById,
-  getPrimaryVehicle,
-  getLatestOdometerReading,
-  hybridBaseFuel,
-  HYBRID_FUEL_OPTIONS,
-} from '@/db/vehicles';
-import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
 import { getListItems, type ListItem } from '@/db/lists';
-import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
-import { useAppTranslation } from '@/i18n/useAppTranslation';
+import { completeReminder, getReminderById } from '@/db/reminders';
+import type { OdometerUnit } from '@/db/settings';
 import {
+  currencySymbolFor,
+  getLastVehicleId,
+  setLastVehicleId,
+} from '@/db/settings';
+import {
+  displayName,
+  getLatestOdometerReading,
+  getPrimaryVehicle,
+  getVehicleById,
+  HYBRID_FUEL_OPTIONS,
+  hybridBaseFuel,
+} from '@/db/vehicles';
+import { useAppTranslation } from '@/i18n/useAppTranslation';
+import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
+import {
+  convertPricePerFillUnit,
   fillUnitSuffix,
   formatKm,
+  fuelTypeLabel,
   odometerUnitSuffix,
   toBaseLiters,
   toPricePerBaseLiter,
-  fuelTypeLabel,
 } from '@/utils/format';
 
 type FieldErrors = {
@@ -66,9 +73,9 @@ type SyncedField = 'liters' | 'price' | 'cost';
 
 /**
  * Which of the two calculated values is currently auto-filled. The volume is
- * always typed by the user, so it is never the derived one.
+ * only derived when the user types the total and a price per unit is known.
  */
-type DerivedField = 'cost' | 'price';
+type DerivedField = 'cost' | 'amount';
 
 type ChargeField = 'kwh' | 'speed' | 'duration' | 'costPerKwh';
 
@@ -108,12 +115,17 @@ export default function FuelLogFormScreen() {
   const { palette } = useAppTheme();
   const { t } = useAppTranslation();
   const db = useSQLiteContext();
-  useSettingsSnapshot();
+  const settings = useSettingsSnapshot();
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
+  const params = useLocalSearchParams<{
+    id?: string;
+    vehicleId?: string;
+    reminderId?: string;
+  }>();
   const editingId = params.id ? Number(params.id) : null;
 
   const [vehicleId, setVehicleId] = useState<number | null>(null);
+  const [vehicleName, setVehicleName] = useState<string | null>(null);
   const [vehicleFuelType, setVehicleFuelType] = useState<string | null>(null);
   const [odometerUnit, setOdometerUnit] = useState<OdometerUnit | undefined>(
     undefined,
@@ -144,6 +156,7 @@ export default function FuelLogFormScreen() {
   const [stationItems, setStationItems] = useState<ListItem[]>([]);
   const [networkItems, setNetworkItems] = useState<ListItem[]>([]);
   const [chargingCostPerKwh, setChargingCostPerKwh] = useState('');
+  const [reminderId, setReminderId] = useState<number | null>(null);
   const [chargingLocation, setChargingLocation] = useState<
     ChargingLocation | ''
   >('');
@@ -181,6 +194,7 @@ export default function FuelLogFormScreen() {
         void setLastVehicleId(db, vehicle.id);
       }
       setVehicleId(vehicle?.id ?? null);
+      setVehicleName(vehicle ? displayName(vehicle) : null);
       setVehicleFuelType(vehicle?.fuelType ?? null);
       setOdometerUnit(vehicle?.odometerUnit);
       const plugin =
@@ -193,6 +207,14 @@ export default function FuelLogFormScreen() {
             ? hybridBaseFuel(vehicle.fuelType)
             : vehicle.fuelType,
         );
+      }
+      if (!editingId && params.reminderId) {
+        const reminder = await getReminderById(db, Number(params.reminderId));
+        if (!active || !reminder) return;
+        setReminderId(reminder.id);
+        if (reminder.dueOdometer != null) {
+          setOdometer(String(reminder.dueOdometer));
+        }
       }
       const latest = vehicle
         ? await getLatestFuelLog(db, vehicle.id, editingId ?? undefined)
@@ -214,7 +236,10 @@ export default function FuelLogFormScreen() {
       setLastDate(latest?.date ?? null);
       setLastLogOdometer(latest?.odometer ?? null);
       if (!editingId && latest?.pricePerLiter != null) {
-        setPricePerUnit(String(latest.pricePerLiter));
+        // The stored price is per base litre while the field is in the vehicle's
+        // fill unit, so convert before carrying it over. Rounded to three
+        // decimals because price is money with three places (7.245).
+        setPricePerUnit(fmt3(convertPricePerFillUnit(latest.pricePerLiter)));
       }
       const [places, networks] = await Promise.all([
         getListItems(db, 'place'),
@@ -272,9 +297,9 @@ export default function FuelLogFormScreen() {
 
   function applyChange(field: SyncedField, text: string) {
     // The field the user is *not* editing is the one that gets recalculated:
-    // editing the total cost derives the price per unit, editing the price or
-    // the volume derives the total.
-    const derivedField: DerivedField = field === 'cost' ? 'price' : 'cost';
+    // typing the total derives the amount from the known price per unit, while
+    // typing the price or the amount derives the total.
+    const derivedField: DerivedField = field === 'cost' ? 'amount' : 'cost';
     const trio: Record<SyncedField, string> = {
       liters,
       price: pricePerUnit,
@@ -288,13 +313,13 @@ export default function FuelLogFormScreen() {
     if (derivedField === 'cost' && l != null && l > 0 && p != null && p > 0) {
       next.cost = fmt2(l * p);
     } else if (
-      derivedField === 'price' &&
+      derivedField === 'amount' &&
       c != null &&
       c > 0 &&
-      l != null &&
-      l > 0
+      p != null &&
+      p > 0
     ) {
-      next.price = fmt3(c / l);
+      next.liters = fmt2(c / p);
     }
     if (derivedField !== derived) {
       setDerived(derivedField);
@@ -584,12 +609,12 @@ export default function FuelLogFormScreen() {
     if (derived === 'cost' && priceFinal != null && litersFinal != null) {
       costFinal = litersFinal * priceFinal;
     } else if (
-      derived === 'price' &&
+      derived === 'amount' &&
       costFinal != null &&
-      litersFinal != null &&
-      litersFinal > 0
+      priceFinal != null &&
+      priceFinal > 0
     ) {
-      priceFinal = costFinal / litersFinal;
+      litersFinal = costFinal / priceFinal;
     }
 
     setSaving(true);
@@ -645,6 +670,11 @@ export default function FuelLogFormScreen() {
       } else {
         await createFuelLog(db, input);
       }
+      // Saving the log for a reminder completes it (it may already have been
+      // completed while editing, which is a no-op).
+      if (reminderId != null) {
+        await completeReminder(db, reminderId, { odometer: odometerValue });
+      }
       router.back();
     } finally {
       setSaving(false);
@@ -656,12 +686,14 @@ export default function FuelLogFormScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-background"
     >
-      <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
-        <Text className="font-sans-bold text-xl text-foreground">
-          {editingId
-            ? t('maintenance.fuelForm.edit')
-            : t('maintenance.fuelForm.new')}
-        </Text>
+      <View className="flex-row items-center justify-between gap-3 px-4 pb-2 pt-4">
+        <View className="min-w-0 flex-1">
+          <Text className="font-sans-bold text-xl text-foreground">
+            {editingId
+              ? t('maintenance.fuelForm.edit')
+              : t('maintenance.fuelForm.new')}
+          </Text>
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
@@ -676,6 +708,15 @@ export default function FuelLogFormScreen() {
         contentContainerStyle={{ paddingBottom: 32 }}
       >
         <View className="gap-4 p-4">
+          <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3">
+            <Ionicons name="car-sport" size={18} color={palette.brand} />
+            <Text
+              className="flex-1 font-sans-medium text-base text-foreground"
+              numberOfLines={1}
+            >
+              {vehicleName || t('maintenance.fuelForm.vehicle')}
+            </Text>
+          </View>
           <View className="flex-row gap-3">
             <View className="flex-1">
               <DateField
@@ -1053,56 +1094,51 @@ export default function FuelLogFormScreen() {
               />
             </View>
           ) : (
-            <>
-              <FormField
-                label={t('maintenance.fuelForm.amountWithUnit', {
-                  unit: fillUnitSuffix(),
-                })}
-                value={liters}
-                onChangeText={(text) => applyChange('liters', text)}
-                placeholder="e.g. 42.5"
-                keyboardType="decimal-pad"
-                error={errors.liters}
-                mono
-              />
-              <FormField
-                label={t('maintenance.fuelForm.pricePerUnitLabel', {
-                  unit: fillUnitSuffix(),
-                })}
-                value={pricePerUnit}
-                onChangeText={(text) => applyChange('price', text)}
-                placeholder="e.g. 1.85"
-                keyboardType="decimal-pad"
-                error={errors.price}
-                hint={t('maintenance.fuelForm.priceHint', {
-                  unit: fillUnitSuffix(),
-                })}
-                mono
-              />
-            </>
+            <View className="flex-row items-end gap-2">
+              <View className="flex-1">
+                <FormField
+                  label={t('maintenance.fuelForm.amountWithUnit', {
+                    unit: fillUnitSuffix(),
+                  })}
+                  value={liters}
+                  onChangeText={(text) => applyChange('liters', text)}
+                  placeholder="42.5"
+                  keyboardType="decimal-pad"
+                  error={errors.liters}
+                  mono
+                />
+              </View>
+              <View className="flex-1">
+                <FormField
+                  label={t('maintenance.fuelForm.pricePerUnitLabel', {
+                    unit: fillUnitSuffix(),
+                  })}
+                  value={pricePerUnit}
+                  onChangeText={(text) => applyChange('price', text)}
+                  placeholder="1.85"
+                  keyboardType="decimal-pad"
+                  error={errors.price}
+                  mono
+                />
+              </View>
+              <View className="flex-1">
+                <FormField
+                  label={t('maintenance.fuelForm.totalWithUnit', {
+                    unit: currencySymbolFor(settings),
+                  })}
+                  value={totalCost}
+                  onChangeText={(text) =>
+                    charge ? applyChargeCost(text) : applyChange('cost', text)
+                  }
+                  placeholder={charge ? '12.50' : '78.50'}
+                  keyboardType="decimal-pad"
+                  error={errors.cost}
+                  bold
+                  mono
+                />
+              </View>
+            </View>
           )}
-          <FormField
-            label={
-              charge
-                ? t('maintenance.fuelForm.chargingCost')
-                : t('maintenance.fuelForm.totalCost')
-            }
-            value={totalCost}
-            onChangeText={(text) =>
-              charge ? applyChargeCost(text) : applyChange('cost', text)
-            }
-            placeholder={charge ? 'e.g. 12.50' : 'e.g. 78.50'}
-            keyboardType="decimal-pad"
-            error={errors.cost}
-            hint={
-              charge
-                ? costAuto
-                  ? t('maintenance.fuelForm.chargingCostAutoHint')
-                  : t('maintenance.fuelForm.chargingCostHint')
-                : t('maintenance.fuelForm.calculatedHint')
-            }
-            mono
-          />
           {!charge ? (
             <ListSelectField
               label={t('maintenance.fuelForm.stationName')}
