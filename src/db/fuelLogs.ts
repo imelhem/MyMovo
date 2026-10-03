@@ -44,6 +44,19 @@ export type FuelLogInput = {
   fullTank: boolean;
   station: string | null;
   notes?: string | null;
+  /**
+   * Repair metadata. Optional so existing callers keep compiling, but every
+   * write path MUST set them: without `conversion_version` a row is
+   * indistinguishable from one written before the conversion fix.
+   *
+   * `fillUnitAtWrite` records which fill unit was in effect at write time,
+   * because `fillUnit` is a global setting that can change at any time and the
+   * repair multiplier depends on it. `FILL_FACTORS` may only change together
+   * with a `conversionVersion` bump.
+   */
+  fillUnitAtWrite?: string | null;
+  conversionVersion?: number | null;
+  updatedAt?: string | null;
   // Electric charging fields
   chargingKwh?: number | null;
   chargingSpeedKw?: number | null;
@@ -174,7 +187,11 @@ export async function getLatestFuelLog(
   if (!row) {
     return null;
   }
-  return { date: row.date, odometer: row.odometer, pricePerLiter: row.price_per_liter };
+  return {
+    date: row.date,
+    odometer: row.odometer,
+    pricePerLiter: row.price_per_liter,
+  };
 }
 
 export type FuelLogNeighbor = {
@@ -265,9 +282,10 @@ export async function createFuelLog(
   const result = await db.runAsync(
     `INSERT INTO fuel_logs
        (vehicle_id, date, time, odometer, fuel_type, liters, cost, price_per_liter, full_tank, station, notes,
-        charging_kwh, charging_speed_kw, charging_duration_min,         charging_type, charging_station, charging_network, charging_cost_per_kwh,
-        charging_location, battery_capacity_kwh)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         charging_kwh, charging_speed_kw, charging_duration_min,         charging_type, charging_station, charging_network, charging_cost_per_kwh,
+         charging_location, battery_capacity_kwh,
+         fill_unit_at_write, conversion_version, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     input.vehicleId,
     input.date,
     input.time ?? null,
@@ -288,6 +306,9 @@ export async function createFuelLog(
     input.chargingCostPerKwh ?? null,
     input.chargingLocation ?? null,
     input.batteryCapacityKwh ?? null,
+    input.fillUnitAtWrite ?? null,
+    input.conversionVersion ?? null,
+    input.updatedAt ?? null,
   );
   await syncVehicleOdometer(db, input.vehicleId);
   return getFuelLogById(db, result.lastInsertRowId);
@@ -304,7 +325,8 @@ export async function updateFuelLog(
          full_tank = ?, station = ?, notes = ?,
          charging_kwh = ?, charging_speed_kw = ?, charging_duration_min = ?, charging_type = ?,
          charging_station = ?, charging_network = ?, charging_cost_per_kwh = ?,
-         charging_location = ?, battery_capacity_kwh = ?
+         charging_location = ?, battery_capacity_kwh = ?,
+         fill_unit_at_write = ?, conversion_version = ?, updated_at = ?
      WHERE id = ?`,
     input.date,
     input.time ?? null,
@@ -325,6 +347,9 @@ export async function updateFuelLog(
     input.chargingCostPerKwh ?? null,
     input.chargingLocation ?? null,
     input.batteryCapacityKwh ?? null,
+    input.fillUnitAtWrite ?? null,
+    input.conversionVersion ?? null,
+    input.updatedAt ?? null,
     id,
   );
   await syncVehicleOdometer(db, input.vehicleId);

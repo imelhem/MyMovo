@@ -243,12 +243,16 @@ describe('boot-time data rewrite: legitimate zeros must survive', () => {
         ],
       },
       {
+        // The app computes `total = itemsTotal - discount`
+        // (src/app/expense-form.tsx:200-201), so a well-formed row has
+        // SUM(items) == amount + discount. amount 60 + discount 10 requires the
+        // items to sum to 70, not 60.
         category: 'C',
         amount: 60,
         discount: 10,
         items: [
           { category: 'C', amount: 0 },
-          { category: 'D', amount: 60 },
+          { category: 'D', amount: 70 },
         ],
       },
       {

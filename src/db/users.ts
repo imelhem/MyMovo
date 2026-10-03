@@ -3,17 +3,16 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 export type UserRole = 'owner' | 'manager' | 'driver' | 'viewer';
 
 export type UserAction =
-  | 'view'
-  | 'create'
-  | 'edit'
-  | 'delete'
-  | 'manageUsers'
-  | 'manageSettings';
+  'view' | 'create' | 'edit' | 'delete' | 'manageUsers' | 'manageSettings';
 
 export type AppUser = {
   id: number;
   name: string;
-  role: UserRole;
+  /**
+   * null means the stored role was unrecognised. Callers MUST NOT substitute a
+   * privileged default — an unknown role has no privileges.
+   */
+  role: UserRole | null;
   pin: string | null;
   isActive: boolean;
   createdAt: string;
@@ -46,20 +45,45 @@ const PERMISSIONS: Record<UserRole, UserAction[]> = {
   viewer: ['view'],
 };
 
-export function can(role: UserRole | null, action: UserAction): boolean {
+/**
+ * Fails CLOSED.
+ *
+ * An absent or unrecognised role grants NOTHING. This previously returned
+ * `true` for `role == null`, which meant every locked-but-unauthenticated state
+ * — and every deactivated or deleted session, since the session provider maps
+ * "disabled" onto the same null — resolved to full owner rights.
+ */
+export function can(
+  role: UserRole | null | undefined,
+  action: UserAction,
+): boolean {
   if (role == null) {
-    return true;
+    return false;
   }
-  return PERMISSIONS[role].includes(action);
+  // `?.` / `??` so a raw unmapped string (this function is exported) denies
+  // instead of throwing on `PERMISSIONS[role].includes`.
+  return PERMISSIONS[role]?.includes(action) ?? false;
 }
 
 export const USER_ROLES: UserRole[] = ['owner', 'manager', 'driver', 'viewer'];
 
-export function toUserRole(value: string | null | undefined): UserRole {
-  return value === 'manager' || value === 'driver' || value === 'viewer'
+/**
+ * Unknown role values resolve to `null` (no privileges), never to `owner`.
+ * Previously anything that was not manager/driver/viewer — including 'admin',
+ * '', 'OWNER', '0', null and undefined — silently became the most privileged
+ * role, because 'owner' was the fallthrough branch.
+ */
+export function toUserRole(value: string | null | undefined): UserRole | null {
+  return value === 'owner' ||
+    value === 'manager' ||
+    value === 'driver' ||
+    value === 'viewer'
     ? value
-    : 'owner';
+    : null;
 }
+
+/** Least-privilege role used when an incoming value cannot be parsed. */
+const SAFE_ROLE: UserRole = 'viewer';
 
 function mapUser(row: UserRow): AppUser {
   return {
@@ -83,7 +107,10 @@ export async function getUserById(
   db: SQLiteDatabase,
   id: number,
 ): Promise<AppUser | null> {
-  const row = await db.getFirstAsync<UserRow>('SELECT * FROM users WHERE id = ?', id);
+  const row = await db.getFirstAsync<UserRow>(
+    'SELECT * FROM users WHERE id = ?',
+    id,
+  );
   return row ? mapUser(row) : null;
 }
 
@@ -98,7 +125,9 @@ export async function createUser(
   const result = await db.runAsync(
     'INSERT INTO users (name, role, pin, is_active) VALUES (?, ?, ?, ?)',
     name,
-    input.role,
+    // Normalise on write: an unrecognised role must never reach the column, so
+    // mapUser can never see it and toUserRole can never fall through to owner.
+    toUserRole(input.role) ?? SAFE_ROLE,
     input.pin?.trim() || null,
     input.isActive === false ? 0 : 1,
   );
@@ -114,10 +143,24 @@ export async function updateUser(
   if (!current) {
     return null;
   }
+  const nextRole = toUserRole(input.role) ?? SAFE_ROLE;
+  // Last-owner protection. deleteUser already refuses to remove the final owner,
+  // but updateUser had no equivalent guard, so demoting the only owner left the
+  // install with no owner at all: ensureDefaultOwner only seeds when the table is
+  // completely empty, so it could never self-heal.
+  if (nextRole !== 'owner' && current.role === 'owner') {
+    const remainingOwners = await db.getFirstAsync<{ c: number }>(
+      "SELECT COUNT(*) AS c FROM users WHERE role = 'owner' AND id != ?",
+      id,
+    );
+    if ((remainingOwners?.c ?? 0) === 0) {
+      return current;
+    }
+  }
   await db.runAsync(
     `UPDATE users SET name = ?, role = ?, pin = ?, is_active = ? WHERE id = ?`,
     input.name.trim() === '' ? current.name : input.name.trim(),
-    input.role,
+    nextRole,
     input.pin !== undefined ? input.pin?.trim() || null : current.pin,
     input.isActive === false ? 0 : 1,
     id,
@@ -125,7 +168,10 @@ export async function updateUser(
   return getUserById(db, id);
 }
 
-export async function deleteUser(db: SQLiteDatabase, id: number): Promise<void> {
+export async function deleteUser(
+  db: SQLiteDatabase,
+  id: number,
+): Promise<void> {
   const remainingOwners = await db.getFirstAsync<{ c: number }>(
     "SELECT COUNT(*) AS c FROM users WHERE role = 'owner' AND id != ?",
     id,

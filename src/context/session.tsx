@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import { useSQLiteContext } from 'expo-sqlite';
 
@@ -32,6 +40,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [lockEnabled, setLockState] = useState(false);
   const [ready, setReady] = useState(false);
+  /**
+   * Personal mode = the user never enabled the app lock AND has no session id
+   * at all: legacy single-user behaviour, which must keep working or every
+   * existing install that never used the lock is locked out on upgrade.
+   *
+   * A session that exists but does NOT resolve — locked, deleted, deactivated,
+   * or carrying an unrecognised role — is a FAILURE and must never be promoted
+   * back to personal mode. That inversion was the audited escalation path:
+   * deactivating a user granted them owner rights.
+   */
+  const [personalMode, setPersonalMode] = useState(true);
 
   const load = useCallback(async () => {
     const lockRow = await db.getFirstAsync<{ value: string }>(
@@ -43,12 +62,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       SESSION_KEY,
     );
     const enabled = lockRow?.value === '1';
-    setLockState(enabled);
     const id = Number(sessionRow?.value ?? '');
-    const found =
-      !enabled && Number.isFinite(id) && id > 0
-        ? await getUserById(db, id)
-        : null;
+    const hasSession = Number.isFinite(id) && id > 0;
+    setLockState(enabled);
+    setPersonalMode(!enabled && !hasSession);
+    const found = !enabled && hasSession ? await getUserById(db, id) : null;
     setUser(found && found.isActive ? found : null);
     setReady(true);
   }, [db]);
@@ -84,6 +102,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await db.runAsync('DELETE FROM app_settings WHERE key = ?', SESSION_KEY);
     setUser(null);
+    // Signing out is an explicit security action: never fall back to personal
+    // mode, which would hand the signed-out user owner rights.
+    setPersonalMode(false);
   }, [db]);
 
   const setLockEnabled = useCallback(
@@ -102,10 +123,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         );
         const id = Number(sessionRow?.value ?? '');
         if (Number.isFinite(id) && id > 0) {
-          setUser(await getUserById(db, id));
+          const found = await getUserById(db, id);
+          // Honour isActive here too: restoring a disabled account as an active
+          // session was a second route to bypass the deactivation rule.
+          setUser(found && found.isActive ? found : null);
+          setPersonalMode(false);
+        } else {
+          setPersonalMode(true);
         }
       } else {
         setUser(null);
+        setPersonalMode(false);
       }
     },
     [db],
@@ -118,17 +146,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       lockEnabled,
       locked: lockEnabled && user == null,
       ready,
-      can: (action: UserAction) => roleCan(user?.role ?? null, action),
+      can: (action: UserAction) =>
+        roleCan(user?.role ?? (personalMode ? 'owner' : null), action),
       signIn,
       signOut,
       setLockEnabled,
     }),
-    [user, lockEnabled, ready, signIn, signOut, setLockEnabled],
+    [user, lockEnabled, personalMode, ready, signIn, signOut, setLockEnabled],
   );
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  );
 }
 
+// Rendered outside a SessionProvider. Every capability fails closed: a consumer
+// that mounts without the provider must not receive owner rights.
 export function useSession(): SessionValue {
   const value = useContext(SessionContext);
   if (value) {
@@ -140,7 +173,7 @@ export function useSession(): SessionValue {
     lockEnabled: false,
     locked: false,
     ready: true,
-    can: () => true,
+    can: () => false,
     signIn: async () => false,
     signOut: async () => {},
     setLockEnabled: async () => {},

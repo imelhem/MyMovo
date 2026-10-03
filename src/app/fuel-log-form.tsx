@@ -33,6 +33,7 @@ import type { OdometerUnit } from '@/db/settings';
 import {
   currencySymbolFor,
   getLastVehicleId,
+  getSettingsSnapshot,
   setLastVehicleId,
 } from '@/db/settings';
 import {
@@ -46,8 +47,10 @@ import {
 import { useAppTranslation } from '@/i18n/useAppTranslation';
 import { isValidISODate, isValidTime, nowTime, todayISO } from '@/utils/date';
 import {
+  convertLiters,
   convertPricePerFillUnit,
   fillUnitSuffix,
+  formatFillAmount,
   formatKm,
   fuelTypeLabel,
   odometerUnitSuffix,
@@ -256,9 +259,16 @@ export default function FuelLogFormScreen() {
         setTime(log.time ?? '');
         setOdometer(log.odometer != null ? String(log.odometer) : '');
         setFuelType(log.fuelType ?? vehicle?.fuelType ?? '');
-        setLiters(String(log.liters));
+        // Rows are stored in base litres and $/litre, but these fields are in
+        // the user's fill unit. Convert on load, otherwise the next save
+        // re-converts already-converted values. Full precision, not fmt2/fmt3:
+        // m3 needs 5dp and imperial gallons 3dp for the round-trip to be
+        // lossless, and any fixed 2dp truncates them on every edit.
+        setLiters(formatFillAmount(convertLiters(log.liters)));
         setPricePerUnit(
-          log.pricePerLiter != null ? String(log.pricePerLiter) : '',
+          log.pricePerLiter != null
+            ? formatFillAmount(convertPricePerFillUnit(log.pricePerLiter))
+            : '',
         );
         setTotalCost(log.cost.toFixed(2));
         setStation(log.station ?? '');
@@ -664,6 +674,11 @@ export default function FuelLogFormScreen() {
           charge && batteryCapacity.trim() !== ''
             ? parseFloat(batteryCapacity)
             : null,
+        // Repair metadata. `fillUnit` is a global setting, so the unit must be
+        // captured per row or the repair multiplier is unknowable later.
+        fillUnitAtWrite: charge ? null : getSettingsSnapshot().fillUnit,
+        conversionVersion: 1,
+        updatedAt: new Date().toISOString(),
       };
       if (editingId) {
         await updateFuelLog(db, editingId, input);

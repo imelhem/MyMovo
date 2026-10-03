@@ -163,6 +163,13 @@ function AppGate() {
   if (!ready) {
     return null;
   }
+  // Render-time guard, not a navigation side effect. Routing to /lock in an
+  // effect left every screen registered and mounted for one frame, so a locked
+  // screen could still mount and run its data-loading effect before the redirect
+  // landed. Returning null here means a locked child never mounts at all.
+  if (locked && segments[0] !== 'lock') {
+    return null;
+  }
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />

@@ -371,6 +371,26 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       column: 'battery_capacity_kwh',
       sql: 'ALTER TABLE fuel_logs ADD COLUMN battery_capacity_kwh REAL',
     },
+    // Repair metadata. Nullable with NO DEFAULT on purpose:
+    // SQLite applies a constant DEFAULT to EXISTING rows during ADD COLUMN, so
+    // `DEFAULT 1` would stamp every legacy (possibly corrupt) row as written by
+    // the fixed conversion regime and the repair tool would skip them all.
+    // NULL must keep meaning "written before this column existed".
+    // `FILL_FACTORS` may only change together with a conversion_version bump.
+    {
+      column: 'fill_unit_at_write',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN fill_unit_at_write TEXT',
+    },
+    {
+      column: 'conversion_version',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN conversion_version INTEGER',
+    },
+    // No backfill to created_at: a legacy row that WAS edited would then look
+    // never-edited, and the repair would over-correct a compounded row.
+    {
+      column: 'updated_at',
+      sql: 'ALTER TABLE fuel_logs ADD COLUMN updated_at TEXT',
+    },
   ]);
   await migrateTableColumns(db, 'maintenance_records', [
     {
@@ -521,13 +541,25 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
      SELECT id, category FROM expenses
      WHERE category IS NOT NULL AND TRIM(category) != ''`,
   );
+  // Backfill the single-category legacy case ONLY.
+  //
+  // This previously used `MIN(id)` + `amount = 0` to detect "not yet migrated",
+  // but `amount = 0` is a perfectly valid split — a user who leaves the first
+  // category's cost blank. On the next launch the lowest-id item was silently
+  // overwritten with the entire expense total, so a 100 expense split
+  // 0 + 100 became 100 + 100 and the breakdown no longer summed to the total.
+  //
+  // `HAVING COUNT(*) = 1` targets exactly the legacy case (one not-yet-
+  // backfilled category) and can never touch a multi-item split.
   await db.execAsync(
     `UPDATE expense_items SET amount = (
        SELECT e.amount FROM expenses e WHERE e.id = expense_items.expense_id
      )
-     WHERE id IN (
-       SELECT MIN(id) FROM expense_items GROUP BY expense_id
-     ) AND (amount IS NULL OR amount = 0)`,
+     WHERE (amount IS NULL OR amount = 0)
+       AND expense_id IN (
+         SELECT expense_id FROM expense_items
+         GROUP BY expense_id HAVING COUNT(*) = 1
+       )`,
   );
   await db.execAsync(
     `CREATE TABLE IF NOT EXISTS maintenance_items (
@@ -554,13 +586,17 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
      SELECT id, service_type FROM maintenance_records
      WHERE service_type IS NOT NULL AND TRIM(service_type) != ''`,
   );
+  // Same `HAVING COUNT(*) = 1` restriction as expense_items — see the comment
+  // above. A legitimate zero in a multi-service split must survive the boot.
   await db.execAsync(
     `UPDATE maintenance_items SET amount = (
        SELECT m.total_cost FROM maintenance_records m WHERE m.id = maintenance_items.maintenance_id
      )
-     WHERE id IN (
-       SELECT MIN(id) FROM maintenance_items GROUP BY maintenance_id
-     ) AND (amount IS NULL OR amount = 0)`,
+     WHERE (amount IS NULL OR amount = 0)
+       AND maintenance_id IN (
+         SELECT maintenance_id FROM maintenance_items
+         GROUP BY maintenance_id HAVING COUNT(*) = 1
+       )`,
   );
   await db.execAsync(
     'CREATE INDEX IF NOT EXISTS idx_data_lists_category ON data_lists (category)',
@@ -633,11 +669,23 @@ const DEFAULT_CHECKLISTS: { name: string; items: string[] }[] = [
   },
 ];
 
+/**
+ * Seed the default checklists exactly once per install.
+ *
+ * Gated on a version key rather than `COUNT(*) > 0`: the count check meant a
+ * user who deliberately deleted every template got the four defaults silently
+ * restored on the next launch, overriding their intent. Same pattern as
+ * `ensureListSeeded` / `data_lists_seed_version`.
+ */
+const CHECKLIST_SEED_KEY = 'checklists_seed_version';
+const CHECKLIST_SEED_VERSION = '1';
+
 async function ensureChecklistsSeeded(db: SQLiteDatabase): Promise<void> {
-  const existing = await db.getFirstAsync<{ c: number }>(
-    'SELECT COUNT(*) AS c FROM checklist_templates',
+  const applied = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM app_settings WHERE key = ?',
+    CHECKLIST_SEED_KEY,
   );
-  if ((existing?.c ?? 0) > 0) {
+  if (applied?.value === CHECKLIST_SEED_VERSION) {
     return;
   }
   for (const template of DEFAULT_CHECKLISTS) {
@@ -657,6 +705,12 @@ async function ensureChecklistsSeeded(db: SQLiteDatabase): Promise<void> {
       );
     }
   }
+  await db.runAsync(
+    `INSERT OR REPLACE INTO app_settings (key, value, updated_at)
+     VALUES (?, ?, datetime('now'))`,
+    CHECKLIST_SEED_KEY,
+    CHECKLIST_SEED_VERSION,
+  );
 }
 
 async function migrateTableColumns(

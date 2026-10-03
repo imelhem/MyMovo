@@ -33,7 +33,11 @@ import {
   getLatestOdometerReading,
   type Vehicle,
 } from '@/db/vehicles';
-import { getLastVehicleId, setLastVehicleId } from '@/db/settings';
+import {
+  getLastVehicleId,
+  getSettingsSnapshot,
+  setLastVehicleId,
+} from '@/db/settings';
 import { isValidISODate, nowTime, todayISO } from '@/utils/date';
 import {
   fillUnitSuffix,
@@ -41,6 +45,8 @@ import {
   formatMoney,
   odometerUnitSuffix,
   toBaseLiters,
+  convertPricePerFillUnit,
+  formatFillAmount,
   toPricePerBaseLiter,
   fuelTypeLabel,
 } from '@/utils/format';
@@ -170,7 +176,11 @@ export default function LogScreen() {
         }
         setLastDate(latest?.date ?? null);
         if (latest?.pricePerLiter != null) {
-          setPricePerUnit(String(latest.pricePerLiter));
+          // Stored value is $/litre; this field is $/fill-unit. Convert, and
+          // keep full precision so a save cannot re-truncate it.
+          setPricePerUnit(
+            formatFillAmount(convertPricePerFillUnit(latest.pricePerLiter)),
+          );
         }
         if (vehicle?.fuelType) {
           setFuelType(
@@ -337,6 +347,10 @@ export default function LogScreen() {
         fullTank: charge ? false : isFullTank,
         station: station.trim() === '' ? null : station.trim(),
         notes: null,
+        // Repair metadata — see src/db/fuelLogs.ts.
+        fillUnitAtWrite: charge ? null : getSettingsSnapshot().fillUnit,
+        conversionVersion: 1,
+        updatedAt: new Date().toISOString(),
       });
       router.back();
     } finally {

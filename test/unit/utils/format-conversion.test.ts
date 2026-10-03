@@ -2,6 +2,7 @@ import {
   convertLiters,
   convertPricePerFillUnit,
   displayToBaseLiters,
+  formatFillAmount,
   toBaseLiters,
   toPricePerBaseLiter,
 } from '@/utils/format';
@@ -120,7 +121,14 @@ describe('round trips', () => {
 
 describe('operator pairing — the exact regression', () => {
   // Fails loudly if convertPricePerFillUnit and convertLiters become identical.
-  it.each(ALL_UNITS)(
+  //
+  // Restricted to units where FILL_FACTORS[unit] !== 1. For `liter` the factor
+  // is exactly 1, so all four converters are the identity and "price differs
+  // from volume" is unsatisfiable by construction — not a bug. The distinction
+  // is only observable when the factor actually transforms the value.
+  const NON_IDENTITY_UNITS = ALL_UNITS.filter((u) => FILL_FACTORS[u] !== 1);
+
+  it.each(NON_IDENTITY_UNITS)(
     '%s — price conversion is NOT the same function as volume conversion',
     (unit) => {
       useUnit(unit);
@@ -179,15 +187,21 @@ describe('real-world unit expectations', () => {
 describe('compounding — the edit path must be idempotent', () => {
   // The audited second bug: loading raw base values into display-unit fields,
   // then re-converting on save, multiplied cost by 1/F^2 on EVERY edit.
+  //
+  // This round-trips through `formatFillAmount` — the formatter the edit path
+  // actually uses — rather than a hard-coded toFixed(2). Two decimals are not
+  // lossless for every unit: m3 needs 5dp and imperial gallons 3dp, so a fixed
+  // 2dp display silently shifted a 37.8541 L record to 40 L on each edit.
+  // Using the real formatter keeps this test guarding the shipped behaviour.
   it.each(ALL_UNITS)('%s — 100 edit cycles do not drift', (unit) => {
     useUnit(unit);
     const ORIGINAL_LITRES = 37.8541;
     let litres = ORIGINAL_LITRES;
     for (let i = 0; i < 100; i++) {
-      // Simulate: base -> display (2dp, as the form does) -> base
-      litres = toBaseLiters(Number(convertLiters(litres).toFixed(2)));
+      // Simulate: base -> display (as the form formats it) -> base
+      litres = toBaseLiters(Number(formatFillAmount(convertLiters(litres))));
     }
-    expect(litres).toBeCloseTo(ORIGINAL_LITRES, 2);
+    expect(litres).toBeCloseTo(ORIGINAL_LITRES, 6);
   });
 
   it('US gallon — cost does not grow across repeated saves', () => {

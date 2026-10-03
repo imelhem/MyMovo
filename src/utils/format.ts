@@ -19,6 +19,27 @@ const FILL_FACTORS: Record<FillUnit, number> = {
   gge: 1 / 3.78541,
 };
 
+/**
+ * Guarded factor lookup.
+ *
+ * `fillUnit` is read straight out of the `app_settings` TEXT column with no
+ * whitelist (src/db/settings.ts:148), so an unknown or corrupted value yields
+ * `undefined` here; and `FILL_FACTORS['__proto__']` yields an object rather than
+ * `undefined`, which is why the `typeof` check must come before `isFinite`.
+ *
+ * All four conversions below MUST go through this. If only the price functions
+ * are guarded, an unknown unit produces `NaN` volume alongside a litres-assumed
+ * price, and `NaN` is accepted by the `NOT NULL liters` column.
+ */
+function fillFactor(unit: FillUnit): number {
+  const factor = FILL_FACTORS[unit];
+  if (typeof factor !== 'number' || !Number.isFinite(factor) || factor <= 0) {
+    // Degrade to litres rather than write a corrupt record.
+    return 1;
+  }
+  return factor;
+}
+
 const EFFICIENCY_LABELS: Record<EfficiencyUnit, string> = {
   l100km: 'L/100km',
   kml: 'km/L',
@@ -150,12 +171,33 @@ export function formatDistance(value: number): string {
   return formatKm(value);
 }
 
+/**
+ * Formats a display-unit amount for a text field WITHOUT losing precision.
+ *
+ * Two decimals are only safe for units whose display magnitude is O(1) or
+ * larger. For m3 a 37.8541 L record displays as 0.0378541 m3, and a 2dp
+ * round-trip collapses that to "0.04" -> 40 L, a 5.67% error on EVERY edit.
+ * Imperial gallons need 3dp for the same reason.
+ *
+ * 12 significant digits sits well inside double precision (~15-17), so the
+ * value survives base -> display -> base intact. Trailing zeros are trimmed, so
+ * a whole-litre value still reads "37.8541" rather than "37.854100000000".
+ *
+ * Never use this for persistence — the DB stores REAL, not text.
+ */
+export function formatFillAmount(value: number): string {
+  if (!Number.isFinite(value)) {
+    return '';
+  }
+  return String(Number(value.toPrecision(12)));
+}
+
 export function convertLiters(value: number): number {
-  return value * FILL_FACTORS[getSettingsSnapshot().fillUnit];
+  return value * fillFactor(getSettingsSnapshot().fillUnit);
 }
 
 export function displayToBaseLiters(displayValue: number): number {
-  return displayValue / FILL_FACTORS[getSettingsSnapshot().fillUnit];
+  return displayValue / fillFactor(getSettingsSnapshot().fillUnit);
 }
 
 export function baseLitersToDisplay(values: number[]): number[] {
@@ -179,17 +221,24 @@ export function fillUnitSuffix(): string {
   }
 }
 
+/**
+ * Stored price ($/litre) -> display price ($/fill unit). Price is an intensive
+ * quantity (a ratio), so the factor INVERTS relative to volume: DIVIDE.
+ */
 export function convertPricePerFillUnit(pricePerLiter: number): number {
-  const settings = getSettingsSnapshot();
-  return pricePerLiter * FILL_FACTORS[settings.fillUnit];
+  return pricePerLiter / fillFactor(getSettingsSnapshot().fillUnit);
 }
 
 export function toBaseLiters(displayValue: number): number {
-  return displayValue / FILL_FACTORS[getSettingsSnapshot().fillUnit];
+  return displayValue / fillFactor(getSettingsSnapshot().fillUnit);
 }
 
+/**
+ * Display price ($/fill unit) -> stored price ($/litre). Price is an intensive
+ * quantity (a ratio), so the factor INVERTS relative to volume: MULTIPLY.
+ */
 export function toPricePerBaseLiter(displayPrice: number): number {
-  return displayPrice / FILL_FACTORS[getSettingsSnapshot().fillUnit];
+  return displayPrice * fillFactor(getSettingsSnapshot().fillUnit);
 }
 
 export function formatEfficiency(litersPer100km: number): string {

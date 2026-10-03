@@ -81,7 +81,9 @@ export default function UsersScreen() {
     setDraft({
       id: user.id,
       name: user.name,
-      role: user.role,
+      // A corrupt stored role has no privileges; fall back to the least
+      // privileged role rather than defaulting to owner.
+      role: user.role ?? 'viewer',
       pin: user.pin ?? '',
       isActive: user.isActive,
     });
