@@ -193,6 +193,8 @@
     "label": "Период",
     "done": "Готово",
     "allTime": "Всё время",
+    "today": "Сегодня",
+    "thisWeek": "Эта неделя",
     "currentMonth": "Текущий месяц",
     "previousMonth": "Прошлый месяц",
     "last3Months": "Последние 3 месяца",

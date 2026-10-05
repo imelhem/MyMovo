@@ -132,14 +132,22 @@ function mapFuelLog(row: FuelLogRow): FuelLog {
   };
 }
 
+/**
+ * Fuel logs for one vehicle, or every vehicle when `vehicleId` is null.
+ *
+ * The Reports Center needs a genuine "All vehicles" scope, so the list getters
+ * accept null rather than making callers fan out over the fleet. Passing a
+ * number behaves exactly as before.
+ */
 export async function getFuelLogs(
   db: SQLiteDatabase,
-  vehicleId: number,
+  vehicleId: number | null,
 ): Promise<FuelLog[]> {
   const rows = await db.getAllAsync<FuelLogRow>(
     `SELECT * FROM fuel_logs
-     WHERE vehicle_id = ?
+     WHERE (? IS NULL OR vehicle_id = ?)
      ORDER BY date DESC, id DESC`,
+    vehicleId,
     vehicleId,
   );
   return rows.map(mapFuelLog);

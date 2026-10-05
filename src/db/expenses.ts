@@ -136,15 +136,16 @@ function mapExpense(row: ExpenseRow, items: ExpenseItem[]): Expense {
   const rest = items.filter(
     (item) => item.category.toLowerCase() !== primary.toLowerCase(),
   );
-  const ordered =
-    items.some((item) => item.category.toLowerCase() === primary.toLowerCase())
-      ? [
-          items.find(
-            (item) => item.category.toLowerCase() === primary.toLowerCase(),
-          )!,
-          ...rest,
-        ]
-      : [{ category: primary, amount: 0 }, ...items];
+  const ordered = items.some(
+    (item) => item.category.toLowerCase() === primary.toLowerCase(),
+  )
+    ? [
+        items.find(
+          (item) => item.category.toLowerCase() === primary.toLowerCase(),
+        )!,
+        ...rest,
+      ]
+    : [{ category: primary, amount: 0 }, ...items];
   return {
     id: row.id,
     vehicleId: row.vehicle_id,
@@ -172,7 +173,10 @@ async function writeExpenseItems(
   expenseId: number,
   items: ExpenseItem[],
 ): Promise<void> {
-  await db.runAsync('DELETE FROM expense_items WHERE expense_id = ?', expenseId);
+  await db.runAsync(
+    'DELETE FROM expense_items WHERE expense_id = ?',
+    expenseId,
+  );
   for (const item of items) {
     await db.runAsync(
       'INSERT OR IGNORE INTO expense_items (expense_id, category, amount) VALUES (?, ?, ?)',
@@ -185,12 +189,13 @@ async function writeExpenseItems(
 
 export async function getExpenses(
   db: SQLiteDatabase,
-  vehicleId: number,
+  vehicleId: number | null,
 ): Promise<Expense[]> {
   const rows = await db.getAllAsync<ExpenseRow>(
     `SELECT * FROM expenses
-     WHERE vehicle_id = ?
+     WHERE (? IS NULL OR vehicle_id = ?)
      ORDER BY date DESC, id DESC`,
+    vehicleId,
     vehicleId,
   );
   const byId = await getItemsFor(

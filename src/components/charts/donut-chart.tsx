@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/context/settings';
 import { useAppTranslation } from '@/i18n/useAppTranslation';
-import { Circle, Svg } from '@/lib/svg';
+import { Circle, G, Svg } from '@/lib/svg';
 
 export type DonutSlice = {
   label: string;
@@ -27,15 +27,15 @@ export function DonutChart({ data }: DonutChartProps) {
     return null;
   }
 
-  const segments = data.reduce<{ d: DonutSlice; dash: number; start: number }[]>(
-    (acc, d) => {
-      const dash = (d.value / total) * C;
-      const start = acc.length > 0 ? acc[acc.length - 1].start + acc[acc.length - 1].dash : 0;
-      acc.push({ d, dash, start });
-      return acc;
-    },
-    [],
-  );
+  const segments = data.reduce<
+    { d: DonutSlice; dash: number; start: number }[]
+  >((acc, d) => {
+    const dash = (d.value / total) * C;
+    const start =
+      acc.length > 0 ? acc[acc.length - 1].start + acc[acc.length - 1].dash : 0;
+    acc.push({ d, dash, start });
+    return acc;
+  }, []);
 
   return (
     <View className="flex-row items-center gap-5">
@@ -49,21 +49,31 @@ export function DonutChart({ data }: DonutChartProps) {
             strokeWidth={STROKE}
             fill="none"
           />
-          {segments.map(({ d, dash, start }) => (
-            <Circle
-              key={d.label}
-              cx={SIZE / 2}
-              cy={SIZE / 2}
-              r={R}
-              stroke={d.color}
-              strokeWidth={STROKE}
-              fill="none"
-              strokeDasharray={`${Math.max(dash - 2, 0.5)} ${C}`}
-              strokeDashoffset={-start}
-              rotation={-90}
-              origin={`${SIZE / 2}, ${SIZE / 2}`}
-            />
-          ))}
+          {/* One rotation on the parent instead of `rotation`/`origin` on every
+              segment.
+
+              react-native-svg's web build turns the `origin` prop into a
+              kebab-case `transform-origin` DOM key, which React rejects
+              ("Invalid DOM property `transform-origin`"), and it has no
+              handling for `rotation` at all -- that is not an SVG attribute, so
+              the browser silently dropped it and the donut rendered unrotated.
+              A plain `transform` string is valid on web AND parsed by native
+              react-native-svg, and it also collapses N transforms into one. */}
+          <G transform={`rotate(-90, ${SIZE / 2}, ${SIZE / 2})`}>
+            {segments.map(({ d, dash, start }) => (
+              <Circle
+                key={d.label}
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={R}
+                stroke={d.color}
+                strokeWidth={STROKE}
+                fill="none"
+                strokeDasharray={`${Math.max(dash - 2, 0.5)} ${C}`}
+                strokeDashoffset={-start}
+              />
+            ))}
+          </G>
         </Svg>
         <View className="absolute inset-0 items-center justify-center">
           <Text className="font-mono-bold text-2xl text-foreground">
@@ -81,7 +91,10 @@ export function DonutChart({ data }: DonutChartProps) {
               className="h-3 w-3 rounded-full"
               style={{ backgroundColor: d.color }}
             />
-            <Text className="flex-1 font-sans text-sm text-foreground" numberOfLines={1}>
+            <Text
+              className="flex-1 font-sans text-sm text-foreground"
+              numberOfLines={1}
+            >
               {d.label}
             </Text>
             <Text className="font-mono text-sm text-foreground-muted">

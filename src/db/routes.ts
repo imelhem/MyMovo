@@ -132,12 +132,13 @@ function mapRoute(row: RouteRow): Route {
 
 export async function getRoutes(
   db: SQLiteDatabase,
-  vehicleId: number,
+  vehicleId: number | null,
 ): Promise<Route[]> {
   const rows = await db.getAllAsync<RouteRow>(
     `SELECT * FROM routes
-     WHERE vehicle_id = ?
+     WHERE (? IS NULL OR vehicle_id = ?)
      ORDER BY COALESCE(start_date, end_date, created_at) DESC, id DESC`,
+    vehicleId,
     vehicleId,
   );
   return rows.map(mapRoute);

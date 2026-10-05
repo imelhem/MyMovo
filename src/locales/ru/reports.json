@@ -1,0 +1,146 @@
+{
+  "title": "Отчёты",
+  "tabs": {
+    "general": "Обзор",
+    "refueling": "Заправки",
+    "expense": "Расходы",
+    "income": "Доходы",
+    "service": "Обслуживание",
+    "route": "Маршруты",
+    "reading": "Показания"
+  },
+  "filters": {
+    "allVehicles": "Все автомобили"
+  },
+  "vehicle": {
+    "unnamed": "Без названия"
+  },
+  "series": {
+    "income": "Доход",
+    "cost": "Стоимость",
+    "expense": "Расходы",
+    "fuelCost": "Стоимость топлива",
+    "fuelVolume": "Объём",
+    "serviceCost": "Стоимость ТО",
+    "routeDistance": "Расстояние",
+    "routeIncome": "Доход за рейс",
+    "driverPay": "Оплата водителю",
+    "readings": "Показания"
+  },
+  "units": {
+    "perKm": "км",
+    "perMile": "миль"
+  },
+  "slices": {
+    "fuel": "Топливо",
+    "expense": "Расходы",
+    "service": "Обслуживание",
+    "unspecifiedService": "Не указано",
+    "trip": "Поездка",
+    "freight": "Грузоперевозка",
+    "unattributedDriver": "Не назначен"
+  },
+  "empty": {
+    "noData": "Нет данных за этот период"
+  },
+  "kpi": {
+    "showFullValue": "Показывает точное значение"
+  },
+  "widgets": {
+    "general": {
+      "balance": "Баланс",
+      "incomeTotal": "Всего доходов",
+      "expenseTotal": "Всего расходов",
+      "costTotal": "Общие затраты",
+      "distanceTotal": "Общее расстояние",
+      "avgCostPerDistance": "Средняя цена за км"
+    },
+    "refueling": {
+      "fuelCostTotal": "Всего за топливо",
+      "fuelVolumeTotal": "Общий объём",
+      "refuelCount": "Заправки",
+      "avgFuelPrice": "Средняя цена",
+      "lowestFuelPrice": "Минимальная цена",
+      "highestFuelPrice": "Максимальная цена",
+      "avgEfficiency": "Средний расход",
+      "bestEfficiency": "Лучший расход",
+      "worstEfficiency": "Худший расход",
+      "avgDistanceBetweenRefuels": "Среднее расстояние / заправка",
+      "avgDaysBetweenRefuels": "Среднее дней / заправка",
+      "estimatedRemainingRange": "Остаточный запас хода",
+      "monthlyFuelProjection": "Средняя цена за месяц"
+    },
+    "expense": {
+      "expenseTotal": "Всего расходов",
+      "expensePerDay": "В день",
+      "expensePerKm": "За км"
+    },
+    "income": {
+      "incomeTotal": "Всего доходов",
+      "incomePerDay": "В день"
+    },
+    "service": {
+      "serviceCostTotal": "Всего за ТО",
+      "serviceCostPerDay": "В день"
+    },
+    "route": {
+      "routeDistanceTotal": "Общее расстояние",
+      "routeCount": "Маршруты",
+      "avgDistancePerRoute": "Среднее расстояние / рейс",
+      "routeIncomeTotal": "Всего доходов",
+      "routeDriverPayTotal": "Всего выплачено водителям",
+      "routeNetTotal": "Итог",
+      "routeIncomePerDistance": "Доход / км",
+      "routeCostPerDistance": "Затраты / км"
+    },
+    "reading": {
+      "readingCount": "Показания",
+      "latestReading": "Последнее показание",
+      "avgIntervalDays": "Средний интервал",
+      "distancePerInterval": "Расстояние / показание",
+      "minReading": "Минимальное",
+      "maxReading": "Максимальное",
+      "changeVsPrevious": "Изменение с прошлого"
+    }
+  },
+  "charts": {
+    "general": {
+      "incomeVsExpense": "Доход и затраты",
+      "costDistribution": "Разбивка затрат",
+      "monthlyCostTrend": "Затраты по месяцам",
+      "odometerTrend": "Динамика одометра"
+    },
+    "refueling": {
+      "monthlyFuelCost": "Затраты на топливо",
+      "monthlyFuelVolume": "Объём по месяцам",
+      "fuelPriceTrend": "Динамика цены топлива",
+      "gasStationUsage": "Затраты по станциям",
+      "fuelTypeDistribution": "Объём по видам топлива",
+      "fuelEfficiencyTrend": "Динамика расхода"
+    },
+    "expense": {
+      "monthlyExpenseTrend": "Расходы по месяцам",
+      "expenseByCategory": "Расходы по категориям",
+      "topExpenseCategories": "Крупнейшие категории расходов"
+    },
+    "income": {
+      "monthlyIncomeTrend": "Доходы по месяцам",
+      "incomeByCategory": "Доходы по источникам"
+    },
+    "service": {
+      "monthlyServiceCost": "Затраты на ТО",
+      "costByServiceType": "Затраты по видам ТО"
+    },
+    "route": {
+      "monthlyRouteDistance": "Расстояние по месяцам",
+      "monthlyRouteIncomeVsPay": "Доход и оплата водителю",
+      "driverContribution": "Доход по водителям",
+      "routeTypeDistribution": "Разбивка по типам маршрутов"
+    },
+    "reading": {
+      "readingTrend": "Динамика показаний",
+      "readingsPerMonth": "Показаний в месяц",
+      "intervalTrend": "Динамика интервалов"
+    }
+  }
+}

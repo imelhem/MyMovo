@@ -189,6 +189,8 @@
     "label": "Time range",
     "done": "Done",
     "allTime": "All time",
+    "today": "Today",
+    "thisWeek": "This week",
     "currentMonth": "Current month",
     "previousMonth": "Previous month",
     "last3Months": "Last 3 months",

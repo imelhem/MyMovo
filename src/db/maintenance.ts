@@ -10,7 +10,9 @@ export const MAINTENANCE_KINDS: MaintenanceKind[] = [
   'other',
 ];
 
-export function toMaintenanceKind(value: string | null | undefined): MaintenanceKind {
+export function toMaintenanceKind(
+  value: string | null | undefined,
+): MaintenanceKind {
   return value === 'preventive' || value === 'corrective' ? value : 'other';
 }
 
@@ -168,7 +170,10 @@ async function getItemsFor(
   return map;
 }
 
-function mapMaintenance(row: MaintenanceRow, items: MaintenanceItem[]): MaintenanceRecord {
+function mapMaintenance(
+  row: MaintenanceRow,
+  items: MaintenanceItem[],
+): MaintenanceRecord {
   const partsCost = row.parts_cost ?? 0;
   const laborCost = row.labor_cost ?? 0;
   const total = computeTotal({
@@ -180,15 +185,16 @@ function mapMaintenance(row: MaintenanceRow, items: MaintenanceItem[]): Maintena
   const rest = items.filter(
     (item) => item.serviceType.toLowerCase() !== primary.toLowerCase(),
   );
-  const ordered =
-    items.some((item) => item.serviceType.toLowerCase() === primary.toLowerCase())
-      ? [
-          items.find(
-            (item) => item.serviceType.toLowerCase() === primary.toLowerCase(),
-          )!,
-          ...rest,
-        ]
-      : [{ serviceType: primary, amount: 0 }, ...items];
+  const ordered = items.some(
+    (item) => item.serviceType.toLowerCase() === primary.toLowerCase(),
+  )
+    ? [
+        items.find(
+          (item) => item.serviceType.toLowerCase() === primary.toLowerCase(),
+        )!,
+        ...rest,
+      ]
+    : [{ serviceType: primary, amount: 0 }, ...items];
   return {
     id: row.id,
     vehicleId: row.vehicle_id,
@@ -220,7 +226,10 @@ async function writeMaintenanceItems(
   maintenanceId: number,
   items: MaintenanceItem[],
 ): Promise<void> {
-  await db.runAsync('DELETE FROM maintenance_items WHERE maintenance_id = ?', maintenanceId);
+  await db.runAsync(
+    'DELETE FROM maintenance_items WHERE maintenance_id = ?',
+    maintenanceId,
+  );
   for (const item of items) {
     await db.runAsync(
       'INSERT OR IGNORE INTO maintenance_items (maintenance_id, service_type, amount) VALUES (?, ?, ?)',
@@ -233,12 +242,13 @@ async function writeMaintenanceItems(
 
 export async function getMaintenanceRecords(
   db: SQLiteDatabase,
-  vehicleId: number,
+  vehicleId: number | null,
 ): Promise<MaintenanceRecord[]> {
   const rows = await db.getAllAsync<MaintenanceRow>(
     `SELECT * FROM maintenance_records
-     WHERE vehicle_id = ?
+     WHERE (? IS NULL OR vehicle_id = ?)
      ORDER BY date DESC, id DESC`,
+    vehicleId,
     vehicleId,
   );
   const byId = await getItemsFor(
@@ -267,7 +277,11 @@ export async function createMaintenance(
   db: SQLiteDatabase,
   input: MaintenanceInput,
 ): Promise<MaintenanceRecord | null> {
-  const items = normalizeItems(input.serviceType, input.serviceTypes, input.items);
+  const items = normalizeItems(
+    input.serviceType,
+    input.serviceTypes,
+    input.items,
+  );
   const primary = items[0]?.serviceType ?? cleanServiceType(input.serviceType);
   const partsCost = input.partsCost ?? 0;
   const laborCost = input.laborCost ?? 0;
@@ -311,7 +325,11 @@ export async function updateMaintenance(
   id: number,
   input: MaintenanceInput,
 ): Promise<MaintenanceRecord | null> {
-  const items = normalizeItems(input.serviceType, input.serviceTypes, input.items);
+  const items = normalizeItems(
+    input.serviceType,
+    input.serviceTypes,
+    input.items,
+  );
   const primary = items[0]?.serviceType ?? cleanServiceType(input.serviceType);
   const partsCost = input.partsCost ?? 0;
   const laborCost = input.laborCost ?? 0;
@@ -356,7 +374,10 @@ export async function deleteMaintenance(
   id: number,
 ): Promise<void> {
   const record = await getMaintenanceById(db, id);
-  await db.runAsync('DELETE FROM maintenance_items WHERE maintenance_id = ?', id);
+  await db.runAsync(
+    'DELETE FROM maintenance_items WHERE maintenance_id = ?',
+    id,
+  );
   await db.runAsync('DELETE FROM maintenance_records WHERE id = ?', id);
   if (record) {
     await syncVehicleOdometer(db, record.vehicleId);

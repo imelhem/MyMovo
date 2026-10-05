@@ -1,0 +1,53 @@
+{
+  "title": "Backup and restore",
+  "subtitle": "Save everything in one file you can move between devices. Encrypted backups are protected with your password.",
+  "export": {
+    "title": "Export",
+    "encrypted": "Encrypted",
+    "plain": "Not encrypted",
+    "encryptedHint": "AES-256 with a password. You will need that password to restore this file.",
+    "plainHint": "Anyone with this file can read its contents. Keep it somewhere private.",
+    "action": "Create backup",
+    "shareTitle": "Share backup"
+  },
+  "import": {
+    "title": "Restore",
+    "merge": "Merge",
+    "mergeHint": "Keep what is here and add anything missing.",
+    "replace": "Replace",
+    "replaceHint": "Delete everything here and use the file instead.",
+    "replaceWarning": "Replace erases all current data. A safety backup is taken first.",
+    "action": "Choose a file"
+  },
+  "password": {
+    "title": "Password required",
+    "label": "Backup password",
+    "placeholder": "Enter a password",
+    "importLabel": "Backup password, if the file is encrypted",
+    "importPlaceholder": "Password (leave empty if not encrypted)"
+  },
+  "saved": {
+    "title": "Backups on this device"
+  },
+  "status": {
+    "exporting": "Creating backup…",
+    "exported": "Backup created ({{size}}).",
+    "exportedSaved": "Backup created ({{size}}) and saved as {{name}}.",
+    "importing": "Restoring… this can take a moment.",
+    "imported": "Restore complete: {{inserted}} added, {{skipped}} already present.",
+    "moreWarnings": "…and {{count}} more notes."
+  },
+  "errors": {
+    "unknown": "Something went wrong.",
+    "empty_password": "Enter a password to encrypt the backup.",
+    "weak_iterations": "This backup is protected with an older, weaker password method, so it cannot be opened by this version of the app.",
+    "decrypt_failed": "Wrong password, or the file has been changed since it was created.",
+    "corrupt_file": "This file is damaged or is not a MyMovo backup.",
+    "file_missing": "That file no longer exists.",
+    "invalid_schema": "This backup does not contain readable data.",
+    "unsupported_version": "This backup comes from a newer version of MyMovo. Update the app before restoring it.",
+    "validation_failed": "This backup failed its safety checks, so nothing was changed.",
+    "restore_failed": "The restore failed and was rolled back. Nothing was changed.",
+    "share_unavailable": "Sharing is not available on this device. The backup is in the app's backup folder."
+  }
+}

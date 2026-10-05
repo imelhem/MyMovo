@@ -23,8 +23,10 @@
     "appAssetsHint": "Manage lists used when logging",
     "checklists": "Checklists",
     "checklistsHint": "Templates and filled checklists",
-    "exportData": "Export data",
-    "exportDataHint": "CSV of logs, expenses and services",
+    "exportData": "Back up and restore",
+    "exportDataHint": "Save or restore everything in one file",
+    "fleetAnalytics": "Fleet analytics",
+    "fleetAnalyticsHint": "EV charging, battery, hour-meter and driver reports",
     "aboutVehico": "About MyMovo",
     "version": "Version {{version}}",
     "aboutMessage": "Track fuel, expenses and maintenance for your cars."

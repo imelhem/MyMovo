@@ -189,6 +189,8 @@
     "label": "Período",
     "done": "Listo",
     "allTime": "Todo el tiempo",
+    "today": "Hoy",
+    "thisWeek": "Esta semana",
     "currentMonth": "Mes actual",
     "previousMonth": "Mes anterior",
     "last3Months": "Últimos 3 meses",

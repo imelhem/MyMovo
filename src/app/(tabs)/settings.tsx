@@ -66,10 +66,6 @@ export default function SettingsScreen() {
   const canManageUsers = can('manageUsers');
   const canManageSettings = can('manageSettings');
 
-  function comingSoon(label: string) {
-    Alert.alert(label, t('common.dialog.notAvailable'));
-  }
-
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
       <View className="px-4 pb-2 pt-4">
@@ -169,13 +165,24 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title={t('settings.data')}>
+          {/* One row, not two: export and import are two halves of the same
+              screen, and two rows with the same label and destination just
+              looked like a duplicate. */}
           {canManageSettings ? (
-            <SettingsRow
-              icon="download-outline"
-              label={t('settings.rows.exportData')}
-              sublabel={t('settings.rows.exportDataHint')}
-              onPress={() => comingSoon(t('settings.rows.exportData'))}
-            />
+            <>
+              <SettingsRow
+                icon="cloud-upload-outline"
+                label={t('settings.rows.exportData')}
+                sublabel={t('settings.rows.exportDataHint')}
+                onPress={() => router.push('/backup')}
+              />
+              <SettingsRow
+                icon="analytics-outline"
+                label={t('settings.rows.fleetAnalytics')}
+                sublabel={t('settings.rows.fleetAnalyticsHint')}
+                onPress={() => router.push('/fleet-analytics')}
+              />
+            </>
           ) : null}
         </Section>
 

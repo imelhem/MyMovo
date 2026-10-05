@@ -114,6 +114,63 @@ export function formatPrice(value: number): string {
  * own unit, so this never converts — it only attaches the unit suffix.
  * User input, validation floors, hints and displays therefore all agree.
  */
+/**
+ * Compact number notation for narrow KPI tiles: 41139675 -> "41.1M",
+ * 123309 -> "123.3k", 8909.6 -> "8.9k".
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * A dashboard tile is 180pt wide. `formatMoney(41139675)` produces
+ * "ILS 41,139,675", which either overflows or forces the tile to grow until the
+ * layout breaks. Compacting the magnitude keeps the figure readable at a glance
+ * and preserves the exact value for anyone who needs it (the tile's tap target
+ * reveals the full number), which is the correct trade-off for a summary tile.
+ *
+ * Rules:
+ *   - < 1,000                -> grouped, up to 1 decimal ("999", "890.9")
+ *   - >= 1,000 < 1,000,000   -> one decimal + "k"   ("8,909.6" -> "8.9k")
+ *   - >= 1,000,000           -> one decimal + "M"   ("41,139,675" -> "41.1M")
+ *   - >= 1,000,000,000       -> one decimal + "B"
+ * The trailing ".0" is dropped so "12.0k" never appears, and a negative value
+ * keeps its sign outside the compact group ("-1.2M").
+ */
+export function formatCompact(value: number): string {
+  if (!Number.isFinite(value)) {
+    return '—';
+  }
+  const magnitude = Math.abs(value);
+  const group = (scaled: number, suffix: string) => {
+    const text = scaled.toFixed(1);
+    return `${text.endsWith('.0') ? text.slice(0, -2) : text}${suffix}`;
+  };
+  const compact =
+    magnitude >= 1_000_000_000
+      ? group(value / 1_000_000_000, 'B')
+      : magnitude >= 1_000_000
+        ? group(value / 1_000_000, 'M')
+        : magnitude >= 1_000
+          ? group(value / 1_000, 'k')
+          : value.toLocaleString(getActiveLocaleTag(), {
+              ...LATIN_DIGITS,
+              maximumFractionDigits: 1,
+            });
+  // Deliberately NOT wrapped in `ltrIsolate`, matching `formatMoney` and
+  // `formatKm`. Isolating only the compact form would make a tile read
+  // differently from the full value it reveals on tap.
+  return compact;
+}
+
+/**
+ * Compact form of a money amount, keeping the currency symbol outside the
+ * compact group: "ILS 41.1M", not "41.1M ILS".
+ */
+export function formatMoneyCompact(value: number): string {
+  if (!Number.isFinite(value)) {
+    return '—';
+  }
+  return `${currencySymbolFor(getSettingsSnapshot())}${formatCompact(value)}`;
+}
+
 export function formatKm(value: number, unit?: OdometerUnit): string {
   const settings = getSettingsSnapshot();
   const odometerUnit = unit ?? settings.odometerUnit;

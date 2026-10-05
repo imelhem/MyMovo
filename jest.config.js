@@ -41,6 +41,11 @@ const transformNodeModules = [
   'react-native-reanimated',
   'react-native-worklets',
   'react-native-svg',
+  // `@noble/*` (used by `src/backup/crypto.ts` for AES-GCM and PBKDF2) is pure
+  // ESM. Metro consumes that natively; Jest needs Babel to down-level it.
+  // Skipping this makes every backup suite die with "Cannot use import
+  // statement outside a module" pointing at `@noble/ciphers/aes.js`.
+  '@noble',
   // NOTE: `i18next` / `react-i18next` are deliberately NOT listed. They ship
   // CommonJS builds that must be consumed untransformed; transforming them
   // drags in `react-native-css-interop`'s web runtime, which touches
@@ -61,6 +66,23 @@ module.exports = {
     // adapter would mean a test doing `jest.mock('expo-sqlite', ...)` mocks the
     // adapter itself, and a direct import resolves to the same module.
     '^expo-sqlite$': '<rootDir>/test/support/expo-sqlite-shim.ts',
+
+    // The backup feature touches native-only modules that fail at IMPORT time.
+    //
+    //   expo-crypto    -> node webcrypto (real CSPRNG for salt/IV)
+    //   expo-constants -> app.json (version follows the app config)
+    //
+    // `expo-file-system` is deliberately NOT mapped here. `test/setup.ts`
+    // already registers a legacy-API `jest.mock('expo-file-system')` for every
+    // suite, and `jest.mock` keys its registry by RESOLVED path. Mapping the
+    // package name onto the shim would make that existing mock hijack the shim
+    // itself, so every `File`/`Directory` in the backup suite would silently
+    // resolve to an empty legacy stub. Instead the backup suite overrides the
+    // mock locally with a factory that requires the shim by relative path --
+    // see test/integration/backup/restore.test.ts.
+    '^expo-crypto$': '<rootDir>/test/support/expo-crypto-mock.ts',
+    '^expo-constants$': '<rootDir>/test/support/expo-constants-mock.ts',
+
     '^@/(.*)$': '<rootDir>/src/$1',
   },
 

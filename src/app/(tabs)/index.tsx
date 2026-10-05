@@ -7,6 +7,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -377,54 +378,72 @@ function HealthChip({
   const { palette } = useAppTheme();
   const color = toneColor(tone, palette);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      onPress={onPress}
+    // The card is a plain View, NOT a button. The tap target is an absolutely
+    // filled Pressable placed UNDER the content, so the delete control is a
+    // SIBLING button rather than a button nested inside another button.
+    //
+    // Nesting is invalid DOM on web (`<button>` inside `<button>`), and on every
+    // platform it makes the two tap targets ambiguous for assistive tech. The
+    // content layer is `box-none`, so taps fall through to the card while the
+    // delete button re-enables pointer events for itself.
+    <View
       style={{ width: 132, height: 132 }}
-      className={`justify-between rounded-2xl border p-2.5 active:opacity-80 ${
-        tone === 'overdue'
-          ? 'border-danger/50 bg-card'
-          : 'border-border bg-card'
-      }`}
+      className="overflow-hidden rounded-2xl"
     >
-      <View className="flex-row items-start justify-between">
-        <View
-          className="h-7 w-7 items-center justify-center rounded-lg"
-          style={{ backgroundColor: `${color}1F` }}
-        >
-          <Ionicons name={toneIcon(tone)} size={14} color={color} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        onPress={onPress}
+        style={StyleSheet.absoluteFill}
+        className={`rounded-2xl border active:opacity-80 ${
+          tone === 'overdue'
+            ? 'border-danger/50 bg-card'
+            : 'border-border bg-card'
+        }`}
+      />
+      <View pointerEvents="box-none" className="flex-1 justify-between p-2.5">
+        <View className="flex-row items-start justify-between">
+          <View
+            className="h-7 w-7 items-center justify-center rounded-lg"
+            style={{ backgroundColor: `${color}1F` }}
+          >
+            <Ionicons name={toneIcon(tone)} size={14} color={color} />
+          </View>
+          {onDelete ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={deleteAccessibilityLabel}
+              onPress={onDelete}
+              hitSlop={8}
+              className="h-6 w-6 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
+            >
+              <Ionicons
+                name="close"
+                size={12}
+                color={palette.foregroundMuted}
+              />
+            </Pressable>
+          ) : null}
         </View>
-        {onDelete ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={deleteAccessibilityLabel}
-            onPress={onDelete}
-            hitSlop={8}
-            className="h-6 w-6 items-center justify-center rounded-full bg-background-elevated active:opacity-70"
-          >
-            <Ionicons name="close" size={12} color={palette.foregroundMuted} />
-          </Pressable>
-        ) : null}
-      </View>
-      <View className="gap-0.5">
-        <Text
-          className="font-sans-semibold text-[13px] text-foreground"
-          numberOfLines={2}
-        >
-          {title}
-        </Text>
-        {sub ? (
+        <View className="gap-0.5">
           <Text
-            className="font-mono text-[10px]"
-            style={{ color }}
-            numberOfLines={1}
+            className="font-sans-semibold text-[13px] text-foreground"
+            numberOfLines={2}
           >
-            {sub}
+            {title}
           </Text>
-        ) : null}
+          {sub ? (
+            <Text
+              className="font-mono text-[10px]"
+              style={{ color }}
+              numberOfLines={1}
+            >
+              {sub}
+            </Text>
+          ) : null}
+        </View>
       </View>
-    </Pressable>
+    </View>
   );
 }
 

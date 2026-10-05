@@ -2,6 +2,8 @@ import type { TimelineItem } from '@/components/record-timeline';
 
 export type RangeKey =
   | 'all'
+  | 'today'
+  | 'week'
   | 'currentMonth'
   | 'prevMonth'
   | 'last3'
@@ -12,6 +14,8 @@ export type RangeKey =
 
 export const RANGE_OPTIONS: { key: RangeKey; label: string }[] = [
   { key: 'all', label: 'All time' },
+  { key: 'today', label: 'Today' },
+  { key: 'week', label: 'This week' },
   { key: 'currentMonth', label: 'Current month' },
   { key: 'prevMonth', label: 'Previous month' },
   { key: 'last3', label: 'Last 3 months' },
@@ -56,16 +60,33 @@ export function rangeBounds(
   switch (range) {
     case 'all':
       return null;
+    case 'today':
+      return { from: todayISO, to: todayISO };
+    case 'week': {
+      // Monday-based week. `getDay()` is 0 for Sunday, so shift by 1 before
+      // subtracting to land on the preceding Monday.
+      const monday = new Date(today);
+      const offset = (today.getDay() + 6) % 7;
+      monday.setDate(today.getDate() - offset);
+      return { from: toISODateLocal(monday), to: todayISO };
+    }
     case 'currentMonth':
       return {
         from: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`,
         to: todayISO,
       };
     case 'prevMonth': {
-      const { year, month } = shiftMonths(today.getFullYear(), today.getMonth(), -1);
+      const { year, month } = shiftMonths(
+        today.getFullYear(),
+        today.getMonth(),
+        -1,
+      );
       const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
       const lastDay = new Date(year, month + 1, 0).getDate();
-      return { from: `${prefix}-01`, to: `${prefix}-${String(lastDay).padStart(2, '0')}` };
+      return {
+        from: `${prefix}-01`,
+        to: `${prefix}-${String(lastDay).padStart(2, '0')}`,
+      };
     }
     case 'last3':
     case 'last6': {
@@ -145,7 +166,10 @@ function itemHaystack(item: TimelineItem): string {
     .toLowerCase();
 }
 
-export function matchesTimelineItem(item: TimelineItem, query: string): boolean {
+export function matchesTimelineItem(
+  item: TimelineItem,
+  query: string,
+): boolean {
   const q = query.trim().toLowerCase();
   if (q === '') {
     return true;

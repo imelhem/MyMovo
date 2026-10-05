@@ -23,8 +23,10 @@
     "appAssetsHint": "Gestiona las listas usadas al registrar",
     "checklists": "Listas de verificación",
     "checklistsHint": "Plantillas y listas completadas",
-    "exportData": "Exportar datos",
-    "exportDataHint": "CSV de registros, gastos y servicios",
+    "exportData": "Copia de seguridad y restauración",
+    "exportDataHint": "Guarda o restaura todo en un solo archivo",
+    "fleetAnalytics": "Analítica de la flota",
+    "fleetAnalyticsHint": "Carga eléctrica, batería, horómetro e informes de conductores",
     "aboutVehico": "Acerca de MyMovo",
     "version": "Versión {{version}}",
     "aboutMessage": "Controla el combustible, los gastos y el mantenimiento de tus vehículos."

@@ -52,12 +52,13 @@ function mapReading(row: ReadingRow): Reading {
 
 export async function getReadings(
   db: SQLiteDatabase,
-  vehicleId: number,
+  vehicleId: number | null,
 ): Promise<Reading[]> {
   const rows = await db.getAllAsync<ReadingRow>(
     `SELECT * FROM readings
-     WHERE vehicle_id = ?
+     WHERE (? IS NULL OR vehicle_id = ?)
      ORDER BY date DESC, id DESC`,
+    vehicleId,
     vehicleId,
   );
   return rows.map(mapReading);

@@ -68,10 +68,11 @@ function mapIncome(row: IncomeRow): Income {
 
 export async function getIncomes(
   db: SQLiteDatabase,
-  vehicleId: number,
+  vehicleId: number | null,
 ): Promise<Income[]> {
   const rows = await db.getAllAsync<IncomeRow>(
-    'SELECT * FROM incomes WHERE vehicle_id = ? ORDER BY date DESC, id DESC',
+    'SELECT * FROM incomes WHERE (? IS NULL OR vehicle_id = ?) ORDER BY date DESC, id DESC',
+    vehicleId,
     vehicleId,
   );
   return rows.map(mapIncome);
@@ -155,7 +156,10 @@ export async function updateIncome(
   return getIncomeById(db, id);
 }
 
-export async function deleteIncome(db: SQLiteDatabase, id: number): Promise<void> {
+export async function deleteIncome(
+  db: SQLiteDatabase,
+  id: number,
+): Promise<void> {
   const income = await getIncomeById(db, id);
   await db.runAsync('DELETE FROM incomes WHERE id = ?', id);
   if (income) {
@@ -176,7 +180,10 @@ export function summarizeIncomes(incomes: Income[]): IncomeTotals {
   const sourceMap = new Map<string, number>();
   const driverMap = new Map<number, { total: number; count: number }>();
   for (const income of incomes) {
-    sourceMap.set(income.source, (sourceMap.get(income.source) ?? 0) + income.amount);
+    sourceMap.set(
+      income.source,
+      (sourceMap.get(income.source) ?? 0) + income.amount,
+    );
     if (income.driverId != null) {
       const entry = driverMap.get(income.driverId) ?? { total: 0, count: 0 };
       entry.total += income.amount;
@@ -193,7 +200,11 @@ export function summarizeIncomes(incomes: Income[]): IncomeTotals {
       .map(([source, value]) => ({ source, total: value }))
       .sort((a, b) => b.total - a.total),
     byDriver: [...driverMap.entries()]
-      .map(([driverId, entry]) => ({ driverId, total: entry.total, count: entry.count }))
+      .map(([driverId, entry]) => ({
+        driverId,
+        total: entry.total,
+        count: entry.count,
+      }))
       .sort((a, b) => b.total - a.total),
   };
 }

@@ -207,6 +207,8 @@
     "label": "النطاق الزمني",
     "done": "تم",
     "allTime": "كل الوقت",
+    "today": "اليوم",
+    "thisWeek": "هذا الأسبوع",
     "currentMonth": "الشهر الحالي",
     "previousMonth": "الشهر السابق",
     "last3Months": "آخر 3 أشهر",

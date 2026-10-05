@@ -182,6 +182,8 @@ function AppGate() {
       <Stack.Screen name="cars" />
       <Stack.Screen name="app-settings" />
       <Stack.Screen name="manage-data" />
+      <Stack.Screen name="fleet-analytics" />
+      <Stack.Screen name="backup" />
       <Stack.Screen name="list-editor" />
       <Stack.Screen name="users" />
       <Stack.Screen name="fleet" />

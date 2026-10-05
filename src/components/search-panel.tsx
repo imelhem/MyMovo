@@ -19,6 +19,10 @@ function rangeLabelKey(key: RangeKey): string {
   switch (key) {
     case 'all':
       return 'common.timeRange.allTime';
+    case 'today':
+      return 'common.timeRange.today';
+    case 'week':
+      return 'common.timeRange.thisWeek';
     case 'currentMonth':
       return 'common.timeRange.currentMonth';
     case 'prevMonth':

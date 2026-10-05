@@ -1,0 +1,53 @@
+{
+  "title": "Copia de seguridad y restauración",
+  "subtitle": "Guarda todo en un solo archivo que puedes llevar a otros dispositivos. Las copias cifradas están protegidas con tu contraseña.",
+  "export": {
+    "title": "Exportar",
+    "encrypted": "Cifrada",
+    "plain": "Sin cifrar",
+    "encryptedHint": "AES-256 con contraseña. Necesitarás esa contraseña para restaurar este archivo.",
+    "plainHint": "Cualquiera con este archivo puede leer su contenido. Guárdalo en un lugar privado.",
+    "action": "Crear copia",
+    "shareTitle": "Compartir copia"
+  },
+  "import": {
+    "title": "Restaurar",
+    "merge": "Combinar",
+    "mergeHint": "Conserva lo que ya hay y añade lo que falte.",
+    "replace": "Reemplazar",
+    "replaceHint": "Borra todo lo de aquí y usa el archivo en su lugar.",
+    "replaceWarning": "Reemplazar borra todos los datos actuales. Primero se guarda una copia de seguridad.",
+    "action": "Elegir un archivo"
+  },
+  "password": {
+    "title": "Se necesita contraseña",
+    "label": "Contraseña de la copia",
+    "placeholder": "Introduce una contraseña",
+    "importLabel": "Contraseña de la copia, si el archivo está cifrado",
+    "importPlaceholder": "Contraseña (déjala vacía si no está cifrado)"
+  },
+  "saved": {
+    "title": "Copias en este dispositivo"
+  },
+  "status": {
+    "exporting": "Creando la copia…",
+    "exported": "Copia creada ({{size}}).",
+    "exportedSaved": "Copia creada ({{size}}) y guardada como {{name}}.",
+    "importing": "Restaurando… esto puede tardar un momento.",
+    "imported": "Restauración completa: {{inserted}} añadidos, {{skipped}} ya estaban.",
+    "moreWarnings": "…y {{count}} avisos más."
+  },
+  "errors": {
+    "unknown": "Algo ha salido mal.",
+    "empty_password": "Introduce una contraseña para cifrar la copia.",
+    "weak_iterations": "Esta copia usa un método de contraseña más antiguo y débil, así que esta versión de la aplicación no puede abrirla.",
+    "decrypt_failed": "Contraseña incorrecta, o el archivo ha cambiado desde que se creó.",
+    "corrupt_file": "Este archivo está dañado o no es una copia de MyMovo.",
+    "file_missing": "Ese archivo ya no existe.",
+    "invalid_schema": "Esta copia no contiene datos legibles.",
+    "unsupported_version": "Esta copia es de una versión más reciente de MyMovo. Actualiza la aplicación antes de restaurarla.",
+    "validation_failed": "Esta copia no superó las comprobaciones de seguridad, así que no se cambió nada.",
+    "restore_failed": "La restauración falló y se ha revertido. No se cambió nada.",
+    "share_unavailable": "Compartir no está disponible en este dispositivo. La copia está en la carpeta de copias de la aplicación."
+  }
+}
