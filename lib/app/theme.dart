@@ -89,6 +89,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ],
   );
 
+  /// What the legacy Tailwind class `amber` (`text-amber`, `bg-amber`,
+  /// `border-amber`) renders. tailwind.config.js maps that class to
+  /// `--color-brand`, so it is the brand colour, not [amber]. Use this when
+  /// porting a `className="...amber..."`; use [amber] for `palette.amber` in
+  /// legacy JS styles.
+  Color get amberClass => brand;
+
   /// The one status-colour mapping for the whole app (legacy
   /// `mymovoStatusColor`). Don't introduce status colours elsewhere.
   Color status(VehicleStatus s) => switch (s) {

@@ -212,12 +212,12 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/logTransaction.ts` | `lib/data/sql.dart` (`withLogTransaction`) | 2 | Drift's `transaction()` gives the serialized, FK-on, nest-as-savepoint behaviour legacy built by hand; the native-connection test has no Dart equivalent |
 | ⬜ | `src/db/logValidation.ts` | `lib/data/repositories/log_validation.dart` | 2 |  |
 | ⬜ | `src/db/logValidationQueries.ts` | `lib/data/repositories/log_validation_queries.dart` | 2 |  |
-| ⬜ | `src/db/maintenance.ts` | `lib/data/repositories/maintenance.dart` | 2 |  |
+| ✅ | `src/db/maintenance.ts` | `lib/data/logs/maintenance.dart` (`MaintenanceRepository`), same test | 2 | Shares `line_items.dart` with expenses. Update overwrites payment method even when null (legacy) |
 | ⬜ | `src/db/maintenanceScheduleEngine.ts` | `lib/data/repositories/maintenance_schedule_engine.dart` | 2 |  |
 | ⬜ | `src/db/maintenanceScheduleNotifications.ts` | `lib/data/repositories/maintenance_schedule_notifications.dart` | 2 |  |
 | ⬜ | `src/db/maintenanceSchedules.ts` | `lib/data/repositories/maintenance_schedules.dart` | 2 |  |
 | ✅ | `src/db/query-options.ts` | `lib/data/sql.dart` (`DateBounds`, `itemQueryBatchSize`) | 2 | |
-| ⬜ | `src/db/readings.ts` | `lib/data/repositories/readings.dart` | 2 |  |
+| ✅ | `src/db/readings.ts` | `lib/data/logs/readings.dart` (`ReadingRepository`), `test/data/logs/readings_maintenance_test.dart` | 2 | Not transactional, as legacy |
 | ⬜ | `src/db/reminderLogging.ts` | `lib/data/repositories/reminder_logging.dart` | 2 | Table reminder_log_links already in schema.drift |
 | ⬜ | `src/db/reminders.ts` | `lib/data/repositories/reminders.dart` | 2 |  |
 | ⬜ | `src/db/routes.ts` | `lib/data/repositories/routes.dart` | 2 |  |

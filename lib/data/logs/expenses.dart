@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show QueryRow, Variable;
 import '../db/database.dart' show AppDatabase;
 import '../sql.dart';
 import '../vehicles/vehicles.dart';
+import 'line_items.dart';
 
 typedef ExpenseItem = ({String category, num amount});
 
@@ -33,9 +34,6 @@ class Expense {
   factory Expense.fromRow(QueryRow r, List<ExpenseItem> items) {
     final d = r.data;
     final primary = d['category'] as String;
-    final key = primary.toLowerCase();
-    final match = items.where((i) => i.category.toLowerCase() == key);
-    final rest = items.where((i) => i.category.toLowerCase() != key);
     return Expense(
       id: d['id'] as int,
       vehicleId: d['vehicle_id'] as int,
@@ -43,9 +41,12 @@ class Expense {
       time: d['time'] as String?,
       title: d['title'] as String?,
       category: primary,
-      items: match.isNotEmpty
-          ? [match.first, ...rest]
-          : [(category: primary, amount: 0), ...items],
+      items: primaryFirst(
+        primary,
+        items,
+        (i) => i.category,
+        (name) => (category: name, amount: 0),
+      ),
       description: d['description'] as String?,
       amount: d['amount'] as num,
       discount: d['discount'] as num? ?? 0,
@@ -123,38 +124,22 @@ class ExpenseInput {
   final String? attachments;
 }
 
-/// Legacy `cleanCategoryName`: trimmed, inner whitespace collapsed.
-String cleanCategoryName(String name) =>
-    name.trim().replaceAll(RegExp(r'\s+'), ' ');
+/// Legacy `cleanCategoryName`.
+String cleanCategoryName(String name) => cleanItemName(name);
 
-/// Legacy `normalizeItems`: items, then extra categories, then the primary
-/// category; blanks dropped; the first spelling of a name wins
-/// (case-insensitive); amounts that aren't positive become 0.
+/// Legacy `normalizeItems` for expenses (see [normalizeLineItems]).
 List<ExpenseItem> normalizeExpenseItems(
   String category, {
   List<String> categories = const [],
   List<ExpenseItem> items = const [],
-}) {
-  final seen = <String>{};
-  final out = <ExpenseItem>[];
-  void push(String name, num amount) {
-    final clean = cleanCategoryName(name);
-    if (clean.isEmpty || !seen.add(clean.toLowerCase())) return;
-    out.add((
-      category: clean,
-      amount: amount.isFinite && amount > 0 ? amount : 0,
-    ));
-  }
-
-  for (final item in items) {
-    push(item.category, item.amount);
-  }
-  for (final name in categories) {
-    push(name, 0);
-  }
-  push(category, 0);
-  return out;
-}
+}) => [
+  for (final i in normalizeLineItems(
+    category,
+    extraNames: categories,
+    items: [for (final i in items) (name: i.category, amount: i.amount)],
+  ))
+    (category: i.name, amount: i.amount),
+];
 
 class ExpenseRepository {
   ExpenseRepository(this._db) : _vehicles = VehicleRepository(_db);
