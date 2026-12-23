@@ -1,0 +1,244 @@
+{
+  "title": "Reports",
+  "tabs": {
+    "general": "General",
+    "refueling": "Refueling",
+    "expense": "Expenses",
+    "income": "Income",
+    "service": "Service",
+    "route": "Routes",
+    "reading": "Readings",
+    "maintenance": "Maintenance"
+  },
+  "filters": {
+    "allVehicles": "All vehicles"
+  },
+  "vehicle": {
+    "unnamed": "Unnamed vehicle"
+  },
+  "series": {
+    "income": "Income",
+    "cost": "Cost",
+    "expense": "Expenses",
+    "fuelCost": "Fuel cost",
+    "fuelVolume": "Volume",
+    "serviceCost": "Service cost",
+    "routeDistance": "Distance",
+    "routeIncome": "Route income",
+    "driverPay": "Driver pay",
+    "readings": "Readings"
+  },
+  "units": {
+    "perKm": "km",
+    "perMile": "mi"
+  },
+  "slices": {
+    "fuel": "Fuel",
+    "expense": "Expenses",
+    "service": "Service",
+    "unspecifiedService": "Unspecified",
+    "trip": "Trip",
+    "freight": "Freight",
+    "unattributedDriver": "Unassigned",
+    "preventive": "Preventive",
+    "corrective": "Corrective"
+  },
+  "empty": {
+    "noData": "No data for this period"
+  },
+  "kpi": {
+    "showFullValue": "Shows the exact value"
+  },
+  "widgets": {
+    "general": {
+      "balance": "Balance",
+      "incomeTotal": "Total income",
+      "expenseTotal": "Total expenses",
+      "costTotal": "Total cost",
+      "distanceTotal": "Total distance",
+      "avgCostPerDistance": "Avg cost / km"
+    },
+    "refueling": {
+      "fuelCostTotal": "Total fuel cost",
+      "fuelVolumeTotal": "Total volume",
+      "refuelCount": "Refuels",
+      "avgFuelPrice": "Avg price",
+      "lowestFuelPrice": "Lowest price",
+      "highestFuelPrice": "Highest price",
+      "avgEfficiency": "Avg efficiency",
+      "bestEfficiency": "Best efficiency",
+      "worstEfficiency": "Worst efficiency",
+      "avgDistanceBetweenRefuels": "Avg distance / fill",
+      "avgDaysBetweenRefuels": "Avg days / fill",
+      "estimatedRemainingRange": "Est. range left",
+      "monthlyFuelProjection": "Avg month cost",
+      "avgChargingEfficiency": "Avg charging efficiency",
+      "chargingCostPerKwh": "Avg cost per kWh",
+      "totalEnergyKwh": "Total energy",
+      "homeChargingRate": "Home charging rate",
+      "publicChargingRate": "Public charging rate",
+      "homeChargingSpend": "Home charging spend",
+      "publicChargingSpend": "Public charging spend",
+      "batteryBaselineKwh": "Battery baseline",
+      "batteryLatestKwh": "Battery now",
+      "batteryLossPercent": "Battery health lost",
+      "hoursTracked": "Hours tracked",
+      "costPerHour": "Cost per hour",
+      "incomePerHour": "Income per hour",
+      "avgElectricConsumption": "Avg electrical consumption (estimate)",
+      "lastElectricConsumption": "Last electrical consumption (estimate)",
+      "bestElectricConsumption": "Lowest electrical consumption (estimate)",
+      "worstElectricConsumption": "Highest electrical consumption (estimate)"
+    },
+    "expense": {
+      "expenseTotal": "Total expenses",
+      "expensePerDay": "Per day",
+      "expensePerKm": "Per km"
+    },
+    "income": {
+      "incomeTotal": "Total income",
+      "incomePerDay": "Per day",
+      "incomePerTrip": "Income per trip",
+      "netAfterCosts": "Net after costs"
+    },
+    "service": {
+      "serviceCostTotal": "Total service cost",
+      "serviceCostPerDay": "Per day",
+      "preventiveCost": "Preventive cost",
+      "correctiveCost": "Corrective cost",
+      "preventiveCount": "Preventive services",
+      "correctiveCount": "Corrective services"
+    },
+    "route": {
+      "routeDistanceTotal": "Total distance",
+      "routeCount": "Routes",
+      "avgDistancePerRoute": "Avg distance / route",
+      "routeIncomeTotal": "Total income",
+      "routeDriverPayTotal": "Total driver pay",
+      "routeNetTotal": "Net",
+      "routeIncomePerDistance": "Income / km",
+      "routeCostPerDistance": "Cost / km"
+    },
+    "reading": {
+      "readingCount": "Readings",
+      "latestReading": "Latest reading",
+      "avgIntervalDays": "Avg interval",
+      "distancePerInterval": "Distance / reading",
+      "minReading": "Lowest reading",
+      "maxReading": "Highest reading",
+      "changeVsPrevious": "Change since last"
+    },
+    "maintenance": {
+      "upcomingServices": "Upcoming services",
+      "overdueServices": "Overdue services",
+      "averageMaintenanceInterval": "Avg service interval"
+    }
+  },
+  "charts": {
+    "general": {
+      "incomeVsExpense": "Income vs cost",
+      "costDistribution": "Cost split",
+      "monthlyCostTrend": "Monthly cost",
+      "odometerTrend": "Odometer trend",
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    },
+    "refueling": {
+      "monthlyFuelCost": "Monthly fuel cost",
+      "monthlyFuelVolume": "Monthly volume",
+      "fuelPriceTrend": "Fuel price trend",
+      "gasStationUsage": "Cost by station",
+      "fuelTypeDistribution": "Volume by fuel type",
+      "fuelEfficiencyTrend": "Efficiency trend",
+      "chargingEfficiencyTrend": "Charging efficiency trend",
+      "batteryHealthTrend": "Battery health trend",
+      "hourlyCostTrend": "Cost per hour trend",
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    },
+    "expense": {
+      "monthlyExpenseTrend": "Monthly expenses",
+      "expenseByCategory": "Expenses by category",
+      "topExpenseCategories": "Top expense categories",
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    },
+    "income": {
+      "monthlyIncomeTrend": "Monthly income",
+      "incomeByCategory": "Income by source",
+      "driverIncome": "Income by driver",
+      "tripEconomics": "Route income vs driver pay",
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    },
+    "service": {
+      "monthlyServiceCost": "Monthly service cost",
+      "costByServiceType": "Cost by service type",
+      "serviceKindSplit": "Preventive vs corrective",
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    },
+    "route": {
+      "monthlyRouteDistance": "Monthly distance",
+      "monthlyRouteIncomeVsPay": "Income vs driver pay",
+      "driverContribution": "Income by driver",
+      "routeTypeDistribution": "Route type split",
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    },
+    "reading": {
+      "readingTrend": "Reading trend",
+      "readingsPerMonth": "Readings per month",
+      "intervalTrend": "Interval trend",
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    },
+    "maintenance": {
+      "vehicleMoneyComparison": "Cost vs income by vehicle",
+      "vehicleDistanceComparison_km": "Distance by vehicle (km)",
+      "vehicleDistanceComparison_mi": "Distance by vehicle (mi)",
+      "vehicleDistanceComparison_hours": "Usage by vehicle (hours)"
+    }
+  },
+  "header": {
+    "changeVehicle": "Change the vehicle",
+    "share": "Share the report",
+    "allVehiclesSubtitle_one": "{{count}} vehicle in the fleet",
+    "allVehiclesSubtitle_other": "{{count}} vehicles in the fleet",
+    "allVehiclesSubtitle_zero": "No vehicles in the fleet"
+  },
+  "period": {
+    "change": "Change the period",
+    "current": "Current period: {{label}}",
+    "entries_one": "{{count}} entry",
+    "entries_other": "{{count}} entries",
+    "allTime": "All time",
+    "title": "Select a period",
+    "entries_zero": "no entries"
+  },
+  "comparison": {
+    "cost": "Total cost",
+    "income": "Total income",
+    "km": "km",
+    "mi": "mi",
+    "hours": "hours"
+  },
+  "export": {
+    "preparing": "Preparing PDF…",
+    "failed": "Could not create the report PDF. Please try again."
+  }
+}

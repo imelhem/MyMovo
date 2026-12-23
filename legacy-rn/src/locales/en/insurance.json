@@ -1,0 +1,62 @@
+{
+  "title": "Insurance",
+  "list": {
+    "allVehicles": "All vehicles",
+    "entryHint": "Policies and renewals",
+    "activePolicies": "Active policies",
+    "expiringSoon": "Expiring soon",
+    "annualPremium": "Annual premium",
+    "cheapestPremium": "Cheapest premium",
+    "openEnded": "No expiry",
+    "daysLeft": "{{days}} d left",
+    "daysAgo": "{{days}} d ago",
+    "emptyTitle": "No policies recorded",
+    "emptyHint": "Tap + to add your first policy.",
+    "noVehiclesTitle": "No cars yet",
+    "noVehiclesHint": "Add a car in the Garage to see its policies.",
+    "cancelPolicy": "Cancel policy",
+    "cancelTitle": "Cancel policy",
+    "cancelMessage": "Cancel \"{{provider}}\"? The policy stays on record as cancelled.",
+    "deleteTitle": "Delete policy",
+    "deleteMessage": "Delete \"{{provider}}\"? This cannot be undone."
+  },
+  "form": {
+    "new": "New Policy",
+    "edit": "Edit Policy",
+    "vehicle": "Vehicle",
+    "addVehicle": "Add vehicle",
+    "provider": "Provider",
+    "providerPlaceholder": "e.g. Allianz",
+    "policyNumber": "Policy number",
+    "policyNumberPlaceholder": "e.g. POL-12345",
+    "policyType": "Policy type",
+    "premium": "Premium",
+    "premiumPlaceholder": "e.g. 450.00",
+    "deductible": "Deductible",
+    "coverageAmount": "Coverage amount",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "endDateOptional": "Optional — leave empty for an open-ended policy",
+    "clearEndDate": "Clear end date",
+    "status": "Status",
+    "notes": "Notes",
+    "notesPlaceholder": "Additional notes…",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "addPolicy": "Add policy"
+  },
+  "status": {
+    "active": "Active",
+    "pending": "Pending",
+    "expired": "Expired",
+    "cancelled": "Cancelled",
+    "expiringSoon": "Expiring soon"
+  },
+  "type": {
+    "Comprehensive": "Comprehensive",
+    "ThirdParty": "Third party",
+    "Liability": "Liability",
+    "Collision": "Collision",
+    "Other": "Other"
+  }
+}

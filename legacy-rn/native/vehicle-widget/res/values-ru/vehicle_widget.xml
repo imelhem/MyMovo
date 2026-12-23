@@ -1,0 +1,17 @@
+<resources>
+  <string name="vehicle_widget_description">Автомобиль, ближайшее напоминание и быстрая запись заправки.</string>
+  <string name="vehicle_widget_choose">Выберите автомобиль виджета</string>
+  <string name="vehicle_widget_loading">Загрузка автомобилей…</string>
+  <string name="vehicle_widget_no_cars">Добавьте активный автомобиль в myMovo и заново добавьте виджет.</string>
+  <string name="vehicle_widget_unavailable">Данные автомобиля недоступны</string>
+  <string name="vehicle_widget_retry_hint">Откройте myMovo или нажмите обновление.</string>
+  <string name="vehicle_widget_retry">Обновить</string>
+  <string name="vehicle_widget_open">Открыть myMovo</string>
+  <string name="vehicle_widget_open_car">Автомобиль</string>
+  <string name="vehicle_widget_photo">Фото автомобиля</string>
+  <string name="vehicle_widget_hours">ч</string>
+  <string name="vehicle_widget_none">Нет напоминаний или запланированного сервиса</string>
+  <string name="vehicle_widget_missing">Выберите другой автомобиль</string>
+  <string name="vehicle_widget_next">Ближайшее напоминание или сервис</string>
+  <string name="vehicle_widget_fuel">+ Заправка</string>
+<string name="widget_reminders">Напоминания</string><string name="widget_quick">Быстрая запись</string><string name="widget_fuel">Добавить заправку</string><string name="widget_expense">Добавить расход</string><string name="widget_service">Добавить обслуживание</string><string name="widget_route">Добавить поездку</string><string name="widget_income">Добавить доход</string><string name="widget_checklist">Контрольные списки</string><string name="widget_reminder">Добавить напоминание</string><string name="widget_days">%1$d дн.</string><string name="widget_remaining">Осталось: %1$s</string><string name="widget_overdue">Просрочено: %1$s</string><string name="widget_today">Срок сегодня</string></resources>

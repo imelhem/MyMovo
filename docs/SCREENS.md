@@ -114,6 +114,16 @@ The security boundary is a local application lock, not remote authentication:
 App bootstrap
 └── Root stack
     ├── /lock                         automatic gate when local lock is active
+    ├── /onboarding                   first-run flow; shown while onboarding is incomplete and the garage is empty
+    │   ├── /onboarding/welcome
+    │   ├── /onboarding/language
+    │   ├── /onboarding/features/fuel
+    │   ├── /onboarding/features/expenses
+    │   ├── /onboarding/features/maintenance
+    │   ├── /onboarding/features/checklists
+    │   ├── /onboarding/features/reports
+    │   ├── /onboarding/features/fleet
+    │   └── /onboarding/vehicle
     └── (tabs)
         ├── /                         Garage; custom tab destination
         ├── /reports                  Reports; custom tab destination
@@ -131,6 +141,8 @@ App bootstrap
     ├── /cars
     ├── /app-settings
     ├── /manage-data
+    ├── /about
+    ├── /privacy
     ├── /list-editor
     ├── /users
     ├── /fleet
@@ -274,6 +286,8 @@ All other listed screens currently read no route parameters.
 |  30 | `/users`                 | `src/app/users.tsx`                        | Root-stack local user/role manager               |
 |  31 | `/app-settings`          | `src/app/app-settings.tsx`                 | Root-stack preferences screen                    |
 |  32 | `/lock`                  | `src/app/lock.tsx`                         | Local lock gate                                  |
+|  33 | `/about`                 | `src/app/about.tsx`                        | Root-stack app and privacy overview              |
+|  34 | `/privacy`               | `src/app/privacy.tsx`                      | Root-stack privacy policy                        |
 
 ## Screen reference
 
@@ -317,30 +331,24 @@ All other listed screens currently read no route parameters.
 
 **Route and source:** `/reports` from `src/app/(tabs)/reports.tsx`.
 
-**Purpose:** Per-vehicle operational, charging, battery, income, and service reporting.
+**Purpose:** The Reports Center. One dataset is loaded per filter selection and every report category derives from it, so switching categories is instant and two categories can never disagree about the same period.
 
 **Visible UI and actions:**
 
-- Search toggle, Reports title, and vehicle dropdown.
-- Shared query/type/date-range panel. Type chips cover fuel and expenses. Services respond to both text and date range; income and routes respond to the date range.
-- This-month spend and average fuel-efficiency cards.
-- Six-month spend bar chart.
-- Fuel-efficiency trend when at least two usable fill-up points exist.
-- Electric-only section with average distance per kWh, average cost per kWh, total energy, and charging-efficiency trend.
-- Home versus public charging rate/spend comparison when either location is tagged.
-- Battery baseline, latest capacity, calculated capacity loss, and battery-capacity trend.
-- Hour-meter section for vehicles whose unit is `hours`: cost per hour, income per hour, tracked hours, and hourly cost trend.
-- Income and reimbursements section when income or routes exist: total income, average per trip, net after operating costs and reimbursements, route economics, recent trips, and per-driver summaries.
-- Preventive versus corrective service spend split.
-- Expense-category donut chart.
+- Vehicle scope header: the selected vehicle (or "All vehicles") with make, model and odometer, a share button, and a sheet that switches the scope.
+- Category strip: eight categories — General, Refuelling, Expenses, Income, Service, Routes, Readings, and Maintenance. The labels are translated, so the strip is wider than any phone: it slides horizontally and every category is reachable by sliding it. A brand-coloured segment of the rule under the strip marks the active category; it slides to the next category and follows the strip as it is scrolled.
+- Period selector: a single card showing the current period and the number of entries it contains, opening the same presets and custom range in a sheet.
+- General shows a two-column summary of the headline figures; every other category shows its figures as a swipeable card carousel.
+- Charts per category: bar, line and donut, built from the same report data.
+- The report sections fade and rise in when the category changes.
 
-**Inputs and actions:** Change vehicle, toggle search, enter a query, select fuel/expense type, and select a predefined or custom date range. There are no record-edit or detail links on this screen.
+**Inputs and actions:** Switch the vehicle scope, slide or tap a category, change the period, and share the current report as plain text. There are no record-edit or detail links on this screen.
 
-**State and data:** Fetches vehicles, fuel logs, expenses, maintenance records, incomes, routes, and drivers for the selected vehicle. Formatting and chart colors react to persisted settings and theme.
+**State and data:** The active category and the vehicle scope live in the URL (`/reports?tab=…&vehicle=…`), so a copied link restores the exact view. All arithmetic lives in `src/reports/*` as pure, unit-tested functions; the screen owns only filter state, presentation and the share text.
 
-**Validation and states:** Search follows the same word matching as Garage. Services, income, and routes are not constrained by the fuel/expense type chip. Missing chart data uses dashes or explanatory text. There is no explicit loading indicator or caught error state; the screen initially has no selected vehicle and updates after focus loads complete.
+**Validation and states:** A category with no rows shows an explicit empty state rather than a zero. Period changes reload the dataset; changing the category does not.
 
-**Navigation destinations:** No explicit route push. Vehicle selection can open `/vehicle-form` from the shared dropdown's Add car action.
+**Navigation destinations:** No explicit route push. The vehicle sheet can open `/vehicle-form` from the shared dropdown's Add car action.
 
 **Access:** No screen-specific role gate.
 
@@ -356,7 +364,7 @@ All other listed screens currently read no route parameters.
 - Vehicle section: Fleet, Drivers, Manage cars, Service history, and Reminder settings.
 - Manage section: Users and roles when allowed, Manage data, and Checklists.
 - Data section: Export data when `manageSettings` is allowed. Pressing it only shows a “not available” alert.
-- About section: About MyMovo opens an informational alert.
+- About section: About MyMovo opens `/about`; Privacy policy opens `/privacy`.
 
 **Inputs and actions:** Tap any visible row to navigate. No forms are edited on this screen.
 
@@ -364,7 +372,7 @@ All other listed screens currently read no route parameters.
 
 **Validation and states:** No loading, validation, empty, or error state. The current-user row is absent when no local user is selected. The Data section can be visually empty for roles without `manageSettings`.
 
-**Navigation destinations:** `/app-settings`, `/fleet`, `/maintenance/drivers`, `/cars`, `/maintenance`, `/maintenance/reminders`, `/users`, `/manage-data`, and `/checklists`.
+**Navigation destinations:** `/app-settings`, `/language`, `/fleet`, `/maintenance/drivers`, `/cars`, `/maintenance`, `/maintenance/reminders`, `/users`, `/manage-data`, `/checklists`, `/about`, and `/privacy`.
 
 **Access:** Users is rendered only with `manageUsers`; Export is rendered only with `manageSettings`. With no selected user, the permission helper grants both.
 
@@ -1026,9 +1034,45 @@ All other listed screens currently read no route parameters.
 
 **Access:** This is the local lock boundary. It uses the same local role model as the rest of the app and does not use remote credentials or device biometrics.
 
+### 33. About
+
+**Route and source:** `/about` from `src/app/about.tsx`.
+
+**Purpose:** Identify the app and state the privacy model in short form, and link to the full privacy policy.
+
+**Visible UI and actions:** Header with title and close button; app card with icon, app name, slogan and the version read from `appVersion()`; a "Your privacy" section listing four highlights (stored only on your device, the developer collects nothing, no account or sign-up, no tracking or ads) and a Privacy policy row; and a closing note about offline use and backups.
+
+**Inputs and actions:** Press the close button to go back (or replace with `/settings` when there is no history), or press the Privacy policy row to open `/privacy`.
+
+**State and data:** Static translated content only. The version string comes from `appVersion()` in `src/backup/index.ts` so it can never drift from the build. Nothing is read from the database.
+
+**Validation and states:** No loading, validation, empty, or error state.
+
+**Navigation destinations:** `/privacy`, and back to the previous screen or `/settings`.
+
+**Access:** No screen-specific role gate.
+
+### 34. Privacy policy
+
+**Route and source:** `/privacy` from `src/app/privacy.tsx`.
+
+**Purpose:** Long-form privacy policy describing what is stored, where, and what is never collected.
+
+**Visible UI and actions:** Header with title and close button, an intro paragraph, thirteen policy sections in a fixed order (summary, where your data is stored, what the developer collects, no tracking/analytics/advertising, what the app can access, photos and attachments, reminders and notifications, backups and exports, permissions, deleting your data, devices and transfers, children, changes to this policy), and an effective date footer.
+
+**Inputs and actions:** Scroll to read; press the close button to go back (or replace with `/about` when there is no history).
+
+**State and data:** Static translated content only, from the `about` namespace in `src/locales/<language>/about.json`. Section order is declared in the screen, not in the locale files, so translations cannot reorder the policy.
+
+**Validation and states:** No loading, validation, empty, or error state.
+
+**Navigation destinations:** Back to the previous screen or `/about`.
+
+**Access:** No screen-specific role gate.
+
 ## Layout-only route files
 
-These modules shape navigation but are not counted among the 32 screens.
+These modules shape navigation but are not counted among the 34 screens.
 
 | Source                                   | Effective route/layout | Role                                                                                                                                                      |
 | ---------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1039,13 +1083,23 @@ These modules shape navigation but are not counted among the 32 screens.
 
 ## End-to-end user flows
 
-### First launch and vehicle setup
+### First launch and onboarding
 
 1. The app initializes fonts, offline translations, SQLite, seeded lists, checklist templates, and a local Owner profile.
-2. With no lock enabled, the root stack opens `/`.
-3. Garage initially has no selected vehicle. Its empty state opens `/vehicle-form`.
-4. The user supplies required make/model data, optionally chooses year, plate, photo, vehicle/equipment type, fuel type, meter unit, and driver, then saves.
-5. The modal closes and Garage reloads the vehicle list, saves that vehicle as `lastVehicleId`, and builds its dashboard.
+2. `useOnboarding` reads `vehico_onboarding_completed` from AsyncStorage. While the flag is unset and the garage is empty, the root stack replaces the current route with `/onboarding/welcome`.
+3. `/onboarding/welcome` states the privacy model. Continue opens `/onboarding/language`.
+4. `/onboarding/language` persists the chosen language (AsyncStorage `app_language`, mirrored into the SQLite `language` setting) and applies the layout direction. Continue opens the feature tour.
+5. The feature tour (`/onboarding/features/*`) shows six steps with a progress bar. `Skip tour` leaves the tour and opens `/onboarding/vehicle`.
+6. `/onboarding/vehicle` creates the first vehicle. Saving completes onboarding and opens the app.
+7. Escape hatches: `Skip setup` on the language screen and `Skip — add your first car later` on the vehicle screen both complete onboarding and open the app without a vehicle. The Garage empty state then offers `Add car`.
+8. The flag is a single shared snapshot (`src/hooks/useOnboarding.ts`), so the root gate stops redirecting as soon as any screen completes or skips onboarding.
+
+### Adding a vehicle outside onboarding
+
+1. With no lock enabled, the root stack opens `/`.
+2. Garage initially has no selected vehicle. Its empty state opens `/vehicle-form`.
+3. The user supplies required make/model data, optionally chooses year, plate, photo, vehicle/equipment type, fuel type, meter unit, and driver, then saves.
+4. The modal closes and Garage reloads the vehicle list, saves that vehicle as `lastVehicleId`, and builds its dashboard.
 
 A different path is More → Manage cars → Add car. Both paths use the same modal and persistence layer.
 

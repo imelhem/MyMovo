@@ -1,0 +1,28 @@
+{
+  "password": "Pässwörd-مرحبا-42",
+  "vehicleName": "Hilux — فريق ١",
+  "tableRowCounts": {
+    "app_settings": 3,
+    "data_lists": 105,
+    "users": 1,
+    "drivers": 0,
+    "vehicles": 1,
+    "vehicle_drivers": 0,
+    "checklist_templates": 4,
+    "checklist_template_items": 26,
+    "readings": 0,
+    "fuel_logs": 1,
+    "routes": 0,
+    "expenses": 1,
+    "expense_items": 0,
+    "maintenance_records": 0,
+    "maintenance_items": 0,
+    "maintenance_schedules": 0,
+    "insurance_policies": 0,
+    "incomes": 0,
+    "reminders": 0,
+    "safety_check_plans": 0,
+    "checklist_runs": 0,
+    "checklist_run_items": 0
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "title": "Acerca de myMovo",
+  "tagline": "Controla el combustible, los gastos y el mantenimiento de tus coches.",
+  "sections": {
+    "privacy": "Tu privacidad"
+  },
+  "highlightsIntro": "Los registros de tus vehículos permanecen en este dispositivo. La publicidad en Android utiliza los servicios de Google por separado; los registros no se envían a AdMob.",
+  "highlights": {
+    "local": {
+      "title": "Se guarda solo en tu dispositivo",
+      "body": "Vehículos, combustible, gastos, registros de servicio, recordatorios y fotos se escriben en el almacenamiento privado de la aplicación en este dispositivo."
+    },
+    "noCollection": {
+      "title": "El desarrollador no recopila nada",
+      "body": "El desarrollador no recibe tu base de datos, fotos ni copias de seguridad. Google AdMob trata datos publicitarios del dispositivo, la red y las interacciones según la sección Publicidad y privacidad."
+    },
+    "noAccounts": {
+      "title": "Sin cuenta, sin registro",
+      "body": "No hace falta correo electrónico, teléfono ni contraseña, así que no existe ningún perfil personal que pueda quedar expuesto."
+    },
+    "noTracking": {
+      "title": "Publicidad y privacidad",
+      "body": "La aplicación Android utiliza Google AdMob para mostrar anuncios no personalizados. Google puede tratar direcciones IP, identificadores del dispositivo o publicitarios, interacciones y diagnósticos para mostrar anuncios, medir su rendimiento y prevenir fraudes, según tus opciones de privacidad. No se proporcionan registros de vehículos, matrículas, rutas, fotos ni copias de seguridad a AdMob. Se solicita consentimiento donde sea necesario antes de inicializar los anuncios. Puedes reabrir las opciones de privacidad de anuncios en Ajustes cuando estén disponibles. Política de Google: https://policies.google.com/privacy"
+    }
+  },
+  "rows": {
+    "privacyPolicy": "Política de privacidad",
+    "privacyPolicyHint": "Consulta qué se guarda, dónde y qué nunca se recopila"
+  },
+  "footer": "myMovo funciona sin conexión. Exporta una copia de seguridad cuando quieras para conservar tu propia copia de tus datos.",
+  "policy": {
+    "title": "Política de privacidad",
+    "intro": "Esta política describe los datos locales de vehículos y el servicio de publicidad Google AdMob de la aplicación Android.",
+    "effectiveDate": "Fecha de entrada en vigor: 6 de noviembre de 2026",
+    "sections": {
+      "summary": {
+        "title": "Resumen",
+        "body": "Los registros de vehículos, combustible, gastos, ingresos, mantenimiento, lecturas, rutas, recordatorios, listas, fotos y documentos se guardan localmente. No hay un servidor para estos registros. La aplicación de Android puede mostrar anuncios de Google AdMob, que requieren internet y tratan los datos publicitarios por separado."
+      },
+      "where": {
+        "title": "Dónde se guardan tus datos",
+        "body": "Los registros se conservan en una base de datos SQLite local llamada vehico.db, dentro del almacenamiento privado de la aplicación. Tu idioma y tus preferencias se guardan en el almacenamiento local de clave y valor del dispositivo (AsyncStorage en móvil, almacenamiento local del navegador en la web). Las fotos de los vehículos y las copias de seguridad exportadas se escriben en la carpeta privada de documentos de la aplicación; en la web, las copias de seguridad se guardan en el IndexedDB del navegador. Como el almacenamiento es local, abrir la versión web en otro navegador o perfil empieza con una aplicación vacía."
+      },
+      "collection": {
+        "title": "Qué recopila el desarrollador",
+        "body": "El desarrollador no recibe tu base de datos, fotos ni copias de seguridad. Google AdMob trata datos publicitarios del dispositivo, la red y las interacciones según la sección Publicidad y privacidad."
+      },
+      "noTracking": {
+        "title": "Publicidad y privacidad",
+        "body": "La aplicación Android utiliza Google AdMob para mostrar anuncios no personalizados. Google puede tratar direcciones IP, identificadores del dispositivo o publicitarios, interacciones y diagnósticos para mostrar anuncios, medir su rendimiento y prevenir fraudes, según tus opciones de privacidad. No se proporcionan registros de vehículos, matrículas, rutas, fotos ni copias de seguridad a AdMob. Se solicita consentimiento donde sea necesario antes de inicializar los anuncios. Puedes reabrir las opciones de privacidad de anuncios en Ajustes cuando estén disponibles. Política de Google: https://policies.google.com/privacy"
+      },
+      "access": {
+        "title": "Qué puede acceder la aplicación",
+        "body": "Solo lo que tú le das, y solo cuando actúas: almacenamiento local para guardar tus registros; el sistema de notificaciones, para que aparezcan los recordatorios que configuraste; la cámara o la galería cuando añades una foto; y el portapapeles cuando usas compartir en un informe, que copia el texto del informe que quieres compartir. No hace falta ningún permiso para usar las funciones principales."
+      },
+      "photos": {
+        "title": "Fotos y adjuntos",
+        "body": "Las fotos que adjuntas se leen de tu dispositivo, se guardan en el almacenamiento privado de la aplicación y quedan vinculadas a tus registros. Nunca se suben a ningún sitio. Al borrar el registro o desinstalar la aplicación se eliminan."
+      },
+      "notifications": {
+        "title": "Recordatorios y notificaciones",
+        "body": "Los recordatorios se guardan en tu base de datos local y las notificaciones las programa el sistema operativo en tu dispositivo. El texto de la notificación procede de los recordatorios que creaste. No se envía nada a ningún servidor, y desactivar las notificaciones en los ajustes del dispositivo no afecta al resto de la aplicación."
+      },
+      "backups": {
+        "title": "Copias de seguridad y exportaciones",
+        "body": "Una exportación es un único archivo cifrado que tú decides dónde guardar: en los archivos de tu dispositivo o en las descargas del navegador. Puedes protegerlo con una contraseña: el archivo se cifra con AES-256-GCM y la clave se deriva de tu contraseña con PBKDF2-HMAC-SHA256 usando 600.000 iteraciones. El desarrollador no tiene copia, no puede abrirlo y no puede recuperar una contraseña que olvides."
+      },
+      "permissions": {
+        "title": "Permisos",
+        "body": "El permiso de notificaciones es opcional y se solicita para que aparezcan los recordatorios. El acceso a la cámara y a las fotos se solicita únicamente cuando añades una foto. Puedes revocar cualquier permiso en los ajustes del dispositivo cuando quieras; la aplicación sigue funcionando, con solo la función afectada desactivada."
+      },
+      "deletion": {
+        "title": "Cómo eliminar tus datos",
+        "body": "Puedes borrar cualquier registro, lista, lista de comprobación o vehículo desde la aplicación. Desinstalar la aplicación elimina su almacenamiento privado. En un navegador, borrar los datos del sitio elimina todo lo que la aplicación ha guardado. Las copias de seguridad exportadas son archivos normales, así que bórralas de tu dispositivo o de la carpeta de descargas cuando quieras."
+      },
+      "multiDevice": {
+        "title": "Dispositivos y transferencias",
+        "body": "Como no hay cuenta ni servidor, los datos no se sincronizan automáticamente entre dispositivos o navegadores. Para mover tus datos, exporta una copia de seguridad en un dispositivo y restáurala en el otro. Guarda bien la contraseña: sin ella el archivo no puede abrirlo nadie, ni siquiera tú."
+      },
+      "children": {
+        "title": "Menores",
+        "body": "myMovo es una herramienta general de seguimiento de vehículos y no recopila datos personales de forma deliberada de nadie, incluidos los menores, porque no recopila datos personales en absoluto."
+      },
+      "changes": {
+        "title": "Cambios en esta política",
+        "body": "Si una versión futura cambia la forma de tratar los datos, este texto se actualizará junto con la aplicación y cambiará la fecha de entrada en vigor indicada arriba. Una versión que empezara a transmitir tus datos sería otro producto, y no se publicaría en silencio como una simple actualización."
+      },
+      "purchases": {
+        "title": "Compras Pro",
+        "body": "Google Play procesa las suscripciones. RevenueCat valida las compras y recibe un identificador anónimo, el historial de compras, el estado de la suscripción e información técnica del dispositivo. No se envían a RevenueCat los registros de vehículos, fotos, PIN ni el contenido de las copias de seguridad. Puedes restaurar las compras con la misma cuenta de Google Play y gestionar o cancelar la suscripción en Google Play."
+      }
+    }
+  }
+}

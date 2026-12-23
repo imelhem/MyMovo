@@ -1,0 +1,26 @@
+{
+  "cli": {
+    "version": ">= 15.0.0",
+    "app": {
+      "ios": [],
+      "android": []
+    }
+  },
+  "build": {
+    "release": {
+      "android": {
+        "gradleCommand": ":app:bundleRelease",
+        "buildType": "aab"
+      }
+    },
+    "preview": {
+      "android": {
+        "gradleCommand": ":app:bundleRelease",
+        "buildType": "aab"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

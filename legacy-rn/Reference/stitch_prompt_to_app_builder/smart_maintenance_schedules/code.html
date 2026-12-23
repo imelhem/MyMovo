@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-secondary-fixed-variant":"#005236","on-primary-fixed-variant":"#004f58","on-tertiary":"#472a00","on-primary":"#00363d","on-secondary-container":"#00311f","surface-tint":"#00daf3","primary":"#c3f5ff","on-error-container":"#ffdad6","secondary":"#4edea3","tertiary-container":"#ffc681","on-tertiary-container":"#7e4e00","outline":"#849396","on-secondary":"#003824","on-primary-container":"#00626e","surface":"#10141a","surface-bright":"#353940","error-container":"#93000a","outline-variant":"#3b494c","primary-container":"#00e5ff","surface-container-highest":"#31353c","surface-container":"#1c2026","surface-container-high":"#262a31","secondary-fixed-dim":"#4edea3","inverse-on-surface":"#2d3137","tertiary-fixed-dim":"#ffb95f","background":"#10141a","on-secondary-fixed":"#002113","inverse-surface":"#dfe2eb","surface-variant":"#31353c","primary-fixed":"#9cf0ff","on-error":"#690005","on-tertiary-fixed":"#2a1700","tertiary-fixed":"#ffddb8","surface-dim":"#10141a","on-tertiary-fixed-variant":"#653e00","primary-fixed-dim":"#00daf3","secondary-fixed":"#6ffbbe","surface-container-lowest":"#0a0e14","on-background":"#dfe2eb","on-surface":"#dfe2eb","inverse-primary":"#006875","tertiary":"#ffe9d3","on-surface-variant":"#bac9cc","surface-container-low":"#181c22","on-primary-fixed":"#001f24","secondary-container":"#00a572","error":"#ffb4ab"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-sm":"0.5rem","gutter":"1rem","margin":"1rem","space-md":"1rem","space-lg":"1.5rem","space-xs":"0.25rem"},"fontFamily":{"headline-md":["Inter"],"telemetry-metric-lg":["JetBrains Mono"],"body-sm":["Inter"],"body-md":["Inter"],"headline-lg":["Inter"],"body-lg":["Inter"],"label-code":["JetBrains Mono"],"headline-xl-mobile":["Inter"],"label-caps":["Inter"],"headline-xl":["Inter"],"telemetry-metric-sm":["JetBrains Mono"]},"fontSize":{"headline-md":["20px",{"lineHeight":"28px","fontWeight":"600"}],"telemetry-metric-lg":["32px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-code":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}],"headline-xl-mobile":["28px",{"lineHeight":"36px","fontWeight":"700"}],"label-caps":["10px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"44px","fontWeight":"700"}],"telemetry-metric-sm":["16px",{"lineHeight":"20px","fontWeight":"500"}]}}}};</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#10141a;color:#dfe2eb;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-body-md text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.35)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><img alt="MyMovo Brand Mark" class="h-8 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1WEoSQCHaDXaaoTPRYybOmcC3T4AJMNmGEabqk_E553J61RoT0sJxFVi30TCH1cg43y1ZGr0XX3_l894FLNKqwQxkznVqh-MvaKnFTLiqHvIMn7Xy3mnGcOg5n7omsivDSJEEs0sJI1KBgMiQ2BGRJQGKj2S6W0eQCOvqREgtvtG52r9Pyxm-Cf7rm57qokEvMGSvHxfuQpc2XMnUQ2qhf5VQpgeDoZrB5pxfl7S2A6Y_wwq1AmKQOVTIjD"/><div class="flex flex-col min-w-0 justify-center"><div class="flex items-center gap-space-xs"><span class="font-label-caps text-label-caps uppercase tracking-wider text-primary-container">MyMovo Fleet</span><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span></div><button class="flex items-center gap-1 text-left group min-w-0 max-w-[170px]"><span class="font-headline-md text-headline-md text-on-surface truncate group-hover:text-primary transition-colors">Maintenance Schedules</span><span class="material-symbols-outlined text-outline text-[18px] group-hover:text-primary flex-shrink-0 transition-colors">unfold_more</span></button></div></div><div class="flex items-center gap-space-sm flex-shrink-0"><button class="w-11 h-11 rounded-xl bg-surface-container-high/60 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors relative active:scale-95"><span class="material-symbols-outlined text-[20px]">sensors</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_#00e5ff]"></span></button><a class="flex items-center justify-center p-0.5 rounded-full bg-surface-container-highest/80 hover:ring-2 hover:ring-primary-container/40 transition-all active:scale-95" data-path="settings" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMnTMWZv11b9WgeEiFvYTrCHhEna_RDl2-zpwwsBc-8aCreaXf3GDlaQ9Bs0pg6GFE4UdqUlvlCQqaHJXxicPf9b7wBYgBsryaK-ow5SCuCnjNEUx4rJW7O4NoAHklSgv78EIeOupz4P84V6RfwyVE4TdHbLQtJaamNfuwLFLLXr_Pidf5KpstMITM4xzx6rgxZcSsmYHepMDJuSTmAizmYpmj8p8hKer6V3Q1_1HpwkL3Q42hln1Nog"/></a></div></div></header><main class="flex-1 w-full pt-16 pb-28 px-margin bg-background relative flex flex-col"><div class="flex flex-col w-full pb-6 space-y-space-md">
+<!-- Vehicle Filter Header Pills -->
+<div class="flex items-center gap-space-sm overflow-x-auto pb-1 -mx-margin px-margin no-scrollbar">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-highest text-on-surface shadow-sm active:scale-95 transition-all flex-shrink-0" id="filter-all">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span class="font-body-sm text-body-sm font-semibold">All Vehicles</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container font-label-code text-label-code text-primary-container">14</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container shadow-sm active:scale-95 transition-all flex-shrink-0" id="filter-ford">
+<span class="material-symbols-outlined text-[16px]">electric_bolt</span>
+<span class="font-body-sm text-body-sm font-semibold">Ford F-150 Lightning</span>
+<span class="px-1.5 py-0.2 rounded-full bg-on-primary-container/20 font-label-code text-label-code text-on-primary-container">4</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface active:scale-95 transition-all flex-shrink-0">
+<span class="font-body-sm text-body-sm">Rivian EDV 700</span>
+</button>
+</div>
+<!-- Telemetry KPI Summary 2x2 Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Overdue KPI -->
+<div class="p-space-sm rounded-xl bg-error-container/20 text-on-error-container shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-2 -bottom-2 w-12 h-12 bg-error/10 rounded-full blur-lg pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-error">Overdue</span>
+<span class="material-symbols-outlined text-error text-[18px]">warning</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-telemetry-metric-lg text-telemetry-metric-lg text-error leading-none">01</span>
+<span class="font-label-code text-label-code text-error/80 uppercase">Critical</span>
+</div>
+<div class="mt-1 flex items-center gap-1 text-error/90 font-label-code text-label-code">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+<span>Immediate Bay Service</span>
+</div>
+</div>
+<!-- Due Soon KPI -->
+<div class="p-space-sm rounded-xl bg-tertiary-container/20 text-on-tertiary-container shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-2 -bottom-2 w-12 h-12 bg-tertiary-fixed-dim/10 rounded-full blur-lg pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-tertiary-fixed-dim">Due Soon</span>
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px]">alarm</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-telemetry-metric-lg text-telemetry-metric-lg text-tertiary-fixed-dim leading-none">02</span>
+<span class="font-label-code text-label-code text-tertiary-fixed-dim/80 uppercase">&lt; 30 Days</span>
+</div>
+<div class="mt-1 flex items-center gap-1 text-tertiary-fixed-dim/90 font-label-code text-label-code">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span>Runway depletion</span>
+</div>
+</div>
+<!-- Serviced This Month KPI -->
+<div class="p-space-sm rounded-xl bg-surface-container text-on-surface shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-secondary">Serviced MTD</span>
+<span class="material-symbols-outlined text-secondary text-[18px]">task_alt</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-telemetry-metric-lg text-telemetry-metric-lg text-secondary leading-none">03</span>
+<span class="font-label-code text-label-code text-secondary/80 uppercase">Cleared</span>
+</div>
+<div class="mt-1 flex items-center gap-1 text-on-surface-variant font-label-code text-label-code">
+<span class="material-symbols-outlined text-[13px] text-secondary">trending_up</span>
+<span>100% On-Time Log</span>
+</div>
+</div>
+<!-- Total Active Plans KPI -->
+<div class="p-space-sm rounded-xl bg-surface-container text-on-surface shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant">Active Plans</span>
+<span class="material-symbols-outlined text-outline text-[18px]">rule</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-telemetry-metric-lg text-telemetry-metric-lg text-on-surface leading-none">14</span>
+<span class="font-label-code text-label-code text-outline uppercase">Rules</span>
+</div>
+<div class="mt-1 flex items-center gap-1 text-on-surface-variant font-label-code text-label-code">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span>Smart Sync Auto-Calc</span>
+</div>
+</div>
+</div>
+<!-- Filter & Sort Control Banner -->
+<div class="flex items-center justify-between px-space-sm py-2 rounded-xl bg-surface-container-high/60 backdrop-blur-md shadow-sm">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[16px]">swap_vert</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant">Sorted Priority</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Overdue → Due Soon → Normal</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+<!-- Vehicle Telemetry Meta Anchor (Context Card) -->
+<div class="p-space-sm rounded-xl bg-surface-container-low shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary-container shadow-inner">
+<span class="material-symbols-outlined text-[22px]">directions_car</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">VIN #EV-9821-LGT</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-secondary font-label-code text-label-code">CANBUS LIVE</span>
+</div>
+<div class="flex items-center gap-2 font-label-code text-label-code text-on-surface-variant mt-0.5">
+<span>Odo: <strong class="text-on-surface font-telemetry-metric-sm text-telemetry-metric-sm">20,340 km</strong></span>
+<span>•</span>
+<span>EV SoC: <strong class="text-secondary font-telemetry-metric-sm text-telemetry-metric-sm">82%</strong></span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-code text-label-code text-primary-container">Unit 04</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Fleet Depot A</span>
+</div>
+</div>
+<!-- Schedule Cards List -->
+<div class="space-y-space-md">
+<!-- Card 1: Brake Pad & Rotor Inspection (OVERDUE) -->
+<div class="rounded-xl bg-surface-container p-space-md shadow-md relative overflow-hidden transition-all duration-200">
+<!-- Top Accent Bar -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-error"></div>
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-xl bg-error-container/30 flex items-center justify-center text-error flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">disc_full</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface">Brake Pad &amp; Rotor Inspection</span>
+</div>
+<div class="flex items-center gap-1 font-label-code text-label-code text-on-surface-variant mt-0.5">
+<span class="material-symbols-outlined text-[14px]">history_toggle_off</span>
+<span>Every 20,000 km or 365 days</span>
+</div>
+</div>
+</div>
+<button aria-label="Edit schedule" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Urgency Indicator Capsule -->
+<div class="mt-space-md p-space-sm rounded-lg bg-error-container/20 text-on-error-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+<span class="font-label-caps text-label-caps uppercase tracking-widest text-error font-bold">OVERDUE</span>
+</div>
+<div class="font-label-code text-label-code text-error font-semibold">
+          -240 km / 4 days past
+        </div>
+</div>
+<!-- Schedule Meta Details -->
+<div class="mt-space-sm pt-space-sm grid grid-cols-2 gap-2 text-on-surface-variant">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-outline">Last Performed</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium mt-0.5">Oct 12, 2025</span>
+<span class="font-label-code text-label-code text-on-surface-variant">at 20,100 km</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-outline">Threshold Mode</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium mt-0.5">Whichever First</span>
+<span class="font-label-code text-label-code text-error">Distance exceeded</span>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="mt-space-md flex items-center gap-space-sm">
+<button class="flex-1 h-11 px-4 rounded-xl bg-error text-on-error font-body-md text-body-md font-semibold flex items-center justify-center gap-2 shadow-md active:scale-95 transition-transform" onclick="this.innerHTML='&lt;span class=\'material-symbols-outlined text-[18px] animate-spin\'&gt;refresh&lt;/span&gt; Logging...'; setTimeout(()=&gt;{this.className='flex-1 h-11 px-4 rounded-xl bg-secondary text-on-secondary font-body-md text-body-md font-semibold flex items-center justify-center gap-2'; this.innerHTML='&lt;span class=\'material-symbols-outlined text-[18px]\'&gt;check&lt;/span&gt; Serviced Logged';}, 900);">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Mark Serviced</span>
+</button>
+<button aria-label="Book Bay" class="h-11 px-3.5 rounded-xl bg-surface-container-high text-on-surface hover:text-primary flex items-center justify-center gap-1 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">build</span>
+<span class="font-body-sm text-body-sm font-semibold">Book Bay</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Tire Rotation & Balance (DUE SOON) -->
+<div class="rounded-xl bg-surface-container p-space-md shadow-md relative overflow-hidden transition-all duration-200">
+<!-- Top Accent Bar -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-tertiary-fixed-dim"></div>
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/30 flex items-center justify-center text-tertiary-fixed-dim flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">tire_repair</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface">Tire Rotation &amp; Balance</span>
+</div>
+<div class="flex items-center gap-1 font-label-code text-label-code text-on-surface-variant mt-0.5">
+<span class="material-symbols-outlined text-[14px]">speed</span>
+<span>Every 10,000 km</span>
+</div>
+</div>
+</div>
+<button aria-label="Edit schedule" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Urgency Indicator Capsule -->
+<div class="mt-space-md p-space-sm rounded-lg bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="font-label-caps text-label-caps uppercase tracking-widest text-tertiary-fixed-dim font-bold">DUE SOON</span>
+</div>
+<div class="font-label-code text-label-code text-tertiary-fixed-dim font-semibold">
+          in 580 km / ~12 days
+        </div>
+</div>
+<!-- Progress Meter (94% Runway Consumed) -->
+<div class="mt-space-sm p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-code text-label-code">
+<span class="text-on-surface-variant">Runway Consumed</span>
+<span class="text-tertiary-fixed-dim font-semibold">9,420 / 10,000 km (94%)</span>
+</div>
+<!-- Custom styled track -->
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-tertiary-fixed-dim rounded-full transition-all duration-500" style="width: 94%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-caps text-label-caps text-outline mt-0.5">
+<span>Last swap: 10,920 km</span>
+<span>Limit: 20,920 km</span>
+</div>
+</div>
+<!-- Action -->
+<div class="mt-space-md flex items-center gap-space-sm">
+<button class="flex-1 h-11 px-4 rounded-xl bg-surface-container-highest hover:bg-surface-bright text-primary font-body-md text-body-md font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">calendar_add_on</span>
+<span>Schedule Service</span>
+</button>
+<button class="h-11 px-4 rounded-xl bg-surface-container-high text-on-surface hover:text-secondary flex items-center justify-center gap-1 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span class="font-body-sm text-body-sm font-semibold">Parts In Stock</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Cabin HEPA Filter Replacement (DUE SOON) -->
+<div class="rounded-xl bg-surface-container p-space-md shadow-md relative overflow-hidden transition-all duration-200">
+<!-- Top Accent Bar -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-tertiary-fixed-dim"></div>
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/30 flex items-center justify-center text-tertiary-fixed-dim flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">air</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface">Cabin HEPA Filter Replacement</span>
+</div>
+<div class="flex items-center gap-1 font-label-code text-label-code text-on-surface-variant mt-0.5">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<span>Every 365 days</span>
+</div>
+</div>
+</div>
+<button aria-label="Edit schedule" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Urgency Indicator Capsule -->
+<div class="mt-space-md p-space-sm rounded-lg bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="font-label-caps text-label-caps uppercase tracking-widest text-tertiary-fixed-dim font-bold">DUE SOON</span>
+</div>
+<div class="font-label-code text-label-code text-tertiary-fixed-dim font-semibold">
+          in 18 days
+        </div>
+</div>
+<div class="mt-space-sm pt-space-sm flex items-center justify-between text-on-surface-variant">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-outline">Target Date</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium mt-0.5">Nov 15, 2025</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface font-body-sm text-body-sm font-medium hover:text-primary active:scale-95 transition-transform flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Dismiss Reminder</span>
+</button>
+<button class="h-9 px-3 rounded-lg bg-primary-container text-on-primary-container font-body-sm text-body-sm font-semibold active:scale-95 transition-transform flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>Reorder Part</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 4: High-Voltage Battery Coolant Flush (NORMAL) -->
+<div class="rounded-xl bg-surface-container p-space-md shadow-md relative overflow-hidden transition-all duration-200">
+<!-- Top Accent Bar -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-secondary"></div>
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">water_drop</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface">High-Voltage Battery Coolant Flush</span>
+</div>
+<div class="flex items-center gap-1 font-label-code text-label-code text-on-surface-variant mt-0.5">
+<span class="material-symbols-outlined text-[14px]">sync_alt</span>
+<span>Every 80,000 km or 730 days</span>
+</div>
+</div>
+</div>
+<button aria-label="Edit schedule" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-outline hover:text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Urgency Indicator Capsule (Normal) -->
+<div class="mt-space-md p-space-sm rounded-lg bg-surface-container-low text-on-surface flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-caps text-label-caps uppercase tracking-widest text-secondary font-bold">NORMAL</span>
+</div>
+<div class="font-label-code text-label-code text-secondary font-semibold">
+          in 37,150 km
+        </div>
+</div>
+<!-- Schedule Meta Details -->
+<div class="mt-space-sm pt-space-sm grid grid-cols-2 gap-2 text-on-surface-variant">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-outline">Last Performed</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium mt-0.5">At 40,000 km</span>
+<span class="font-label-code text-label-code text-outline">Depot Technician #44</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-outline">Telemetry Drift</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium mt-0.5">+4.2% Safe Margin</span>
+<span class="font-label-code text-label-code text-on-surface-variant">CANBUS temp: 24°C nominal</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Smart Maintenance Intelligence Tip Card (Moments of Delight) -->
+<div class="p-space-md rounded-xl bg-surface-container-high/40 backdrop-blur-xl shadow-inner flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary-container flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Predictive Schedule Tuning</span>
+<span class="px-1 py-0.2 rounded bg-primary-container/20 text-primary font-label-caps text-label-caps uppercase">AI Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+        Fleet routing telemetry detects higher regenerative braking torque on routes 12 &amp; 14. Rotor inspection intervals were proactively reduced by 300 km to guarantee zero roadside downtime.
+      </p>
+</div>
+</div>
+<!-- Floating Action Button (FAB) Bottom-Right with Template Trigger Menu -->
+<div class="fixed bottom-20 right-4 z-40">
+<div class="relative group">
+<!-- Hidden Quick Template Tooltip / Backdrop -->
+<button aria-label="Create smart schedule" class="w-14 h-14 rounded-full bg-primary-container text-on-primary-container shadow-[0_4px_24px_rgba(0,229,255,0.4)] flex items-center justify-center active:scale-90 transition-all hover:rotate-90 duration-300" id="fab-new-schedule">
+<span class="material-symbols-outlined text-[32px] font-bold">add</span>
+</button>
+<!-- Expandable Smart Template Dialog Pill (Interactive preview) -->
+<div class="hidden absolute bottom-16 right-0 w-64 p-3 rounded-2xl bg-surface-container-high/95 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.6)] flex-col gap-2 z-50" id="template-drawer">
+<div class="flex items-center justify-between pb-1">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-primary-container font-bold">Smart Templates</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Presets</span>
+</div>
+<button class="w-full text-left p-2 rounded-xl bg-surface-container hover:bg-surface-container-highest transition-colors flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">battery_charging_full</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface truncate">EV High-Voltage Pack Check</span>
+<span class="font-label-code text-label-code text-on-surface-variant">40,000 km • Annual</span>
+</div>
+</button>
+<button class="w-full text-left p-2 rounded-xl bg-surface-container hover:bg-surface-container-highest transition-colors flex items-center gap-2.5">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px]">tire_repair</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface truncate">Commercial Fleet Rotation</span>
+<span class="font-label-code text-label-code text-on-surface-variant">10,000 km • Tri-annual</span>
+</div>
+</button>
+<button class="w-full text-left p-2 rounded-xl bg-surface-container hover:bg-surface-container-highest transition-colors flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary-container text-[18px]">tune</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface truncate">Custom Rule Builder</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Compound telemetry triggers</span>
+</div>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const fabBtn = document.getElementById('fab-new-schedule');
+    const drawer = document.getElementById('template-drawer');
+    if (fabBtn && drawer) {
+      fabBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !drawer.classList.contains('hidden');
+        if (isOpen) {
+          drawer.classList.add('hidden');
+          drawer.classList.remove('flex');
+        } else {
+          drawer.classList.remove('hidden');
+          drawer.classList.add('flex');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!drawer.contains(e.target) && !fabBtn.contains(e.target)) {
+          drawer.classList.add('hidden');
+          drawer.classList.remove('flex');
+        }
+      });
+    }
+
+    // Vehicle header pill toggle visual feedback
+    const filterAll = document.getElementById('filter-all');
+    const filterFord = document.getElementById('filter-ford');
+    if (filterAll && filterFord) {
+      filterAll.addEventListener('click', () => {
+        filterAll.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container shadow-sm active:scale-95 transition-all flex-shrink-0';
+        filterFord.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant shadow-sm active:scale-95 transition-all flex-shrink-0';
+      });
+      filterFord.addEventListener('click', () => {
+        filterFord.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container shadow-sm active:scale-95 transition-all flex-shrink-0';
+        filterAll.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant shadow-sm active:scale-95 transition-all flex-shrink-0';
+      });
+    }
+  })();
+</script></main><div class="fixed bottom-0 w-full z-50 pb-safe pointer-events-none px-gutter mb-2"><nav class="pointer-events-auto max-w-md mx-auto h-14 bg-surface-container/85 backdrop-blur-2xl rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.55)] flex items-center justify-around px-space-xs relative" data-active-classes="text-primary-container font-semibold"><a class="flex flex-col items-center justify-center flex-1 h-11 text-on-surface-variant transition-colors active:scale-95" data-path="garage" href="#"><span class="material-symbols-outlined text-[22px]">garage_home</span><span class="font-label-caps text-label-caps mt-0.5">Garage</span></a><a class="flex flex-col items-center justify-center flex-1 h-11 text-on-surface-variant transition-colors active:scale-95" data-path="reports" href="#"><span class="material-symbols-outlined text-[22px]">bar_chart_4_bars</span><span class="font-label-caps text-label-caps mt-0.5">Reports</span></a><div class="relative flex items-center justify-center px-1 -mt-6"><a class="w-[52px] h-[52px] rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-[0_0_24px_rgba(0,229,255,0.45)] active:scale-90 transition-transform" data-path="quick-log" href="#"><span class="material-symbols-outlined text-[30px] font-bold">add</span></a></div><a aria-current="page" class="flex flex-col items-center justify-center flex-1 h-11 transition-colors active:scale-95 text-primary-container font-semibold" data-path="maintenance-schedules" href="#"><span class="material-symbols-outlined text-[22px]">event_available</span><span class="font-label-caps text-label-caps mt-0.5">Remind</span></a><a class="flex flex-col items-center justify-center flex-1 h-11 text-on-surface-variant transition-colors active:scale-95" data-path="settings" href="#"><span class="material-symbols-outlined text-[22px]">tune</span><span class="font-label-caps text-label-caps mt-0.5">More</span></a></nav></div></body></html>

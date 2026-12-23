@@ -1,0 +1,250 @@
+{
+  "title": "التقارير",
+  "tabs": {
+    "general": "عام",
+    "refueling": "الوقود",
+    "expense": "المصاريف",
+    "income": "الدخل",
+    "service": "الصيانة",
+    "route": "الرحلات",
+    "reading": "القراءات",
+    "maintenance": "جداول الصيانة"
+  },
+  "filters": {
+    "allVehicles": "كل المركبات"
+  },
+  "vehicle": {
+    "unnamed": "مركبة بلا اسم"
+  },
+  "series": {
+    "income": "الدخل",
+    "cost": "التكلفة",
+    "expense": "المصاريف",
+    "fuelCost": "تكلفة الوقود",
+    "fuelVolume": "الحجم",
+    "serviceCost": "تكلفة الصيانة",
+    "routeDistance": "المسافة",
+    "routeIncome": "دخل الرحلة",
+    "driverPay": "أجر السائق",
+    "readings": "القراءات"
+  },
+  "units": {
+    "perKm": "كم",
+    "perMile": "ميل"
+  },
+  "slices": {
+    "fuel": "الوقود",
+    "expense": "المصاريف",
+    "service": "الصيانة",
+    "unspecifiedService": "غير محدد",
+    "trip": "رحلة",
+    "freight": "شحن بضائع",
+    "unattributedDriver": "غير مسند",
+    "preventive": "وقائي",
+    "corrective": "تصحيحي"
+  },
+  "empty": {
+    "noData": "لا توجد بيانات لهذه الفترة"
+  },
+  "kpi": {
+    "showFullValue": "يعرض القيمة الدقيقة"
+  },
+  "widgets": {
+    "general": {
+      "balance": "الرصيد",
+      "incomeTotal": "إجمالي الدخل",
+      "expenseTotal": "إجمالي المصاريف",
+      "costTotal": "إجمالي التكلفة",
+      "distanceTotal": "إجمالي المسافة",
+      "avgCostPerDistance": "متوسط التكلفة / كم"
+    },
+    "refueling": {
+      "fuelCostTotal": "إجمالي تكلفة الوقود",
+      "fuelVolumeTotal": "إجمالي الحجم",
+      "refuelCount": "عمليات التزود",
+      "avgFuelPrice": "متوسط السعر",
+      "lowestFuelPrice": "أدنى سعر",
+      "highestFuelPrice": "أعلى سعر",
+      "avgEfficiency": "متوسط الكفاءة",
+      "bestEfficiency": "أفضل كفاءة",
+      "worstEfficiency": "أدنى كفاءة",
+      "avgDistanceBetweenRefuels": "متوسط المسافة / تزود",
+      "avgDaysBetweenRefuels": "متوسط الأيام / تزود",
+      "estimatedRemainingRange": "المدى المتبقي",
+      "monthlyFuelProjection": "متوسط تكلفة الشهر",
+      "avgChargingEfficiency": "متوسط كفاءة الشحن",
+      "chargingCostPerKwh": "متوسط التكلفة لكل كيلوواط ساعة",
+      "totalEnergyKwh": "إجمالي الطاقة",
+      "homeChargingRate": "سعر الشحن في المنزل",
+      "publicChargingRate": "سعر الشحن العام",
+      "homeChargingSpend": "إنفاق الشحن في المنزل",
+      "publicChargingSpend": "إنفاق الشحن العام",
+      "batteryBaselineKwh": "سعة البطارية الأصلية",
+      "batteryLatestKwh": "سعة البطارية الآن",
+      "batteryLossPercent": "فقد صحة البطارية",
+      "hoursTracked": "الساعات المسجلة",
+      "costPerHour": "التكلفة لكل ساعة",
+      "incomePerHour": "الدخل لكل ساعة",
+      "avgElectricConsumption": "متوسط الاستهلاك الكهربائي (تقدير)",
+      "lastElectricConsumption": "آخر استهلاك كهربائي (تقدير)",
+      "bestElectricConsumption": "أقل استهلاك كهربائي (تقدير)",
+      "worstElectricConsumption": "أعلى استهلاك كهربائي (تقدير)"
+    },
+    "expense": {
+      "expenseTotal": "إجمالي المصاريف",
+      "expensePerDay": "يوميًا",
+      "expensePerKm": "لكل كم"
+    },
+    "income": {
+      "incomeTotal": "إجمالي الدخل",
+      "incomePerDay": "يوميًا",
+      "incomePerTrip": "الدخل لكل رحلة",
+      "netAfterCosts": "الصافي بعد التكاليف"
+    },
+    "service": {
+      "serviceCostTotal": "إجمالي تكلفة الصيانة",
+      "serviceCostPerDay": "يوميًا",
+      "preventiveCost": "التكلفة الوقائية",
+      "correctiveCost": "التكلفة التصحيحية",
+      "preventiveCount": "الخدمات الوقائية",
+      "correctiveCount": "الخدمات التصحيحية"
+    },
+    "route": {
+      "routeDistanceTotal": "إجمالي المسافة",
+      "routeCount": "الرحلات",
+      "avgDistancePerRoute": "متوسط المسافة / رحلة",
+      "routeIncomeTotal": "إجمالي الدخل",
+      "routeDriverPayTotal": "إجمالي أجر السائقين",
+      "routeNetTotal": "الصافي",
+      "routeIncomePerDistance": "الدخل / كم",
+      "routeCostPerDistance": "التكلفة / كم"
+    },
+    "reading": {
+      "readingCount": "القراءات",
+      "latestReading": "آخر قراءة",
+      "avgIntervalDays": "متوسط الفترة",
+      "distancePerInterval": "المسافة / قراءة",
+      "minReading": "أدنى قراءة",
+      "maxReading": "أعلى قراءة",
+      "changeVsPrevious": "التغير منذ الأخيرة"
+    },
+    "maintenance": {
+      "upcomingServices": "خدمات صيانة قادمة",
+      "overdueServices": "خدمات صيانة متأخرة",
+      "averageMaintenanceInterval": "متوسط فاصل الصيانة"
+    }
+  },
+  "charts": {
+    "general": {
+      "incomeVsExpense": "الدخل مقابل التكلفة",
+      "costDistribution": "توزيع التكلفة",
+      "monthlyCostTrend": "التكلفة الشهرية",
+      "odometerTrend": "تطور العداد",
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    },
+    "refueling": {
+      "monthlyFuelCost": "تكلفة الوقود الشهرية",
+      "monthlyFuelVolume": "الحجم الشهري",
+      "fuelPriceTrend": "تطور سعر الوقود",
+      "gasStationUsage": "التكلفة حسب المحطة",
+      "fuelTypeDistribution": "الحجم حسب نوع الوقود",
+      "fuelEfficiencyTrend": "تطور الكفاءة",
+      "chargingEfficiencyTrend": "اتجاه كفاءة الشحن",
+      "batteryHealthTrend": "اتجاه صحة البطارية",
+      "hourlyCostTrend": "اتجاه التكلفة لكل ساعة",
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    },
+    "expense": {
+      "monthlyExpenseTrend": "المصاريف الشهرية",
+      "expenseByCategory": "المصاريف حسب الفئة",
+      "topExpenseCategories": "أبرز فئات المصاريف",
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    },
+    "income": {
+      "monthlyIncomeTrend": "الدخل الشهري",
+      "incomeByCategory": "الدخل حسب المصدر",
+      "driverIncome": "الدخل حسب السائق",
+      "tripEconomics": "دخل المسار مقابل دفع السائق",
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    },
+    "service": {
+      "monthlyServiceCost": "تكلفة الصيانة الشهرية",
+      "costByServiceType": "التكلفة حسب نوع الصيانة",
+      "serviceKindSplit": "وقاية مقابل إصلاح",
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    },
+    "route": {
+      "monthlyRouteDistance": "المسافة الشهرية",
+      "monthlyRouteIncomeVsPay": "الدخل مقابل أجر السائق",
+      "driverContribution": "الدخل حسب السائق",
+      "routeTypeDistribution": "توزيع حسب نوع الرحلة",
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    },
+    "reading": {
+      "readingTrend": "تطور القراءات",
+      "readingsPerMonth": "القراءات شهريًا",
+      "intervalTrend": "تطور الفترة بين القراءتين",
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    },
+    "maintenance": {
+      "vehicleMoneyComparison": "التكلفة والدخل حسب المركبة",
+      "vehicleDistanceComparison_km": "المسافة حسب المركبة (كم)",
+      "vehicleDistanceComparison_mi": "المسافة حسب المركبة (ميل)",
+      "vehicleDistanceComparison_hours": "الاستخدام حسب المركبة (ساعات)"
+    }
+  },
+  "header": {
+    "changeVehicle": "تغيير المركبة",
+    "share": "مشاركة التقرير",
+    "allVehiclesSubtitle_zero": "لا مركبات في الأسطول",
+    "allVehiclesSubtitle_one": "مركبة واحدة في الأسطول",
+    "allVehiclesSubtitle_two": "مركبتان في الأسطول",
+    "allVehiclesSubtitle_few": "{{count}} مركبات في الأسطول",
+    "allVehiclesSubtitle_many": "{{count}} مركبة في الأسطول",
+    "allVehiclesSubtitle_other": "{{count}} مركبة في الأسطول"
+  },
+  "period": {
+    "change": "تغيير الفترة",
+    "current": "الفترة الحالية: {{label}}",
+    "entries_one": "سجل واحد",
+    "entries_other": "{{count}} سجل",
+    "allTime": "كل الوقت",
+    "title": "اختر فترة",
+    "entries_zero": "لا سجلات",
+    "entries_two": "سجلان",
+    "entries_few": "{{count}} سجلات",
+    "entries_many": "{{count}} سجلًا"
+  },
+  "comparison": {
+    "cost": "إجمالي التكلفة",
+    "income": "إجمالي الدخل",
+    "km": "km",
+    "mi": "mi",
+    "hours": "ساعات"
+  },
+  "export": {
+    "preparing": "جارٍ إعداد PDF…",
+    "failed": "تعذر إنشاء تقرير PDF. يرجى المحاولة مرة أخرى."
+  }
+}

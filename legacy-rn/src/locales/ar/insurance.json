@@ -1,0 +1,62 @@
+{
+  "title": "التأمين",
+  "list": {
+    "allVehicles": "كل المركبات",
+    "entryHint": "الوثائق والتجديدات",
+    "activePolicies": "وثائق سارية",
+    "expiringSoon": "تنتهي قريبًا",
+    "annualPremium": "القسط السنوي",
+    "cheapestPremium": "أقل قسط",
+    "openEnded": "بدون انتهاء",
+    "daysLeft": "متبقٍ {{days}} يوم",
+    "daysAgo": "منذ {{days}} يوم",
+    "emptyTitle": "لا توجد وثائق مسجلة",
+    "emptyHint": "انقر + لتسجيل أول وثيقة تأمين.",
+    "noVehiclesTitle": "لا توجد مركبات بعد",
+    "noVehiclesHint": "أضف مركبة في المرآب لعرض وثائق تأمينها.",
+    "cancelPolicy": "إلغاء الوثيقة",
+    "cancelTitle": "إلغاء الوثيقة",
+    "cancelMessage": "إلغاء وثيقة \"{{provider}}\"؟ سيبقى سجلها محفوظًا كوثيقة ملغاة.",
+    "deleteTitle": "حذف الوثيقة",
+    "deleteMessage": "حذف وثيقة \"{{provider}}\"؟ لا يمكن التراجع عن ذلك."
+  },
+  "form": {
+    "new": "وثيقة جديدة",
+    "edit": "تعديل الوثيقة",
+    "vehicle": "المركبة",
+    "addVehicle": "إضافة مركبة",
+    "provider": "شركة التأمين",
+    "providerPlaceholder": "مثال: Allianz",
+    "policyNumber": "رقم الوثيقة",
+    "policyNumberPlaceholder": "مثال: POL-12345",
+    "policyType": "نوع الوثيقة",
+    "premium": "القسط",
+    "premiumPlaceholder": "مثال: 450.00",
+    "deductible": "التحمل",
+    "coverageAmount": "قيمة التغطية",
+    "startDate": "تاريخ البداية",
+    "endDate": "تاريخ النهاية",
+    "endDateOptional": "اختياري — اتركه فارغًا لوثيقة مفتوحة المدة",
+    "clearEndDate": "مسح تاريخ النهاية",
+    "status": "الحالة",
+    "notes": "الملاحظات",
+    "notesPlaceholder": "ملاحظات إضافية…",
+    "saving": "جارٍ الحفظ…",
+    "saveChanges": "حفظ التغييرات",
+    "addPolicy": "إضافة وثيقة"
+  },
+  "status": {
+    "active": "سارية",
+    "pending": "معلّقة",
+    "expired": "منتهية",
+    "cancelled": "ملغاة",
+    "expiringSoon": "تنتهي قريبًا"
+  },
+  "type": {
+    "Comprehensive": "تأمين شامل",
+    "ThirdParty": "تأمين الغير",
+    "Liability": "المسؤولية",
+    "Collision": "الاصطدام",
+    "Other": "أخرى"
+  }
+}

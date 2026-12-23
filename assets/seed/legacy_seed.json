@@ -1,0 +1,951 @@
+{
+  "app_settings": [
+    {
+      "key": "data_lists_seed_version",
+      "value": "2",
+      "updated_at": "2026-12-23 19:03:04"
+    },
+    {
+      "key": "checklists_seed_version",
+      "value": "1",
+      "updated_at": "2026-12-23 19:03:04"
+    },
+    {
+      "key": "reminder_templates_seed_version",
+      "value": "1",
+      "updated_at": "2026-12-23 19:03:04"
+    }
+  ],
+  "checklist_template_items": [
+    {
+      "id": 1,
+      "template_id": 1,
+      "label": "Engine oil level",
+      "position": 1
+    },
+    {
+      "id": 2,
+      "template_id": 1,
+      "label": "Coolant level",
+      "position": 2
+    },
+    {
+      "id": 3,
+      "template_id": 1,
+      "label": "Brake fluid level",
+      "position": 3
+    },
+    {
+      "id": 4,
+      "template_id": 1,
+      "label": "Tire pressure and condition",
+      "position": 4
+    },
+    {
+      "id": 5,
+      "template_id": 1,
+      "label": "Lights and signals",
+      "position": 5
+    },
+    {
+      "id": 6,
+      "template_id": 1,
+      "label": "Wipers and washer fluid",
+      "position": 6
+    },
+    {
+      "id": 7,
+      "template_id": 1,
+      "label": "Fuel level",
+      "position": 7
+    },
+    {
+      "id": 8,
+      "template_id": 1,
+      "label": "Mirrors and windows",
+      "position": 8
+    },
+    {
+      "id": 9,
+      "template_id": 2,
+      "label": "Record odometer reading",
+      "position": 1
+    },
+    {
+      "id": 10,
+      "template_id": 2,
+      "label": "Check tire pressure",
+      "position": 2
+    },
+    {
+      "id": 11,
+      "template_id": 2,
+      "label": "Clean windshield",
+      "position": 3
+    },
+    {
+      "id": 12,
+      "template_id": 2,
+      "label": "Check engine oil",
+      "position": 4
+    },
+    {
+      "id": 13,
+      "template_id": 2,
+      "label": "Top up washer fluid",
+      "position": 5
+    },
+    {
+      "id": 14,
+      "template_id": 3,
+      "label": "Engine oil and filter",
+      "position": 1
+    },
+    {
+      "id": 15,
+      "template_id": 3,
+      "label": "Air filter",
+      "position": 2
+    },
+    {
+      "id": 16,
+      "template_id": 3,
+      "label": "Battery terminals",
+      "position": 3
+    },
+    {
+      "id": 17,
+      "template_id": 3,
+      "label": "Belts and hoses",
+      "position": 4
+    },
+    {
+      "id": 18,
+      "template_id": 3,
+      "label": "Brake pads",
+      "position": 5
+    },
+    {
+      "id": 19,
+      "template_id": 3,
+      "label": "Spare tire and tools",
+      "position": 6
+    },
+    {
+      "id": 20,
+      "template_id": 4,
+      "label": "Full service check",
+      "position": 1
+    },
+    {
+      "id": 21,
+      "template_id": 4,
+      "label": "Spare tire and jack",
+      "position": 2
+    },
+    {
+      "id": 22,
+      "template_id": 4,
+      "label": "First aid kit",
+      "position": 3
+    },
+    {
+      "id": 23,
+      "template_id": 4,
+      "label": "Emergency triangle",
+      "position": 4
+    },
+    {
+      "id": 24,
+      "template_id": 4,
+      "label": "Documents and insurance",
+      "position": 5
+    },
+    {
+      "id": 25,
+      "template_id": 4,
+      "label": "Phone charger",
+      "position": 6
+    },
+    {
+      "id": 26,
+      "template_id": 4,
+      "label": "Water and snacks",
+      "position": 7
+    }
+  ],
+  "checklist_templates": [
+    {
+      "id": 1,
+      "name": "Pre-trip inspection",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 2,
+      "name": "Fuel stop check",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 3,
+      "name": "Monthly maintenance check",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 4,
+      "name": "Long trip preparation",
+      "created_at": "2026-12-23 19:03:04"
+    }
+  ],
+  "data_lists": [
+    {
+      "id": 1,
+      "category": "fuel_type",
+      "name": "Gasoline",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 2,
+      "category": "fuel_type",
+      "name": "Diesel",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 3,
+      "category": "fuel_type",
+      "name": "Electric",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 4,
+      "category": "fuel_type",
+      "name": "Hybrid Gasoline",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 5,
+      "category": "fuel_type",
+      "name": "Hybrid Diesel",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 6,
+      "category": "fuel_type",
+      "name": "LPG",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 7,
+      "category": "fuel_type",
+      "name": "CNG",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 8,
+      "category": "fuel_type",
+      "name": "Hydrogen",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 9,
+      "category": "fuel_type",
+      "name": "DEF",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 10,
+      "category": "charging_network",
+      "name": "Tesla Supercharger",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 11,
+      "category": "charging_network",
+      "name": "Electrify America",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 12,
+      "category": "charging_network",
+      "name": "Ionity",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 13,
+      "category": "charging_network",
+      "name": "ChargePoint",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 14,
+      "category": "charging_network",
+      "name": "EVgo",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 15,
+      "category": "charging_network",
+      "name": "Wallbox",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 16,
+      "category": "charging_network",
+      "name": "Other",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 17,
+      "category": "service_type",
+      "name": "Oil Change",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 18,
+      "category": "service_type",
+      "name": "Front brake",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 19,
+      "category": "service_type",
+      "name": "Rear brake",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 20,
+      "category": "service_type",
+      "name": "Brake pads",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 21,
+      "category": "service_type",
+      "name": "Brake discs",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 22,
+      "category": "service_type",
+      "name": "Engine oil",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 23,
+      "category": "service_type",
+      "name": "Oil filter",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 24,
+      "category": "service_type",
+      "name": "Air filter",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 25,
+      "category": "service_type",
+      "name": "Cabin filter",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 26,
+      "category": "service_type",
+      "name": "Fuel filter",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 27,
+      "category": "service_type",
+      "name": "Spark plugs",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 28,
+      "category": "service_type",
+      "name": "Tires",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 29,
+      "category": "service_type",
+      "name": "Battery",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 30,
+      "category": "service_type",
+      "name": "Timing belt",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 31,
+      "category": "service_type",
+      "name": "Wiper blades",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 32,
+      "category": "service_type",
+      "name": "Wheel alignment",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 33,
+      "category": "service_type",
+      "name": "Clutch",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 34,
+      "category": "service_type",
+      "name": "Transmission fluid",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 35,
+      "category": "service_type",
+      "name": "Coolant",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 36,
+      "category": "service_type",
+      "name": "Brakes fluid",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 37,
+      "category": "service_type",
+      "name": "Wheel balance",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 38,
+      "category": "service_type",
+      "name": "Tire rotation",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 39,
+      "category": "service_type",
+      "name": "Drain oil",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 40,
+      "category": "service_type",
+      "name": "Suspension",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 41,
+      "category": "service_type",
+      "name": "Wheel bearings",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 42,
+      "category": "expense_category",
+      "name": "Car wash",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 43,
+      "category": "expense_category",
+      "name": "Cleaning",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 44,
+      "category": "expense_category",
+      "name": "Finance",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 45,
+      "category": "expense_category",
+      "name": "Fine",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 46,
+      "category": "expense_category",
+      "name": "Fuel",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 47,
+      "category": "expense_category",
+      "name": "Inspections",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 48,
+      "category": "expense_category",
+      "name": "Insurance",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 49,
+      "category": "expense_category",
+      "name": "Maintenance",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 50,
+      "category": "expense_category",
+      "name": "Other",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 51,
+      "category": "expense_category",
+      "name": "Parking",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 52,
+      "category": "expense_category",
+      "name": "Payment",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 53,
+      "category": "expense_category",
+      "name": "Registration",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 54,
+      "category": "expense_category",
+      "name": "Tax",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 55,
+      "category": "expense_category",
+      "name": "Tolls",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 56,
+      "category": "income_source",
+      "name": "Client payment",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 57,
+      "category": "income_source",
+      "name": "Freight",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 58,
+      "category": "income_source",
+      "name": "Rental",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 59,
+      "category": "income_source",
+      "name": "Delivery",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 60,
+      "category": "income_source",
+      "name": "Tour",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 61,
+      "category": "income_source",
+      "name": "Gratuity",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 62,
+      "category": "income_source",
+      "name": "Bonus",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 63,
+      "category": "income_source",
+      "name": "Other",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 64,
+      "category": "payment_method",
+      "name": "Bank transfer",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 65,
+      "category": "payment_method",
+      "name": "Cash",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 66,
+      "category": "payment_method",
+      "name": "Credit card",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 67,
+      "category": "payment_method",
+      "name": "Debit card",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 68,
+      "category": "payment_method",
+      "name": "Fuel card",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 69,
+      "category": "payment_method",
+      "name": "Mobile payment",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 70,
+      "category": "place",
+      "name": "Home",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 71,
+      "category": "place",
+      "name": "Work",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 72,
+      "category": "place",
+      "name": "Gas station",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 73,
+      "category": "place",
+      "name": "Service center",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 74,
+      "category": "place",
+      "name": "Parking",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 75,
+      "category": "place",
+      "name": "Toll plaza",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 76,
+      "category": "place",
+      "name": "Car wash",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 77,
+      "category": "place",
+      "name": "Dealership",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 78,
+      "category": "place",
+      "name": "Insurance office",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 79,
+      "category": "place",
+      "name": "Registration office",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 80,
+      "category": "cargo_type",
+      "name": "General cargo",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 81,
+      "category": "cargo_type",
+      "name": "Refrigerated",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 82,
+      "category": "cargo_type",
+      "name": "Fragile",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 83,
+      "category": "cargo_type",
+      "name": "Liquid",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 84,
+      "category": "cargo_type",
+      "name": "Construction materials",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 85,
+      "category": "cargo_type",
+      "name": "Furniture",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 86,
+      "category": "cargo_type",
+      "name": "Documents",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 87,
+      "category": "cargo_type",
+      "name": "Electronics",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 88,
+      "category": "cargo_type",
+      "name": "Food",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 89,
+      "category": "cargo_type",
+      "name": "Livestock",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 90,
+      "category": "unit",
+      "name": "Ton",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 91,
+      "category": "unit",
+      "name": "Kilogram",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 92,
+      "category": "unit",
+      "name": "Cubic meter",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 93,
+      "category": "unit",
+      "name": "Pallet",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 94,
+      "category": "unit",
+      "name": "Box",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 95,
+      "category": "unit",
+      "name": "Piece",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 96,
+      "category": "unit",
+      "name": "Liter",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 97,
+      "category": "unit",
+      "name": "Trip",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 98,
+      "category": "reason",
+      "name": "Client delivery",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 99,
+      "category": "reason",
+      "name": "Business trip",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 100,
+      "category": "reason",
+      "name": "Personal",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 101,
+      "category": "reason",
+      "name": "Airport pickup",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 102,
+      "category": "reason",
+      "name": "Cargo transport",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 103,
+      "category": "reason",
+      "name": "Maintenance visit",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 104,
+      "category": "reason",
+      "name": "Meeting",
+      "created_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 105,
+      "category": "reason",
+      "name": "Other",
+      "created_at": "2026-12-23 19:03:04"
+    }
+  ],
+  "reminder_templates": [
+    {
+      "id": 1,
+      "name": "Tire pressure check",
+      "kind": "maintenance",
+      "category": "Tires",
+      "description": "Check and adjust tire pressure for all tires",
+      "due_mode": "odometer",
+      "due_odometer": 5000,
+      "time": null,
+      "frequency_type": "km",
+      "frequency_value": 5000,
+      "period_unit": null,
+      "period_value": null,
+      "repeat_count": 0,
+      "is_default": 1,
+      "created_at": "2026-12-23 19:03:04",
+      "updated_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 2,
+      "name": "Brake inspection",
+      "kind": "maintenance",
+      "category": "Brakes",
+      "description": "Inspect brake pads, rotors, and fluid level",
+      "due_mode": "odometer",
+      "due_odometer": 10000,
+      "time": null,
+      "frequency_type": "km",
+      "frequency_value": 10000,
+      "period_unit": null,
+      "period_value": null,
+      "repeat_count": 0,
+      "is_default": 1,
+      "created_at": "2026-12-23 19:03:04",
+      "updated_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 3,
+      "name": "Oil change",
+      "kind": "maintenance",
+      "category": "Engine",
+      "description": "Change engine oil and oil filter",
+      "due_mode": "odometer",
+      "due_odometer": 10000,
+      "time": null,
+      "frequency_type": "km",
+      "frequency_value": 10000,
+      "period_unit": null,
+      "period_value": null,
+      "repeat_count": 0,
+      "is_default": 1,
+      "created_at": "2026-12-23 19:03:04",
+      "updated_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 4,
+      "name": "Windshield washer fluid",
+      "kind": "maintenance",
+      "category": "Fluids",
+      "description": "Check and refill windshield washer fluid",
+      "due_mode": "odometer",
+      "due_odometer": 1000,
+      "time": null,
+      "frequency_type": "km",
+      "frequency_value": 1000,
+      "period_unit": null,
+      "period_value": null,
+      "repeat_count": 0,
+      "is_default": 1,
+      "created_at": "2026-12-23 19:03:04",
+      "updated_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 5,
+      "name": "Coolant check",
+      "kind": "maintenance",
+      "category": "Fluids",
+      "description": "Check coolant level and condition",
+      "due_mode": "odometer",
+      "due_odometer": 10000,
+      "time": null,
+      "frequency_type": "km",
+      "frequency_value": 10000,
+      "period_unit": null,
+      "period_value": null,
+      "repeat_count": 0,
+      "is_default": 1,
+      "created_at": "2026-12-23 19:03:04",
+      "updated_at": "2026-12-23 19:03:04"
+    },
+    {
+      "id": 6,
+      "name": "Air filter",
+      "kind": "maintenance",
+      "category": "Engine",
+      "description": "Replace engine air filter",
+      "due_mode": "odometer",
+      "due_odometer": 20000,
+      "time": null,
+      "frequency_type": "km",
+      "frequency_value": 20000,
+      "period_unit": null,
+      "period_value": null,
+      "repeat_count": 0,
+      "is_default": 1,
+      "created_at": "2026-12-23 19:03:04",
+      "updated_at": "2026-12-23 19:03:04"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Owner",
+      "role": "owner",
+      "pin": null,
+      "is_active": 1,
+      "created_at": "2026-12-23 19:03:04"
+    }
+  ]
+}

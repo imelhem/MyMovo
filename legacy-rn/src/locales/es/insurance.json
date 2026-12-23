@@ -1,0 +1,62 @@
+{
+  "title": "Seguros",
+  "list": {
+    "allVehicles": "Todos los vehículos",
+    "entryHint": "Pólizas y renovaciones",
+    "activePolicies": "Pólizas activas",
+    "expiringSoon": "Vencen pronto",
+    "annualPremium": "Prima anual",
+    "cheapestPremium": "Prima más baja",
+    "openEnded": "Sin vencimiento",
+    "daysLeft": "quedan {{days}} d",
+    "daysAgo": "hace {{days}} d",
+    "emptyTitle": "No hay pólizas registradas",
+    "emptyHint": "Toca + para registrar tu primera póliza.",
+    "noVehiclesTitle": "Aún no hay vehículos",
+    "noVehiclesHint": "Añade un vehículo en el Garaje para ver sus pólizas.",
+    "cancelPolicy": "Cancelar póliza",
+    "cancelTitle": "Cancelar póliza",
+    "cancelMessage": "¿Cancelar la póliza de \"{{provider}}\"? Se conserva registrada como cancelada.",
+    "deleteTitle": "Eliminar póliza",
+    "deleteMessage": "¿Eliminar la póliza de \"{{provider}}\"? Esta acción no se puede deshacer."
+  },
+  "form": {
+    "new": "Nueva póliza",
+    "edit": "Editar póliza",
+    "vehicle": "Vehículo",
+    "addVehicle": "Añadir vehículo",
+    "provider": "Proveedor",
+    "providerPlaceholder": "p. ej. Allianz",
+    "policyNumber": "Número de póliza",
+    "policyNumberPlaceholder": "p. ej. POL-12345",
+    "policyType": "Tipo de póliza",
+    "premium": "Prima",
+    "premiumPlaceholder": "p. ej. 450.00",
+    "deductible": "Franquicia",
+    "coverageAmount": "Importe de cobertura",
+    "startDate": "Fecha de inicio",
+    "endDate": "Fecha de fin",
+    "endDateOptional": "Opcional: déjalo vacío si la póliza no tiene fecha de fin",
+    "clearEndDate": "Limpiar fecha de fin",
+    "status": "Estado",
+    "notes": "Notas",
+    "notesPlaceholder": "Notas adicionales…",
+    "saving": "Guardando…",
+    "saveChanges": "Guardar cambios",
+    "addPolicy": "Añadir póliza"
+  },
+  "status": {
+    "active": "Activa",
+    "pending": "Pendiente",
+    "expired": "Vencida",
+    "cancelled": "Cancelada",
+    "expiringSoon": "Vence pronto"
+  },
+  "type": {
+    "Comprehensive": "Todo riesgo",
+    "ThirdParty": "Terceros",
+    "Liability": "Responsabilidad civil",
+    "Collision": "Colisión",
+    "Other": "Otro"
+  }
+}

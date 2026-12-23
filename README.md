@@ -1,98 +1,52 @@
 # MyMovo
 
-MyMovo is a local-first vehicle and fleet operations app built with Expo. It tracks vehicles and equipment, fuel and charging, expenses, maintenance, reminders, routes, income, drivers, meter readings, and checklist runs without requiring a remote backend.
+MOVE SMARTER. MANAGE EASIER.
 
-## Features
+MyMovo is a local-first vehicle and fleet operations app. It tracks vehicles and equipment, fuel and charging, expenses, maintenance, reminders, routes, income, drivers, meter readings, insurance and checklist runs, with no remote backend.
 
-- Vehicle and equipment profiles with photos, drivers, fuel types, and kilometer/mile/hour meters
-- Fuel, electric-charging, expense, maintenance, route, income, reading, and checklist records
-- Date- or meter-based recurring reminders with local notifications
-- Per-vehicle reporting, fleet summaries, income analysis, and charts
-- Searchable activity history and detailed record views
-- Reusable categories, payment methods, places, drivers, and other managed lists
-- English, Arabic, and Russian offline localization with RTL support
-- Light, dark, and system themes with configurable formats and units
-- Optional local users, roles, PIN-based app lock, and sign-out
+> **Migration in progress.** The app is being rewritten in Flutter at the repo root. The shipped React Native (Expo) app now lives in [`legacy-rn/`](legacy-rn/) and receives hotfixes only.
+> Progress: [`docs/migration/TRACKER.md`](docs/migration/TRACKER.md) · Plan: [`docs/FLUTTER_MIGRATION_PLAN.md`](docs/FLUTTER_MIGRATION_PLAN.md)
 
-## Technology
-
-- Expo SDK 57 and Expo Router
-- React Native 0.86 and React 19
-- TypeScript in strict mode
-- NativeWind and Tailwind CSS
-- Expo SQLite
-- i18next and AsyncStorage
-- Expo notifications, image picker, and file system
-
-See the [Expo SDK 57 reference](https://docs.expo.dev/versions/v57.0.0/) for the versioned platform APIs used by this project.
-
-## Getting Started
-
-Requirements:
-
-- Node.js 22.13 or newer
-- npm
-- Expo-compatible Android/iOS tooling when running a native development build
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the Expo development server:
-
-```bash
-npm run start
-```
-
-Open a native development build or web target:
-
-```bash
-npm run android
-npm run ios
-npm run web
-```
-
-## Scripts
-
-| Command             | Purpose                                  |
-| ------------------- | ---------------------------------------- |
-| `npm run start`     | Start the Expo development server        |
-| `npm run android`   | Build and run the Android native project |
-| `npm run ios`       | Build and run the iOS native project     |
-| `npm run web`       | Start the web target                     |
-| `npm run lint`      | Run Expo ESLint checks                   |
-| `npm run typecheck` | Run TypeScript without emitting files    |
-| `npm run format`    | Format project files with Prettier       |
-
-There is currently no automated test script or test suite.
-
-## Project Structure
+## Repository layout
 
 ```text
-src/
-├── app/        Expo Router layouts and screens
-├── components/ Shared controls, cards, sheets, charts, and timeline UI
-├── context/    Settings and local-session providers
-├── db/         SQLite schema, migrations, domain models, CRUD, and analytics
-├── i18n/       Language initialization, persistence, and formatting
-├── lib/        Theme tokens and platform SVG exports
-├── locales/    English, Arabic, and Russian translation resources
-├── services/   Local notification behavior
-└── utils/      Date, formatting, filtering, and photo-storage helpers
+lib/                 Flutter app
+  app/               bootstrap, router (every legacy route), shell, theme, providers
+  data/db/           drift database; schema.drift is the legacy vehico.db schema
+  data/legacy/       readers for data the React Native app left on the device
+  l10n/              ARB files (en, ar, es, ru), generated from the legacy strings
+assets/              fonts, brand images, legacy seed rows
+test/                Dart tests; test/fixtures/legacy/ is exported from the legacy app
+tool/                migration tools (i18n converter, key map, report)
+docs/                behaviour reference (SCREENS, DATA_FUNCTIONS, UI_FUNCTIONS), plan, tracker
+legacy-rn/           the shipped Expo SDK 57 app (reference and hotfixes)
 ```
 
-The application entry point is `expo-router/entry`. Expo Router discovers routes from `src/app`; the `(tabs)` directory is a route group and does not add a URL segment.
+## Flutter app
 
-## Documentation
+Requirements: Flutter 3.50.1 (Dart 3.14).
 
-- [Screen Reference](docs/SCREENS.md) — architecture, navigation, route parameters, all 32 screens, states, validation, access behavior, and end-to-end flows
-- [UI Function Reference](docs/UI_FUNCTIONS.md) — every named screen/component function, local handler, loader, derived helper, and meaningful callback under `src/app` and `src/components`
-- [Data Function Reference](docs/DATA_FUNCTIONS.md) — every named database, context, localization, utility, notification, and theme function
+```sh
+flutter pub get
+dart run build_runner build      # drift code
+flutter gen-l10n                 # localizations
+flutter run
+flutter analyze && flutter test
+```
 
-## Data and Privacy
+The Flutter build keeps the legacy package ID (`mymovo.mypp`). It installs as an update and opens the existing database, photos and settings in place. `test/core/frozen_identifiers_test.dart` guards this.
 
-Application records are stored in the on-device SQLite database `vehico.db`. Vehicle and attachment images are stored in the application document directory on native platforms. There is no production HTTP API, cloud database, or remote authentication client.
+## Legacy React Native app
 
-The optional app lock is local-only. PIN values are stored directly in the local users table and are not hashed or protected by a remote identity service.
+```sh
+cd legacy-rn
+npm install
+npm run start      # or: npm run android / npm run ios
+npm test           # Jest; needs Node 24
+```
+
+See [`legacy-rn/AGENTS.md`](legacy-rn/AGENTS.md).
+
+## License
+
+See [LICENSE](LICENSE).

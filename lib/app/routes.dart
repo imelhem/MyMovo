@@ -1,0 +1,171 @@
+/// Every screen of the legacy Expo Router app, with its Flutter path.
+///
+/// Paths are the legacy URLs, unchanged, so deep links (`mymovo://...`, the
+/// Android widget, notification payloads) keep working. A route that isn't
+/// [MigrationStatus.done] renders a placeholder that names its legacy source.
+///
+/// test/app/route_registry_test.dart fails if a screen file under
+/// legacy-rn/src/app has no entry here. Update [status] as screens land, and
+/// keep docs/migration/TRACKER.md in step.
+library;
+
+enum MigrationStatus { notStarted, inProgress, done }
+
+enum Presentation {
+  /// One of the bottom-tab destinations.
+  tab,
+
+  /// Pushed onto the root stack.
+  push,
+
+  /// Legacy `presentation: 'modal', animation: 'slide_from_bottom'`.
+  modal,
+}
+
+class LegacyRoute {
+  const LegacyRoute(
+    this.path,
+    this.legacyFile, {
+    this.presentation = Presentation.push,
+    this.status = MigrationStatus.notStarted,
+  });
+
+  /// go_router path; dynamic segments use `:name`.
+  final String path;
+
+  /// Source file, relative to legacy-rn/src/app.
+  final String legacyFile;
+  final Presentation presentation;
+  final MigrationStatus status;
+}
+
+const legacyRoutes = <LegacyRoute>[
+  // Tabs (legacy src/app/(tabs) and the custom tab bar).
+  LegacyRoute('/', '(tabs)/index.tsx', presentation: Presentation.tab),
+  LegacyRoute('/reports', '(tabs)/reports.tsx', presentation: Presentation.tab),
+  LegacyRoute(
+    '/maintenance/reminders',
+    '(tabs)/maintenance/reminders.tsx',
+    presentation: Presentation.tab,
+  ),
+  LegacyRoute(
+    '/settings',
+    '(tabs)/settings.tsx',
+    presentation: Presentation.tab,
+  ),
+  LegacyRoute('/maintenance', '(tabs)/maintenance/index.tsx'),
+  LegacyRoute('/maintenance/drivers', '(tabs)/maintenance/drivers.tsx'),
+  LegacyRoute('/logs', '(tabs)/logs/index.tsx'),
+  LegacyRoute('/logs/expenses', '(tabs)/logs/expenses.tsx'),
+
+  // Root stack.
+  LegacyRoute('/vehicle/:id', 'vehicle/[id].tsx'),
+  LegacyRoute(
+    '/vehicle-form',
+    'vehicle-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute('/history', 'history.tsx'),
+  LegacyRoute('/garage', 'garage.tsx'),
+  LegacyRoute('/cars', 'cars.tsx'),
+  LegacyRoute('/fleet', 'fleet.tsx'),
+  LegacyRoute('/app-settings', 'app-settings.tsx'),
+  LegacyRoute('/manage-data', 'manage-data.tsx'),
+  LegacyRoute('/about', 'about.tsx'),
+  LegacyRoute('/privacy', 'privacy.tsx'),
+  LegacyRoute('/backup', 'backup.tsx'),
+  LegacyRoute('/pro', 'pro.tsx'),
+  LegacyRoute('/list-editor', 'list-editor.tsx'),
+  LegacyRoute('/users', 'users.tsx'),
+  LegacyRoute('/incomes', 'incomes.tsx'),
+  LegacyRoute('/lock', 'lock.tsx'),
+  LegacyRoute('/language', 'language.tsx'),
+  LegacyRoute('/widget', 'widget.tsx'),
+  LegacyRoute('/log', 'log.tsx'),
+  LegacyRoute('/log-view', 'log-view.tsx'),
+  LegacyRoute('/checklists', 'checklists.tsx'),
+  LegacyRoute('/checklist-run', 'checklist-run.tsx'),
+  LegacyRoute('/insurance', 'insurance.tsx'),
+  LegacyRoute('/maintenance-schedules', 'maintenance-schedules.tsx'),
+  LegacyRoute('/ui-stress', 'ui-stress.tsx'),
+
+  // Modal forms.
+  LegacyRoute(
+    '/fuel-log-form',
+    'fuel-log-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/expense-form',
+    'expense-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/maintenance-form',
+    'maintenance-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/reminder-form',
+    'reminder-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/route-form',
+    'route-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/reading-form',
+    'reading-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/income-form',
+    'income-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/checklist-form',
+    'checklist-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/insurance-form',
+    'insurance-form.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/safety-checks',
+    'safety-checks.tsx',
+    presentation: Presentation.modal,
+  ),
+  LegacyRoute(
+    '/maintenance-schedule-form',
+    'maintenance-schedule-form.tsx',
+    presentation: Presentation.modal,
+  ),
+
+  // Onboarding.
+  LegacyRoute('/onboarding/welcome', 'onboarding/welcome.tsx'),
+  LegacyRoute('/onboarding/language', 'onboarding/language.tsx'),
+  LegacyRoute('/onboarding/vehicle', 'onboarding/vehicle.tsx'),
+  LegacyRoute('/onboarding/features/fuel', 'onboarding/features/fuel.tsx'),
+  LegacyRoute(
+    '/onboarding/features/expenses',
+    'onboarding/features/expenses.tsx',
+  ),
+  LegacyRoute(
+    '/onboarding/features/maintenance',
+    'onboarding/features/maintenance.tsx',
+  ),
+  LegacyRoute(
+    '/onboarding/features/checklists',
+    'onboarding/features/checklists.tsx',
+  ),
+  LegacyRoute(
+    '/onboarding/features/reports',
+    'onboarding/features/reports.tsx',
+  ),
+  LegacyRoute('/onboarding/features/fleet', 'onboarding/features/fleet.tsx'),
+];

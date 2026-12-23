@@ -1,0 +1,80 @@
+name: mymovo
+description: "MyMovo: local-first vehicle and fleet operations. MOVE SMARTER. MANAGE EASIER."
+publish_to: 'none'
+
+# Version code must stay above every React Native build (last Play release
+# 1.0.16 = code 23; legacy-rn/app.json holds the next hotfix code). Codes up
+# to 99 are kept free for legacy-rn hotfixes until the Flutter rollout completes.
+version: 2.0.0+100
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  flutter_riverpod: ^3.5.0
+  drift: ^2.35.4
+  sqlite3: ^3.9.2
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  intl: ^0.20.3
+  go_router: ^18.2.1
+  shared_preferences: ^2.5.6
+  cryptography: ^2.9.0
+  cryptography_flutter: ^2.3.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/images/
+    - assets/images/brand/
+    - assets/seed/
+
+  # Bundled so nothing is fetched at runtime (all OFL 1.1).
+  # Fira matches the legacy app; IBM Plex Sans Arabic is the Arabic fallback.
+  fonts:
+    - family: FiraSans
+      fonts:
+        - asset: assets/fonts/FiraSans_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/FiraSans_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/FiraSans_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/FiraSans_700Bold.ttf
+          weight: 700
+    - family: FiraCode
+      fonts:
+        - asset: assets/fonts/FiraCode_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/FiraCode_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/FiraCode_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/FiraCode_700Bold.ttf
+          weight: 700
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700

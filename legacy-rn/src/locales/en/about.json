@@ -1,0 +1,94 @@
+{
+  "title": "About myMovo",
+  "tagline": "Track fuel, expenses and maintenance for your cars.",
+  "sections": {
+    "privacy": "Your privacy"
+  },
+  "highlightsIntro": "Your vehicle records stay on this device. Android advertising uses Google services separately; your vehicle records are not sent to AdMob.",
+  "highlights": {
+    "local": {
+      "title": "Stored only on your device",
+      "body": "Vehicles, fuel, expenses, service records, reminders and photos are written to the private storage of the app on this device."
+    },
+    "noCollection": {
+      "title": "The developer collects nothing",
+      "body": "The developer does not receive your database, photos or backup files. Google AdMob processes advertising-related device, network and interaction data as described under Advertising and privacy."
+    },
+    "noAccounts": {
+      "title": "No account, no sign-up",
+      "body": "No e-mail address, phone number or password is needed, so there is no personal profile that could be exposed."
+    },
+    "noTracking": {
+      "title": "Advertising and privacy",
+      "body": "The Android app uses Google AdMob to show non-personalized ads. Google may process IP addresses, device or advertising identifiers, ad interactions and diagnostics to deliver ads, measure performance and prevent fraud, according to your privacy choices. Vehicle records, plates, routes, photos and backup files are not supplied to AdMob. Consent is requested where required before ads are initialized. You can reopen Ad privacy choices in Settings when available. Google privacy policy: https://policies.google.com/privacy"
+    }
+  },
+  "rows": {
+    "privacyPolicy": "Privacy policy",
+    "privacyPolicyHint": "Read what is stored, where, and what is never collected"
+  },
+  "footer": "myMovo works offline. Export a backup at any time to keep your own copy of your data.",
+  "policy": {
+    "title": "Privacy policy",
+    "intro": "This policy describes local vehicle data and the Google AdMob advertising service used by the Android app.",
+    "effectiveDate": "Effective date: 6 November 2026",
+    "sections": {
+      "summary": {
+        "title": "Summary",
+        "body": "Vehicle records, fuel logs, expenses, income, service records, readings, routes, reminders, checklists, photos and documents are stored locally. The app has no backend for these records. The Android app can display Google AdMob ads, which use an internet connection and process advertising-related data separately."
+      },
+      "where": {
+        "title": "Where your data is stored",
+        "body": "Records are kept in a local SQLite database called vehico.db inside the app's private storage. Your language choice and app preferences are kept in the device's local key–value storage (AsyncStorage on mobile, browser local storage on the web). Vehicle photos and exported backup files are written to the app's private documents folder; on the web, backup files are kept in the browser's IndexedDB. Because storage is local, opening the web version in a different browser or profile starts with an empty app."
+      },
+      "collection": {
+        "title": "What the developer collects",
+        "body": "The developer does not receive your database, photos or backup files. Google AdMob processes advertising-related device, network and interaction data as described under Advertising and privacy."
+      },
+      "noTracking": {
+        "title": "Advertising and privacy",
+        "body": "The Android app uses Google AdMob to show non-personalized ads. Google may process IP addresses, device or advertising identifiers, ad interactions and diagnostics to deliver ads, measure performance and prevent fraud, according to your privacy choices. Vehicle records, plates, routes, photos and backup files are not supplied to AdMob. Consent is requested where required before ads are initialized. You can reopen Ad privacy choices in Settings when available. Google privacy policy: https://policies.google.com/privacy"
+      },
+      "access": {
+        "title": "What the app can access",
+        "body": "Only what you give it, and only when you act: local storage to save your records; the notification system, so the reminders you set up can appear; the camera or photo library when you add a photo; and the clipboard when you use the share action on a report, which copies the report text you asked to share. No permission is required to use the core features of the app."
+      },
+      "photos": {
+        "title": "Photos and attachments",
+        "body": "Photos you attach are read from your device, stored in the app's private storage and referenced from your records. They are never uploaded. Deleting the record or uninstalling the app removes them."
+      },
+      "notifications": {
+        "title": "Reminders and notifications",
+        "body": "Reminders are stored in your local database, and notifications are scheduled on your device by the operating system. Notification text comes from the reminders you created. Nothing is sent to a server, and switching notifications off in your device settings does not affect the rest of the app."
+      },
+      "backups": {
+        "title": "Backups and exports",
+        "body": "An export is a single encrypted file that you choose where to save, in your device's files or in your browser's downloads. You can protect it with a password: the file is encrypted with AES-256-GCM and the key is derived from your password with PBKDF2-HMAC-SHA256 using 600,000 iterations. The developer has no copy of it, cannot open it and cannot recover a password you forget."
+      },
+      "permissions": {
+        "title": "Permissions",
+        "body": "Notification permission is optional and is requested so reminders can appear. Camera and photo access are requested only when you add a photo. You can revoke any permission in your device settings at any time; the app keeps working, with only the affected feature disabled."
+      },
+      "deletion": {
+        "title": "Deleting your data",
+        "body": "You can delete any record, list, checklist or vehicle from inside the app. Uninstalling the app removes its private storage. In a browser, clearing site data removes everything the app has stored. Exported backup files are ordinary files, so delete them from your device or downloads folder whenever you want."
+      },
+      "multiDevice": {
+        "title": "Devices and transfers",
+        "body": "Because there is no account and no server, data does not sync automatically between devices or browsers. To move your data, export a backup on one device and restore it on the other. Keep the password safe: without it the file cannot be opened by anyone, including you."
+      },
+      "children": {
+        "title": "Children",
+        "body": "myMovo is a general-purpose vehicle log and does not knowingly collect personal data from anyone, including children, because it does not collect personal data at all."
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "body": "If a future version changes how data is handled, this text is updated together with the app and the effective date above changes. A version that started transmitting your data would be a different product, and would not be shipped quietly as a small update."
+      },
+      "purchases": {
+        "title": "Pro purchases",
+        "body": "Google Play processes subscriptions. RevenueCat validates purchases and receives an anonymous app user identifier, purchase history, subscription status and technical device information. Your vehicle records, photos, app-lock PIN and backup contents are not sent to RevenueCat. Purchases can be restored with the same Google Play account. Manage or cancel your subscription in Google Play."
+      }
+    }
+  }
+}

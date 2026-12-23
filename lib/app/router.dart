@@ -1,0 +1,68 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'routes.dart';
+import 'shell.dart';
+import 'unmigrated_screen.dart';
+
+/// Builds a screen for a registered route. Migrated screens are added here
+/// as they land; everything else gets [UnmigratedScreen].
+typedef ScreenBuilder = Widget Function(
+  BuildContext context,
+  GoRouterState state,
+);
+
+final Map<String, ScreenBuilder> migratedScreens = {
+  // '/': (context, state) => const GarageScreen(),
+};
+
+Widget _screenFor(
+  LegacyRoute route,
+  BuildContext context,
+  GoRouterState state,
+) {
+  final builder = migratedScreens[route.path];
+  if (builder != null) return builder(context, state);
+  return UnmigratedScreen(route: route, state: state);
+}
+
+Page<void> _page(LegacyRoute route, BuildContext context, GoRouterState state) {
+  final child = _screenFor(route, context, state);
+  return switch (route.presentation) {
+    Presentation.tab => NoTransitionPage(key: state.pageKey, child: child),
+    Presentation.modal => MaterialPage(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: child,
+    ),
+    Presentation.push => MaterialPage(key: state.pageKey, child: child),
+  };
+}
+
+GoRouter buildRouter({String initialLocation = '/'}) {
+  final tabs = legacyRoutes.where((r) => r.presentation == Presentation.tab);
+  final stack = legacyRoutes.where((r) => r.presentation != Presentation.tab);
+  return GoRouter(
+    initialLocation: initialLocation,
+    // TODO(migration): App Lock and onboarding redirects (legacy AppGate in
+    // src/app/_layout.tsx) once the session and onboarding providers exist.
+    routes: [
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppShell(location: state.uri.path, child: child),
+        routes: [
+          for (final r in tabs)
+            GoRoute(
+              path: r.path,
+              pageBuilder: (context, state) => _page(r, context, state),
+            ),
+        ],
+      ),
+      for (final r in stack)
+        GoRoute(
+          path: r.path,
+          pageBuilder: (context, state) => _page(r, context, state),
+        ),
+    ],
+  );
+}

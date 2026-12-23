@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "myMovo",
+    "slug": "mymovo",
+    "description": "MOVE SMARTER. MANAGE EASIER.",
+    "version": "1.0.16",
+    "orientation": "portrait",
+    "icon": "./assets/images/mymovo-icon.png",
+    "scheme": "mymovo",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/images/mymovo-icon.png"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0E8C7F",
+        "foregroundImage": "./assets/images/mymovo-adaptive-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "mymovo.mypp",
+      "versionCode": 24
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/mymovo-icon.png",
+      "backgroundColor": "#12161A",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#12161A",
+          "image": "./assets/images/mymovo-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow myMovo to access your photos so you can add them to your vehicles.",
+          "cameraPermission": "Allow myMovo to take a photo for your vehicle."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/mymovo-monochrome.png",
+          "color": "#127774",
+          "defaultChannel": "reminders"
+        }
+      ],
+      "expo-localization",
+      "expo-image",
+      "expo-sharing",
+      "expo-web-browser",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow myMovo to verify your identity when resetting your App Lock PIN."
+        }
+      ],
+      "./plugins/with-vehicle-widget",
+      "./plugins/with-android-play-compliance",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-7331069568902147~5291589117",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

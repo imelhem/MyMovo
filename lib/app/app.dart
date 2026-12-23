@@ -1,0 +1,84 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import 'providers.dart';
+import 'router.dart';
+import 'theme.dart';
+
+class MyMovoApp extends ConsumerStatefulWidget {
+  const MyMovoApp({super.key, this.initialLocation = '/'});
+
+  final String initialLocation;
+
+  @override
+  ConsumerState<MyMovoApp> createState() => _MyMovoAppState();
+}
+
+class _MyMovoAppState extends ConsumerState<MyMovoApp> {
+  late final GoRouter _router = buildRouter(
+    initialLocation: widget.initialLocation,
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'MyMovo',
+      debugShowCheckedModeBanner: false,
+      routerConfig: _router,
+      locale: ref.watch(languageProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        // material_ui (Flutter 3.50) doesn't add these by itself.
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: ref.watch(themePreferenceProvider).mode,
+    );
+  }
+}
+
+/// Shown when the database can't be opened (e.g. a failed migration), instead
+/// of crash-looping. Nothing is deleted.
+class StartupErrorApp extends StatelessWidget {
+  const StartupErrorApp({super.key, required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(Brightness.dark),
+      home: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline_rounded, size: 48),
+                const SizedBox(height: 16),
+                const Text(
+                  'MyMovo could not open its data. Your records have not been changed.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                SelectableText('$error', textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

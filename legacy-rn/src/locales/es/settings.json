@@ -1,0 +1,139 @@
+{
+  "title": "Ajustes",
+  "more": "Más",
+  "close": "Cerrar",
+  "general": "General",
+  "formats": "Formatos",
+  "units": "Unidades",
+  "reminders": "Recordatorios",
+  "vehicle": "Vehículo",
+  "manage": "Gestionar",
+  "data": "Datos",
+  "about": "Acerca de",
+  "rows": {
+    "settings": "Ajustes",
+    "settingsHint": "Formatos, unidades y recordatorios",
+    "manageCars": "Gestionar vehículos",
+    "manageCarsHint": "Añadir, editar o eliminar vehículos",
+    "serviceHistory": "Historial de mantenimiento",
+    "serviceHistoryHint": "Registros de mantenimiento",
+    "reminderSettings": "Ajustes de recordatorios",
+    "reminderSettingsHint": "Intervalos y notificaciones",
+    "appAssets": "Recursos de la aplicación",
+    "appAssetsHint": "Gestiona las listas usadas al registrar",
+    "checklists": "Listas de verificación",
+    "checklistsHint": "Plantillas y listas completadas",
+    "exportData": "Copia de seguridad y restauración",
+    "exportDataHint": "Guarda o restaura todo en un solo archivo",
+    "fleetAnalytics": "Analítica de la flota",
+    "fleetAnalyticsHint": "Carga eléctrica, batería, horómetro e informes de conductores",
+    "aboutVehico": "Acerca de myMovo",
+    "version": "Versión {{version}}",
+    "aboutMessage": "Controla el combustible, los gastos y el mantenimiento de tus vehículos.",
+    "shareApp": "Compartir aplicación",
+    "shareAppHint": "Comparte myMovo con tus amigos",
+    "shareMessage": "Gestiona tu vehículo con myMovo.",
+    "linkCopied": "Enlace copiado. Pégalo en un mensaje.",
+    "shareFailed": "No se pudo compartir. Inténtalo de nuevo."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "auto": "Automático"
+  },
+  "language": {
+    "label": "Idioma",
+    "title": "Idioma",
+    "select": "Seleccionar idioma",
+    "english": "Inglés",
+    "arabic": "Árabe",
+    "russian": "Ruso",
+    "description": "Se aplica de inmediato. La dirección del diseño sigue al idioma.",
+    "restartNote": "Cambiar a o desde el árabe también invierte el diseño; se aplica por completo tras recargar la aplicación."
+  },
+  "dateFormat": {
+    "label": "Formato de fecha",
+    "title": "Formato de fecha"
+  },
+  "currency": {
+    "symbolRequired": "Introduce un símbolo de moneda.",
+    "codeRequired": "Introduce un código de moneda.",
+    "label": "Moneda",
+    "title": "Moneda",
+    "symbol": "Símbolo",
+    "symbolPlaceholder": "p. ej. ₽",
+    "code": "Código",
+    "codePlaceholder": "p. ej. RUB",
+    "addCustom": "Añadir moneda personalizada",
+    "editCustom": "Editar moneda personalizada",
+    "custom": "Personalizada"
+  },
+  "decimals": {
+    "threeDigits": "Mostrar tres decimales",
+    "threeDigitsHint": "Los precios del combustible se muestran con tres decimales",
+    "displayDigits": "Mostrar decimales",
+    "displayDigitsHint": "Mostrar céntimos en los importes"
+  },
+  "odometer": {
+    "label": "Odómetro",
+    "default": "Predeterminado",
+    "hint": "La unidad del odómetro se guarda con cada vehículo. Cámbiala dentro de un vehículo al añadirlo o editarlo."
+  },
+  "fillUnits": {
+    "label": "Unidades de carga",
+    "title": "Unidades de carga",
+    "liter": "Litro",
+    "gallonUs": "Galón US",
+    "gallonImperial": "Galón imperial",
+    "kg": "Peso (kg)",
+    "m3": "Metro cúbico (m³)",
+    "gge": "GGE"
+  },
+  "efficiency": {
+    "label": "Eficiencia del combustible",
+    "title": "Eficiencia del combustible"
+  },
+  "remindersSection": {
+    "advanceNotice": "Aviso previo ({{unit}})",
+    "advancePlaceholder": "p. ej. 500",
+    "advanceHint": "Muestra los recordatorios {{value}} {{unit}} antes de su vencimiento.",
+    "bestTime": "Mejor hora para las notificaciones",
+    "bestTimeHint": "Las notificaciones se envían a esta hora (formato de 24 horas).",
+    "refuelingHint": "Te recuerda registrar un repostaje tras 7 días sin entradas, a la hora de notificación que elijas.",
+    "refuelingTitle": "Recuerda registrar tu repostaje",
+    "refuelingBody": "No has registrado repostajes para {{vehicle}} en {{days}} días. Si has repostado, añádelo al registro.",
+    "refueling": "Notificaciones de recarga de combustible",
+    "tirePressure": "Notificaciones de presión de neumáticos",
+    "gasStationHint": "Guarda tu preferencia para alertas de gasolineras. La detección y las alertas de gasolineras cercanas aún no están disponibles.",
+    "gasStation": "Notificaciones de gasolineras"
+  },
+  "example": "Ejemplo: {{example}}",
+  "exampleTitle": "Ejemplo",
+  "enabled": "Activado",
+  "disabled": "Desactivado",
+  "ads": {
+    "advertisement": "Publicidad",
+    "privacyOptions": "Opciones de privacidad de anuncios"
+  },
+  "pro": {
+    "upgrade": "Mejorar a Pro",
+    "active": "Pro está activo",
+    "features": "Sin anuncios · Vehículos y máquinas ilimitados · Importación y exportación de datos",
+    "freeLimit": "La versión gratuita incluye un vehículo o máquina. Los registros existentes siguen disponibles.",
+    "weekly": "Semanal",
+    "monthly": "Mensual",
+    "annual": "Anual",
+    "subscribe": "Suscribirse",
+    "restore": "Restaurar compras",
+    "restored": "Compras restauradas. Pro está activo.",
+    "nothingToRestore": "No se encontró una suscripción Pro activa para esta cuenta de Google Play.",
+    "error": "No se pudieron cargar las compras. Comprueba tu conexión e inténtalo de nuevo.",
+    "unavailable": "Los planes no están disponibles. Inténtalo más tarde.",
+    "retry": "Reintentar",
+    "loading": "Cargando compras",
+    "renewal": "Las suscripciones se renuevan automáticamente salvo que se cancelen en Google Play. Puedes cancelar cuando quieras y conservar el acceso hasta el final del período pagado. El precio y el período se muestran arriba y Google Play los confirma antes de la compra.",
+    "manage": "Gestionar suscripción",
+    "privacy": "Política de privacidad"
+  }
+}

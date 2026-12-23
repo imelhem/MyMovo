@@ -1,0 +1,248 @@
+{
+  "title": "Отчёты",
+  "tabs": {
+    "general": "Обзор",
+    "refueling": "Заправки",
+    "expense": "Расходы",
+    "income": "Доходы",
+    "service": "Обслуживание",
+    "route": "Маршруты",
+    "reading": "Показания",
+    "maintenance": "Графики ТО"
+  },
+  "filters": {
+    "allVehicles": "Все автомобили"
+  },
+  "vehicle": {
+    "unnamed": "Без названия"
+  },
+  "series": {
+    "income": "Доход",
+    "cost": "Стоимость",
+    "expense": "Расходы",
+    "fuelCost": "Стоимость топлива",
+    "fuelVolume": "Объём",
+    "serviceCost": "Стоимость ТО",
+    "routeDistance": "Расстояние",
+    "routeIncome": "Доход за рейс",
+    "driverPay": "Оплата водителю",
+    "readings": "Показания"
+  },
+  "units": {
+    "perKm": "км",
+    "perMile": "миль"
+  },
+  "slices": {
+    "fuel": "Топливо",
+    "expense": "Расходы",
+    "service": "Обслуживание",
+    "unspecifiedService": "Не указано",
+    "trip": "Поездка",
+    "freight": "Грузоперевозка",
+    "unattributedDriver": "Не назначен",
+    "preventive": "Профилактика",
+    "corrective": "Ремонт"
+  },
+  "empty": {
+    "noData": "Нет данных за этот период"
+  },
+  "kpi": {
+    "showFullValue": "Показывает точное значение"
+  },
+  "widgets": {
+    "general": {
+      "balance": "Баланс",
+      "incomeTotal": "Всего доходов",
+      "expenseTotal": "Всего расходов",
+      "costTotal": "Общие затраты",
+      "distanceTotal": "Общее расстояние",
+      "avgCostPerDistance": "Средняя цена за км"
+    },
+    "refueling": {
+      "fuelCostTotal": "Всего за топливо",
+      "fuelVolumeTotal": "Общий объём",
+      "refuelCount": "Заправки",
+      "avgFuelPrice": "Средняя цена",
+      "lowestFuelPrice": "Минимальная цена",
+      "highestFuelPrice": "Максимальная цена",
+      "avgEfficiency": "Средний расход",
+      "bestEfficiency": "Лучший расход",
+      "worstEfficiency": "Худший расход",
+      "avgDistanceBetweenRefuels": "Среднее расстояние / заправка",
+      "avgDaysBetweenRefuels": "Среднее дней / заправка",
+      "estimatedRemainingRange": "Остаточный запас хода",
+      "monthlyFuelProjection": "Средняя цена за месяц",
+      "avgChargingEfficiency": "Средняя эффективность зарядки",
+      "chargingCostPerKwh": "Средняя цена за кВт·ч",
+      "totalEnergyKwh": "Всего энергии",
+      "homeChargingRate": "Цена домашней зарядки",
+      "publicChargingRate": "Цена публичной зарядки",
+      "homeChargingSpend": "Расход домашней зарядки",
+      "publicChargingSpend": "Расход публичной зарядки",
+      "batteryBaselineKwh": "Исходная ёмкость",
+      "batteryLatestKwh": "Текущая ёмкость",
+      "batteryLossPercent": "Износ батареи",
+      "hoursTracked": "Отработано часов",
+      "costPerHour": "Стоимость часа",
+      "incomePerHour": "Доход в час",
+      "avgElectricConsumption": "Средний расход электричества (оценка)",
+      "lastElectricConsumption": "Последний расход электричества (оценка)",
+      "bestElectricConsumption": "Минимальный расход электричества (оценка)",
+      "worstElectricConsumption": "Максимальный расход электричества (оценка)"
+    },
+    "expense": {
+      "expenseTotal": "Всего расходов",
+      "expensePerDay": "В день",
+      "expensePerKm": "За км"
+    },
+    "income": {
+      "incomeTotal": "Всего доходов",
+      "incomePerDay": "В день",
+      "incomePerTrip": "Доход за рейс",
+      "netAfterCosts": "Итого после затрат"
+    },
+    "service": {
+      "serviceCostTotal": "Всего за ТО",
+      "serviceCostPerDay": "В день",
+      "preventiveCost": "Профилактика",
+      "correctiveCost": "Ремонт",
+      "preventiveCount": "Профилактических работ",
+      "correctiveCount": "Ремонтов"
+    },
+    "route": {
+      "routeDistanceTotal": "Общее расстояние",
+      "routeCount": "Маршруты",
+      "avgDistancePerRoute": "Среднее расстояние / рейс",
+      "routeIncomeTotal": "Всего доходов",
+      "routeDriverPayTotal": "Всего выплачено водителям",
+      "routeNetTotal": "Итог",
+      "routeIncomePerDistance": "Доход / км",
+      "routeCostPerDistance": "Затраты / км"
+    },
+    "reading": {
+      "readingCount": "Показания",
+      "latestReading": "Последнее показание",
+      "avgIntervalDays": "Средний интервал",
+      "distancePerInterval": "Расстояние / показание",
+      "minReading": "Минимальное",
+      "maxReading": "Максимальное",
+      "changeVsPrevious": "Изменение с прошлого"
+    },
+    "maintenance": {
+      "upcomingServices": "Предстоящие ТО",
+      "overdueServices": "Просроченные ТО",
+      "averageMaintenanceInterval": "Средний интервал ТО"
+    }
+  },
+  "charts": {
+    "general": {
+      "incomeVsExpense": "Доход и затраты",
+      "costDistribution": "Разбивка затрат",
+      "monthlyCostTrend": "Затраты по месяцам",
+      "odometerTrend": "Динамика одометра",
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    },
+    "refueling": {
+      "monthlyFuelCost": "Затраты на топливо",
+      "monthlyFuelVolume": "Объём по месяцам",
+      "fuelPriceTrend": "Динамика цены топлива",
+      "gasStationUsage": "Затраты по станциям",
+      "fuelTypeDistribution": "Объём по видам топлива",
+      "fuelEfficiencyTrend": "Динамика расхода",
+      "chargingEfficiencyTrend": "Динамика эффективности зарядки",
+      "batteryHealthTrend": "Динамика состояния батареи",
+      "hourlyCostTrend": "Динамика стоимости часа",
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    },
+    "expense": {
+      "monthlyExpenseTrend": "Расходы по месяцам",
+      "expenseByCategory": "Расходы по категориям",
+      "topExpenseCategories": "Крупнейшие категории расходов",
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    },
+    "income": {
+      "monthlyIncomeTrend": "Доходы по месяцам",
+      "incomeByCategory": "Доходы по источникам",
+      "driverIncome": "Доход по водителям",
+      "tripEconomics": "Доход рейса против выплаты",
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    },
+    "service": {
+      "monthlyServiceCost": "Затраты на ТО",
+      "costByServiceType": "Затраты по видам ТО",
+      "serviceKindSplit": "Профилактика против ремонта",
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    },
+    "route": {
+      "monthlyRouteDistance": "Расстояние по месяцам",
+      "monthlyRouteIncomeVsPay": "Доход и оплата водителю",
+      "driverContribution": "Доход по водителям",
+      "routeTypeDistribution": "Разбивка по типам маршрутов",
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    },
+    "reading": {
+      "readingTrend": "Динамика показаний",
+      "readingsPerMonth": "Показаний в месяц",
+      "intervalTrend": "Динамика интервалов",
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    },
+    "maintenance": {
+      "vehicleMoneyComparison": "Расходы и доходы по автомобилям",
+      "vehicleDistanceComparison_km": "Пробег по автомобилям (км)",
+      "vehicleDistanceComparison_mi": "Пробег по автомобилям (мили)",
+      "vehicleDistanceComparison_hours": "Использование по автомобилям (часы)"
+    }
+  },
+  "header": {
+    "changeVehicle": "Сменить транспорт",
+    "share": "Поделиться отчётом",
+    "allVehiclesSubtitle_zero": "нет транспорта в парке",
+    "allVehiclesSubtitle_one": "{{count}} транспортное средство в парке",
+    "allVehiclesSubtitle_few": "{{count}} транспортных средства в парке",
+    "allVehiclesSubtitle_many": "{{count}} транспортных средств в парке",
+    "allVehiclesSubtitle_other": "{{count}} транспортного средства в парке"
+  },
+  "period": {
+    "change": "Изменить период",
+    "current": "Текущий период: {{label}}",
+    "entries_one": "{{count}} запись",
+    "entries_few": "{{count}} записи",
+    "entries_other": "{{count}} записи",
+    "allTime": "За всё время",
+    "title": "Выберите период",
+    "entries_zero": "нет записей",
+    "entries_many": "{{count}} записей"
+  },
+  "comparison": {
+    "cost": "Общие расходы",
+    "income": "Общий доход",
+    "km": "km",
+    "mi": "mi",
+    "hours": "часы"
+  },
+  "export": {
+    "preparing": "Создание PDF…",
+    "failed": "Не удалось создать PDF. Повторите попытку."
+  }
+}

@@ -1,0 +1,373 @@
+{
+  "loadFailed": "Could not load the data. Please try again.",
+  "retry": "Retry",
+  "appName": "myMovo",
+  "appSlogan": "MOVE SMARTER. MANAGE EASIER.",
+  "save": "Save",
+  "saveChanges": "Save changes",
+  "saving": "Saving…",
+  "add": "Add",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "remove": "Remove",
+  "close": "Close",
+  "done": "Done",
+  "edit": "Edit",
+  "view": "View",
+  "clear": "Clear",
+  "clearSelection": "Clear selection",
+  "back": "Back",
+  "next": "Next",
+  "now": "Now",
+  "soon": "Soon",
+  "loading": "Loading…",
+  "addLog": "Add log",
+  "saveLog": "Save log",
+  "database": {
+    "title": "Database unavailable",
+    "busy": "Another tab or window already has the database open. Close the other one, then reload.",
+    "error": "The local database could not be opened. Reload to try again.",
+    "nativeError": "Could not open the local database. Please close the app completely and reopen it.",
+    "reload": "Reload"
+  },
+  "tabs": {
+    "garage": "myMovo",
+    "reports": "Reports",
+    "reminders": "Reminders",
+    "settings": "Settings",
+    "more": "More",
+    "maintenance": "Maintenance",
+    "logs": "Logs"
+  },
+  "status": {
+    "aboveTarget": "Above target",
+    "onTarget": "On target",
+    "belowTarget": "Below target"
+  },
+  "addRecord": {
+    "title": "Add record",
+    "subtitle": "Choose what to log",
+    "closeMenu": "Close menu",
+    "comingSoon": "{{label}}, coming soon",
+    "soon": "Soon",
+    "fuel": "Fuel",
+    "expense": "Expense",
+    "service": "Service",
+    "reminder": "Reminder",
+    "reading": "Reading",
+    "route": "Route",
+    "checklist": "Check list",
+    "income": "Income",
+    "menuTitle": "Add Operational Record",
+    "localNote": "Stored locally on your device",
+    "dismiss": "Dismiss",
+    "menu": {
+      "fuel": {
+        "label": "Fuel / Charging",
+        "category": "Energy",
+        "description": "Refuel or EV charging session"
+      },
+      "expense": {
+        "label": "Expense Log",
+        "category": "Cost",
+        "description": "Tolls, parking, fees & supplies"
+      },
+      "service": {
+        "label": "Service / Maintenance",
+        "category": "Repair",
+        "description": "Preventive & corrective repair"
+      },
+      "reminder": {
+        "label": "Reminder",
+        "category": "Alert",
+        "description": "Time or odometer triggered alert"
+      },
+      "reading": {
+        "label": "Meter Reading",
+        "category": "Mileage",
+        "description": "Explicit mileage/hour meter"
+      },
+      "route": {
+        "label": "Route / Trip",
+        "category": "Dispatch",
+        "description": "Passenger trip or cargo freight"
+      },
+      "checklist": {
+        "label": "Checklist Run",
+        "category": "Safety",
+        "description": "Pre-trip safety & vehicle inspection"
+      },
+      "income": {
+        "label": "Income Record",
+        "category": "Revenue",
+        "description": "Trip payout, contract or earnings"
+      }
+    }
+  },
+  "dialog": {
+    "deleteRecordTitle": "Delete record",
+    "deleteRecordMessage": "Delete this {{type}}? This cannot be undone.",
+    "deleteReminderTitle": "Delete reminder",
+    "deleteReminderMessage": "Delete \"{{title}}\"? This cannot be undone.",
+    "deleteChecklistTitle": "Delete checklist",
+    "deleteChecklistMessage": "Delete \"{{name}}\" and its items? Saved runs keep their own copy.",
+    "deleteEntryTitle": "Delete",
+    "deleteEntryMessage": "Delete \"{{name}}\" from the {{list}} list? Existing records keep their value.",
+    "delete": "Delete",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "comingSoonTitle": "{{label}}",
+    "comingSoonMessage": "This is not available yet.",
+    "notAvailable": "This is not available yet.",
+    "permissionRequired": "Permission required"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "invalidNumber": "Enter a valid number.",
+    "invalidYear": "Enter a valid year (e.g. 2020).",
+    "invalidOdometer": "Enter a valid odometer reading.",
+    "invalidDate": "Use format YYYY-MM-DD.",
+    "invalidTime": "Use format HH:MM.",
+    "invalidDiscount": "Enter a valid discount.",
+    "discountTooHigh": "Discount cannot exceed the total cost.",
+    "costGreaterThanZero": "Enter a cost greater than 0.",
+    "costsMustBeNumbers": "Costs must be valid numbers.",
+    "selectAtLeastOne": "Select at least one {{type}}.",
+    "endBeforeStart": "End must not be before start.",
+    "endOdometerGreater": "End odometer must be greater than start odometer.",
+    "itemPriceRequired": "Enter a price for each item. Enter 0 if it is free."
+  },
+  "search": {
+    "placeholder": "Search records…",
+    "searchRecords": "Search records",
+    "closeSearch": "Close search",
+    "clearSearch": "Clear search",
+    "noMatches": "No matches",
+    "tryDifferent": "Try a different search term…",
+    "showingOf": "Showing {{shown}} of {{total}} records"
+  },
+  "empty": {
+    "noActivityTitle": "No activity yet",
+    "noActivityDescription": "Log your first fill-up to see it here."
+  },
+  "dateTime": {
+    "selectDate": "Select date",
+    "selectTime": "Select time",
+    "pickTime": "Pick a time",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "now": "Now",
+    "done": "Done",
+    "prev": "Prev",
+    "next": "Next",
+    "date": "Date",
+    "time": "Time",
+    "startDate": "Start date",
+    "startTime": "Start time",
+    "endDate": "End date",
+    "endTime": "End time",
+    "dueDate": "Due date"
+  },
+  "permissions": {
+    "required": "Permission required",
+    "cameraAccess": "myMovo needs camera access to take a photo for your vehicle.",
+    "photoAccess": "myMovo needs photo access so you can add photos to your vehicles.",
+    "couldNotAddPhoto": "Could not add photo",
+    "tryAnother": "There was a problem adding the photo. Please try another one."
+  },
+  "attachments": {
+    "none": "Attachments",
+    "title_one": "Attachment ({{count}})",
+    "title_other": "Attachments ({{count}})",
+    "add": "Add attachment",
+    "remove": "Remove attachment",
+    "takePhoto": "Take photo",
+    "chooseFromLibrary": "Choose from library",
+    "cancel": "Cancel",
+    "preview": "View attachment",
+    "download": "Download",
+    "share": "Share",
+    "downloaded": "Attachment saved.",
+    "shared": "Sharing options opened.",
+    "saveWithFiles": "Choose Save to Files in the share sheet to save a copy.",
+    "shareUnavailable": "File sharing is not supported here. Use Download instead.",
+    "exportFailed": "Could not open this attachment. Check that the file is still available and try again.",
+    "unavailable": "Preview unavailable"
+  },
+  "listSelect": {
+    "select": "Select",
+    "addNew": "Add new…",
+    "addNewType": "Add a new type…",
+    "addNewFor": "Add new {{label}}",
+    "clearSelection": "Clear selection",
+    "done": "Done",
+    "increase": "Increase {{label}}",
+    "decrease": "Decrease {{label}}",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "tapToSelect": "Tap to select one or more",
+    "searchPlaceholder": "Search…",
+    "noMatches": "No matches",
+    "duplicateWarning": "Already exists — selecting existing",
+    "searchOrAdd": "Search or add an item…",
+    "searchOrAddFor": "Search or add {{label}}",
+    "searchOrAddHint": "Type to filter. Press Enter or + to add a new item.",
+    "useExisting": "Use existing {{name}}",
+    "existingHint": "Already available — Enter or ✓ selects this item.",
+    "saveFailed": "Could not save this item. Please try again."
+  },
+  "listSeparator": ", ",
+  "typeName": {
+    "others_one": "{{name}} + {{count}} other",
+    "others_other": "{{name}} + {{count}} others",
+    "others_few": "{{name}} + {{count}} others",
+    "others_many": "{{name}} + {{count}} others"
+  },
+  "units": {
+    "km": "km",
+    "mi": "mi",
+    "hrs": "hrs",
+    "liter": "L",
+    "gallonUs": "US gal",
+    "gallonImperial": "Imp gal",
+    "kg": "kg",
+    "m3": "m³",
+    "gge": "GGE"
+  },
+  "meter": {
+    "odometer": "Odometer",
+    "hourMeter": "Hour meter",
+    "labelWithUnit": "Odometer ({{unit}})",
+    "labelWithUnitHours": "Hour meter ({{unit}})",
+    "logHours": "Log hours",
+    "hoursSinceLast": "{{value}} since last reading"
+  },
+  "vehicleCount_one": "{{count}} vehicle",
+  "vehicleCount_other": "{{count}} vehicles",
+  "vehicleCount_few": "{{count}} vehicles",
+  "vehicleCount_many": "{{count}} vehicles",
+  "recordCount_one": "{{count}} record",
+  "recordCount_other": "{{count}} records",
+  "recordCount_few": "{{count}} records",
+  "recordCount_many": "{{count}} records",
+  "expenseCount_one": "{{count}} expense",
+  "expenseCount_other": "{{count}} expenses",
+  "expenseCount_few": "{{count}} expenses",
+  "expenseCount_many": "{{count}} expenses",
+  "dayCount_one": "{{count}} day",
+  "dayCount_other": "{{count}} days",
+  "dayCount_few": "{{count}} days",
+  "dayCount_many": "{{count}} days",
+  "timeRange": {
+    "label": "Time range",
+    "done": "Done",
+    "allTime": "All time",
+    "today": "Today",
+    "thisWeek": "This week",
+    "currentMonth": "Current month",
+    "previousMonth": "Previous month",
+    "last3Months": "Last 3 months",
+    "last6Months": "Last 6 months",
+    "lastYear": "Last year",
+    "currentYear": "Current year",
+    "customRange": "Custom range",
+    "startDate": "Start date",
+    "endDate": "End date"
+  },
+  "onboarding": {
+    "welcome": {
+      "title": "Welcome to myMovo",
+      "intro": "Track your vehicles, fuel, expenses and more — everything stays private on your device.",
+      "returningBody": "You already have {{count}} vehicle(s). Add another one, or finish and enter the app.",
+      "privacyBody": "All your data stays on your device. We never upload your vehicle records, fuel logs, or photos to any server. Nothing leaves your phone without your explicit permission.",
+      "noUploads": "Your vehicle records stay on this device. Android advertising uses Google services separately; your vehicle records are not sent to AdMob.",
+      "continue": "Continue",
+      "addAnotherCar": "Add another car",
+      "finishAndEnterApp": "Finish & enter app"
+    },
+    "features": {
+      "progress": "Step {{step}} of {{total}}",
+      "finish": "Finish & add vehicle",
+      "skip": "Skip tour",
+      "skipHint": "Skip the feature tour and go straight to vehicle setup.",
+      "fuel": {
+        "title": "Fuel logs",
+        "description": "Record fill-ups, cost, and odometer to track fuel efficiency over time."
+      },
+      "expenses": {
+        "title": "Expenses",
+        "description": "Log repairs, insurance, parking, and other vehicle costs."
+      },
+      "maintenance": {
+        "title": "Maintenance",
+        "description": "Set service schedules and get reminded before they're due."
+      },
+      "checklists": {
+        "title": "Checklists",
+        "description": "Pre-trip and post-trip checklists you can run anytime."
+      },
+      "reports": {
+        "title": "Reports",
+        "description": "Spend, efficiency, and usage trends for each vehicle."
+      },
+      "fleet": {
+        "title": "Multiple vehicles",
+        "description": "Track an entire fleet from one place."
+      }
+    },
+    "language": {
+      "title": "Choose your language",
+      "subtitle": "The app and layout direction follow your choice.",
+      "continue": "Continue",
+      "skip": "Skip setup",
+      "skipHint": "Go straight into the app. You can add a vehicle later."
+    },
+    "vehicle": {
+      "title": "Add your first vehicle",
+      "subtitle": "Start by adding the vehicle you want to track.",
+      "odometer": "Odometer ({{unit}})",
+      "create": "Save & Go",
+      "skip": "Skip — add your first car later",
+      "skipHint": "Continue without a vehicle. You can add one later from the garage."
+    }
+  },
+  "logValidation": {
+    "title": "Check before saving",
+    "fixTitle": "Correct this entry",
+    "description": "Review the flagged values. Unusual entries can be saved after confirmation. Invalid numbers must be corrected.",
+    "review": "Review entry",
+    "saveAnyway": "Save anyway",
+    "checking": "Checking this vehicle’s history…",
+    "fields": {
+      "record": "Entry",
+      "date": "Date",
+      "amount": "Total amount",
+      "quantity": "Fuel / energy quantity",
+      "unitPrice": "Price per unit",
+      "odometer": "Meter reading",
+      "startOdometer": "Starting meter reading",
+      "distance": "Trip distance",
+      "capacity": "Battery capacity",
+      "income": "Trip income",
+      "driverPay": "Driver payment",
+      "weight": "Cargo weight",
+      "volume": "Cargo volume",
+      "freightValue": "Freight value",
+      "interval": "Repeat interval",
+      "repeatCount": "Repeat count"
+    },
+    "issues": {
+      "invalidNumber": "Enter a finite, non-negative number. Quantity, price per unit and capacity must be greater than zero.",
+      "endBeforeStart": "The ending meter reading must be greater than the starting reading.",
+      "futureDate": "This log is dated in the future.",
+      "unusualValue": "Entered: {{value}}. Usual median: {{usual}} from {{count}} comparable entries. This is outside half to twice the usual value.",
+      "duplicate": "A similar entry already exists for this vehicle, type, date, amount and meter reading. Check that this is not a duplicate.",
+      "capacity": "Entered energy: {{value}} kWh, above the stated battery capacity of {{capacity}} kWh.",
+      "odometerOrder": "This reading conflicts with a record before or after it. Check the date and meter reading.",
+      "largeMileage": "The meter increased by more than {{limit}} units per day. Check for an extra digit or incorrect date.",
+      "tripSpeed": "Distance and duration imply a speed above {{limit}} distance units per hour. Check the readings and times.",
+      "checkFailed": "History could not be checked. Please review and try saving again.",
+      "zeroCost": "Total cost is <bold>ZERO</bold>. Save anyway or cancel to enter costs."
+    }
+  }
+}

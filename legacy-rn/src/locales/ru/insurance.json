@@ -1,0 +1,62 @@
+{
+  "title": "Страховка",
+  "list": {
+    "allVehicles": "Все автомобили",
+    "entryHint": "Полисы и продления",
+    "activePolicies": "Активные полисы",
+    "expiringSoon": "Скоро истекают",
+    "annualPremium": "Годовая премия",
+    "cheapestPremium": "Мин. премия",
+    "openEnded": "Без срока",
+    "daysLeft": "осталось {{days}} дн.",
+    "daysAgo": "{{days}} дн. назад",
+    "emptyTitle": "Полисов пока нет",
+    "emptyHint": "Нажмите +, чтобы добавить первый полис.",
+    "noVehiclesTitle": "Пока нет автомобилей",
+    "noVehiclesHint": "Добавьте автомобиль в гараже, чтобы видеть его полисы.",
+    "cancelPolicy": "Расторгнуть полис",
+    "cancelTitle": "Расторгнуть полис",
+    "cancelMessage": "Расторгнуть полис «{{provider}}»? Полис останется в списке как расторгнутый.",
+    "deleteTitle": "Удалить полис",
+    "deleteMessage": "Удалить полис «{{provider}}»? Это действие нельзя отменить."
+  },
+  "form": {
+    "new": "Новый полис",
+    "edit": "Изменить полис",
+    "vehicle": "Автомобиль",
+    "addVehicle": "Добавить автомобиль",
+    "provider": "Страховая",
+    "providerPlaceholder": "например, Allianz",
+    "policyNumber": "Номер полиса",
+    "policyNumberPlaceholder": "например, POL-12345",
+    "policyType": "Тип полиса",
+    "premium": "Премия",
+    "premiumPlaceholder": "например, 450.00",
+    "deductible": "Франшиза",
+    "coverageAmount": "Сумма покрытия",
+    "startDate": "Дата начала",
+    "endDate": "Дата окончания",
+    "endDateOptional": "Необязательно — оставьте пустым для бессрочного полиса",
+    "clearEndDate": "Очистить дату окончания",
+    "status": "Статус",
+    "notes": "Заметки",
+    "notesPlaceholder": "Дополнительные заметки…",
+    "saving": "Сохранение…",
+    "saveChanges": "Сохранить изменения",
+    "addPolicy": "Добавить полис"
+  },
+  "status": {
+    "active": "Активен",
+    "pending": "Ожидает",
+    "expired": "Истёк",
+    "cancelled": "Расторгнут",
+    "expiringSoon": "Скоро истекает"
+  },
+  "type": {
+    "Comprehensive": "Каско",
+    "ThirdParty": "ОСАГО",
+    "Liability": "Ответственность",
+    "Collision": "Столкновение",
+    "Other": "Другое"
+  }
+}

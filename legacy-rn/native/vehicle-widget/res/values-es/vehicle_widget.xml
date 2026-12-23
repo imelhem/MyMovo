@@ -1,0 +1,17 @@
+<resources>
+  <string name="vehicle_widget_description">Tu coche, el próximo recordatorio y un acceso para registrar combustible.</string>
+  <string name="vehicle_widget_choose">Elige el coche de este widget</string>
+  <string name="vehicle_widget_loading">Cargando vehículos…</string>
+  <string name="vehicle_widget_no_cars">Añade un vehículo activo en myMovo y vuelve a añadir este widget.</string>
+  <string name="vehicle_widget_unavailable">Datos del vehículo no disponibles</string>
+  <string name="vehicle_widget_retry_hint">Abre myMovo o pulsa actualizar para reintentar.</string>
+  <string name="vehicle_widget_retry">Actualizar</string>
+  <string name="vehicle_widget_open">Abrir myMovo</string>
+  <string name="vehicle_widget_open_car">Abrir coche</string>
+  <string name="vehicle_widget_photo">Foto del vehículo</string>
+  <string name="vehicle_widget_hours">h</string>
+  <string name="vehicle_widget_none">No hay recordatorios ni servicios programados</string>
+  <string name="vehicle_widget_missing">Elige otro vehículo</string>
+  <string name="vehicle_widget_next">Próximo recordatorio o servicio</string>
+  <string name="vehicle_widget_fuel">+ Repostaje</string>
+<string name="widget_reminders">Recordatorios</string><string name="widget_quick">Registro rápido</string><string name="widget_fuel">Añadir repostaje</string><string name="widget_expense">Añadir gasto</string><string name="widget_service">Añadir servicio</string><string name="widget_route">Añadir ruta</string><string name="widget_income">Añadir ingreso</string><string name="widget_checklist">Listas de control</string><string name="widget_reminder">Añadir recordatorio</string><string name="widget_days">%1$d días</string><string name="widget_remaining">Faltan %1$s</string><string name="widget_overdue">Retraso: %1$s</string><string name="widget_today">Vence hoy</string></resources>

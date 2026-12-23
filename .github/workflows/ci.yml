@@ -6,41 +6,41 @@ on:
   pull_request:
 
 jobs:
-  verify:
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Generated code is up to date
+        run: |
+          dart run build_runner build
+          flutter gen-l10n
+          git diff --exit-code
+      - run: flutter analyze
+      - run: flutter test
+
+  # The shipped React Native app, kept green for hotfixes until the Flutter
+  # rollout completes.
+  legacy-rn:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: .
-
+        working-directory: legacy-rn
     steps:
       - uses: actions/checkout@v4
-
-      # NODE 24 IS REQUIRED.
-      # `test/support/sqlite-adapter.ts` uses `node:sqlite`, which the database
-      # tests need for real PRAGMA / CASCADE semantics. Do not lower this to 20.
+      # NODE 24 IS REQUIRED: test/support/sqlite-adapter.ts uses node:sqlite.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-
+          cache-dependency-path: legacy-rn/package-lock.json
       - run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Lint
-        run: npm run lint
-
-      # Sprint 1 baseline: db + utils only. `npx jest --ci` runs once, no watch.
-      # The suite is red today by design — the three audited bugs are unfixed.
-      # The gate below is flipped to `--passWithNoTests` free once Sprint 1 lands.
-      - name: Tests
-        run: npm test -- --ci --coverage
-
-      - name: Upload coverage
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage
-          path: ./coverage
-          if-no-files-found: ignore
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --ci

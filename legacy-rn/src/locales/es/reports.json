@@ -1,0 +1,244 @@
+{
+  "title": "Informes",
+  "tabs": {
+    "general": "General",
+    "refueling": "Combustible",
+    "expense": "Gastos",
+    "income": "Ingresos",
+    "service": "Servicio",
+    "route": "Rutas",
+    "reading": "Lecturas",
+    "maintenance": "Calendarios"
+  },
+  "filters": {
+    "allVehicles": "Todos los vehículos"
+  },
+  "vehicle": {
+    "unnamed": "Vehículo sin nombre"
+  },
+  "series": {
+    "income": "Ingresos",
+    "cost": "Coste",
+    "expense": "Gastos",
+    "fuelCost": "Coste de combustible",
+    "fuelVolume": "Volumen",
+    "serviceCost": "Coste de servicio",
+    "routeDistance": "Distancia",
+    "routeIncome": "Ingresos de la ruta",
+    "driverPay": "Pago al conductor",
+    "readings": "Lecturas"
+  },
+  "units": {
+    "perKm": "km",
+    "perMile": "mi"
+  },
+  "slices": {
+    "fuel": "Combustible",
+    "expense": "Gastos",
+    "service": "Servicio",
+    "unspecifiedService": "Sin especificar",
+    "trip": "Viaje",
+    "freight": "Flete",
+    "unattributedDriver": "Sin asignar",
+    "preventive": "Preventivo",
+    "corrective": "Correctivo"
+  },
+  "empty": {
+    "noData": "Sin datos en este periodo"
+  },
+  "kpi": {
+    "showFullValue": "Muestra el valor exacto"
+  },
+  "widgets": {
+    "general": {
+      "balance": "Saldo",
+      "incomeTotal": "Ingresos totales",
+      "expenseTotal": "Gastos totales",
+      "costTotal": "Coste total",
+      "distanceTotal": "Distancia total",
+      "avgCostPerDistance": "Coste medio / km"
+    },
+    "refueling": {
+      "fuelCostTotal": "Coste total de combustible",
+      "fuelVolumeTotal": "Volumen total",
+      "refuelCount": "Repostajes",
+      "avgFuelPrice": "Precio medio",
+      "lowestFuelPrice": "Precio más bajo",
+      "highestFuelPrice": "Precio más alto",
+      "avgEfficiency": "Eficiencia media",
+      "bestEfficiency": "Mejor eficiencia",
+      "worstEfficiency": "Peor eficiencia",
+      "avgDistanceBetweenRefuels": "Distancia media / repostaje",
+      "avgDaysBetweenRefuels": "Días medios / repostaje",
+      "estimatedRemainingRange": "Autonomía restante",
+      "monthlyFuelProjection": "Coste medio mensual",
+      "avgChargingEfficiency": "Rendimiento medio de carga",
+      "chargingCostPerKwh": "Coste medio por kWh",
+      "totalEnergyKwh": "Energía total",
+      "homeChargingRate": "Tarifa de carga en casa",
+      "publicChargingRate": "Tarifa de carga pública",
+      "homeChargingSpend": "Gasto de carga en casa",
+      "publicChargingSpend": "Gasto de carga pública",
+      "batteryBaselineKwh": "Batería inicial",
+      "batteryLatestKwh": "Batería actual",
+      "batteryLossPercent": "Pérdida de batería",
+      "hoursTracked": "Horas registradas",
+      "costPerHour": "Coste por hora",
+      "incomePerHour": "Ingresos por hora",
+      "avgElectricConsumption": "Consumo eléctrico medio (estimado)",
+      "lastElectricConsumption": "Último consumo eléctrico (estimado)",
+      "bestElectricConsumption": "Menor consumo eléctrico (estimado)",
+      "worstElectricConsumption": "Mayor consumo eléctrico (estimado)"
+    },
+    "expense": {
+      "expenseTotal": "Gastos totales",
+      "expensePerDay": "Por día",
+      "expensePerKm": "Por km"
+    },
+    "income": {
+      "incomeTotal": "Ingresos totales",
+      "incomePerDay": "Por día",
+      "incomePerTrip": "Ingresos por viaje",
+      "netAfterCosts": "Neto tras costes"
+    },
+    "service": {
+      "serviceCostTotal": "Coste total de servicio",
+      "serviceCostPerDay": "Por día",
+      "preventiveCost": "Coste preventivo",
+      "correctiveCost": "Coste correctivo",
+      "preventiveCount": "Servicios preventivos",
+      "correctiveCount": "Servicios correctivos"
+    },
+    "route": {
+      "routeDistanceTotal": "Distancia total",
+      "routeCount": "Rutas",
+      "avgDistancePerRoute": "Distancia media / ruta",
+      "routeIncomeTotal": "Ingresos totales",
+      "routeDriverPayTotal": "Pago total a conductores",
+      "routeNetTotal": "Neto",
+      "routeIncomePerDistance": "Ingresos / km",
+      "routeCostPerDistance": "Coste / km"
+    },
+    "reading": {
+      "readingCount": "Lecturas",
+      "latestReading": "Última lectura",
+      "avgIntervalDays": "Intervalo medio",
+      "distancePerInterval": "Distancia / lectura",
+      "minReading": "Lectura más baja",
+      "maxReading": "Lectura más alta",
+      "changeVsPrevious": "Cambio desde la última"
+    },
+    "maintenance": {
+      "upcomingServices": "Mantenimientos próximos",
+      "overdueServices": "Mantenimientos vencidos",
+      "averageMaintenanceInterval": "Intervalo medio de mantenimiento"
+    }
+  },
+  "charts": {
+    "general": {
+      "incomeVsExpense": "Ingresos frente a coste",
+      "costDistribution": "Reparto del coste",
+      "monthlyCostTrend": "Coste mensual",
+      "odometerTrend": "Evolución del odómetro",
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    },
+    "refueling": {
+      "monthlyFuelCost": "Coste mensual de combustible",
+      "monthlyFuelVolume": "Volumen mensual",
+      "fuelPriceTrend": "Evolución del precio",
+      "gasStationUsage": "Coste por estación",
+      "fuelTypeDistribution": "Volumen por tipo de combustible",
+      "fuelEfficiencyTrend": "Evolución de la eficiencia",
+      "chargingEfficiencyTrend": "Tendencia de eficiencia de carga",
+      "batteryHealthTrend": "Tendencia de salud de la batería",
+      "hourlyCostTrend": "Tendencia del coste por hora",
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    },
+    "expense": {
+      "monthlyExpenseTrend": "Gastos mensuales",
+      "expenseByCategory": "Gastos por categoría",
+      "topExpenseCategories": "Principales categorías de gasto",
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    },
+    "income": {
+      "monthlyIncomeTrend": "Ingresos mensuales",
+      "incomeByCategory": "Ingresos por fuente",
+      "driverIncome": "Ingresos por conductor",
+      "tripEconomics": "Ingresos de ruta frente a pago",
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    },
+    "service": {
+      "monthlyServiceCost": "Coste mensual de servicio",
+      "costByServiceType": "Coste por tipo de servicio",
+      "serviceKindSplit": "Preventivo frente a correctivo",
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    },
+    "route": {
+      "monthlyRouteDistance": "Distancia mensual",
+      "monthlyRouteIncomeVsPay": "Ingresos frente a pago",
+      "driverContribution": "Ingresos por conductor",
+      "routeTypeDistribution": "Reparto por tipo de ruta",
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    },
+    "reading": {
+      "readingTrend": "Evolución de las lecturas",
+      "readingsPerMonth": "Lecturas por mes",
+      "intervalTrend": "Evolución del intervalo",
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    },
+    "maintenance": {
+      "vehicleMoneyComparison": "Coste e ingresos por vehículo",
+      "vehicleDistanceComparison_km": "Distancia por vehículo (km)",
+      "vehicleDistanceComparison_mi": "Distancia por vehículo (mi)",
+      "vehicleDistanceComparison_hours": "Uso por vehículo (horas)"
+    }
+  },
+  "header": {
+    "changeVehicle": "Cambiar el vehiculo",
+    "share": "Compartir el informe",
+    "allVehiclesSubtitle_one": "{{count}} vehículo en la flota",
+    "allVehiclesSubtitle_other": "{{count}} vehículos en la flota",
+    "allVehiclesSubtitle_zero": "Sin vehículos en la flota"
+  },
+  "period": {
+    "change": "Cambiar el periodo",
+    "current": "Periodo actual: {{label}}",
+    "entries_one": "{{count}} registro",
+    "entries_other": "{{count}} registros",
+    "allTime": "Todo el tiempo",
+    "title": "Selecciona un periodo",
+    "entries_zero": "sin registros"
+  },
+  "comparison": {
+    "cost": "Coste total",
+    "income": "Ingresos totales",
+    "km": "km",
+    "mi": "mi",
+    "hours": "horas"
+  },
+  "export": {
+    "preparing": "Preparando PDF…",
+    "failed": "No se pudo crear el PDF. Inténtalo de nuevo."
+  }
+}

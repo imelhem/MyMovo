@@ -1,0 +1,454 @@
+# MyMovo Flutter migration tracker
+
+The single source of truth for migration progress. The plan and its reasoning are in [`../FLUTTER_MIGRATION_PLAN.md`](../FLUTTER_MIGRATION_PLAN.md).
+
+**Legend:** ⬜ not started · 🟨 in progress · ✅ done · ➖ dropped (reason in Notes)
+
+**How to update**
+- Change a row's status in the same PR that does the work, and put the PR number in Notes.
+- When a screen lands, also set its `status:` in `lib/app/routes.dart` and register its builder in `migratedScreens` (`lib/app/router.dart`).
+- A row is ✅ only when its Dart counterpart exists **and** is tested (domain and data rows) or has a widget/golden test (UI rows).
+- Rows in sections 3–9 were generated from the legacy tree on 2026-12-23. Add a row by hand for any legacy file added after that.
+
+## 1. Status summary
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
+| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; see §2 |
+| 2 | Data layer | 🟨 Schema done; repositories not started |
+| 3 | Domain logic and parity harness | ⬜ |
+| 4 | Design system and shared widgets | ⬜ |
+| 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
+| 6 | Platform integrations | ⬜ |
+| 7 | Upgrade-path QA | ⬜ |
+| 8 | Release | ⬜ |
+
+## 2. Foundation (Phases 0–1)
+
+| Status | Item | Where | Notes |
+|---|---|---|---|
+| ✅ | RN app moved to `legacy-rn/`, still runs its own Jest suite | `legacy-rn/` | Read-only reference; hotfixes only |
+| ✅ | Flutter project at repo root (Flutter 3.50.1, Dart 3.14, `material_ui`) | `pubspec.yaml` | Stack mirrors Milleem (`~/Projects/TallyZero`) |
+| ✅ | Frozen identifiers: Android `mymovo.mypp` (the published ID; the committed app.json's `com.anonymous.Vehico` is stale), scheme `mymovo`, version code above legacy `app.json` (24). iOS never shipped, so not frozen | `android/`, `ios/`, `test/core/frozen_identifiers_test.dart` | |
+| ✅ | Legacy schema exported from the real legacy boot | `test/fixtures/legacy/`, `legacy-rn/test/migration-export/` | 25 tables + lazily created `reminder_log_links` |
+| ✅ | Drift schema identical to the legacy schema | `lib/data/db/schema.drift`, `test/data/legacy_schema_parity_test.dart` | Checks columns, FKs and indexes |
+| ✅ | Open `vehico.db` in place at the legacy path (Android `filesDir/SQLite`, iOS `Documents/SQLite`) | `lib/data/db/legacy_location.dart`, `open_database.dart` | WAL, busy_timeout, foreign_keys as legacy |
+| ✅ | Legacy DB detection (no `user_version`), schema repair, `user_version` 1 | `lib/data/db/database.dart`, `schema_repair.dart` | |
+| ✅ | Fresh-install seeds identical to legacy | `assets/seed/legacy_seed.json` | Lists, Owner, checklist + reminder templates |
+| ✅ | AsyncStorage import (`app_language`, `vehico_onboarding_completed`) | `lib/data/legacy/legacy_kv_store.dart`, `lib/app/bootstrap.dart` | Android RKStorage, iOS manifest.json |
+| ✅ | i18n: 1,721 keys × 4 locales converted to ARB with ICU plurals | `tool/i18n_to_arb.dart`, `lib/l10n/`, `tool/i18n_key_map.json` | 103 legacy translation gaps in `tool/i18n_report.md` |
+| ✅ | Theme tokens (palette, chart, status colours), bundled Fira + IBM Plex Sans Arabic | `lib/app/theme.dart`, `assets/fonts/` | |
+| ✅ | Router: all 53 legacy routes registered, tab shell, modal presentation | `lib/app/routes.dart`, `router.dart`, `shell.dart` | Placeholders until migrated |
+| ✅ | Startup error screen instead of crash loop | `lib/app/app.dart` | |
+| ✅ | CI: Flutter analyze/test + generated-code check; legacy Jest job kept | `.github/workflows/ci.yml` | |
+| ⬜ | App Lock and onboarding redirects (legacy `AppGate`) | `lib/app/router.dart` | Needs session + onboarding providers |
+| ⬜ | Settings provider (theme preference, units, formats) from `app_settings` | `lib/app/` | Port `src/context/settings.tsx` |
+| ⬜ | Language fallback to legacy SQLite `language` setting | `lib/app/providers.dart` | |
+| ⬜ | App icons and splash (`flutter_launcher_icons`, `flutter_native_splash`) | | Colours `#12161A` / `#121519`, monochrome icon |
+| 🟨 | Install over production RN build with real data | `integration_test/legacy_upgrade_test.dart`, `test/fixtures/legacy/device_1.0.16/` | ✅ Emulator, production 1.0.16 AAB (see PHASE0_RESULTS.md). ⬜ Real phone |
+| ✅ | Backup v1 decrypt spike with fixtures generated from TS | `lib/data/backup/backup_file.dart`, `test/data/backup_v1_test.dart`, `test/fixtures/backup/` | Host and device (native PBKDF2 2.1 s). On-device legacy backup not made: backups are Pro-only |
+| ⬜ | Garage dashboard perf spike vs RN on a low-end Android device | | **Phase 0 exit criterion.** Only cold start compared so far (~300 ms both, placeholder screen) |
+| ⬜ | Decision: web target dropped or deferred | plan §6 | |
+| ⬜ | Crash reporting chosen and wired (Sentry or Crashlytics) | | Before beta |
+
+
+## 3. Screens
+
+Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails if a legacy screen is missing. Slices are the order in plan §5 Phase 5.
+
+| Status | Route | Legacy screen (`legacy-rn/src/app/…`) | Presentation | Slice | Notes |
+|---|---|---|---|---|---|
+| ⬜ | `/` | `(tabs)/index.tsx` | tab | 5.1 | Registered; placeholder screen |
+| ⬜ | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | Registered; placeholder screen |
+| ⬜ | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | Registered; placeholder screen |
+| ⬜ | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | Registered; placeholder screen |
+| ⬜ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | Registered; placeholder screen |
+| ⬜ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | Registered; placeholder screen |
+| ⬜ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | Registered; placeholder screen |
+| ⬜ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Registered; placeholder screen |
+| ⬜ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | Registered; placeholder screen |
+| ⬜ | `/history` | `history.tsx` | push | 5.2 | Registered; placeholder screen |
+| ⬜ | `/garage` | `garage.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/cars` | `cars.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/fleet` | `fleet.tsx` | push | 5.5 | Registered; placeholder screen |
+| ⬜ | `/app-settings` | `app-settings.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/manage-data` | `manage-data.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/about` | `about.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/privacy` | `privacy.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/backup` | `backup.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/pro` | `pro.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/list-editor` | `list-editor.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/users` | `users.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/incomes` | `incomes.tsx` | push | 5.3 | Registered; placeholder screen |
+| ⬜ | `/lock` | `lock.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/language` | `language.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
+| ⬜ | `/log` | `log.tsx` | push | 5.2 | Registered; placeholder screen |
+| ⬜ | `/log-view` | `log-view.tsx` | push | 5.2 | Registered; placeholder screen |
+| ⬜ | `/checklists` | `checklists.tsx` | push | 5.6 | Registered; placeholder screen |
+| ⬜ | `/checklist-run` | `checklist-run.tsx` | push | 5.6 | Registered; placeholder screen |
+| ⬜ | `/insurance` | `insurance.tsx` | push | 5.6 | Registered; placeholder screen |
+| ⬜ | `/maintenance-schedules` | `maintenance-schedules.tsx` | push | 5.4 | Registered; placeholder screen |
+| ⬜ | `/ui-stress` | `ui-stress.tsx` | push | 5.7 | Replace with widget catalogue (Phase 4) or drop |
+| ⬜ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | Registered; placeholder screen |
+| ⬜ | `/expense-form` | `expense-form.tsx` | modal | 5.3 | Registered; placeholder screen |
+| ⬜ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | Registered; placeholder screen |
+| ⬜ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | Registered; placeholder screen |
+| ⬜ | `/route-form` | `route-form.tsx` | modal | 5.3 | Registered; placeholder screen |
+| ⬜ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | Registered; placeholder screen |
+| ⬜ | `/income-form` | `income-form.tsx` | modal | 5.3 | Registered; placeholder screen |
+| ⬜ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | Registered; placeholder screen |
+| ⬜ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | Registered; placeholder screen |
+| ⬜ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | Registered; placeholder screen |
+| ⬜ | `/maintenance-schedule-form` | `maintenance-schedule-form.tsx` | modal | 5.4 | Registered; placeholder screen |
+| ⬜ | `/onboarding/welcome` | `onboarding/welcome.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/language` | `onboarding/language.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/vehicle` | `onboarding/vehicle.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/features/fuel` | `onboarding/features/fuel.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/features/expenses` | `onboarding/features/expenses.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/features/maintenance` | `onboarding/features/maintenance.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/features/checklists` | `onboarding/features/checklists.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/features/reports` | `onboarding/features/reports.tsx` | push | 5.1 | Registered; placeholder screen |
+| ⬜ | `/onboarding/features/fleet` | `onboarding/features/fleet.tsx` | push | 5.1 | Registered; placeholder screen |
+
+## 4. Shared components
+
+| Status | Legacy file | Flutter target | Phase | Notes |
+|---|---|---|---|---|
+| 🟨 | `src/components/add-record-sheet.tsx` | lib/app/shell.dart (showAddRecordSheet) | 4 | Interim sheet; role checks, descriptions, vehicle context pending |
+| ⬜ | `src/components/app-brand-title.tsx` | `lib/shared/widgets/app_brand_title.dart` | 4 |  |
+| ⬜ | `src/components/app-direction.tsx` | `lib/shared/widgets/app_direction.dart` | 4 |  |
+| ⬜ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 |  |
+| ⬜ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 |  |
+| ⬜ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 |  |
+| ⬜ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 |  |
+| ⬜ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 |  |
+| ⬜ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 |  |
+| ⬜ | `src/components/charts/line-chart.tsx` | `lib/shared/charts/line_chart.dart` | 4 |  |
+| ⬜ | `src/components/date-field.tsx` | `lib/shared/widgets/date_field.dart` | 4 |  |
+| ⬜ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 |  |
+| ⬜ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 |  |
+| ⬜ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
+| ⬜ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 |  |
+| ⬜ | `src/components/form-field.tsx` | `lib/shared/widgets/form_field.dart` | 4 |  |
+| ⬜ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 |  |
+| ⬜ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/header_icon_button.dart` | 4 |  |
+| ⬜ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 |  |
+| ⬜ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 |  |
+| ⬜ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 |  |
+| ⬜ | `src/components/load-error.tsx` | `lib/shared/widgets/load_error.dart` | 4 |  |
+| ⬜ | `src/components/logs-scaffold.tsx` | `lib/shared/widgets/logs_scaffold.dart` | 4 |  |
+| ⬜ | `src/components/main-tabs-header.tsx` | `lib/shared/widgets/main_tabs_header.dart` | 4 |  |
+| ⬜ | `src/components/maintenance-due-banner.tsx` | `lib/shared/widgets/maintenance_due_banner.dart` | 4 |  |
+| ⬜ | `src/components/multi-type-modal.tsx` | `lib/shared/widgets/multi_type_modal.dart` | 4 |  |
+| ⬜ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding_feature_step.dart` | 4 |  |
+| ⬜ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding_skip_button.dart` | 4 |  |
+| ⬜ | `src/components/radio-pressable.tsx` | `lib/shared/widgets/radio_pressable.dart` | 4 |  |
+| ⬜ | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 |  |
+| ⬜ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 |  |
+| ⬜ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 |  |
+| ⬜ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 |  |
+| ⬜ | `src/components/reports/report-parts.tsx` | `lib/features/reports/ui/report_parts.dart` | 4 |  |
+| ⬜ | `src/components/reports/reports-tab-bar.tsx` | `lib/features/reports/ui/reports_tab_bar.dart` | 4 |  |
+| ⬜ | `src/components/reports/reveal.tsx` | `lib/features/reports/ui/reveal.dart` | 4 |  |
+| ⬜ | `src/components/reports/summary-grid.tsx` | `lib/features/reports/ui/summary_grid.dart` | 4 |  |
+| ⬜ | `src/components/reports/tile-metrics.ts` | `lib/features/reports/ui/tile_metrics.dart` | 4 |  |
+| ⬜ | `src/components/reports/vehicle-selector-header.tsx` | `lib/features/reports/ui/vehicle_selector_header.dart` | 4 |  |
+| ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
+| ⬜ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 |  |
+| ⬜ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 |  |
+| ⬜ | `src/components/search-add-picker.tsx` | `lib/shared/widgets/search_add_picker.dart` | 4 |  |
+| ⬜ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 |  |
+| ⬜ | `src/components/segment-control.tsx` | `lib/shared/widgets/segment_control.dart` | 4 |  |
+| ⬜ | `src/components/swipeable-row.tsx` | `lib/shared/widgets/swipeable_row.dart` | 4 |  |
+| 🟨 | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Tabs + FAB done; legacy styling/animation pass pending |
+| ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
+| ⬜ | `src/components/time-field.tsx` | `lib/shared/widgets/time_field.dart` | 4 |  |
+| ⬜ | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 |  |
+| ⬜ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
+| ⬜ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 |  |
+| ⬜ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_selector_content.dart` | 4 |  |
+| ⬜ | `src/components/vehicle-selector.tsx` | `lib/shared/widgets/vehicle_selector.dart` | 4 |  |
+
+## 5. Hooks
+
+| Status | Legacy file | Flutter target | Phase | Notes |
+|---|---|---|---|---|
+| ⬜ | `src/hooks/useAppAlert.tsx` | `lib/shared/hooks/app_alert.dart` | 5 |  |
+| ⬜ | `src/hooks/useDynamicType.ts` | `lib/shared/hooks/dynamic_type.dart` | 5 |  |
+| ⬜ | `src/hooks/useFocusTask.ts` | drift watch() streams via Riverpod | 5 | Focus-refresh pattern replaced by reactive queries |
+| ⬜ | `src/hooks/useFocusedInputScroll.ts` | `lib/shared/hooks/focused_input_scroll.dart` | 5 |  |
+| ⬜ | `src/hooks/useInactiveVehicleGuard.tsx` | `lib/shared/hooks/inactive_vehicle_guard.dart` | 5 |  |
+| ⬜ | `src/hooks/useKeyboardOverlap.ts` | `lib/shared/hooks/keyboard_overlap.dart` | 5 |  |
+| ⬜ | `src/hooks/useLogSubmission.tsx` | `lib/shared/hooks/log_submission.dart` | 5 |  |
+| ⬜ | `src/hooks/useLogValidation.tsx` | `lib/shared/hooks/log_validation.dart` | 5 |  |
+| ⬜ | `src/hooks/useOnboarding.ts` | `lib/shared/hooks/onboarding.dart` | 5 |  |
+| ⬜ | `src/hooks/useReducedMotion.ts` | `lib/shared/hooks/reduced_motion.dart` | 5 |  |
+| ⬜ | `src/hooks/useRefuelingNotifications.native.ts` | `lib/shared/hooks/refueling_notifications.dart` | 5 |  |
+| ➖ | `src/hooks/useRefuelingNotifications.ts` | — | 5 | Platform stub / web variant; merged into the single Dart implementation |
+| ⬜ | `src/hooks/useResetStackOnEntry.ts` | `lib/shared/hooks/reset_stack_on_entry.dart` | 5 |  |
+| ⬜ | `src/hooks/useTaskDuplicateCheck.tsx` | `lib/shared/hooks/task_duplicate_check.dart` | 5 |  |
+| ⬜ | `src/hooks/useVehicleDeletion.tsx` | `lib/shared/hooks/vehicle_deletion.dart` | 5 |  |
+
+## 6. Data layer (`src/db`)
+
+| Status | Legacy file | Flutter target | Phase | Notes |
+|---|---|---|---|---|
+| ⬜ | `src/db/activity.ts` | `lib/data/repositories/activity.dart` | 2 |  |
+| ⬜ | `src/db/app-lock.ts` | `lib/data/repositories/app_lock.dart` | 2 |  |
+| ⬜ | `src/db/attention.ts` | `lib/data/repositories/attention.dart` | 2 |  |
+| ⬜ | `src/db/checklists.ts` | `lib/data/repositories/checklists.dart` | 2 |  |
+| 🟨 | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart | 2 | Schema + open-in-place + seeds done; legacy data backfills (expense/maintenance items, list drivers) still to port |
+| ⬜ | `src/db/drivers.ts` | `lib/data/repositories/drivers.dart` | 2 |  |
+| ⬜ | `src/db/expenses.ts` | `lib/data/repositories/expenses.dart` | 2 |  |
+| ⬜ | `src/db/fleet.ts` | `lib/data/repositories/fleet.dart` | 2 |  |
+| ⬜ | `src/db/fuelLogs.ts` | `lib/data/repositories/fuel_logs.dart` | 2 |  |
+| ⬜ | `src/db/incomes.ts` | `lib/data/repositories/incomes.dart` | 2 |  |
+| ⬜ | `src/db/insurance.ts` | `lib/data/repositories/insurance.dart` | 2 |  |
+| ⬜ | `src/db/lists.ts` | `lib/data/repositories/lists.dart` | 2 |  |
+| ⬜ | `src/db/logSave.ts` | `lib/data/repositories/log_save.dart` | 2 |  |
+| ⬜ | `src/db/logTransaction.ts` | `lib/data/repositories/log_transaction.dart` | 2 |  |
+| ⬜ | `src/db/logValidation.ts` | `lib/data/repositories/log_validation.dart` | 2 |  |
+| ⬜ | `src/db/logValidationQueries.ts` | `lib/data/repositories/log_validation_queries.dart` | 2 |  |
+| ⬜ | `src/db/maintenance.ts` | `lib/data/repositories/maintenance.dart` | 2 |  |
+| ⬜ | `src/db/maintenanceScheduleEngine.ts` | `lib/data/repositories/maintenance_schedule_engine.dart` | 2 |  |
+| ⬜ | `src/db/maintenanceScheduleNotifications.ts` | `lib/data/repositories/maintenance_schedule_notifications.dart` | 2 |  |
+| ⬜ | `src/db/maintenanceSchedules.ts` | `lib/data/repositories/maintenance_schedules.dart` | 2 |  |
+| ⬜ | `src/db/query-options.ts` | `lib/data/repositories/query_options.dart` | 2 |  |
+| ⬜ | `src/db/readings.ts` | `lib/data/repositories/readings.dart` | 2 |  |
+| ⬜ | `src/db/reminderLogging.ts` | `lib/data/repositories/reminder_logging.dart` | 2 | Table reminder_log_links already in schema.drift |
+| ⬜ | `src/db/reminders.ts` | `lib/data/repositories/reminders.dart` | 2 |  |
+| ⬜ | `src/db/routes.ts` | `lib/data/repositories/routes.dart` | 2 |  |
+| ⬜ | `src/db/safetyChecks.ts` | `lib/data/repositories/safety_checks.dart` | 2 |  |
+| ⬜ | `src/db/settings.ts` | `lib/data/repositories/settings.dart` | 2 |  |
+| ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
+| ⬜ | `src/db/taskDuplicates.ts` | `lib/data/repositories/task_duplicates.dart` | 2 |  |
+| ⬜ | `src/db/users.ts` | `lib/data/repositories/users.dart` | 2 |  |
+| ⬜ | `src/db/vehicles.ts` | `lib/data/repositories/vehicles.dart` | 2 |  |
+
+## 7. Domain logic (`src/reports`, `src/utils`)
+
+| Status | Legacy file | Flutter target | Phase | Notes |
+|---|---|---|---|---|
+| ⬜ | `src/reports/dataset.ts` | `lib/domain/reports/dataset.dart` | 3 |  |
+| ⬜ | `src/reports/expense.ts` | `lib/domain/reports/expense.dart` | 3 |  |
+| ⬜ | `src/reports/general.ts` | `lib/domain/reports/general.dart` | 3 |  |
+| ⬜ | `src/reports/income.ts` | `lib/domain/reports/income.dart` | 3 |  |
+| ⬜ | `src/reports/pdf-document.ts` | `lib/domain/reports/pdf_document.dart` | 3 |  |
+| ⬜ | `src/reports/reading.ts` | `lib/domain/reports/reading.dart` | 3 |  |
+| ⬜ | `src/reports/refueling.ts` | `lib/domain/reports/refueling.dart` | 3 |  |
+| ⬜ | `src/reports/route.ts` | `lib/domain/reports/route.dart` | 3 |  |
+| ⬜ | `src/reports/schedules.ts` | `lib/domain/reports/schedules.dart` | 3 |  |
+| ⬜ | `src/reports/series.ts` | `lib/domain/reports/series.dart` | 3 |  |
+| ⬜ | `src/reports/service.ts` | `lib/domain/reports/service.dart` | 3 |  |
+| ⬜ | `src/reports/types.ts` | `lib/domain/reports/types.dart` | 3 |  |
+| ⬜ | `src/reports/vehicle-comparison.ts` | `lib/domain/reports/vehicle_comparison.dart` | 3 |  |
+| ⬜ | `src/utils/activity-spend.ts` | `lib/core/utils/activity_spend.dart` | 3 |  |
+| ⬜ | `src/utils/app-version.ts` | `lib/core/utils/app_version.dart` | 3 |  |
+| ⬜ | `src/utils/attachment-export.ts` | `lib/core/utils/attachment_export.dart` | 3 |  |
+| ➖ | `src/utils/attachment-export.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
+| ⬜ | `src/utils/dashboard-efficiency.ts` | `lib/core/utils/dashboard_efficiency.dart` | 3 |  |
+| ⬜ | `src/utils/date.ts` | `lib/core/utils/date.dart` | 3 |  |
+| ⬜ | `src/utils/format.ts` | `lib/core/utils/format.dart` | 3 |  |
+| ⬜ | `src/utils/log-validation.ts` | `lib/core/utils/log_validation.dart` | 3 |  |
+| ⬜ | `src/utils/monthly-recap.ts` | `lib/core/utils/monthly_recap.dart` | 3 |  |
+| ⬜ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 |  |
+| ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
+| ⬜ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
+| ⬜ | `src/utils/record-filter.ts` | `lib/core/utils/record_filter.dart` | 3 |  |
+| ⬜ | `src/utils/share-app.ts` | `lib/core/utils/share_app.dart` | 3 |  |
+| ⬜ | `src/utils/share-report-pdf.ts` | `lib/core/utils/share_report_pdf.dart` | 3 |  |
+| ➖ | `src/utils/share-report-pdf.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
+
+## 8. App state, i18n, theme (`src/context`, `src/i18n`, `src/lib`)
+
+| Status | Legacy file | Flutter target | Phase | Notes |
+|---|---|---|---|---|
+| ⬜ | `src/context/session.tsx` | `lib/app/session_providers.dart` | 1 |  |
+| ⬜ | `src/context/settings.tsx` | `lib/app/settings_providers.dart` | 1 |  |
+| ⬜ | `src/i18n/formatting.ts` | `lib/core/i18n/formatting.dart` | 1 |  |
+| ✅ | `src/i18n/index.ts` | lib/app/app.dart (localizationsDelegates) | 1 | Fallback to en is gen-l10n default |
+| 🟨 | `src/i18n/languageService.ts` | lib/app/providers.dart (LanguageController), lib/app/bootstrap.dart | 1 | AsyncStorage import done; SQLite `language` fallback pending |
+| ✅ | `src/i18n/layoutDirection.ts` | Directionality from locale (no restart needed) | 1 |  |
+| ✅ | `src/i18n/resources.ts` | lib/l10n/app_*.arb (tool/i18n_to_arb.dart) | 1 |  |
+| ✅ | `src/i18n/types.ts` | lib/app/providers.dart (supportedLanguages) | 1 |  |
+| ✅ | `src/i18n/useAppTranslation.ts` | AppLocalizations.of(context); key map in tool/i18n_key_map.json | 1 |  |
+| ✅ | `src/lib/add-record-navigation.ts` | lib/app/shell.dart (addRecordRoutes) | 1 |  |
+| ⬜ | `src/lib/garage-selection.ts` | `lib/core/garage_selection.dart` | 1 |  |
+| ⬜ | `src/lib/input-surface.ts` | `lib/core/input_surface.dart` | 1 |  |
+| ➖ | `src/lib/nativewind-interop.ts` | — | 1 | NativeWind only |
+| ➖ | `src/lib/svg.ts` | — | 1 | react-native-svg re-export; Flutter uses CustomPainter/flutter_svg |
+| ➖ | `src/lib/svg.web.ts` | — | 1 | web variant |
+| ✅ | `src/lib/theme.ts` | `lib/app/theme.dart` | 1 | Palette, chart colours, status colours, theme preference |
+| ⬜ | `src/lib/widget-navigation.ts` | `lib/core/widget_navigation.dart` | 1 |  |
+
+## 9. Platform services (`src/services`, `src/backup`, `src/ads`, `src/purchases`)
+
+| Status | Legacy file | Flutter target | Phase | Notes |
+|---|---|---|---|---|
+| ⬜ | `src/services/device-owner-auth.native.ts` | `lib/core/services/device_owner_auth.dart` | 6 |  |
+| ➖ | `src/services/device-owner-auth.ts` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
+| ⬜ | `src/services/notifications.ts` | `lib/core/services/notifications.dart` | 6 |  |
+| ⬜ | `src/services/refueling-notifications.ts` | `lib/core/services/refueling_notifications.dart` | 6 |  |
+| ⬜ | `src/backup/confirm-restore.ts` | `lib/data/backup/confirm_restore.dart` | 6 |  |
+| ⬜ | `src/backup/crypto.ts` | `lib/data/backup/crypto.dart` | 6 |  |
+| ⬜ | `src/backup/index.ts` | `lib/data/backup/index.dart` | 6 |  |
+| ⬜ | `src/backup/store.ts` | `lib/data/backup/store.dart` | 6 |  |
+| ➖ | `src/backup/store.web.ts` | — | 6 | Web target dropped or deferred (plan §6) |
+| ⬜ | `src/backup/tables.ts` | `lib/data/backup/tables.dart` | 6 |  |
+| ⬜ | `src/backup/types.ts` | `lib/data/backup/types.dart` | 6 |  |
+| ⬜ | `src/ads/config.ts` | `lib/core/platform/ads/config.dart` | 6 |  |
+| ⬜ | `src/ads/context.ts` | `lib/core/platform/ads/context.dart` | 6 |  |
+| ⬜ | `src/ads/dashboard-banner.android.tsx` | `lib/core/platform/ads/dashboard_banner.dart` | 6 |  |
+| ➖ | `src/ads/dashboard-banner.tsx` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
+| ⬜ | `src/ads/privacy-options.tsx` | `lib/core/platform/ads/privacy_options.dart` | 6 |  |
+| ⬜ | `src/ads/provider.android.tsx` | `lib/core/platform/ads/provider.dart` | 6 |  |
+| ➖ | `src/ads/provider.tsx` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
+| ⬜ | `src/ads/sdk.android.ts` | `lib/core/platform/ads/sdk.dart` | 6 |  |
+| ⬜ | `src/purchases/context.ts` | `lib/core/platform/purchases/context.dart` | 6 |  |
+| ⬜ | `src/purchases/provider.tsx` | `lib/core/platform/purchases/provider.dart` | 6 |  |
+
+## 10. Tests
+
+Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7).
+
+| Status | Legacy test | Dart counterpart | Notes |
+|---|---|---|---|
+| ⬜ | `test/integration/authz/pin-reset.test.ts` | `test/integration/authz/pin_reset_test.dart` | |
+| ⬜ | `test/integration/authz/session.test.tsx` | `test/integration/authz/session_test.dart` | |
+| ⬜ | `test/integration/backup/delete-file.test.ts` | `test/integration/backup/delete_file_test.dart` | |
+| ⬜ | `test/integration/backup/restore.test.ts` | `test/integration/backup/restore_test.dart` | |
+| ⬜ | `test/integration/db/activity.test.ts` | `test/integration/db/activity_test.dart` | |
+| ⬜ | `test/integration/db/adblue.test.ts` | `test/integration/db/adblue_test.dart` | |
+| ⬜ | `test/integration/db/attachment-roundtrip.test.ts` | `test/integration/db/attachment_roundtrip_test.dart` | |
+| ⬜ | `test/integration/db/attention.test.ts` | `test/integration/db/attention_test.dart` | |
+| ⬜ | `test/integration/db/driver-deletion.test.ts` | `test/integration/db/driver_deletion_test.dart` | |
+| ⬜ | `test/integration/db/fixed-fuel-types.test.ts` | `test/integration/db/fixed_fuel_types_test.dart` | |
+| ⬜ | `test/integration/db/fleet.test.ts` | `test/integration/db/fleet_test.dart` | |
+| ⬜ | `test/integration/db/insurance.test.ts` | `test/integration/db/insurance_test.dart` | |
+| ⬜ | `test/integration/db/log-saving-atomic.test.ts` | `test/integration/db/log_saving_atomic_test.dart` | |
+| ⬜ | `test/integration/db/log-search.test.ts` | `test/integration/db/log_search_test.dart` | |
+| ⬜ | `test/integration/db/log-validation-context.test.ts` | `test/integration/db/log_validation_context_test.dart` | |
+| ⬜ | `test/integration/db/log-validation.test.ts` | `test/integration/db/log_validation_test.dart` | |
+| ⬜ | `test/integration/db/log-vehicle-selection.test.ts` | `test/integration/db/log_vehicle_selection_test.dart` | |
+| 🟨 | `test/integration/db/migrations.test.ts` | `test/data/legacy_schema_parity_test.dart` | Schema parity + open-in-place + repair done; boot idempotency & item backfill cases pending |
+| ⬜ | `test/integration/db/reminder-logging.test.ts` | `test/integration/db/reminder_logging_test.dart` | |
+| ⬜ | `test/integration/db/reminder-workspace.test.ts` | `test/integration/db/reminder_workspace_test.dart` | |
+| ⬜ | `test/integration/db/report-query-bounds.test.ts` | `test/integration/db/report_query_bounds_test.dart` | |
+| ⬜ | `test/integration/db/safety-checks.test.ts` | `test/integration/db/safety_checks_test.dart` | |
+| ⬜ | `test/integration/db/safety-popup.test.ts` | `test/integration/db/safety_popup_test.dart` | |
+| ⬜ | `test/integration/db/startup-simulation.test.ts` | `test/integration/db/startup_simulation_test.dart` | |
+| ⬜ | `test/integration/db/unified-tasks.test.ts` | `test/integration/db/unified_tasks_test.dart` | |
+| ⬜ | `test/integration/db/vehicle-scope.test.ts` | `test/integration/db/vehicle_scope_test.dart` | |
+| ⬜ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | |
+| ⬜ | `test/integration/notifications/refueling.test.ts` | `test/integration/notifications/refueling_test.dart` | |
+| ⬜ | `test/integration/onboarding/first-run.test.tsx` | `test/integration/onboarding/first_run_test.dart` | |
+| ✅ | `test/migration-export/schema-export.test.ts` | — | Exporter for Flutter fixtures, not a regression test |
+| ✅ | `test/migration-export/backup-export.test.ts` | — | Exporter: v1 backup fixtures for `test/data/backup_v1_test.dart` |
+| ⬜ | `test/unit/ads/banner.test.tsx` | `test/unit/ads/banner_test.dart` | |
+| ⬜ | `test/unit/ads/consent.test.tsx` | `test/unit/ads/consent_test.dart` | |
+| 🟨 | `test/unit/backup/crypto.test.ts` | `test/data/backup_v1_test.dart` | Decrypt + wrong password done; encrypt pending |
+| ➖ | `test/unit/backup/store-web.test.ts` | — | Web target |
+| ⬜ | `test/unit/components/add-record-sheet.test.tsx` | `test/unit/components/add_record_sheet_test.dart` | |
+| ⬜ | `test/unit/components/app-lock-pin-reset.test.tsx` | `test/unit/components/app_lock_pin_reset_test.dart` | |
+| ⬜ | `test/unit/components/attachment-field.test.tsx` | `test/unit/components/attachment_field_test.dart` | |
+| ⬜ | `test/unit/components/backup-actions.test.tsx` | `test/unit/components/backup_actions_test.dart` | |
+| ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
+| ⬜ | `test/unit/components/garage-form-return.test.tsx` | `test/unit/components/garage_form_return_test.dart` | |
+| ⬜ | `test/unit/components/garage-loading.test.tsx` | `test/unit/components/garage_loading_test.dart` | |
+| ⬜ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/unit/components/inactive_vehicle_guard_test.dart` | |
+| ⬜ | `test/unit/components/log-validation.test.tsx` | `test/unit/components/log_validation_test.dart` | |
+| ⬜ | `test/unit/components/reminder-card.test.tsx` | `test/unit/components/reminder_card_test.dart` | |
+| ⬜ | `test/unit/components/rtl-layout.test.tsx` | `test/unit/components/rtl_layout_test.dart` | |
+| ⬜ | `test/unit/components/search-add-picker.test.tsx` | `test/unit/components/search_add_picker_test.dart` | |
+| ⬜ | `test/unit/components/vehicle-deletion.test.tsx` | `test/unit/components/vehicle_deletion_test.dart` | |
+| ⬜ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/unit/components/vehicle_fuel_required_test.dart` | |
+| ⬜ | `test/unit/components/vehicle-photo-preview.test.tsx` | `test/unit/components/vehicle_photo_preview_test.dart` | |
+| ⬜ | `test/unit/components/widget-entry.test.tsx` | `test/unit/components/widget_entry_test.dart` | |
+| ⬜ | `test/unit/components/widget-unlock.test.tsx` | `test/unit/components/widget_unlock_test.dart` | |
+| ⬜ | `test/unit/db/log-transaction-native.test.ts` | `test/unit/db/log_transaction_native_test.dart` | |
+| ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
+| ⬜ | `test/unit/db/startup.test.ts` | `test/unit/db/startup_test.dart` | |
+| ⬜ | `test/unit/db/users-authz.test.ts` | `test/unit/db/users_authz_test.dart` | |
+| ⬜ | `test/unit/hooks/app-alert.test.tsx` | `test/unit/hooks/app_alert_test.dart` | |
+| ⬜ | `test/unit/hooks/dynamic-type.test.tsx` | `test/unit/hooks/dynamic_type_test.dart` | |
+| ⬜ | `test/unit/hooks/focused-input-scroll.test.tsx` | `test/unit/hooks/focused_input_scroll_test.dart` | |
+| ⬜ | `test/unit/hooks/keyboard-overlap.test.tsx` | `test/unit/hooks/keyboard_overlap_test.dart` | |
+| ⬜ | `test/unit/hooks/log-submission.test.tsx` | `test/unit/hooks/log_submission_test.dart` | |
+| ⬜ | `test/unit/hooks/refueling-notifications.test.tsx` | `test/unit/hooks/refueling_notifications_test.dart` | |
+| ⬜ | `test/unit/hooks/useFocusTask.test.tsx` | `test/unit/hooks/useFocusTask_test.dart` | |
+| ⬜ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/unit/hooks/useOnboarding_initial_load_test.dart` | |
+| ⬜ | `test/unit/hooks/useOnboarding.test.tsx` | `test/unit/hooks/useOnboarding_test.dart` | |
+| ⬜ | `test/unit/i18n/language-switch.test.tsx` | `test/unit/i18n/language_switch_test.dart` | |
+| ⬜ | `test/unit/i18n/rtl-direction.test.ts` | `test/unit/i18n/rtl_direction_test.dart` | |
+| ⬜ | `test/unit/lib/widget-navigation.test.ts` | `test/unit/lib/widget_navigation_test.dart` | |
+| ⬜ | `test/unit/purchases/entitlements.test.ts` | `test/unit/purchases/entitlements_test.dart` | |
+| ⬜ | `test/unit/purchases/provider.test.tsx` | `test/unit/purchases/provider_test.dart` | |
+| ⬜ | `test/unit/reports/expense.test.ts` | `test/unit/reports/expense_test.dart` | |
+| ⬜ | `test/unit/reports/general.test.ts` | `test/unit/reports/general_test.dart` | |
+| ⬜ | `test/unit/reports/income.test.ts` | `test/unit/reports/income_test.dart` | |
+| ⬜ | `test/unit/reports/pdf-document.test.ts` | `test/unit/reports/pdf_document_test.dart` | |
+| ⬜ | `test/unit/reports/reading.test.ts` | `test/unit/reports/reading_test.dart` | |
+| ⬜ | `test/unit/reports/refueling.test.ts` | `test/unit/reports/refueling_test.dart` | |
+| ⬜ | `test/unit/reports/reports-tab-bar.test.tsx` | `test/unit/reports/reports_tab_bar_test.dart` | |
+| ⬜ | `test/unit/reports/route.test.ts` | `test/unit/reports/route_test.dart` | |
+| ⬜ | `test/unit/reports/schedules.test.ts` | `test/unit/reports/schedules_test.dart` | |
+| ⬜ | `test/unit/reports/service.test.ts` | `test/unit/reports/service_test.dart` | |
+| ⬜ | `test/unit/reports/vehicle-comparison.test.ts` | `test/unit/reports/vehicle_comparison_test.dart` | |
+| ⬜ | `test/unit/services/device-owner-auth.test.ts` | `test/unit/services/device_owner_auth_test.dart` | |
+| ⬜ | `test/unit/utils/activity-spend.test.ts` | `test/unit/utils/activity_spend_test.dart` | |
+| ⬜ | `test/unit/utils/attachment-export.test.ts` | `test/unit/utils/attachment_export_test.dart` | |
+| ⬜ | `test/unit/utils/dashboard-efficiency.test.ts` | `test/unit/utils/dashboard_efficiency_test.dart` | |
+| ⬜ | `test/unit/utils/format-compact.test.ts` | `test/unit/utils/format_compact_test.dart` | |
+| ⬜ | `test/unit/utils/format-conversion.test.ts` | `test/unit/utils/format_conversion_test.dart` | |
+| ⬜ | `test/unit/utils/log-validation.test.ts` | `test/unit/utils/log_validation_test.dart` | |
+| ⬜ | `test/unit/utils/monthly-recap.test.ts` | `test/unit/utils/monthly_recap_test.dart` | |
+| ⬜ | `test/unit/utils/share-report-pdf.test.ts` | `test/unit/utils/share_report_pdf_test.dart` | |
+
+## 11. Native, build and store
+
+| Status | Item | Legacy source | Notes |
+|---|---|---|---|
+| ⬜ | Android home-screen widgets (`.widget.VehicleWidgetProvider`, `.widget.QuickLogWidgetProvider`) | `legacy-rn/native/vehicle-widget/`, `legacy-rn/plugins/with-vehicle-widget.js` | Copy the Kotlin (package `mymovo.mypp.widget`) into `android/app/src/main/kotlin/mymovo/mypp/widget/`. Keep class names. `WidgetRepository.kt` reads `vehico.db` directly, so the DB path must not move |
+| ⬜ | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Port with its test |
+| ⬜ | Release signing from `.credentials/android/signing.json` | `legacy-rn/plugins/with-android-play-compliance.js` | |
+| ⬜ | R8 minify + resource shrinking, ProGuard rules for plugins | same | |
+| ⬜ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | |
+| ⬜ | iOS scene lifecycle | `app.json` → `./plugins/withIosSceneLifecycle` | **Plugin file is missing from legacy-rn/plugins.** Find out what it did |
+| ⬜ | Notification channel `reminders` (same ID), icon, colour `#208AEF` | `app.json` expo-notifications | |
+| ⬜ | Permission strings (photos, camera) | `app.json` expo-image-picker | Copy text verbatim |
+| ⬜ | AdMob app ID in manifest, UMP consent | `src/ads/config.ts` | Same IDs |
+| ⬜ | RevenueCat key and entitlement | `src/purchases/provider.tsx` | Same key; Pro users keep Pro |
+
+## 12. Data continuity checks (plan §4)
+
+| Status | Check | Notes |
+|---|---|---|
+| ✅ | Fresh legacy DB opens in place, no row loss, no duplicate seeds | `test/data/legacy_schema_parity_test.dart` |
+| ✅ | Device-written legacy DB (with WAL) opens in place on Android; 25/25 tables identical | Emulator run + `test/data/legacy_device_snapshot_test.dart` |
+| ✅ | AsyncStorage language and onboarding imported on Android (onboarding value is `'1'`) | same |
+| ✅ | Older install missing columns and indexes is repaired | same |
+| ⬜ | Legacy data backfills ported (expense_items / maintenance_items from parent rows; list-based drivers → `drivers`) | Needed for users jumping from very old RN versions |
+| 🟨 | Photo and attachment `file://` URIs resolve after update; iOS container-path rewrite | `lib/data/legacy/legacy_files.dart`, `test/data/legacy_files_test.dart`. ✅ Android photo resolves as stored; ✅ iOS simulator: stale container UUID resolved. ⬜ attachments JSON exercised, screens using the resolver |
+| 🟨 | Backup v1 restores in Flutter; a Flutter backup restores in RN | ✅ v1 decrypt/read (encrypted + plain). ⬜ restore, Flutter→RN direction |
+| ⬜ | Notification schedules rebuilt on first launch | |
+| ⬜ | Pro entitlement survives update | RevenueCat sandbox |
+| ⬜ | UMP consent survives update | UMP debug geography |
+| ⬜ | Placed widgets survive update | |
+| ⬜ | Snapshot of `vehico.db` taken before the first Flutter migration step | Pattern: Milleem `openLocalDatabase` snapshot/restore |
+| ⬜ | Upgrade matrix: Flutter build over RN 1.0.16 (code 23) and over the previous release, with real-size data | Phase 7 |
+
+## 13. Legacy gaps and decisions
+
+| Status | Item | Decision / notes |
+|---|---|---|
+| ⬜ | iOS has never shipped (simulator: builds, runs, legacy paths and RTL verified, see PHASE0_RESULTS.md) | Decide: first iOS release as a new app (no data continuity needed) |
+| ⬜ | `flutter test` on a device uninstalls the app afterwards | Never run integration tests on a phone whose data matters (see test header) |
+| ⬜ | 103 translation gaps (ar 38, es 27, ru 38) that already exist in the legacy app | `tool/i18n_report.md`. English shows, as in legacy. Translate before release |
+| ⬜ | Known data quirks in `docs/DATA_FUNCTIONS.md` (e.g. `deleteDriver` leaves `incomes.driver_id`) | Default: preserve during migration, fix after (plan §5 Phase 2) |
+| ⬜ | Role checks only in the UI (`docs/SCREENS.md`) | Enforce in repositories as well (plan §3) |
+| ⬜ | PINs stored in plain text in `users.pin` | Decide: hash on first Flutter launch (must stay readable by a rollback build) or keep until rollout completes |
+| ➖ | Stray legacy files: `*.backup`, `*.backup2`, `*.tsx.new`, `reading-form.backup.tsx`, `reading-form-*.tsx` | Not ported |
+

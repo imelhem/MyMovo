@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-secondary-fixed-variant":"#005236","on-primary-fixed-variant":"#004f58","on-tertiary":"#472a00","on-primary":"#00363d","on-secondary-container":"#00311f","surface-tint":"#00daf3","primary":"#c3f5ff","on-error-container":"#ffdad6","secondary":"#4edea3","tertiary-container":"#ffc681","on-tertiary-container":"#7e4e00","outline":"#849396","on-secondary":"#003824","on-primary-container":"#00626e","surface":"#10141a","surface-bright":"#353940","error-container":"#93000a","outline-variant":"#3b494c","primary-container":"#00e5ff","surface-container-highest":"#31353c","surface-container":"#1c2026","surface-container-high":"#262a31","secondary-fixed-dim":"#4edea3","inverse-on-surface":"#2d3137","tertiary-fixed-dim":"#ffb95f","background":"#10141a","on-secondary-fixed":"#002113","inverse-surface":"#dfe2eb","surface-variant":"#31353c","primary-fixed":"#9cf0ff","on-error":"#690005","on-tertiary-fixed":"#2a1700","tertiary-fixed":"#ffddb8","surface-dim":"#10141a","on-tertiary-fixed-variant":"#653e00","primary-fixed-dim":"#00daf3","secondary-fixed":"#6ffbbe","surface-container-lowest":"#0a0e14","on-background":"#dfe2eb","on-surface":"#dfe2eb","inverse-primary":"#006875","tertiary":"#ffe9d3","on-surface-variant":"#bac9cc","surface-container-low":"#181c22","on-primary-fixed":"#001f24","secondary-container":"#00a572","error":"#ffb4ab"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-sm":"0.5rem","gutter":"1rem","margin":"1rem","space-md":"1rem","space-lg":"1.5rem","space-xs":"0.25rem"},"fontFamily":{"headline-md":["Inter"],"telemetry-metric-lg":["JetBrains Mono"],"body-sm":["Inter"],"body-md":["Inter"],"headline-lg":["Inter"],"body-lg":["Inter"],"label-code":["JetBrains Mono"],"headline-xl-mobile":["Inter"],"label-caps":["Inter"],"headline-xl":["Inter"],"telemetry-metric-sm":["JetBrains Mono"]},"fontSize":{"headline-md":["20px",{"lineHeight":"28px","fontWeight":"600"}],"telemetry-metric-lg":["32px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-code":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}],"headline-xl-mobile":["28px",{"lineHeight":"36px","fontWeight":"700"}],"label-caps":["10px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"44px","fontWeight":"700"}],"telemetry-metric-sm":["16px",{"lineHeight":"20px","fontWeight":"500"}]}}}};</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#10141a;color:#dfe2eb;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-body-md text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.35)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0"><button class="w-11 h-11 -ml-1 rounded-xl flex items-center justify-center text-on-surface hover:text-primary-container transition-colors active:scale-95" onclick="window.history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="MyMovo Brand Mark" class="h-7 w-auto object-contain hidden xs:block flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1WEoSQCHaDXaaoTPRYybOmcC3T4AJMNmGEabqk_E553J61RoT0sJxFVi30TCH1cg43y1ZGr0XX3_l894FLNKqwQxkznVqh-MvaKnFTLiqHvIMn7Xy3mnGcOg5n7omsivDSJEEs0sJI1KBgMiQ2BGRJQGKj2S6W0eQCOvqREgtvtG52r9Pyxm-Cf7rm57qokEvMGSvHxfuQpc2XMnUQ2qhf5VQpgeDoZrB5pxfl7S2A6Y_wwq1AmKQOVTIjD"/><div class="flex flex-col min-w-0 pl-1"><span class="font-label-caps text-label-caps uppercase tracking-wider text-outline">TELEMETRY LOG</span><h1 class="font-headline-md text-headline-md text-on-surface truncate">Quick Log</h1></div></div><div class="flex items-center gap-space-sm flex-shrink-0"><button class="w-11 h-11 rounded-xl bg-surface-container-high/50 flex items-center justify-center text-on-surface-variant hover:text-primary-container transition-colors active:scale-95"><span class="material-symbols-outlined text-[20px]">tune</span></button><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMnTMWZv11b9WgeEiFvYTrCHhEna_RDl2-zpwwsBc-8aCreaXf3GDlaQ9Bs0pg6GFE4UdqUlvlCQqaHJXxicPf9b7wBYgBsryaK-ow5SCuCnjNEUx4rJW7O4NoAHklSgv78EIeOupz4P84V6RfwyVE4TdHbLQtJaamNfuwLFLLXr_Pidf5KpstMITM4xzx6rgxZcSsmYHepMDJuSTmAizmYpmj8p8hKer6V3Q1_1HpwkL3Q42hln1Nog"/></div></div></header><main class="flex-1 w-full pt-16 pb-safe px-margin bg-background relative flex flex-col"><div class="flex flex-col w-full pb-8">
+<div class="bg-surface-container rounded-xl shadow-xl flex flex-col overflow-hidden mb-4">
+<!-- Top Modal Bar -->
+<div class="flex items-center justify-between px-space-md py-space-sm bg-surface-container-high">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary-container text-[20px]" style="font-variation-settings: 'FILL' 1;">ev_station</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Add Energy &amp; Fuel Log</h2>
+</div>
+<button aria-label="Close modal" class="w-9 h-9 rounded-full bg-surface flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="p-space-md flex flex-col gap-space-md">
+<!-- Mode Segment Switcher -->
+<div class="grid grid-cols-2 p-1 bg-surface-container-lowest rounded-xl gap-1">
+<button class="flex items-center justify-center gap-2 py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface transition-all" id="mode-fuel" type="button">
+<span class="material-symbols-outlined text-[18px]">local_gas_station</span>
+<span class="font-body-md text-body-md font-medium">Fuel Fill-up</span>
+</button>
+<button class="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-semibold shadow-sm transition-all" id="mode-ev" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="font-body-md text-body-md">Electric Charging</span>
+</button>
+</div>
+<!-- Vehicle Indicator Card -->
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-xl">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">electric_car</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase text-outline">Target Vehicle</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">2023 Ford F-150 Lightning</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Latest odometer: 42,850 km</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px]">unfold_more</span>
+</div>
+<!-- Date & Time Row -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps uppercase text-outline">Date</label>
+<div class="flex items-center justify-between px-3 py-2.5 bg-surface-container-lowest rounded-xl text-on-surface">
+<span class="font-label-code text-label-code">Oct 24, 2024</span>
+<span class="material-symbols-outlined text-[18px] text-primary">calendar_today</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps uppercase text-outline">Time</label>
+<div class="flex items-center justify-between px-3 py-2.5 bg-surface-container-lowest rounded-xl text-on-surface">
+<span class="font-label-code text-label-code">14:35</span>
+<span class="material-symbols-outlined text-[18px] text-primary">schedule</span>
+</div>
+</div>
+</div>
+<!-- Odometer Field -->
+<div class="flex flex-col gap-1.5 p-space-sm bg-surface-container-low rounded-xl">
+<div class="flex justify-between items-center">
+<label class="font-label-caps text-label-caps uppercase text-outline" for="odometer-input">Current Odometer Reading</label>
+<span class="font-label-code text-label-code text-secondary">Verified delta: +270 km</span>
+</div>
+<div class="flex items-center px-3 py-2 bg-surface-container-lowest rounded-lg">
+<input class="w-full bg-transparent font-telemetry-metric-sm text-telemetry-metric-sm text-on-surface focus:outline-none" id="odometer-input" type="text" value="43,120"/>
+<span class="font-label-code text-label-code text-outline uppercase pl-2">KM</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-secondary">check_circle</span>
+<span class="font-body-sm text-body-sm">Must be &gt; 42,850 km</span>
+</div>
+</div>
+<!-- Charger Configuration Segment -->
+<div class="flex flex-col gap-2">
+<span class="font-label-caps text-label-caps uppercase text-outline">Charging Type</span>
+<div class="grid grid-cols-3 gap-2">
+<button class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-primary/10 text-primary shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px] mb-1" style="font-variation-settings: 'FILL' 1;">offline_bolt</span>
+<span class="font-body-sm text-body-sm font-semibold">DC Fast</span>
+<span class="font-label-caps text-label-caps text-outline">Level 3</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px] mb-1">power</span>
+<span class="font-body-sm text-body-sm font-medium">Level 2</span>
+<span class="font-label-caps text-label-caps text-outline">AC Fast</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px] mb-1">outlet</span>
+<span class="font-body-sm text-body-sm font-medium">Home</span>
+<span class="font-label-caps text-label-caps text-outline">120V / 240V</span>
+</button>
+</div>
+</div>
+<!-- Location Context Selector -->
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase text-outline">Location Category</span>
+<span class="font-body-md text-body-md font-medium text-on-surface">Public Fast Charger</span>
+</div>
+<div class="flex p-0.5 bg-surface-container-lowest rounded-lg">
+<button class="px-3 py-1 rounded-md text-primary bg-surface-container-high font-body-sm text-body-sm font-medium shadow-sm" type="button">Public</button>
+<button class="px-3 py-1 rounded-md text-on-surface-variant hover:text-on-surface font-body-sm text-body-sm" type="button">Home</button>
+</div>
+</div>
+<!-- Station / Network Selector Card -->
+<div class="flex items-center justify-between p-space-sm bg-surface-container-lowest rounded-xl">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">ev_station</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase text-outline">Station Provider</span>
+<span class="font-body-md text-body-md font-medium text-on-surface">Electrify America - Station #4</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[18px]">chevron_right</span>
+</div>
+<!-- Session Stopwatch Module -->
+<div class="flex flex-col gap-2 p-space-md bg-surface-container-lowest rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase text-outline flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+            Session Stop-Watch
+          </span>
+<span class="font-label-code text-label-code text-secondary font-semibold">ACTIVE TELEMETRY</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="font-telemetry-metric-lg text-telemetry-metric-lg text-primary tracking-wider" id="timer-display">00:42:15</span>
+<div class="flex items-center gap-1.5">
+<button aria-label="Start Timer" class="w-9 h-9 rounded-lg bg-surface-container-high text-on-surface hover:text-secondary flex items-center justify-center active:scale-95" id="btn-timer-start" type="button">
+<span class="material-symbols-outlined text-[20px]">play_arrow</span>
+</button>
+<button aria-label="Pause Timer" class="w-9 h-9 rounded-lg bg-surface-container-high text-secondary hover:text-on-surface flex items-center justify-center active:scale-95" id="btn-timer-stop" type="button">
+<span class="material-symbols-outlined text-[20px]">pause</span>
+</button>
+<button aria-label="Reset Timer" class="w-9 h-9 rounded-lg bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center active:scale-95" id="btn-timer-reset" type="button">
+<span class="material-symbols-outlined text-[20px]">restart_alt</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Battery SOC Indicator Bar -->
+<div class="flex flex-col gap-2 p-space-sm bg-surface-container-low rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase text-outline">Battery State of Charge</span>
+<span class="font-label-code text-label-code text-secondary font-semibold">18% → 80% (+62%)</span>
+</div>
+<div class="w-full h-3 bg-surface-container-lowest rounded-full overflow-hidden flex">
+<div class="h-full bg-outline-variant" style="width: 18%;"></div>
+<div class="h-full bg-gradient-to-r from-primary-container to-secondary" style="width: 62%;"></div>
+<div class="h-full bg-transparent flex-1"></div>
+</div>
+<div class="flex justify-between items-center text-outline">
+<span class="font-label-code text-label-code">Plugged @ 18%</span>
+<span class="font-label-code text-label-code">Target: 80%</span>
+</div>
+</div>
+<!-- Interactive Metric Grid: 3 auto-linked values -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-label-caps uppercase text-outline">Telemetry Triangle</span>
+<span class="font-label-caps text-label-caps text-outline-variant">Auto-derived sync</span>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<!-- Energy Added -->
+<div class="p-2.5 bg-surface-container-lowest rounded-xl flex flex-col gap-1">
+<span class="font-label-caps text-label-caps uppercase text-outline">Energy</span>
+<div class="flex items-baseline gap-0.5">
+<input class="w-full bg-transparent font-telemetry-metric-sm text-telemetry-metric-sm text-primary focus:outline-none" id="input-energy" step="0.1" type="number" value="54.5"/>
+<span class="font-label-code text-label-code text-on-surface-variant">kWh</span>
+</div>
+</div>
+<!-- Average Power -->
+<div class="p-2.5 bg-surface-container-lowest rounded-xl flex flex-col gap-1">
+<span class="font-label-caps text-label-caps uppercase text-outline">Avg Power</span>
+<div class="flex items-baseline gap-0.5">
+<input class="w-full bg-transparent font-telemetry-metric-sm text-telemetry-metric-sm text-on-surface focus:outline-none" id="input-power" step="1" type="number" value="78"/>
+<span class="font-label-code text-label-code text-on-surface-variant">kW</span>
+</div>
+</div>
+<!-- Duration -->
+<div class="p-2.5 bg-surface-container-lowest rounded-xl flex flex-col gap-1">
+<span class="font-label-caps text-label-caps uppercase text-outline">Duration</span>
+<div class="flex items-baseline gap-0.5">
+<input class="w-full bg-transparent font-telemetry-metric-sm text-telemetry-metric-sm text-on-surface focus:outline-none" id="input-duration" step="1" type="number" value="42"/>
+<span class="font-label-code text-label-code text-on-surface-variant">min</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Rate & Cost Calculations -->
+<div class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between">
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps uppercase text-outline" for="rate-input">Tariff / Rate</label>
+<div class="flex items-center gap-1">
+<span class="font-label-code text-label-code text-on-surface">$</span>
+<input class="w-16 bg-surface-container-lowest px-2 py-1 rounded text-on-surface font-label-code text-label-code focus:outline-none" id="rate-input" step="0.01" type="number" value="0.42"/>
+<span class="font-label-code text-label-code text-outline">/ kWh</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps uppercase text-outline">Session Total</span>
+<span class="font-telemetry-metric-lg text-telemetry-metric-lg text-secondary font-semibold" id="calculated-total">$22.89</span>
+</div>
+</div>
+</div>
+<!-- Modal Footer Actions -->
+<div class="p-space-md bg-surface-container-high flex items-center justify-end gap-space-sm">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md font-medium hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+        Cancel
+      </button>
+<button class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-body-md text-body-md font-semibold flex items-center justify-center gap-2 shadow-lg hover:brightness-110 active:scale-95 transition-all" id="btn-save" type="button">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>Save Log</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const energyInput = document.getElementById('input-energy');
+    const powerInput = document.getElementById('input-power');
+    const durationInput = document.getElementById('input-duration');
+    const rateInput = document.getElementById('rate-input');
+    const totalDisplay = document.getElementById('calculated-total');
+
+    function updateTotal() {
+      const energy = parseFloat(energyInput.value) || 0;
+      const rate = parseFloat(rateInput.value) || 0;
+      totalDisplay.textContent = '$' + (energy * rate).toFixed(2);
+    }
+
+    if (energyInput && durationInput && powerInput) {
+      energyInput.addEventListener('input', function() {
+        const energy = parseFloat(energyInput.value);
+        const power = parseFloat(powerInput.value);
+        if (energy && power && power > 0) {
+          durationInput.value = Math.round((energy / power) * 60);
+        }
+        updateTotal();
+      });
+
+      durationInput.addEventListener('input', function() {
+        const duration = parseFloat(durationInput.value);
+        const power = parseFloat(powerInput.value);
+        if (duration && power) {
+          energyInput.value = ((power * (duration / 60))).toFixed(1);
+        }
+        updateTotal();
+      });
+
+      powerInput.addEventListener('input', function() {
+        const duration = parseFloat(durationInput.value);
+        const power = parseFloat(powerInput.value);
+        if (duration && power) {
+          energyInput.value = ((power * (duration / 60))).toFixed(1);
+        }
+        updateTotal();
+      });
+    }
+
+    if (rateInput) {
+      rateInput.addEventListener('input', updateTotal);
+    }
+
+    // Stopwatch Controls
+    let timerInterval = null;
+    let seconds = 42 * 60 + 15;
+    const timerDisplay = document.getElementById('timer-display');
+    const btnStart = document.getElementById('btn-timer-start');
+    const btnStop = document.getElementById('btn-timer-stop');
+    const btnReset = document.getElementById('btn-timer-reset');
+
+    function formatTime(totalSec) {
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    if (btnStart && btnStop && btnReset && timerDisplay) {
+      btnStart.addEventListener('click', function() {
+        if (!timerInterval) {
+          timerInterval = setInterval(function() {
+            seconds++;
+            timerDisplay.textContent = formatTime(seconds);
+            if (seconds % 60 === 0 && durationInput) {
+              durationInput.value = Math.floor(seconds / 60);
+              durationInput.dispatchEvent(new Event('input'));
+            }
+          }, 1000);
+        }
+      });
+
+      btnStop.addEventListener('click', function() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      });
+
+      btnReset.addEventListener('click', function() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        seconds = 0;
+        timerDisplay.textContent = formatTime(seconds);
+      });
+    }
+  })();
+</script></main></body></html>
