@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show QueryRow, Variable;
 
 import '../db/database.dart' show AppDatabase;
 import '../patch.dart';
+import '../sql.dart';
 
 /// Legacy `OdometerUnit`.
 enum OdometerUnit {
@@ -275,7 +276,7 @@ class VehicleRepository {
       '''INSERT INTO vehicles
            (name, make, model, year, license_plate, vehicle_type, fuel_type, is_plugin, has_adblue, photo_uri, odometer, odometer_unit, driver_id, is_active, notes)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-      variables: _vars([
+      variables: sqlArgs([
         _orNull(input.name?.trim()),
         make,
         model,
@@ -320,7 +321,7 @@ class VehicleRepository {
            photo_uri = ?, odometer = ?, odometer_unit = ?, driver_id = ?,
            is_active = ?, notes = ?, updated_at = datetime('now')
          WHERE id = ?''',
-      variables: _vars([
+      variables: sqlArgs([
         orNull(input.name, current.name),
         make,
         model,
@@ -530,7 +531,3 @@ int? toIntYear(Object? value) {
 }
 
 String? _orNull(String? s) => s == null || s.isEmpty ? null : s;
-
-List<Variable> _vars(List<Object?> values) => [
-  for (final v in values) Variable(v),
-];

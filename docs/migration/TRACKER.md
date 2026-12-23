@@ -204,19 +204,19 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/db/drivers.ts` | `lib/data/repositories/drivers.dart` | 2 |  |
 | ⬜ | `src/db/expenses.ts` | `lib/data/repositories/expenses.dart` | 2 |  |
 | ⬜ | `src/db/fleet.ts` | `lib/data/repositories/fleet.dart` | 2 |  |
-| ⬜ | `src/db/fuelLogs.ts` | `lib/data/repositories/fuel_logs.dart` | 2 |  |
+| ✅ | `src/db/fuelLogs.ts` | `lib/data/logs/fuel_logs.dart` (`FuelLogRepository`), `test/data/logs/fuel_logs_test.dart` | 2 | Legacy SQL kept, incl. repair metadata columns and the neighbour queries |
 | ⬜ | `src/db/incomes.ts` | `lib/data/repositories/incomes.dart` | 2 |  |
 | ⬜ | `src/db/insurance.ts` | `lib/data/repositories/insurance.dart` | 2 |  |
 | ⬜ | `src/db/lists.ts` | `lib/data/repositories/lists.dart` | 2 |  |
 | ⬜ | `src/db/logSave.ts` | `lib/data/repositories/log_save.dart` | 2 |  |
-| ⬜ | `src/db/logTransaction.ts` | `lib/data/repositories/log_transaction.dart` | 2 |  |
+| ✅ | `src/db/logTransaction.ts` | `lib/data/sql.dart` (`withLogTransaction`) | 2 | Drift's `transaction()` gives the serialized, FK-on, nest-as-savepoint behaviour legacy built by hand; the native-connection test has no Dart equivalent |
 | ⬜ | `src/db/logValidation.ts` | `lib/data/repositories/log_validation.dart` | 2 |  |
 | ⬜ | `src/db/logValidationQueries.ts` | `lib/data/repositories/log_validation_queries.dart` | 2 |  |
 | ⬜ | `src/db/maintenance.ts` | `lib/data/repositories/maintenance.dart` | 2 |  |
 | ⬜ | `src/db/maintenanceScheduleEngine.ts` | `lib/data/repositories/maintenance_schedule_engine.dart` | 2 |  |
 | ⬜ | `src/db/maintenanceScheduleNotifications.ts` | `lib/data/repositories/maintenance_schedule_notifications.dart` | 2 |  |
 | ⬜ | `src/db/maintenanceSchedules.ts` | `lib/data/repositories/maintenance_schedules.dart` | 2 |  |
-| ⬜ | `src/db/query-options.ts` | `lib/data/repositories/query_options.dart` | 2 |  |
+| ✅ | `src/db/query-options.ts` | `lib/data/sql.dart` (`DateBounds`, `itemQueryBatchSize`) | 2 | |
 | ⬜ | `src/db/readings.ts` | `lib/data/repositories/readings.dart` | 2 |  |
 | ⬜ | `src/db/reminderLogging.ts` | `lib/data/repositories/reminder_logging.dart` | 2 | Table reminder_log_links already in schema.drift |
 | ⬜ | `src/db/reminders.ts` | `lib/data/repositories/reminders.dart` | 2 |  |
