@@ -16,7 +16,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
-| 2 | Data layer | 🟨 Schema done; repositories not started |
+| 2 | Data layer | 🟨 Schema, settings and vehicles done; other repositories in progress |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
 | 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
@@ -226,7 +226,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
 | ⬜ | `src/db/taskDuplicates.ts` | `lib/data/repositories/task_duplicates.dart` | 2 |  |
 | ⬜ | `src/db/users.ts` | `lib/data/repositories/users.dart` | 2 |  |
-| ⬜ | `src/db/vehicles.ts` | `lib/data/repositories/vehicles.dart` | 2 |  |
+| ✅ | `src/db/vehicles.ts` | `lib/data/vehicles/vehicles.dart` (`VehicleRepository`), `test/data/vehicles/vehicles_test.dart` | 2 | Legacy SQL kept. `undefined` vs `null` in updates is `VehiclePatch` + `Patch(value)`. Odometer is `num` (legacy wrote JS numbers into an INTEGER column) |
 
 ## 7. Domain logic (`src/reports`, `src/utils`)
 
