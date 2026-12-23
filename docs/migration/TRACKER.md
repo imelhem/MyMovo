@@ -15,7 +15,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
-| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done (settings and language done); open: AppGate redirects, icons/splash. See §2 |
+| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
 | 2 | Data layer | 🟨 Schema done; repositories not started |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
@@ -45,7 +45,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | ⬜ | App Lock and onboarding redirects (legacy `AppGate`) | `lib/app/router.dart` | Needs session + onboarding providers |
 | ✅ | Settings provider (theme preference, units, formats) from `app_settings` | `lib/app/providers.dart` (`settingsProvider`), `lib/data/settings/app_settings.dart` | Loaded before the first frame, as legacy. Tests: `test/data/app_settings_test.dart`, `test/app/language_test.dart` |
 | ✅ | Language fallback to legacy SQLite `language` setting | `lib/app/language.dart`, `lib/app/bootstrap.dart` (`prepareSession`) | Saved → SQLite row → device → en; the row stays a mirror. **Deliberate change:** legacy treated a *missing* row as 'en' and overrode the device locale on fresh installs; now only a stored row counts |
-| ⬜ | App icons and splash (`flutter_launcher_icons`, `flutter_native_splash`) | | Colours `#12161A` / `#121519`, monochrome icon |
+| ✅ | App icons and splash (`flutter_launcher_icons`, `flutter_native_splash`) | `flutter_launcher_icons.yaml`, `flutter_native_splash.yaml`, `assets/launcher/` | As legacy app.json: icon `mymovo-icon.png`, adaptive bg `#0E8C7F` with the full-bleed foreground (no inset, identical to the shipped APK), splash `#12161A` + icon. No monochrome icon, as legacy (`android-icon-monochrome.png` is Expo's placeholder). iOS icon upscaled from 512 px: needs a 1024 px source before the first App Store build |
 | 🟨 | Install over production RN build with real data | `integration_test/legacy_upgrade_test.dart`, `test/fixtures/legacy/device_1.0.16/` | ✅ Emulator, production 1.0.16 AAB (see PHASE0_RESULTS.md). ⬜ Real phone |
 | ✅ | Backup v1 decrypt spike with fixtures generated from TS | `lib/data/backup/backup_file.dart`, `test/data/backup_v1_test.dart`, `test/fixtures/backup/` | Host and device (native PBKDF2 2.1 s). On-device legacy backup not made: backups are Pro-only |
 | ⬜ | Garage dashboard perf spike vs RN on a low-end Android device | | **Phase 0 exit criterion.** Only cold start compared so far (~300 ms both, placeholder screen) |

@@ -1,0 +1,18 @@
+# App icon, as legacy-rn/app.json (expo.icon, expo.android.adaptiveIcon).
+# assets/launcher/ holds RGBA copies of the legacy palette PNGs (the generator
+# cannot decode palette PNGs).
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/launcher/mymovo-icon.png"
+
+  android: "ic_launcher"
+  min_sdk_android: 24
+  adaptive_icon_background: "#0E8C7F"
+  # Expo used the foreground as-is (no inset); keep the shipped look.
+  adaptive_icon_foreground: "assets/launcher/mymovo-adaptive-foreground.png"
+  adaptive_icon_foreground_inset: 0
+  # The shipped app has no themed (monochrome) icon. Note that
+  # assets/images/android-icon-monochrome.png is Expo's placeholder, not MyMovo.
+
+  ios: true
+  remove_alpha_ios: true

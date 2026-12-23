@@ -1,0 +1,13 @@
+# Launch screen, as legacy-rn/app.json (expo-splash-screen plugin):
+# #12161A with the app icon at about 120 dp, same in light and dark.
+# Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#12161A"
+  image: assets/launcher/mymovo-icon.png
+
+  android_12:
+    image: assets/launcher/mymovo-icon.png
+    color: "#12161A"
+
+  fullscreen: false
+  web: false
