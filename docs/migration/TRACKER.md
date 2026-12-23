@@ -16,7 +16,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
-| 2 | Data layer | 🟨 Schema, settings and vehicles done; other repositories in progress |
+| 2 | Data layer | 🟨 Schema, settings, vehicles, fuel logs, expenses done; others not started |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
 | 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
@@ -202,7 +202,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/db/checklists.ts` | `lib/data/repositories/checklists.dart` | 2 |  |
 | 🟨 | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart | 2 | Schema + open-in-place + seeds done; legacy data backfills (expense/maintenance items, list drivers) still to port |
 | ⬜ | `src/db/drivers.ts` | `lib/data/repositories/drivers.dart` | 2 |  |
-| ⬜ | `src/db/expenses.ts` | `lib/data/repositories/expenses.dart` | 2 |  |
+| ✅ | `src/db/expenses.ts` | `lib/data/logs/expenses.dart` (`ExpenseRepository`), `test/data/logs/expenses_test.dart` | 2 | Legacy SQL and item rules kept. Quirk preserved: `categories` are pushed before `category`, so the first extra category becomes the primary |
 | ⬜ | `src/db/fleet.ts` | `lib/data/repositories/fleet.dart` | 2 |  |
 | ✅ | `src/db/fuelLogs.ts` | `lib/data/logs/fuel_logs.dart` (`FuelLogRepository`), `test/data/logs/fuel_logs_test.dart` | 2 | Legacy SQL kept, incl. repair metadata columns and the neighbour queries |
 | ⬜ | `src/db/incomes.ts` | `lib/data/repositories/incomes.dart` | 2 |  |
