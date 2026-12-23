@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mymovo/app/app.dart';
 import 'package:mymovo/app/bootstrap.dart';
-import 'package:mymovo/app/providers.dart';
 import 'package:mymovo/data/db/open_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,14 +14,11 @@ Future<void> pumpApp(
   final p = await SharedPreferences.getInstance();
   final db = openMemoryDatabase();
   addTearDown(db.close);
+  final ready = await tester.runAsync(
+    () => prepareSession(db, p, deviceLocales: const [Locale('en')]),
+  );
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        preferencesProvider.overrideWithValue(p),
-      ],
-      child: const MyMovoApp(),
-    ),
+    ProviderScope(overrides: ready!.overrides, child: const MyMovoApp()),
   );
   await tester.pumpAndSettle();
 }

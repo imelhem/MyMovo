@@ -1,11 +1,16 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/db/database.dart';
+import '../data/db/database.dart' hide AppSettings;
 import '../data/db/open_database.dart';
 import '../data/legacy/legacy_kv_store.dart';
+import '../data/settings/app_settings.dart';
+import 'language.dart';
+import 'providers.dart';
 
 /// Preference keys. The legacy AsyncStorage names are kept so the importer
 /// is a plain copy and the code reads like the legacy source.
@@ -16,18 +21,64 @@ abstract final class PrefKeys {
 }
 
 class Bootstrapped {
-  const Bootstrapped(this.db, this.prefs);
+  const Bootstrapped({
+    required this.db,
+    required this.prefs,
+    required this.settings,
+    required this.language,
+  });
   final AppDatabase db;
   final SharedPreferences prefs;
+  final AppSettings settings;
+  final String language;
+
+  List<Override> get overrides => [
+    databaseProvider.overrideWithValue(db),
+    preferencesProvider.overrideWithValue(prefs),
+    initialSettingsProvider.overrideWithValue(settings),
+    startupLanguageProvider.overrideWithValue(language),
+  ];
 }
 
 /// Everything the first frame needs: the database (opened in place at the
-/// legacy location) and preferences (with legacy values imported once).
+/// legacy location), preferences (with legacy values imported once), the
+/// settings and the language.
 Future<Bootstrapped> bootstrap() async {
   final db = await openAppDatabaseGuarded();
   final prefs = await SharedPreferences.getInstance();
   await importLegacyPreferences(prefs);
-  return Bootstrapped(db, prefs);
+  return prepareSession(
+    db,
+    prefs,
+    deviceLocales: WidgetsBinding.instance.platformDispatcher.locales,
+  );
+}
+
+/// Loads settings and resolves the language (legacy SettingsProvider boot):
+/// a language adopted from SQLite becomes the saved choice, and the SQLite
+/// row is kept as a mirror of the effective language.
+Future<Bootstrapped> prepareSession(
+  AppDatabase db,
+  SharedPreferences prefs, {
+  required List<Locale> deviceLocales,
+}) async {
+  final repo = SettingsRepository(db);
+  var settings = await repo.load();
+  final (:code, :adoptedFromDb) = resolveStartupLanguage(
+    saved: prefs.getString(PrefKeys.language),
+    dbLanguage: settings.isStored(SettingKey.language)
+        ? settings.language
+        : null,
+    deviceLocales: deviceLocales,
+  );
+  if (adoptedFromDb) {
+    await prefs.setString(PrefKeys.language, code);
+  } else if (settings.language != code ||
+      !settings.isStored(SettingKey.language)) {
+    await repo.save({SettingKey.language: code});
+    settings = settings.withPatch({SettingKey.language: code});
+  }
+  return Bootstrapped(db: db, prefs: prefs, settings: settings, language: code);
 }
 
 /// One-time copy of the legacy AsyncStorage values (plan §4.3). Values the

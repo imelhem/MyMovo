@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/bootstrap.dart';
-import 'app/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,13 +13,5 @@ Future<void> main() async {
     runApp(StartupErrorApp(error: e));
     return;
   }
-  runApp(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(ready.db),
-        preferencesProvider.overrideWithValue(ready.prefs),
-      ],
-      child: const MyMovoApp(),
-    ),
-  );
+  runApp(ProviderScope(overrides: ready.overrides, child: const MyMovoApp()));
 }

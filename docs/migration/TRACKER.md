@@ -15,7 +15,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
-| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; see §2 |
+| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done (settings and language done); open: AppGate redirects, icons/splash. See §2 |
 | 2 | Data layer | 🟨 Schema done; repositories not started |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
@@ -43,8 +43,8 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | ✅ | Startup error screen instead of crash loop | `lib/app/app.dart` | |
 | ✅ | CI: Flutter analyze/test + generated-code check; legacy Jest job kept | `.github/workflows/ci.yml` | |
 | ⬜ | App Lock and onboarding redirects (legacy `AppGate`) | `lib/app/router.dart` | Needs session + onboarding providers |
-| ⬜ | Settings provider (theme preference, units, formats) from `app_settings` | `lib/app/` | Port `src/context/settings.tsx` |
-| ⬜ | Language fallback to legacy SQLite `language` setting | `lib/app/providers.dart` | |
+| ✅ | Settings provider (theme preference, units, formats) from `app_settings` | `lib/app/providers.dart` (`settingsProvider`), `lib/data/settings/app_settings.dart` | Loaded before the first frame, as legacy. Tests: `test/data/app_settings_test.dart`, `test/app/language_test.dart` |
+| ✅ | Language fallback to legacy SQLite `language` setting | `lib/app/language.dart`, `lib/app/bootstrap.dart` (`prepareSession`) | Saved → SQLite row → device → en; the row stays a mirror. **Deliberate change:** legacy treated a *missing* row as 'en' and overrode the device locale on fresh installs; now only a stored row counts |
 | ⬜ | App icons and splash (`flutter_launcher_icons`, `flutter_native_splash`) | | Colours `#12161A` / `#121519`, monochrome icon |
 | 🟨 | Install over production RN build with real data | `integration_test/legacy_upgrade_test.dart`, `test/fixtures/legacy/device_1.0.16/` | ✅ Emulator, production 1.0.16 AAB (see PHASE0_RESULTS.md). ⬜ Real phone |
 | ✅ | Backup v1 decrypt spike with fixtures generated from TS | `lib/data/backup/backup_file.dart`, `test/data/backup_v1_test.dart`, `test/fixtures/backup/` | Host and device (native PBKDF2 2.1 s). On-device legacy backup not made: backups are Pro-only |
@@ -222,7 +222,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/db/reminders.ts` | `lib/data/repositories/reminders.dart` | 2 |  |
 | ⬜ | `src/db/routes.ts` | `lib/data/repositories/routes.dart` | 2 |  |
 | ⬜ | `src/db/safetyChecks.ts` | `lib/data/repositories/safety_checks.dart` | 2 |  |
-| ⬜ | `src/db/settings.ts` | `lib/data/repositories/settings.dart` | 2 |  |
+| ✅ | `src/db/settings.ts` | `lib/data/settings/app_settings.dart` | 2 | Same keys and text encoding, so legacy-rn reads Flutter writes. `saveSettings` now runs in one transaction |
 | ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
 | ⬜ | `src/db/taskDuplicates.ts` | `lib/data/repositories/task_duplicates.dart` | 2 |  |
 | ⬜ | `src/db/users.ts` | `lib/data/repositories/users.dart` | 2 |  |
@@ -267,13 +267,13 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
 | ⬜ | `src/context/session.tsx` | `lib/app/session_providers.dart` | 1 |  |
-| ⬜ | `src/context/settings.tsx` | `lib/app/settings_providers.dart` | 1 |  |
+| ✅ | `src/context/settings.tsx` | `lib/app/providers.dart` (`settingsProvider`, `themePreferenceProvider`) | 1 | `update`/`reload` as legacy; palette comes from the theme extension |
 | ⬜ | `src/i18n/formatting.ts` | `lib/core/i18n/formatting.dart` | 1 |  |
 | ✅ | `src/i18n/index.ts` | lib/app/app.dart (localizationsDelegates) | 1 | Fallback to en is gen-l10n default |
-| 🟨 | `src/i18n/languageService.ts` | lib/app/providers.dart (LanguageController), lib/app/bootstrap.dart | 1 | AsyncStorage import done; SQLite `language` fallback pending |
+| ✅ | `src/i18n/languageService.ts` | `lib/app/language.dart`, `lib/app/providers.dart` (`LanguageController`) | 1 | RTL comes from `Directionality` via the locale; no I18nManager equivalent needed |
 | ✅ | `src/i18n/layoutDirection.ts` | Directionality from locale (no restart needed) | 1 |  |
 | ✅ | `src/i18n/resources.ts` | lib/l10n/app_*.arb (tool/i18n_to_arb.dart) | 1 |  |
-| ✅ | `src/i18n/types.ts` | lib/app/providers.dart (supportedLanguages) | 1 |  |
+| ✅ | `src/i18n/types.ts` | `lib/app/language.dart` (`supportedLanguages`) | 1 |  |
 | ✅ | `src/i18n/useAppTranslation.ts` | AppLocalizations.of(context); key map in tool/i18n_key_map.json | 1 |  |
 | ✅ | `src/lib/add-record-navigation.ts` | lib/app/shell.dart (addRecordRoutes) | 1 |  |
 | ⬜ | `src/lib/garage-selection.ts` | `lib/core/garage_selection.dart` | 1 |  |
