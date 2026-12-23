@@ -219,7 +219,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/query-options.ts` | `lib/data/sql.dart` (`DateBounds`, `itemQueryBatchSize`) | 2 | |
 | ✅ | `src/db/readings.ts` | `lib/data/logs/readings.dart` (`ReadingRepository`), `test/data/logs/readings_maintenance_test.dart` | 2 | Not transactional, as legacy |
 | ⬜ | `src/db/reminderLogging.ts` | `lib/data/repositories/reminder_logging.dart` | 2 | Table reminder_log_links already in schema.drift |
-| ⬜ | `src/db/reminders.ts` | `lib/data/repositories/reminders.dart` | 2 |  |
+| ✅ | `src/db/reminders.ts` | `lib/data/reminders/reminders.dart` (`ReminderRepository`), `test/data/reminders/reminders_test.dart` | 2 | Status/kind/frequency kept as unvalidated strings, as legacy. Completion dates stay UTC (`toISOString`), as legacy. `reminderScheduleId` lives here as `Reminder.scheduleId` |
 | ⬜ | `src/db/routes.ts` | `lib/data/repositories/routes.dart` | 2 |  |
 | ⬜ | `src/db/safetyChecks.ts` | `lib/data/repositories/safety_checks.dart` | 2 |  |
 | ✅ | `src/db/settings.ts` | `lib/data/settings/app_settings.dart` | 2 | Same keys and text encoding, so legacy-rn reads Flutter writes. `saveSettings` now runs in one transaction |
