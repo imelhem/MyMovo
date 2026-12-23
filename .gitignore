@@ -57,3 +57,6 @@ app.*.map.json
 *.mobileprovision
 *.pem
 .env*.local
+
+# graphify knowledge-graph output (generated, local only)
+graphify-out/
