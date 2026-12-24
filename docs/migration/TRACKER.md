@@ -95,7 +95,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | Registered; placeholder screen |
 | ✅ | `/expense-form` | `expense-form.tsx` | modal | 5.3 | `lib/features/logs/expense_form_screen.dart`, covering create, edit, logging from a reminder, validation and the zero-total check. Content sits in a SafeArea (legacy iOS page sheets inset it). Text inputs are read with JS `Number`/`parseFloat` semantics (`lib/core/js_number.dart`). A non-numeric `?id=` opens a new form (legacy kept `NaN`). Checked on the Android emulator. |
 | ✅ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | `lib/features/logs/maintenance_form_screen.dart`, with the same shared parts as the expense form. Adds the kind pills, removable type chips, kept parts and labour costs, and reminders from schedules (the `[schedule:N]` tag is stripped) or safety checks (adds `SafetyCheckRepository.backsReminder`). Checked on the Android emulator. |
-| ⬜ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | Registered; placeholder screen |
+| ✅ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | `lib/features/reminders/reminder_form_screen.dart`, with kind, due mode, recurrence and templates, and the duplicate check on create. Legacy quirks kept: the template summary's missing `reminderForm.dueDate` key shows humanized "Due Date", the template button reuses the reports "change vehicle" label, and seeded templates with repeat count 0 fill "0", which fails validation until cleared. Checked on the Android emulator. |
 | ⬜ | `/route-form` | `route-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ⬜ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ⬜ | `/income-form` | `income-form.tsx` | modal | 5.3 | Registered; placeholder screen |
@@ -189,7 +189,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/hooks/useRefuelingNotifications.native.ts` | `lib/shared/hooks/refueling_notifications.dart` | 5 |  |
 | ➖ | `src/hooks/useRefuelingNotifications.ts` | — | 5 | Platform stub / web variant; merged into the single Dart implementation |
 | ⬜ | `src/hooks/useResetStackOnEntry.ts` | `lib/shared/hooks/reset_stack_on_entry.dart` | 5 |  |
-| ⬜ | `src/hooks/useTaskDuplicateCheck.tsx` | `lib/shared/hooks/task_duplicate_check.dart` | 5 |  |
+| ✅ | `src/hooks/useTaskDuplicateCheck.tsx` | `lib/shared/log_form/task_duplicate_check.dart` | 5 | Controller plus `DuplicateCheckDialog`; Open existing does a `pushReplacement` (legacy `router.replace`) |
 | ⬜ | `src/hooks/useVehicleDeletion.tsx` | `lib/shared/hooks/vehicle_deletion.dart` | 5 |  |
 
 ## 6. Data layer (`src/db`)
@@ -224,7 +224,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/safetyChecks.ts` | `lib/data/safety/safety_checks.dart`, `test/data/attention/attention_test.dart` | 2 | |
 | ✅ | `src/db/settings.ts` | `lib/data/settings/app_settings.dart` | 2 | Same keys and text encoding, so legacy-rn reads Flutter writes. `saveSettings` now runs in one transaction |
 | ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
-| ⬜ | `src/db/taskDuplicates.ts` | `lib/data/repositories/task_duplicates.dart` | 2 |  |
+| ✅ | `src/db/taskDuplicates.ts` | `lib/data/reminders/task_duplicates.dart` | 2 | NFD via `unorm_dart`, as JS `normalize('NFD')` |
 | ✅ | `src/db/users.ts` | `lib/data/users/users.dart` | 2 | Fails closed, as legacy. `ensureDefaultOwner` runs on every launch from `prepareSession`. An omitted PIN on update is the `_keep` default, standing in for legacy `undefined`. |
 | ✅ | `src/db/vehicles.ts` | `lib/data/vehicles/vehicles.dart` (`VehicleRepository`), `test/data/vehicles/vehicles_test.dart` | 2 | Legacy SQL kept. `undefined` vs `null` in updates is `VehiclePatch` + `Patch(value)`. Odometer is `num` (legacy wrote JS numbers into an INTEGER column) |
 

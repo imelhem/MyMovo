@@ -1,5 +1,6 @@
 import '../features/logs/expense_form_screen.dart';
 import '../features/logs/maintenance_form_screen.dart';
+import '../features/reminders/reminder_form_screen.dart';
 import '../features/garage/garage_screen.dart';
 import '../features/reminders/reminders_screen.dart';
 
@@ -28,6 +29,11 @@ final Map<String, ScreenBuilder> migratedScreens = {
     idParam: state.uri.queryParameters['id'],
     vehicleParam: state.uri.queryParameters['vehicleId'],
     reminderParam: state.uri.queryParameters['reminderId'],
+  ),
+  '/reminder-form': (context, state) => ReminderFormScreen(
+    idParam: state.uri.queryParameters['id'],
+    vehicleParam: state.uri.queryParameters['vehicleId'],
+    suggestion: state.uri.queryParameters['suggestion'],
   ),
   '/maintenance/reminders': (context, state) => RemindersScreen(
     vehicleParam: state.uri.queryParameters['vehicleId'],
