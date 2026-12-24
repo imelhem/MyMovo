@@ -97,7 +97,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | `lib/features/logs/maintenance_form_screen.dart`, with the same shared parts as the expense form. Adds the kind pills, removable type chips, kept parts and labour costs, and reminders from schedules (the `[schedule:N]` tag is stripped) or safety checks (adds `SafetyCheckRepository.backsReminder`). Checked on the Android emulator. |
 | ✅ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | `lib/features/reminders/reminder_form_screen.dart`, with kind, due mode, recurrence and templates, and the duplicate check on create. Legacy quirks kept: the template summary's missing `reminderForm.dueDate` key shows humanized "Due Date", the template button reuses the reports "change vehicle" label, and seeded templates with repeat count 0 fill "0", which fails validation until cleared. Checked on the Android emulator. |
 | ⬜ | `/route-form` | `route-form.tsx` | modal | 5.3 | Registered; placeholder screen |
-| ⬜ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | Registered; placeholder screen |
+| ✅ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | `lib/features/logs/reading_form_screen.dart`, the first form on the shared `lib/shared/log_form/form_chrome.dart` frame. Meter labels are in `lib/shared/meter_labels.dart`. |
 | ⬜ | `/income-form` | `income-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ⬜ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | Registered; placeholder screen |
 | ⬜ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | Registered; placeholder screen |

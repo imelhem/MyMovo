@@ -128,6 +128,7 @@ const legacyRoutes = <LegacyRoute>[
     '/reading-form',
     'reading-form.tsx',
     presentation: Presentation.modal,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/income-form',

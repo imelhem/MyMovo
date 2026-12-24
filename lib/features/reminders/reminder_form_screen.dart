@@ -22,6 +22,7 @@ import '../../shared/alert.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_validator.dart';
 import '../../shared/log_form/task_duplicate_check.dart';
+import '../../shared/meter_labels.dart';
 import '../../shared/widgets/attachment_field.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/list_select_field.dart';
@@ -47,18 +48,6 @@ const _periodUnits = [('day', 1), ('week', 7), ('month', 30)];
 
 int? _param(String? value) =>
     value == null || value.isEmpty ? null : int.tryParse(value);
-
-/// Legacy `usageMeterLabel`.
-String usageMeterLabel(AppLocalizations l, String unit) =>
-    unit == 'hours' ? l.commonMeterHourMeter : l.commonMeterOdometer;
-
-/// Legacy `usageMeterLabelWithUnit`.
-String usageMeterLabelWithUnit(AppLocalizations l, AppFormat f, String unit) {
-  final suffix = f.odometerUnitSuffix(unit);
-  return unit == 'hours'
-      ? l.commonMeterLabelWithUnitHours(suffix)
-      : l.commonMeterLabelWithUnit(suffix);
-}
 
 class ReminderFormScreen extends ConsumerStatefulWidget {
   const ReminderFormScreen({
@@ -649,7 +638,7 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
             [
               (
                 DueMode.odometer,
-                '${usageMeterLabel(l, unit)} (${f.odometerUnitSuffix(unit)})',
+                '${usageMeterLabel(l, f, unit)} (${f.odometerUnitSuffix(unit)})',
               ),
               (DueMode.date, l.maintenanceReminderFormByDate),
               if (!_recurring)
