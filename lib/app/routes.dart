@@ -90,13 +90,21 @@ const legacyRoutes = <LegacyRoute>[
   LegacyRoute('/log', 'log.tsx'),
   LegacyRoute('/log-view', 'log-view.tsx'),
   LegacyRoute('/checklists', 'checklists.tsx'),
-  LegacyRoute('/checklist-run', 'checklist-run.tsx'),
+  LegacyRoute(
+    '/checklist-run',
+    'checklist-run.tsx',
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute(
     '/insurance',
     'insurance.tsx',
     status: MigrationStatus.inProgress,
   ),
-  LegacyRoute('/maintenance-schedules', 'maintenance-schedules.tsx'),
+  LegacyRoute(
+    '/maintenance-schedules',
+    'maintenance-schedules.tsx',
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute('/ui-stress', 'ui-stress.tsx'),
 
   // Modal forms.
