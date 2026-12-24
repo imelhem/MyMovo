@@ -67,7 +67,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | Registered; placeholder screen |
 | ✅ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | `lib/features/logs/log_list_screen.dart` (`LogListScreen`, fuel segment). Swipe deletes with no confirmation, as legacy. The segment switch is `pushReplacement`. |
 | ✅ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Same `LogListScreen`, expenses segment. |
-| ⬜ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | Registered; placeholder screen |
+| ✅ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | `lib/features/vehicles/vehicle_details_screen.dart`, `test/features/vehicles/vehicle_details_screen_test.dart`. Deliberate change: a new photo is copied before the old one is removed (legacy removed first, losing it if the copy failed) |
 | ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit waits for purchases (phase 6): until then `purchasesProvider` reports unsupported, so nothing is gated, as legacy without a store. Not yet checked on a device. |
 | ✅ | `/history` | `history.tsx` | push | 5.2 | `lib/features/logs/history_screen.dart` |
 | ⬜ | `/garage` | `garage.tsx` | push | 5.1 | Registered; placeholder screen |
@@ -168,7 +168,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/time-field.tsx` | `lib/shared/widgets/form_fields.dart` (`TimeField`) | 4 |  |
 | 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" opens `/garage` without the selection callback (waits for the garage screen) |
 | ✅ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
-| ⬜ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 |  |
+| ✅ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 | `adjustsFontSizeToFit` on the plate is a `FittedBox(scaleDown)` |
 | ✅ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` (`VehicleSelectorContent`) | 4 | |
 | ✅ | `src/components/vehicle-selector.tsx` | `lib/shared/widgets/vehicle_selector.dart` | 4 |  |
 

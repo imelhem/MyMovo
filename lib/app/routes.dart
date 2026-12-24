@@ -73,7 +73,11 @@ const legacyRoutes = <LegacyRoute>[
   ),
 
   // Root stack.
-  LegacyRoute('/vehicle/:id', 'vehicle/[id].tsx'),
+  LegacyRoute(
+    '/vehicle/:id',
+    'vehicle/[id].tsx',
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute(
     '/vehicle-form',
     'vehicle-form.tsx',
