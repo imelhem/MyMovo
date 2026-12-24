@@ -282,6 +282,16 @@ class SafetyCheckRepository {
     return plans;
   }
 
+  /// Legacy `isSafetyCheckReminder`: an enabled check is backed by it.
+  Future<bool> backsReminder(int reminderId) async =>
+      await _db
+          .customSelect(
+            'SELECT id FROM safety_check_plans WHERE reminder_id = ? AND enabled = 1',
+            variables: [Variable.withInt(reminderId)],
+          )
+          .getSingleOrNull() !=
+      null;
+
   /// Legacy `completeSafetyCheck` (runs inside the log transaction).
   Future<void> complete(int reminderId, {String? today}) async {
     final row = await _db

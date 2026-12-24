@@ -94,7 +94,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/ui-stress` | `ui-stress.tsx` | push | 5.7 | Replace with widget catalogue (Phase 4) or drop |
 | ⬜ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | Registered; placeholder screen |
 | ✅ | `/expense-form` | `expense-form.tsx` | modal | 5.3 | `lib/features/logs/expense_form_screen.dart`, covering create, edit, logging from a reminder, validation and the zero-total check. Content sits in a SafeArea (legacy iOS page sheets inset it). Text inputs are read with JS `Number`/`parseFloat` semantics (`lib/core/js_number.dart`). A non-numeric `?id=` opens a new form (legacy kept `NaN`). Checked on the Android emulator. |
-| ⬜ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | Registered; placeholder screen |
+| ✅ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | `lib/features/logs/maintenance_form_screen.dart`, with the same shared parts as the expense form. Adds the kind pills, removable type chips, kept parts and labour costs, and reminders from schedules (the `[schedule:N]` tag is stripped) or safety checks (adds `SafetyCheckRepository.backsReminder`). Checked on the Android emulator. |
 | ⬜ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | Registered; placeholder screen |
 | ⬜ | `/route-form` | `route-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ⬜ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | Registered; placeholder screen |
@@ -178,7 +178,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|
 | ⬜ | `src/hooks/useAppAlert.tsx` | `lib/shared/hooks/app_alert.dart` | 5 |  |
 | ⬜ | `src/hooks/useDynamicType.ts` | `lib/shared/hooks/dynamic_type.dart` | 5 |  |
-| ✅ | `src/hooks/useFocusTask.ts` | `lib/shared/focus_task.dart` (`FocusTask` mixin) | 5 | Same model as legacy: reload when the route is current again, 30 s timeout, stale results dropped by generation |
+| ✅ | `src/hooks/useFocusTask.ts` | `lib/shared/focus_task.dart` (`FocusTask` mixin) | 5 | Same model as legacy: reload when the route is current again, 30 s timeout, stale results dropped by generation. The current route is the top pushed route (`visibleRoutePath`), because go_router's `push` leaves `uri` unchanged. Before that fix, screens did not reload after a form closed. |
 | ⬜ | `src/hooks/useFocusedInputScroll.ts` | `lib/shared/hooks/focused_input_scroll.dart` | 5 |  |
 | ✅ | `src/hooks/useInactiveVehicleGuard.tsx` | `lib/shared/log_form/inactive_vehicle_guard.dart` | 5 | `InactiveVehicleGuard` (ChangeNotifier) plus `InactiveVehicleDialog`. The form calls `watchVehicle` when its vehicle changes. The dialog title falls back to the new `commonError` string (legacy showed the humanized missing key "Error"). |
 | ⬜ | `src/hooks/useKeyboardOverlap.ts` | `lib/shared/hooks/keyboard_overlap.dart` | 5 |  |

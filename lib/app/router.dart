@@ -1,4 +1,5 @@
 import '../features/logs/expense_form_screen.dart';
+import '../features/logs/maintenance_form_screen.dart';
 import '../features/garage/garage_screen.dart';
 import '../features/reminders/reminders_screen.dart';
 
@@ -19,6 +20,11 @@ typedef ScreenBuilder = Widget Function(
 final Map<String, ScreenBuilder> migratedScreens = {
   '/': (context, state) => const GarageScreen(),
   '/expense-form': (context, state) => ExpenseFormScreen(
+    idParam: state.uri.queryParameters['id'],
+    vehicleParam: state.uri.queryParameters['vehicleId'],
+    reminderParam: state.uri.queryParameters['reminderId'],
+  ),
+  '/maintenance-form': (context, state) => MaintenanceFormScreen(
     idParam: state.uri.queryParameters['id'],
     vehicleParam: state.uri.queryParameters['vehicleId'],
     reminderParam: state.uri.queryParameters['reminderId'],

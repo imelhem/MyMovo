@@ -8,6 +8,14 @@ import 'package:material_ui/material_ui.dart';
 
 const screenLoadTimeout = Duration(seconds: 30);
 
+/// The path of the route on top. `push` leaves the configuration's `uri` at
+/// the route underneath, so a pushed route's own location is read instead.
+String visibleRoutePath(GoRouterDelegate delegate) {
+  final config = delegate.currentConfiguration;
+  final top = config.lastOrNull;
+  return top is ImperativeRouteMatch ? top.matches.uri.path : config.uri.path;
+}
+
 mixin FocusTask<T extends StatefulWidget> on State<T> {
   /// The route path this screen lives at; focus means it is the location.
   String get focusPath;
@@ -42,8 +50,7 @@ mixin FocusTask<T extends StatefulWidget> on State<T> {
   void _onRoute() {
     final delegate = _delegate;
     // Without a router (widget tests) the screen counts as focused.
-    final focused =
-        delegate == null || delegate.currentConfiguration.uri.path == focusPath;
+    final focused = delegate == null || visibleRoutePath(delegate) == focusPath;
     if (focused == _focused) return;
     _focused = focused;
     if (focused) {

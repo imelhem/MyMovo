@@ -111,6 +111,7 @@ const legacyRoutes = <LegacyRoute>[
     '/maintenance-form',
     'maintenance-form.tsx',
     presentation: Presentation.modal,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/reminder-form',

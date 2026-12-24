@@ -7,6 +7,7 @@ import 'package:mymovo/data/db/database.dart' show AppDatabase;
 import 'package:mymovo/data/reminders/reminders.dart';
 import 'package:mymovo/data/schedules/schedules.dart';
 import 'package:mymovo/data/vehicles/vehicles.dart';
+import 'package:mymovo/features/logs/maintenance_form_screen.dart';
 
 import '../../support/pump_app.dart';
 
@@ -109,9 +110,9 @@ void main() {
     await tester.ensureVisible(find.text('Log service'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log service'));
-    await settle(tester);
-    // The form is not migrated yet: its placeholder names the legacy file.
-    expect(find.textContaining('maintenance-form.tsx'), findsOneWidget);
+    await drainIo(tester);
+    expect(find.byType(MaintenanceFormScreen), findsOneWidget);
+    expect(find.text('New Service'), findsOneWidget);
     final reminders = await tester.runAsync(
       () => ReminderRepository(db).list(null),
     );
