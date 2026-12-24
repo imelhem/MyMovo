@@ -1,6 +1,8 @@
 // Translated labels legacy builds with dynamic i18next keys
 // (`maintenance.recordTypes.${kind}`, `vehicles:fuelTypeOption.${value}`).
+import '../app/format.dart';
 import '../data/activity/activity.dart';
+import '../data/activity/record_search.dart';
 import '../l10n/gen/app_localizations.dart';
 
 String recordTypeLabel(AppLocalizations l, ActivityKind kind) => switch (kind) {
@@ -67,3 +69,12 @@ String vehicleTypeLabel(AppLocalizations l, String type) => switch (type) {
   'Other' => l.vehiclesTypeOther,
   _ => type,
 };
+
+/// The labels and fill-unit conversions [matchesTimelineItem] searches.
+RecordSearchLabels recordSearchLabels(AppLocalizations l, AppFormat f) =>
+    RecordSearchLabels(
+      kind: (kind) => recordTypeLabel(l, kind),
+      fuelType: (fuelType) => fuelTypeLabel(l, fuelType),
+      convertLiters: f.convertLiters,
+      pricePerFillUnit: f.pricePerFillUnit,
+    );

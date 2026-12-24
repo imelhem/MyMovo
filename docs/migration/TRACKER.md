@@ -69,7 +69,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Same `LogListScreen`, expenses segment. |
 | ⬜ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | Registered; placeholder screen |
 | ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit waits for purchases (phase 6): until then `purchasesProvider` reports unsupported, so nothing is gated, as legacy without a store. Not yet checked on a device. |
-| ⬜ | `/history` | `history.tsx` | push | 5.2 | Registered; placeholder screen |
+| ✅ | `/history` | `history.tsx` | push | 5.2 | `lib/features/logs/history_screen.dart` |
 | ⬜ | `/garage` | `garage.tsx` | push | 5.1 | Registered; placeholder screen |
 | ✅ | `/cars` | `cars.tsx` | push | 5.1 | `lib/features/vehicles/cars_screen.dart` |
 | ⬜ | `/fleet` | `fleet.tsx` | push | 5.5 | Registered; placeholder screen |
@@ -160,7 +160,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 | MaterialCommunityIcons glyphs come from `lib/app/mdi_icons.dart` (`tool/gen_mdi_icons.py`, legacy's font). The pulse honours reduced motion (`MediaQuery.disableAnimations`). The configure dialog is a `showGeneralDialog`. |
 | ✅ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 | `useScaledFontSize` caps are applied against the text scaler. Back pops, or `go(backTo)` with nothing to pop. |
 | ✅ | `src/components/search-add-picker.tsx` | `lib/shared/widgets/search_add_picker.dart` | 4 |  |
-| ⬜ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 |  |
+| ✅ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 | Range picker is a `showGeneralDialog` |
 | ✅ | `src/components/segment-control.tsx` | `lib/shared/widgets/segment_control.dart` | 4 |  |
 | ✅ | `src/components/swipeable-row.tsx` | `lib/shared/widgets/swipeable_row.dart` | 4 | Hand-rolled (no package): friction 2, 40px threshold, action on the end edge. |
 | ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
@@ -257,7 +257,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 | Stored as absolute `file://` URIs, as expo did; read back through `LegacyFiles.resolve`. |
 | ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ✅ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
-| 🟨 | `src/utils/record-filter.ts` | `lib/data/activity/dashboard.dart` | 3 | `rangeBounds` done; `matchesTimelineItem` comes with the search panel |
+| ✅ | `src/utils/record-filter.ts` | `lib/data/activity/dashboard.dart`, `lib/data/activity/record_search.dart` | 3 | `matchesTimelineItem` lists each record's legacy fields explicitly (legacy flattened the JS object) and takes its translated labels as `RecordSearchLabels` |
 | ⬜ | `src/utils/share-app.ts` | `lib/core/utils/share_app.dart` | 3 |  |
 | ⬜ | `src/utils/share-report-pdf.ts` | `lib/core/utils/share_report_pdf.dart` | 3 |  |
 | ➖ | `src/utils/share-report-pdf.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
@@ -329,7 +329,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/fleet.test.ts` | `test/integration/db/fleet_test.dart` | |
 | ✅ | `test/integration/db/insurance.test.ts` | `test/data/insurance/insurance_test.dart` | | Schema-column checks are covered by the schema parity test. |
 | ⬜ | `test/integration/db/log-saving-atomic.test.ts` | `test/integration/db/log_saving_atomic_test.dart` | |
-| ⬜ | `test/integration/db/log-search.test.ts` | `test/integration/db/log_search_test.dart` | |
+| ✅ | `test/integration/db/log-search.test.ts` | `test/data/activity/record_search_test.dart` | |
 | ✅ | `test/integration/db/log-validation-context.test.ts` | `test/data/validation/validation_history_test.dart` | The "no notes/attachments" check is enforced by the `LogDraft` type itself. |
 | ✅ | `test/integration/db/log-validation.test.ts` | `test/data/validation/validation_history_test.dart` | |
 | ⬜ | `test/integration/db/log-vehicle-selection.test.ts` | `test/integration/db/log_vehicle_selection_test.dart` | |

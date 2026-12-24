@@ -80,7 +80,7 @@ const legacyRoutes = <LegacyRoute>[
     presentation: Presentation.modal,
     status: MigrationStatus.inProgress,
   ),
-  LegacyRoute('/history', 'history.tsx'),
+  LegacyRoute('/history', 'history.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/garage', 'garage.tsx'),
   LegacyRoute('/cars', 'cars.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/fleet', 'fleet.tsx'),

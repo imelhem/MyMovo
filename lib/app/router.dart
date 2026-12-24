@@ -1,4 +1,5 @@
 import '../features/logs/expense_form_screen.dart';
+import '../features/logs/history_screen.dart';
 import '../features/vehicles/cars_screen.dart';
 import '../features/logs/log_list_screen.dart';
 import '../shared/widgets/segment_control.dart';
@@ -100,6 +101,7 @@ final Map<String, ScreenBuilder> migratedScreens = {
   '/logs/expenses': (context, state) =>
       const LogListScreen(segment: SegmentValue.expenses),
   '/cars': (context, state) => const CarsScreen(),
+  '/history': (context, state) => const HistoryScreen(),
   '/maintenance/reminders': (context, state) => RemindersScreen(
     vehicleParam: state.uri.queryParameters['vehicleId'],
     reminderParam: state.uri.queryParameters['reminderId'],
