@@ -1,4 +1,5 @@
 import '../features/logs/expense_form_screen.dart';
+import '../features/logs/fuel_log_form_screen.dart';
 import '../features/logs/route_form_screen.dart';
 import '../features/logs/incomes_screen.dart';
 import '../features/logs/income_form_screen.dart';
@@ -83,6 +84,11 @@ final Map<String, ScreenBuilder> migratedScreens = {
   '/route-form': (context, state) => RouteFormScreen(
     idParam: state.uri.queryParameters['id'],
     vehicleParam: state.uri.queryParameters['vehicleId'],
+  ),
+  '/fuel-log-form': (context, state) => FuelLogFormScreen(
+    idParam: state.uri.queryParameters['id'],
+    vehicleParam: state.uri.queryParameters['vehicleId'],
+    reminderParam: state.uri.queryParameters['reminderId'],
   ),
   '/maintenance/reminders': (context, state) => RemindersScreen(
     vehicleParam: state.uri.queryParameters['vehicleId'],

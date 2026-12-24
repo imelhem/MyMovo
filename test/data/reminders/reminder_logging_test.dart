@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mymovo/data/db/database.dart' show AppDatabase;
 import 'package:mymovo/data/db/open_database.dart';
 import 'package:mymovo/data/logs/expenses.dart';
+import 'package:mymovo/data/logs/fuel_logs.dart';
 import 'package:mymovo/data/logs/maintenance.dart';
 import 'package:mymovo/data/reminders/reminder_logging.dart';
 import 'package:mymovo/data/reminders/reminders.dart';
@@ -311,5 +312,38 @@ void main() {
     await createLogAndCompleteReminder(db, link, () => expense('Tax', 49));
     expect(await ExpenseRepository(db).list(vehicleId), hasLength(1));
     expect((await reminders.byId(reminder.id))!.completedCount, 1);
+  });
+
+  test('a fuel log completes its reminder without a link row', () async {
+    // Deliberate change from legacy, which put the fuel log id in
+    // maintenance_id and broke the foreign key.
+    final reminder = await make('Refuel');
+    await createLogAndCompleteReminder(
+      db,
+      ReminderLogLink(
+        reminderId: reminder.id,
+        vehicleId: vehicleId,
+        odometer: 120,
+        date: date,
+      ),
+      () => FuelLogRepository(db).create(
+        FuelLogInput(
+          vehicleId: vehicleId,
+          date: date,
+          odometer: 120,
+          liters: 30,
+          cost: 60,
+          pricePerLiter: 2,
+          fullTank: false,
+          station: null,
+        ),
+      ),
+    );
+    expect((await reminders.byId(reminder.id))!.status, ReminderStatus.done);
+    expect(await FuelLogRepository(db).list(vehicleId), hasLength(1));
+    final links = await db
+        .customSelect('SELECT * FROM reminder_log_links')
+        .get();
+    expect(links, isEmpty);
   });
 }

@@ -116,6 +116,7 @@ const legacyRoutes = <LegacyRoute>[
     '/fuel-log-form',
     'fuel-log-form.tsx',
     presentation: Presentation.modal,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/expense-form',

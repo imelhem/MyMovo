@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Variable;
 
 import '../db/database.dart' show AppDatabase;
 import '../logs/expenses.dart';
+import '../logs/fuel_logs.dart';
 import '../logs/maintenance.dart';
 import '../safety/safety_checks.dart';
 import '../schedules/schedules.dart';
@@ -60,8 +61,9 @@ class ReminderLogLink {
   final int? completionCount;
 }
 
-/// Legacy `createLogAndCompleteReminder`. [createLog] writes an [Expense] or
-/// a [MaintenanceRecord]; a failed write or completion rolls back both.
+/// Legacy `createLogAndCompleteReminder`. [createLog] writes an [Expense], a
+/// [MaintenanceRecord] or a [FuelLog]; a failed write or completion rolls
+/// back both.
 /// A record is attached once per completion, so a retried form is a no-op.
 Future<void> createLogAndCompleteReminder(
   AppDatabase db,
@@ -106,6 +108,7 @@ Future<void> createLogAndCompleteReminder(
   final (recordId, recordVehicle, isExpense) = switch (record) {
     Expense e => (e.id, e.vehicleId, true),
     MaintenanceRecord m => (m.id, m.vehicleId, false),
+    FuelLog f => (f.id, f.vehicleId, false),
     _ => (null, null, false),
   };
   if (recordId == null || recordVehicle != link.vehicleId) {
@@ -139,7 +142,11 @@ Future<void> createLogAndCompleteReminder(
       );
     }
   }
-  if (reminderId != null) {
+  // Deliberate change: legacy wrote a fuel log's id into `maintenance_id`
+  // (it tells the two apart by a `category` field), which breaks the foreign
+  // key or links an unrelated service record. The table holds only expenses
+  // and services, so a fuel log completes the reminder without a link row.
+  if (reminderId != null && record is! FuelLog) {
     await db.customInsert(
       'INSERT INTO reminder_log_links (reminder_id, completed_count, expense_id, maintenance_id) VALUES (?, ?, ?, ?)',
       variables: sqlArgs([
