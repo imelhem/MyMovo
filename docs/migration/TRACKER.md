@@ -155,7 +155,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/reports/reveal.tsx` | `lib/features/reports/ui/reveal.dart` | 4 |  |
 | ⬜ | `src/components/reports/summary-grid.tsx` | `lib/features/reports/ui/summary_grid.dart` | 4 |  |
 | ⬜ | `src/components/reports/tile-metrics.ts` | `lib/features/reports/ui/tile_metrics.dart` | 4 |  |
-| 🟨 | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" returns the pick through `garage_selection.dart` |
+| ✅ | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" returns the pick through `garage_selection.dart` |
 | ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
 | ✅ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 | MaterialCommunityIcons glyphs come from `lib/app/mdi_icons.dart` (`tool/gen_mdi_icons.py`, legacy's font). The pulse honours reduced motion (`MediaQuery.disableAnimations`). The configure dialog is a `showGeneralDialog`. |
 | ✅ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 | `useScaledFontSize` caps are applied against the text scaler. Back pops, or `go(backTo)` with nothing to pop. |
@@ -166,7 +166,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
 | ✅ | `src/components/time-field.tsx` | `lib/shared/widgets/form_fields.dart` (`TimeField`) | 4 |  |
-| 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" returns the pick through `garage_selection.dart`; `onSelect(id, returned)` carries a car created there, and each form adds it with `withReturnedVehicle` as legacy did |
+| ✅ | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" returns the pick through `garage_selection.dart`; `onSelect(id, returned)` carries a car created there, and each form adds it with `withReturnedVehicle` as legacy did |
 | ✅ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
 | ✅ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 | `adjustsFontSizeToFit` on the plate is a `FittedBox(scaleDown)` |
 | ✅ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` (`VehicleSelectorContent`) | 4 | |
