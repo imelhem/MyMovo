@@ -87,7 +87,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/log` | `log.tsx` | push | 5.2 | Registered; placeholder screen |
 | ⬜ | `/log-view` | `log-view.tsx` | push | 5.2 | Registered; placeholder screen |
-| ✅ | `/checklists` | `checklists.tsx` | push | 5.6 | `lib/features/checklists/checklists_screen.dart`. Spinner only before the first load, as legacy; one shared new-item draft. Not yet checked on a device. |
+| ✅ | `/checklists` | `checklists.tsx` | push | 5.6 | `lib/features/checklists/checklists_screen.dart`. Spinner only before the first load, as legacy; one shared new-item draft. Checked on the Android emulator. |
 | ✅ | `/checklist-run` | `checklist-run.tsx` | push | 5.6 | `lib/features/checklists/checklist_run_screen.dart`. Legacy keeps `chevron-back` in RTL here; kept. |
 | ✅ | `/insurance` | `insurance.tsx` | push | 5.6 | `lib/features/insurance/insurance_screen.dart`. Long-press menu and confirmations use `showAlertButtons` (`lib/shared/alert.dart`). Checked on the Android emulator: add, list, swipe delete. |
 | ✅ | `/maintenance-schedules` | `maintenance-schedules.tsx` | push | 5.4 | `lib/features/reminders/maintenance_schedules_redirect.dart`: goes to `/maintenance/reminders`, keeping `vehicleId`. |
@@ -98,7 +98,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | `lib/features/reminders/reminder_form_screen.dart`, with kind, due mode, recurrence and templates, and the duplicate check on create. Legacy quirks kept: the template summary's missing `reminderForm.dueDate` key shows humanized "Due Date", the template button reuses the reports "change vehicle" label, and seeded templates with repeat count 0 fill "0", which fails validation until cleared. Checked on the Android emulator. |
 | ⬜ | `/route-form` | `route-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ✅ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | `lib/features/logs/reading_form_screen.dart`, the first form on the shared `lib/shared/log_form/form_chrome.dart` frame. Meter labels are in `lib/shared/meter_labels.dart`. |
-| ⬜ | `/income-form` | `income-form.tsx` | modal | 5.3 | Registered; placeholder screen |
+| ✅ | `/income-form` | `income-form.tsx` | modal | 5.3 | `lib/features/logs/income_form_screen.dart`. The trip picker is a `showGeneralDialog`; tapping the selected trip clears it, as legacy. |
 | ✅ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | `lib/features/checklists/checklist_form_screen.dart`. Only creates runs (legacy has no edit mode here). An unknown `templateId` falls back to the first template. |
 | ✅ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | `lib/features/insurance/insurance_form_screen.dart`; type and status labels in `insurance_labels.dart`. Shared `ChoicePill`/`LabeledGroup`/`AddVehicleButton` added to `form_chrome.dart`. |
 | ✅ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | `lib/features/reminders/safety_checks_screen.dart`. Checked on the Android emulator. |

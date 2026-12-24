@@ -150,6 +150,7 @@ const legacyRoutes = <LegacyRoute>[
     '/income-form',
     'income-form.tsx',
     presentation: Presentation.modal,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/checklist-form',
