@@ -16,7 +16,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
-| 2 | Data layer | 🟨 Logs, reminders, checklists, drivers, activity, schedules, safety checks, attention (read side) done; reminderLogging, insurance, lists, fleet, users still to port |
+| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention done; insurance, lists, fleet, users still to port |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
 | 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
@@ -198,7 +198,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|
 | ✅ | `src/db/activity.ts` | `lib/data/activity/activity.dart` (`ActivityRepository`, sealed `TimelineItem`), same test | 2 | Edit/view routes are go_router locations |
 | ⬜ | `src/db/app-lock.ts` | `lib/data/repositories/app_lock.dart` | 2 |  |
-| 🟨 | `src/db/attention.ts` | `lib/data/attention/attention.dart`, `test/data/attention/attention_test.dart` | 2 | Read side (status, merge, counts) done; `attentionLogRoute` / workspace / `markAttentionServiced` wait for reminderLogging. Quirk kept: safety reminders are filtered out before they'd be labelled 'safety' |
+| ✅ | `src/db/attention.ts` | `lib/data/attention/attention.dart`, `test/data/attention/{attention,reminder_workspace}_test.dart` | 2 | Log route returns a location string instead of `{pathname, params}`. Quirk kept: safety reminders are filtered out before they'd be labelled 'safety' |
 | ✅ | `src/db/checklists.ts` | `lib/data/checklists/checklists.dart` (`ChecklistRepository`), same test | 2 | Run items now loaded in batches |
 | 🟨 | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart | 2 | Schema + open-in-place + seeds done; legacy data backfills (expense/maintenance items, list drivers) still to port |
 | 🟨 | `src/db/drivers.ts` | `lib/data/drivers/drivers.dart` (`DriverRepository`, licence helpers), same test | 2 | Repository done; the list facade / ID-collision rules from plan §5 still to check against lists.ts |
@@ -218,10 +218,10 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/maintenanceSchedules.ts` | `lib/data/schedules/schedules.dart` (`ScheduleRepository`), same test | 2 | `create`/`update` return null for legacy `no_trigger` |
 | ✅ | `src/db/query-options.ts` | `lib/data/sql.dart` (`DateBounds`, `itemQueryBatchSize`) | 2 | |
 | ✅ | `src/db/readings.ts` | `lib/data/logs/readings.dart` (`ReadingRepository`), `test/data/logs/readings_maintenance_test.dart` | 2 | Not transactional, as legacy |
-| ⬜ | `src/db/reminderLogging.ts` | `lib/data/repositories/reminder_logging.dart` | 2 | Table reminder_log_links already in schema.drift |
+| ✅ | `src/db/reminderLogging.ts` | `lib/data/reminders/reminder_logging.dart`, `test/data/reminders/reminder_logging_test.dart` | 2 | `reminderLogRoute` returns a location string. The lazy `CREATE TABLE IF NOT EXISTS reminder_log_links` is dropped: `repairSchema` adds the table at open. Errors are `ReminderLogException` |
 | ✅ | `src/db/reminders.ts` | `lib/data/reminders/reminders.dart` (`ReminderRepository`), `test/data/reminders/reminders_test.dart` | 2 | Status/kind/frequency kept as unvalidated strings, as legacy. Completion dates stay UTC (`toISOString`), as legacy. `reminderScheduleId` lives here as `Reminder.scheduleId` |
 | ✅ | `src/db/routes.ts` | `lib/data/logs/routes.dart` (`RouteRepository`), `test/data/activity/activity_test.dart` | 2 | Routes don't touch the odometer (legacy) |
-| ✅ | `src/db/safetyChecks.ts` | `lib/data/safety/safety_checks.dart`, `test/data/attention/attention_test.dart` | 2 | Two legacy cases that go through `createLogAndCompleteReminder` are ported with reminderLogging |
+| ✅ | `src/db/safetyChecks.ts` | `lib/data/safety/safety_checks.dart`, `test/data/attention/attention_test.dart` | 2 | |
 | ✅ | `src/db/settings.ts` | `lib/data/settings/app_settings.dart` | 2 | Same keys and text encoding, so legacy-rn reads Flutter writes. `saveSettings` now runs in one transaction |
 | ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
 | ⬜ | `src/db/taskDuplicates.ts` | `lib/data/repositories/task_duplicates.dart` | 2 |  |
@@ -323,7 +323,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/activity.test.ts` | `test/integration/db/activity_test.dart` | |
 | ⬜ | `test/integration/db/adblue.test.ts` | `test/integration/db/adblue_test.dart` | |
 | ⬜ | `test/integration/db/attachment-roundtrip.test.ts` | `test/integration/db/attachment_roundtrip_test.dart` | |
-| 🟨 | `test/integration/db/attention.test.ts` | `test/data/attention/attention_test.dart` | First case; the log-route cases wait for reminderLogging |
+| ✅ | `test/integration/db/attention.test.ts` | `test/data/attention/attention_test.dart` | |
 | ⬜ | `test/integration/db/driver-deletion.test.ts` | `test/integration/db/driver_deletion_test.dart` | |
 | ⬜ | `test/integration/db/fixed-fuel-types.test.ts` | `test/integration/db/fixed_fuel_types_test.dart` | |
 | ⬜ | `test/integration/db/fleet.test.ts` | `test/integration/db/fleet_test.dart` | |
@@ -334,10 +334,10 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/log-validation.test.ts` | `test/integration/db/log_validation_test.dart` | |
 | ⬜ | `test/integration/db/log-vehicle-selection.test.ts` | `test/integration/db/log_vehicle_selection_test.dart` | |
 | 🟨 | `test/integration/db/migrations.test.ts` | `test/data/legacy_schema_parity_test.dart` | Schema parity + open-in-place + repair done; boot idempotency & item backfill cases pending |
-| ⬜ | `test/integration/db/reminder-logging.test.ts` | `test/integration/db/reminder_logging_test.dart` | |
-| ⬜ | `test/integration/db/reminder-workspace.test.ts` | `test/integration/db/reminder_workspace_test.dart` | |
+| ✅ | `test/integration/db/reminder-logging.test.ts` | `test/data/reminders/reminder_logging_test.dart` | |
+| ✅ | `test/integration/db/reminder-workspace.test.ts` | `test/data/attention/reminder_workspace_test.dart` | |
 | ⬜ | `test/integration/db/report-query-bounds.test.ts` | `test/integration/db/report_query_bounds_test.dart` | |
-| ⬜ | `test/integration/db/safety-checks.test.ts` | `test/integration/db/safety_checks_test.dart` | |
+| ✅ | `test/integration/db/safety-checks.test.ts` | `test/data/attention/attention_test.dart` (safety checks group) | |
 | ⬜ | `test/integration/db/safety-popup.test.ts` | `test/integration/db/safety_popup_test.dart` | |
 | ⬜ | `test/integration/db/startup-simulation.test.ts` | `test/integration/db/startup_simulation_test.dart` | |
 | ⬜ | `test/integration/db/unified-tasks.test.ts` | `test/integration/db/unified_tasks_test.dart` | |

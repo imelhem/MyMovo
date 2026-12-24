@@ -3,9 +3,12 @@
 // screen.
 import '../../core/dates.dart';
 import '../db/database.dart' show AppDatabase;
+import '../patch.dart';
+import '../reminders/reminder_logging.dart';
 import '../reminders/reminders.dart';
 import '../safety/safety_checks.dart';
 import '../schedules/schedule_engine.dart';
+import '../schedules/schedule_reminders.dart';
 import '../schedules/schedules.dart';
 import '../vehicles/vehicles.dart';
 
@@ -121,18 +124,21 @@ List<AttentionItem> buildAttentionItems(
         vehicleId: vehicle.id,
       ),
   ];
-  items.sort((a, b) {
-    var c = a.status.index.compareTo(b.status.index);
-    if (c != 0) return c;
-    c = (a.dueDate ?? '9999').compareTo(b.dueDate ?? '9999');
-    if (c != 0) return c;
-    final ao = a.dueOdometer ?? double.infinity;
-    final bo = b.dueOdometer ?? double.infinity;
-    // Infinity - Infinity is NaN in JS, which counts as a tie.
-    if (ao != bo) return ao.compareTo(bo);
-    return a.key.compareTo(b.key);
-  });
+  items.sort(_byUrgency);
   return items;
+}
+
+/// Overdue, soon, upcoming; then due date, due distance and key.
+int _byUrgency(AttentionItem a, AttentionItem b) {
+  var c = a.status.index.compareTo(b.status.index);
+  if (c != 0) return c;
+  c = (a.dueDate ?? '9999').compareTo(b.dueDate ?? '9999');
+  if (c != 0) return c;
+  final ao = a.dueOdometer ?? double.infinity;
+  final bo = b.dueOdometer ?? double.infinity;
+  // Infinity - Infinity is NaN in JS, which counts as a tie.
+  if (ao != bo) return ao.compareTo(bo);
+  return a.key.compareTo(b.key);
 }
 
 /// Legacy `loadAttention`: syncs safety checks first, then merges active
@@ -172,3 +178,180 @@ AttentionCounts attentionCounts(List<AttentionItem> items) => (
   overdue: items.where((i) => i.status == AttentionStatus.overdue).length,
   upcoming: items.where((i) => i.status == AttentionStatus.upcoming).length,
 );
+
+/// Legacy `attentionLogRoute`: "Log it" for any attention row. A service
+/// gets (or refreshes) its generated reminder, so saving the log goes
+/// through [createLogAndCompleteReminder] like any other reminder.
+Future<String> attentionLogRoute(
+  AppDatabase db,
+  AttentionItem item, {
+  Now? now,
+}) async {
+  final schedule = item.schedule;
+  if (schedule == null) {
+    final reminder = item.reminder;
+    if (reminder == null) throw StateError('Missing reminder');
+    return reminderLogRoute(reminder);
+  }
+  final reminders = ReminderRepository(db, now: now);
+  final existing = (await reminders.list(item.vehicleId))
+      .where((r) => r.scheduleId == schedule.id)
+      .firstOrNull;
+  final notes = schedule.notes ?? '';
+  final description =
+      '[schedule:${schedule.id}]${notes.isNotEmpty ? '\n$notes' : ''}';
+  final reminder = existing != null
+      ? await reminders.update(
+          existing.id,
+          ReminderPatch(
+            vehicleId: item.vehicleId,
+            title: schedule.name,
+            kind: const Patch('maintenance'),
+            category: Patch(schedule.category),
+            description: Patch(description),
+            dueDate: Patch(schedule.nextDueDate),
+            dueOdometer: Patch(schedule.nextDueDistance),
+            status: ReminderStatus.pending,
+          ),
+        )
+      : await reminders.create(
+          ReminderInput(
+            vehicleId: item.vehicleId,
+            title: schedule.name,
+            kind: 'maintenance',
+            category: schedule.category,
+            description: description,
+            dueDate: schedule.nextDueDate,
+            dueOdometer: schedule.nextDueDistance,
+            status: ReminderStatus.pending,
+          ),
+        );
+  if (reminder == null) throw StateError('Could not prepare schedule');
+  return reminderLogRoute(reminder);
+}
+
+typedef AttentionWorkspace = ({
+  List<AttentionItem> items,
+  int completedThisMonth,
+  int vehicleCount,
+});
+
+/// Legacy `loadAttentionWorkspace`: one vehicle, or the whole garage when
+/// [vehicleId] is null.
+Future<AttentionWorkspace> loadAttentionWorkspace(
+  AppDatabase db,
+  int? vehicleId, {
+  String? today,
+  Now? now,
+}) async {
+  final day = today ?? todayIso((now ?? DateTime.now)());
+  final fleet = await VehicleRepository(db).all();
+  final scoped = vehicleId == null
+      ? fleet
+      : fleet.where((v) => v.id == vehicleId).toList();
+  final safety = SafetyCheckRepository(db, now: now);
+  final plans = [for (final v in scoped) await safety.sync(v.id, today: day)];
+  final reminders = await ReminderRepository(db, now: now).list(vehicleId);
+  final schedules = await ScheduleRepository(
+    db,
+    now: now,
+  ).evaluate(vehicleId: vehicleId, today: day, vehicles: fleet);
+  final completionRows = await db
+      .customSelect(
+        "SELECT key, value FROM app_settings WHERE key LIKE 'schedule_completed_%'",
+      )
+      .get();
+
+  final active = reminders.where(
+    (r) =>
+        r.status == ReminderStatus.pending ||
+        r.status == ReminderStatus.overdue,
+  );
+  final items = [
+    for (final (index, vehicle) in scoped.indexed)
+      ...buildAttentionItems(
+        [
+          for (final r in active)
+            if (r.vehicleId == vehicle.id) r,
+        ],
+        [
+          for (final s in schedules)
+            if (s.vehicleId == vehicle.id) s,
+        ],
+        [
+          for (final p in plans[index])
+            if (p.reminderId != null) p.reminderId!,
+        ],
+        vehicle,
+        day,
+      ),
+  ]..sort(_byUrgency);
+
+  final month = day.substring(0, 7);
+  var completedThisMonth = reminders
+      .where(
+        (r) =>
+            r.scheduleId == null &&
+            (r.lastCompletedAt?.startsWith(month) ?? false),
+      )
+      .length;
+  final completions = {
+    for (final row in completionRows)
+      row.read<String>('key'): row.read<String>('value'),
+  };
+  // Later reminders win, as a JS Map built from entries.
+  final legacyCompletions = {
+    for (final r in reminders)
+      if (r.scheduleId != null) r.scheduleId!: r.lastCompletedAt,
+  };
+  for (final schedule in schedules) {
+    final value =
+        completions['schedule_completed_${schedule.id}'] ??
+        legacyCompletions[schedule.id];
+    if (value?.startsWith(month) ?? false) completedThisMonth++;
+  }
+  return (
+    items: items,
+    completedThisMonth: completedThisMonth,
+    vehicleCount: fleet.length,
+  );
+}
+
+/// Legacy `markAttentionServiced`: completes without a financial log; both
+/// schedule clocks advance together.
+Future<void> markAttentionServiced(
+  AppDatabase db,
+  AttentionItem item, {
+  String? today,
+  Now? now,
+}) async {
+  final day = today ?? todayIso((now ?? DateTime.now)());
+  final vehicle = await VehicleRepository(db).byId(item.vehicleId);
+  final reminders = ReminderRepository(db, now: now);
+  await db.transaction(() async {
+    final schedule = item.schedule;
+    final reminder = item.reminder;
+    if (schedule != null) {
+      final done = await ScheduleRepository(
+        db,
+        now: now,
+      ).complete(schedule.id, atDistance: vehicle?.odometer, atDate: day);
+      if (done == null) throw StateError('Task no longer exists');
+      final linked = (await reminders.list(item.vehicleId))
+          .where((r) => r.scheduleId == schedule.id)
+          .firstOrNull;
+      if (linked != null) {
+        await reminders.complete(
+          linked.id,
+          ReminderCompletion(odometer: vehicle?.odometer),
+        );
+      }
+    } else if (reminder != null) {
+      await reminders.complete(
+        reminder.id,
+        ReminderCompletion(odometer: vehicle?.odometer),
+      );
+    }
+  });
+  await syncScheduleReminders(db, vehicleId: item.vehicleId, now: now);
+}

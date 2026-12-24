@@ -1,7 +1,5 @@
 // Ports of legacy-rn/test/integration/db/{safety-checks,attention}.test.ts
 // and test/unit/utils/{dashboard-efficiency,activity-spend}.test.ts.
-// The two safety cases that go through createLogAndCompleteReminder move
-// over with reminderLogging.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mymovo/data/activity/activity.dart';
 import 'package:mymovo/data/activity/dashboard.dart';
@@ -11,6 +9,7 @@ import 'package:mymovo/data/db/open_database.dart';
 import 'package:mymovo/data/logs/expenses.dart';
 import 'package:mymovo/data/logs/fuel_logs.dart';
 import 'package:mymovo/data/logs/maintenance.dart';
+import 'package:mymovo/data/reminders/reminder_logging.dart';
 import 'package:mymovo/data/reminders/reminders.dart';
 import 'package:mymovo/data/safety/safety_checks.dart';
 import 'package:mymovo/data/schedules/schedule_reminders.dart';
@@ -122,6 +121,77 @@ void main() {
       expect((await safety.sync(vehicleId, today: date)).first.logInterval, 3);
     });
 
+    Future<MaintenanceRecord> tireCheck() => MaintenanceRepository(db).create(
+      MaintenanceInput(
+        vehicleId: vehicleId,
+        date: date,
+        serviceType: 'Tires',
+        cost: 0,
+        description: null,
+      ),
+    );
+
+    test('resets both counters only after a check log saves and permits a zero-cost inspection', () async {
+      final tire = (await safety.sync(vehicleId, today: date)).first;
+      await addLogs(3);
+      await safety.sync(vehicleId, today: date);
+      await createLogAndCompleteReminder(
+        db,
+        ReminderLogLink(
+          reminderId: tire.reminderId,
+          vehicleId: vehicleId,
+          odometer: 0,
+          date: date,
+        ),
+        tireCheck,
+      );
+      final next = (await safety.sync(vehicleId, today: date)).first;
+      expect(next.logsSinceCheck, 0);
+      expect(next.due, isFalse);
+      expect(next.reminderId, tire.reminderId);
+      expect(
+        (await ReminderRepository(db).byId(tire.reminderId!))!.completedCount,
+        1,
+      );
+      expect(await MaintenanceRepository(db).list(vehicleId), hasLength(1));
+      await addLogs(3);
+      expect((await safety.sync(vehicleId, today: date)).first.due, isTrue);
+    });
+
+    test(
+      'rolls back log, reminder and counter changes on a reset failure',
+      () async {
+        final tire = (await safety.sync(vehicleId, today: date)).first;
+        await addLogs(3);
+        await safety.sync(vehicleId, today: date);
+        await db.customStatement(
+          "CREATE TRIGGER reject_reset BEFORE UPDATE OF last_checked_at ON safety_check_plans BEGIN SELECT RAISE(ABORT, 'reset failed'); END;",
+        );
+        await expectLater(
+          createLogAndCompleteReminder(
+            db,
+            ReminderLogLink(
+              reminderId: tire.reminderId,
+              vehicleId: vehicleId,
+              odometer: 0,
+              date: date,
+            ),
+            tireCheck,
+          ),
+          throwsA(predicate((e) => '$e'.contains('reset failed'))),
+        );
+        expect(await MaintenanceRepository(db).list(vehicleId), isEmpty);
+        expect(
+          (await ReminderRepository(db).byId(tire.reminderId!))!.completedCount,
+          0,
+        );
+        expect(
+          (await safety.sync(vehicleId, today: date)).first.logsSinceCheck,
+          3,
+        );
+      },
+    );
+
     test('deleting older logs cannot consume the next interval', () async {
       await addLogs(2);
       final old = await ExpenseRepository(db).list(vehicleId);
@@ -226,6 +296,115 @@ void main() {
       expect(attentionCounts(items), (soon: 1, overdue: 1, upcoming: 1));
     },
   );
+
+  group('attention log route', () {
+    const today = '2026-10-27';
+    DateTime now() => DateTime(2026, 10, 27, 9);
+    int routeReminderId(String location) =>
+        int.parse(Uri.parse(location).queryParameters['reminderId']!);
+
+    test('preparing a service log leaves the schedule unchanged until the log is saved', () async {
+      final schedules = ScheduleRepository(db, now: now);
+      final schedule = (await schedules.create(
+        MaintenanceScheduleInput(
+          vehicleId: vehicleId,
+          name: 'Oil',
+          category: 'Oil',
+          timeIntervalDays: 180,
+          lastServiceDate: today,
+        ),
+        today: today,
+      ))!;
+      final item = (await loadAttention(
+        db,
+        vehicleId,
+        today: today,
+        now: now,
+      )).firstWhere((i) => i.schedule?.id == schedule.id);
+      final route = await attentionLogRoute(db, item, now: now);
+      expect(route, startsWith('/maintenance-form?'));
+      final reminderId = routeReminderId(route);
+      expect((await schedules.byId(schedule.id))!.lastServiceDate, today);
+      expect(
+        (await ReminderRepository(db).byId(reminderId))!.status,
+        'pending',
+      );
+      final second = await attentionLogRoute(db, item, now: now);
+      expect(routeReminderId(second), reminderId);
+      await createLogAndCompleteReminder(
+        db,
+        ReminderLogLink(
+          reminderId: reminderId,
+          vehicleId: vehicleId,
+          date: '2026-10-28',
+          odometer: 10001,
+        ),
+        () => MaintenanceRepository(db).create(
+          MaintenanceInput(
+            vehicleId: vehicleId,
+            date: '2026-10-28',
+            serviceType: 'Oil',
+            cost: 10,
+            odometer: 10001,
+            description: null,
+          ),
+        ),
+        now: now,
+      );
+      expect(
+        (await schedules.byId(schedule.id))!.lastServiceDate,
+        '2026-10-28',
+      );
+      expect((await ReminderRepository(db).byId(reminderId))!.status, 'done');
+    });
+
+    test(
+      'failed service writes leave both the reminder and schedule open',
+      () async {
+        final schedules = ScheduleRepository(db, now: now);
+        final schedule = (await schedules.create(
+          MaintenanceScheduleInput(
+            vehicleId: vehicleId,
+            name: 'Oil',
+            category: 'Oil',
+            timeIntervalDays: 30,
+            lastServiceDate: '2026-09-01',
+          ),
+          today: today,
+        ))!;
+        final item = (await loadAttention(
+          db,
+          vehicleId,
+          today: today,
+          now: now,
+        )).firstWhere((i) => i.schedule?.id == schedule.id);
+        final reminderId = routeReminderId(
+          await attentionLogRoute(db, item, now: now),
+        );
+        await expectLater(
+          createLogAndCompleteReminder(
+            db,
+            ReminderLogLink(
+              reminderId: reminderId,
+              vehicleId: vehicleId,
+              date: today,
+              odometer: 10000,
+            ),
+            () async => throw StateError('save failed'),
+          ),
+          throwsA(isA<StateError>()),
+        );
+        expect(
+          (await schedules.byId(schedule.id))!.lastServiceDate,
+          '2026-09-01',
+        );
+        expect(
+          (await ReminderRepository(db).byId(reminderId))!.status,
+          'pending',
+        );
+      },
+    );
+  });
 
   group('dashboard efficiency', () {
     FuelLog log(
