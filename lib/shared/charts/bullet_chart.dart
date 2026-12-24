@@ -182,6 +182,7 @@ class BulletChart extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 spacing: sp(2),
                 children: [
                   Flexible(
@@ -196,7 +197,6 @@ class BulletChart extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Spacer(),
                   if (status != null)
                     Text(
                       status!.label,
