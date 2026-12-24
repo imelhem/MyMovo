@@ -9,9 +9,7 @@ Future<List<ChecklistRun>> runs(WidgetTester tester, AppDatabase db) async =>
     (await tester.runAsync(() => ChecklistRepository(db).runs(testCar)))!;
 
 void main() {
-  testWidgets('runs the linked template with the ticked items', (
-    tester,
-  ) async {
+  testWidgets('runs the linked template with the ticked items', (tester) async {
     final db = await openFormAt(tester, '/checklist-form?templateId=2');
     expect(find.byType(ChecklistFormScreen), findsOneWidget);
     expect(find.text('New Checklist'), findsOneWidget);

@@ -145,6 +145,7 @@ const legacyRoutes = <LegacyRoute>[
     '/insurance-form',
     'insurance-form.tsx',
     presentation: Presentation.modal,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/safety-checks',

@@ -16,7 +16,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
-| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention done; insurance, lists, fleet, users still to port |
+| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance done; lists, fleet, users still to port |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
 | 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
@@ -100,7 +100,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | `lib/features/logs/reading_form_screen.dart`, the first form on the shared `lib/shared/log_form/form_chrome.dart` frame. Meter labels are in `lib/shared/meter_labels.dart`. |
 | ⬜ | `/income-form` | `income-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ✅ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | `lib/features/checklists/checklist_form_screen.dart`. Only creates runs (legacy has no edit mode here). An unknown `templateId` falls back to the first template. |
-| ⬜ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | Registered; placeholder screen |
+| ✅ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | `lib/features/insurance/insurance_form_screen.dart`; type and status labels in `insurance_labels.dart`. Shared `ChoicePill`/`LabeledGroup`/`AddVehicleButton` added to `form_chrome.dart`. |
 | ⬜ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | Registered; placeholder screen |
 | ✅ | `/maintenance-schedule-form` | `maintenance-schedule-form.tsx` | modal | 5.4 | `lib/features/reminders/schedule_form_screen.dart`. A template link converts the distance to miles; a template pill keeps km (legacy). An invalid interval counts as missing for the no-trigger rule, as JS `== null` does. Has the duplicate check, reminder sync on save, and Log service through the attention route. Checked on the Android emulator. |
 | ⬜ | `/onboarding/welcome` | `onboarding/welcome.tsx` | push | 5.1 | Registered; placeholder screen |
@@ -206,7 +206,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/db/fleet.ts` | `lib/data/repositories/fleet.dart` | 2 |  |
 | ✅ | `src/db/fuelLogs.ts` | `lib/data/logs/fuel_logs.dart` (`FuelLogRepository`), `test/data/logs/fuel_logs_test.dart` | 2 | Legacy SQL kept, incl. repair metadata columns and the neighbour queries |
 | ✅ | `src/db/incomes.ts` | `lib/data/logs/incomes.dart` (`IncomeRepository`, `summarizeIncomes`), same test | 2 | Quirk kept: odometer sync ignores incomes, so an income's reading never moves the vehicle |
-| ⬜ | `src/db/insurance.ts` | `lib/data/repositories/insurance.dart` | 2 |  |
+| ✅ | `src/db/insurance.ts` | `lib/data/insurance/insurance.dart` | 2 | `active()` and `summary()` take an optional `today` for tests. |
 | ✅ | `src/db/lists.ts` | `lib/data/lists/lists.dart` | 2 | Driver rename keeps the legacy quirk (clears the driver's other fields). `ensureSeeded` is not run at boot: both fresh and legacy installs are already at seed v2. |
 | ✅ | `src/db/logSave.ts` | `lib/data/log_save.dart` | 2 |  |
 | ✅ | `src/db/logTransaction.ts` | `lib/data/sql.dart` (`withLogTransaction`) | 2 | Drift's `transaction()` gives the serialized, FK-on, nest-as-savepoint behaviour legacy built by hand; the native-connection test has no Dart equivalent |
@@ -327,7 +327,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/driver-deletion.test.ts` | `test/integration/db/driver_deletion_test.dart` | |
 | ✅ | `test/integration/db/fixed-fuel-types.test.ts` | `test/data/lists/lists_test.dart` | |
 | ⬜ | `test/integration/db/fleet.test.ts` | `test/integration/db/fleet_test.dart` | |
-| ⬜ | `test/integration/db/insurance.test.ts` | `test/integration/db/insurance_test.dart` | |
+| ✅ | `test/integration/db/insurance.test.ts` | `test/data/insurance/insurance_test.dart` | | Schema-column checks are covered by the schema parity test. |
 | ⬜ | `test/integration/db/log-saving-atomic.test.ts` | `test/integration/db/log_saving_atomic_test.dart` | |
 | ⬜ | `test/integration/db/log-search.test.ts` | `test/integration/db/log_search_test.dart` | |
 | ✅ | `test/integration/db/log-validation-context.test.ts` | `test/data/validation/validation_history_test.dart` | The "no notes/attachments" check is enforced by the `LogDraft` type itself. |

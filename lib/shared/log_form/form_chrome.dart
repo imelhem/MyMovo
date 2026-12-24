@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../widgets/tw.dart';
+import '../widgets/vehicle_dropdown.dart' show DashedBorderPainter;
 
 class FormScreen extends StatelessWidget {
   const FormScreen({
@@ -137,4 +139,129 @@ class DateTimeRow extends StatelessWidget {
       Expanded(child: time),
     ],
   );
+}
+
+/// The dashed "add a vehicle" button a form shows when there is no vehicle
+/// (`rounded-2xl border border-dashed bg-card px-4 py-3`).
+class AddVehicleButton extends StatelessWidget {
+  const AddVehicleButton({super.key, required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Pressed(
+      opacity: 0.8,
+      semanticLabel: label,
+      onTap: () => context.openLegacy('/vehicle-form'),
+      child: CustomPaint(
+        foregroundPainter: DashedBorderPainter(p.border),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: BorderRadius.circular(radius2xl),
+          ),
+          child: ExcludeSemantics(
+            child: Row(
+              spacing: sp(3),
+              children: [
+                Icon(Ionicons.add, size: 20, color: p.brand),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: tw(TwSize.base, TwWeight.medium, p.brand),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A radio pill (`rounded-full border px-3 py-1.5`), brand-filled when
+/// [active].
+class ChoicePill extends StatelessWidget {
+  const ChoicePill({
+    super.key,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: active,
+      child: Pressed(
+        opacity: 1,
+        semanticLabel: label,
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
+          decoration: BoxDecoration(
+            color: active ? p.brand : p.card,
+            border: Border.all(color: active ? p.brand : p.border),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: ExcludeSemantics(
+            child: Text(
+              label,
+              style: tw(
+                TwSize.sm,
+                active ? TwWeight.semibold : TwWeight.regular,
+                active ? p.onBrand : p.foreground,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A `gap-1.5` group: a `text-sm font-medium` caption above [child].
+class LabeledGroup extends StatelessWidget {
+  const LabeledGroup({
+    super.key,
+    required this.label,
+    required this.child,
+    this.error,
+  });
+  final String label;
+  final Widget child;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: sp(1.5),
+      children: [
+        Text(label, style: tw(TwSize.sm, TwWeight.medium, p.foreground)),
+        child,
+        if (error != null)
+          Text(error!, style: tw(TwSize.xs, TwWeight.regular, p.danger)),
+      ],
+    );
+  }
+}
+
+/// `flex-row flex-wrap gap-2`.
+class PillWrap extends StatelessWidget {
+  const PillWrap({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) =>
+      Wrap(spacing: sp(2), runSpacing: sp(2), children: children);
 }
