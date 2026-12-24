@@ -161,10 +161,7 @@ class SafetyCheckRepository {
     final pending = _pending[_db] ??= {};
     final running = pending[vehicleId];
     if (running != null) return running;
-    final task = _sync(
-      vehicleId,
-      today ?? todayIso(_now()),
-    ).whenComplete(() {
+    final task = _sync(vehicleId, today ?? todayIso(_now())).whenComplete(() {
       // A block body: an arrow would return the removed task, and
       // whenComplete would then wait on the task it belongs to.
       pending.remove(vehicleId);

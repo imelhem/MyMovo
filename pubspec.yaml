@@ -70,6 +70,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/FiraCode_700Bold.ttf
           weight: 700
+    - family: Ionicons
+      fonts:
+        - asset: assets/fonts/Ionicons.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf

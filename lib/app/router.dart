@@ -1,3 +1,5 @@
+import '../features/garage/garage_screen.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +15,7 @@ typedef ScreenBuilder = Widget Function(
 );
 
 final Map<String, ScreenBuilder> migratedScreens = {
-  // '/': (context, state) => const GarageScreen(),
+  '/': (context, state) => const GarageScreen(),
 };
 
 Widget _screenFor(
@@ -65,4 +67,16 @@ GoRouter buildRouter({String initialLocation = '/'}) {
         ),
     ],
   );
+}
+
+extension LegacyNavigation on BuildContext {
+  /// Legacy `router.push(path)`: a tab destination switches tabs; anything
+  /// else is pushed.
+  void openLegacy(String location) {
+    final path = Uri.parse(location).path;
+    final tab = legacyRoutes.any(
+      (r) => r.path == path && r.presentation == Presentation.tab,
+    );
+    tab ? go(location) : push(location);
+  }
 }

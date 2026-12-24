@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mymovo/app/app.dart';
+import 'package:mymovo/app/ionicons.dart';
 import 'package:mymovo/app/bootstrap.dart';
 import 'package:mymovo/data/db/open_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,14 +34,11 @@ void main() {
     expect(find.text('Reports'), findsWidgets);
     expect(find.text('Settings'), findsWidgets);
     // The bar must stay a bar: it once filled the screen and hid every page.
-    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
-    final bar = tester.getSize(find.byWidget(scaffold.bottomNavigationBar!));
+    final bar = tester.getSize(find.byKey(const Key('tab-bar')));
     expect(bar.height, lessThan(120));
-    expect(
-      find.textContaining('legacy-rn/src/app/(tabs)/index.tsx'),
-      findsOneWidget,
-    );
-    await tester.tap(find.byIcon(Icons.add_rounded));
+    // The Garage is migrated: an empty database shows the first-vehicle call.
+    expect(find.text('Add your first Vehicle'), findsOneWidget);
+    await tester.tap(find.byIcon(Ionicons.add).last);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.local_gas_station_rounded), findsOneWidget);
   });

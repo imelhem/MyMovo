@@ -23,6 +23,7 @@ flutter test
 2. Strings: look up the ARB id for each legacy `t('ns.key')` in `tool/i18n_key_map.json`. Every new string goes into all four `app_*.arb` files, and Arabic layouts must work right to left.
 3. Screens: set `status:` in `lib/app/routes.dart` and register the builder in `migratedScreens` in `lib/app/router.dart`. Keep the legacy path, because deep links and the Android widget use it.
 4. Port the legacy tests to Dart alongside the code.
+5. Sizes: NativeWind's native rem is 14px, so Tailwind classes map through `lib/shared/widgets/tw.dart` (`tw(TwSize...)`, `sp(units)`, `radius*`). Only `[Npx]` classes and RN style/prop numbers (icon `size`, inline `style`) are literal pixels. Colours: a Tailwind `amber` class is the brand colour; JS `palette.amber` is `AppPalette.amber`.
 
 ## Data safety rules
 

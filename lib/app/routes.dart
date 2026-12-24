@@ -41,7 +41,12 @@ class LegacyRoute {
 
 const legacyRoutes = <LegacyRoute>[
   // Tabs (legacy src/app/(tabs) and the custom tab bar).
-  LegacyRoute('/', '(tabs)/index.tsx', presentation: Presentation.tab),
+  LegacyRoute(
+    '/',
+    '(tabs)/index.tsx',
+    presentation: Presentation.tab,
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute('/reports', '(tabs)/reports.tsx', presentation: Presentation.tab),
   LegacyRoute(
     '/maintenance/reminders',

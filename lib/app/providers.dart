@@ -1,3 +1,5 @@
+import 'format.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -94,4 +96,12 @@ final languageProvider = NotifierProvider<LanguageController, Locale>(
 
 final themePreferenceProvider = Provider<ThemePreference>(
   (ref) => ThemePreference.parse(ref.watch(settingsProvider).theme),
+);
+
+/// Formatting with the current settings and language.
+final appFormatProvider = Provider<AppFormat>(
+  (ref) => AppFormat(
+    ref.watch(settingsProvider),
+    ref.watch(languageProvider).languageCode,
+  ),
 );

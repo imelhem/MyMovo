@@ -267,3 +267,11 @@ double convertEfficiency(num litersPer100km, String unit) {
 /// JS `Number.prototype.toFixed(1)`: rounds the exact binary value, unlike
 /// toLocaleString. Dart's toStringAsFixed does the same.
 String _toFixed1(num v) => v.toDouble().toStringAsFixed(1);
+
+/// JS `String(n)` for ordinary values: 30.0 prints as "30".
+String jsNumberString(num n) {
+  if (n.isNaN) return 'NaN';
+  if (n.isInfinite) return n.isNegative ? '-Infinity' : 'Infinity';
+  if (n == n.truncateToDouble() && n.abs() < 1e21) return n.toInt().toString();
+  return n.toString();
+}

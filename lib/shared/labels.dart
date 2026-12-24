@@ -1,0 +1,55 @@
+// Translated labels legacy builds with dynamic i18next keys
+// (`maintenance.recordTypes.${kind}`, `vehicles:fuelTypeOption.${value}`).
+import '../data/activity/activity.dart';
+import '../l10n/gen/app_localizations.dart';
+
+String recordTypeLabel(AppLocalizations l, ActivityKind kind) => switch (kind) {
+  ActivityKind.fuel => l.maintenanceRecordTypesFuel,
+  ActivityKind.expense => l.maintenanceRecordTypesExpense,
+  ActivityKind.service => l.maintenanceRecordTypesService,
+  ActivityKind.reminder => l.maintenanceRecordTypesReminder,
+  ActivityKind.reading => l.maintenanceRecordTypesReading,
+  ActivityKind.route => l.maintenanceRecordTypesRoute,
+  ActivityKind.checklist => l.maintenanceRecordTypesChecklist,
+  ActivityKind.income => l.maintenanceRecordTypesIncome,
+};
+
+/// Legacy `t('maintenance.activityStatus.${status}')`; i18next shows the
+/// key path for an unknown status.
+String activityStatusLabel(AppLocalizations l, String status) =>
+    switch (status) {
+      'done' => l.maintenanceActivityStatusDone,
+      'overdue' => l.maintenanceActivityStatusOverdue,
+      'pending' => l.maintenanceActivityStatusPending,
+      _ => 'maintenance.activityStatus.$status',
+    };
+
+/// Legacy `fuelTypeLabel`: translated when known, else the stored value.
+String fuelTypeLabel(AppLocalizations l, String? fuelType) {
+  final v = fuelType?.trim() ?? '';
+  return switch (v) {
+    '' => '',
+    'CNG' => l.vehiclesFuelTypeOptionCNG,
+    'DEF' => l.vehiclesFuelTypeOptionDEF,
+    'Diesel' => l.vehiclesFuelTypeOptionDiesel,
+    'Electric' => l.vehiclesFuelTypeOptionElectric,
+    'Gasoline' => l.vehiclesFuelTypeOptionGasoline,
+    'Hybrid' => l.vehiclesFuelTypeOptionHybrid,
+    'Hybrid Diesel' => l.vehiclesFuelTypeOptionHybridDiesel,
+    'Hybrid Gasoline' => l.vehiclesFuelTypeOptionHybridGasoline,
+    'Hydrogen' => l.vehiclesFuelTypeOptionHydrogen,
+    'LPG' => l.vehiclesFuelTypeOptionLPG,
+    _ => v,
+  };
+}
+
+/// Legacy `formatTypeName`: "Car wash", "Car wash + 1 other", ...
+String formatTypeName(AppLocalizations l, Iterable<String> types) {
+  final clean = [
+    for (final t in types)
+      if (t.trim().isNotEmpty) t.trim(),
+  ];
+  if (clean.isEmpty) return '';
+  if (clean.length == 1) return clean.single;
+  return l.commonTypeNameOthers(clean.length - 1, clean.first);
+}

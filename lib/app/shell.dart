@@ -2,6 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../shared/widgets/tw.dart';
+import 'ionicons.dart';
 import 'theme.dart';
 
 /// Shared by the add-record sheet and the Android widget shortcuts
@@ -17,8 +19,9 @@ const addRecordRoutes = {
   'income': '/income-form',
 };
 
-/// Bottom-tab shell: Garage, Reports, [+], Reminders, Settings
-/// (legacy src/components/tab-bar.tsx).
+/// Bottom-tab shell: Garage, Reports, [+], Reminders, Settings, as the
+/// legacy floating pill bar (src/components/tab-bar.tsx). Screens draw
+/// under it and leave 128px of bottom padding (legacy `pb-32`).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -29,41 +32,57 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final p = context.palette;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     final tabs = [
-      (l.commonTabsGarage, Icons.directions_car_filled_rounded, '/'),
-      (l.commonTabsReports, Icons.bar_chart_rounded, '/reports'),
+      (l.commonTabsGarage, Ionicons.carSport, '/', location == '/'),
+      (
+        l.commonTabsReports,
+        Ionicons.barChart,
+        '/reports',
+        location.startsWith('/reports'),
+      ),
       (
         l.commonTabsReminders,
-        Icons.notifications_rounded,
+        Ionicons.notifications,
         '/maintenance/reminders',
+        location.startsWith('/maintenance'),
       ),
-      (l.commonTabsSettings, Icons.settings_rounded, '/settings'),
+      (
+        l.commonTabsSettings,
+        Ionicons.settings,
+        '/settings',
+        location.startsWith('/settings'),
+      ),
     ];
-    final selected = tabs.indexWhere((t) => t.$3 == location);
 
     Widget tab(int i) {
-      final (label, icon, route) = tabs[i];
-      final active = i == selected;
+      final (label, icon, route, active) = tabs[i];
       final color = active ? p.brand : p.foregroundMuted;
       return Expanded(
         child: Semantics(
           button: true,
           selected: active,
           label: label,
-          child: InkWell(
+          excludeSemantics: true,
+          child: Pressed(
             onTap: () => context.go(route),
-            child: SizedBox(
-              height: 64,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: sp(2.5)),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                spacing: sp(0.5),
                 children: [
                   Icon(icon, color: color, size: 22),
-                  const SizedBox(height: 2),
                   Text(
                     label,
-                    style: TextStyle(fontSize: 11, color: color),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: tw(
+                      TwSize.px10,
+                      active ? TwWeight.semibold : TwWeight.regular,
+                      color,
+                    ),
                   ),
                 ],
               ),
@@ -73,45 +92,72 @@ class AppShell extends StatelessWidget {
       );
     }
 
-    return Scaffold(
-      body: SafeArea(bottom: false, child: child),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border(top: BorderSide(color: p.border)),
-        ),
-        child: SafeArea(
-          top: false,
-          // Fixed height: bottomNavigationBar gets the whole screen as its
-          // max height, and the Center below would otherwise fill it.
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                tab(0),
-                tab(1),
-                Expanded(
-                  child: Center(
-                    child: Semantics(
-                      button: true,
-                      label: l.commonAddRecordTitle,
-                      child: FloatingActionButton.small(
-                        heroTag: 'add-record',
-                        elevation: 0,
-                        backgroundColor: p.brand,
-                        foregroundColor: p.onBrand,
-                        onPressed: () => showAddRecordSheet(context),
-                        child: const Icon(Icons.add_rounded, size: 28),
-                      ),
-                    ),
+    final addButton = Expanded(
+      child: Pressed(
+        semanticLabel: l.commonAddLog,
+        onTap: () => showAddRecordSheet(context),
+        // h-14 w-14 with -mt-6 inside a centred py-2.5 slot: RN lays it
+        // out 10.5px (half the negative margin) above the slot's centre.
+        child: Transform.translate(
+          offset: Offset(0, -sp(3)),
+          child: Center(
+            child: Container(
+              width: sp(14),
+              height: sp(14),
+              decoration: BoxDecoration(
+                color: p.brand,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: p.brand.withValues(alpha: dark ? 0.35 : 0.14),
+                    blurRadius: dark ? 10 : 6,
                   ),
-                ),
-                tab(2),
-                tab(3),
-              ],
+                ],
+              ),
+              child: Icon(Ionicons.add, size: 30, color: p.onBrand),
             ),
           ),
         ),
+      ),
+    );
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          SafeArea(bottom: false, child: child),
+          PositionedDirectional(
+            start: 12,
+            end: 12,
+            bottom: bottomInset > 12 ? bottomInset : 12,
+            child: Center(
+              child: ConstrainedBox(
+                key: const Key('tab-bar'),
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: p.card,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: p.border),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x4D000000),
+                        blurRadius: 16,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: sp(2)),
+                    child: Row(
+                      spacing: sp(2),
+                      children: [tab(0), tab(1), addButton, tab(2), tab(3)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

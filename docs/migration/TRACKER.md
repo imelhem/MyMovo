@@ -38,7 +38,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | ✅ | Fresh-install seeds identical to legacy | `assets/seed/legacy_seed.json` | Lists, Owner, checklist + reminder templates |
 | ✅ | AsyncStorage import (`app_language`, `vehico_onboarding_completed`) | `lib/data/legacy/legacy_kv_store.dart`, `lib/app/bootstrap.dart` | Android RKStorage, iOS manifest.json |
 | ✅ | i18n: 1,721 keys × 4 locales converted to ARB with ICU plurals | `tool/i18n_to_arb.dart`, `lib/l10n/`, `tool/i18n_key_map.json` | 103 legacy translation gaps in `tool/i18n_report.md` |
-| ✅ | Theme tokens (palette, chart, status colours), bundled Fira + IBM Plex Sans Arabic | `lib/app/theme.dart`, `assets/fonts/` | |
+| ✅ | Theme tokens (palette, chart, status colours), bundled Fira + IBM Plex Sans Arabic + Ionicons (from @expo/vector-icons 15.1.1) | `lib/app/theme.dart`, `assets/fonts/`, `lib/app/ionicons.dart` (`tool/gen_ionicons.py`) | NativeWind's native rem is 14px: `lib/shared/widgets/tw.dart` (`TwSize`, `sp()`, radii) scales every rem class by 0.875; `[Npx]` classes and RN style numbers stay pixels |
 | ✅ | Router: all 53 legacy routes registered, tab shell, modal presentation | `lib/app/routes.dart`, `router.dart`, `shell.dart` | Placeholders until migrated |
 | ✅ | Startup error screen instead of crash loop | `lib/app/app.dart` | |
 | ✅ | CI: Flutter analyze/test + generated-code check; legacy Jest job kept | `.github/workflows/ci.yml` | |
@@ -59,7 +59,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Route | Legacy screen (`legacy-rn/src/app/…`) | Presentation | Slice | Notes |
 |---|---|---|---|---|---|
-| ⬜ | `/` | `(tabs)/index.tsx` | tab | 5.1 | Registered; placeholder screen |
+| 🟨 | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Open: search panel + header button, safety-check popup, ad banner, notification resync after load, `can('edit')` roles. ViewAll `hitSlop` not reproduced (touch target is the text) |
 | ⬜ | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | Registered; placeholder screen |
 | ⬜ | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | Registered; placeholder screen |
 | ⬜ | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | Registered; placeholder screen |
@@ -118,18 +118,18 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
 | 🟨 | `src/components/add-record-sheet.tsx` | lib/app/shell.dart (showAddRecordSheet) | 4 | Interim sheet; role checks, descriptions, vehicle context pending |
-| ⬜ | `src/components/app-brand-title.tsx` | `lib/shared/widgets/app_brand_title.dart` | 4 |  |
+| ✅ | `src/components/app-brand-title.tsx` | `lib/shared/widgets/brand_text.dart` (`AppBrandTitle`) | 4 | |
 | ⬜ | `src/components/app-direction.tsx` | `lib/shared/widgets/app_direction.dart` | 4 |  |
 | ⬜ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 |  |
 | ⬜ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 |  |
-| ⬜ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 |  |
+| ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` is false until purchases land |
 | ⬜ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/line-chart.tsx` | `lib/shared/charts/line_chart.dart` | 4 |  |
 | ⬜ | `src/components/date-field.tsx` | `lib/shared/widgets/date_field.dart` | 4 |  |
 | ⬜ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 |  |
-| ⬜ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 |  |
+| ✅ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 | |
 | ⬜ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
 | ⬜ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 |  |
 | ⬜ | `src/components/form-field.tsx` | `lib/shared/widgets/form_field.dart` | 4 |  |
@@ -138,15 +138,15 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 |  |
 | ⬜ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 |  |
 | ⬜ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 |  |
-| ⬜ | `src/components/load-error.tsx` | `lib/shared/widgets/load_error.dart` | 4 |  |
+| ✅ | `src/components/load-error.tsx` | `lib/shared/widgets/empty_screen.dart` (`LoadError`) | 4 | |
 | ⬜ | `src/components/logs-scaffold.tsx` | `lib/shared/widgets/logs_scaffold.dart` | 4 |  |
-| ⬜ | `src/components/main-tabs-header.tsx` | `lib/shared/widgets/main_tabs_header.dart` | 4 |  |
+| ✅ | `src/components/main-tabs-header.tsx` | `lib/shared/widgets/main_tabs_header.dart` | 4 | |
 | ⬜ | `src/components/maintenance-due-banner.tsx` | `lib/shared/widgets/maintenance_due_banner.dart` | 4 |  |
 | ⬜ | `src/components/multi-type-modal.tsx` | `lib/shared/widgets/multi_type_modal.dart` | 4 |  |
 | ⬜ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding_feature_step.dart` | 4 |  |
 | ⬜ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding_skip_button.dart` | 4 |  |
 | ⬜ | `src/components/radio-pressable.tsx` | `lib/shared/widgets/radio_pressable.dart` | 4 |  |
-| ⬜ | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 |  |
+| 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps. Open: in-feed ad slots (`adPlacement`) |
 | ⬜ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 |  |
 | ⬜ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 |  |
 | ⬜ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 |  |
@@ -163,13 +163,13 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 |  |
 | ⬜ | `src/components/segment-control.tsx` | `lib/shared/widgets/segment_control.dart` | 4 |  |
 | ⬜ | `src/components/swipeable-row.tsx` | `lib/shared/widgets/swipeable_row.dart` | 4 |  |
-| 🟨 | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Tabs + FAB done; legacy styling/animation pass pending |
+| ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
 | ⬜ | `src/components/time-field.tsx` | `lib/shared/widgets/time_field.dart` | 4 |  |
-| ⬜ | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 |  |
+| 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" opens `/garage` without the selection callback (waits for the garage screen) |
 | ⬜ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
 | ⬜ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 |  |
-| ⬜ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_selector_content.dart` | 4 |  |
+| ✅ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` (`VehicleSelectorContent`) | 4 | |
 | ⬜ | `src/components/vehicle-selector.tsx` | `lib/shared/widgets/vehicle_selector.dart` | 4 |  |
 
 ## 5. Hooks
@@ -178,7 +178,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|
 | ⬜ | `src/hooks/useAppAlert.tsx` | `lib/shared/hooks/app_alert.dart` | 5 |  |
 | ⬜ | `src/hooks/useDynamicType.ts` | `lib/shared/hooks/dynamic_type.dart` | 5 |  |
-| ⬜ | `src/hooks/useFocusTask.ts` | drift watch() streams via Riverpod | 5 | Focus-refresh pattern replaced by reactive queries |
+| ✅ | `src/hooks/useFocusTask.ts` | `lib/shared/focus_task.dart` (`FocusTask` mixin) | 5 | Same model as legacy: reload when the route is current again, 30 s timeout, stale results dropped by generation |
 | ⬜ | `src/hooks/useFocusedInputScroll.ts` | `lib/shared/hooks/focused_input_scroll.dart` | 5 |  |
 | ⬜ | `src/hooks/useInactiveVehicleGuard.tsx` | `lib/shared/hooks/inactive_vehicle_guard.dart` | 5 |  |
 | ⬜ | `src/hooks/useKeyboardOverlap.ts` | `lib/shared/hooks/keyboard_overlap.dart` | 5 |  |
@@ -253,7 +253,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/utils/date.ts` | `lib/core/dates.dart` | 3 | Plus `jsRound` and `utcDateMs` (JS semantics) |
 | 🟨 | `src/utils/format.ts` | `lib/app/format.dart` (`AppFormat`), `test/app/format_test.dart` | 3 | Numbers match ICU `toLocaleString` (480 cases generated with node); the translated helpers (`usageMeterLabel`, `fuelTypeLabel`, `formatTypeName`) come with their screens |
 | ⬜ | `src/utils/log-validation.ts` | `lib/core/utils/log_validation.dart` | 3 |  |
-| ⬜ | `src/utils/monthly-recap.ts` | `lib/core/utils/monthly_recap.dart` | 3 |  |
+| ✅ | `src/utils/monthly-recap.ts` | `lib/data/activity/monthly_recap.dart` | 3 | |
 | ⬜ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 |  |
 | ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ⬜ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
@@ -404,7 +404,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/utils/format-compact.test.ts` | `test/unit/utils/format_compact_test.dart` | |
 | ⬜ | `test/unit/utils/format-conversion.test.ts` | `test/unit/utils/format_conversion_test.dart` | |
 | ⬜ | `test/unit/utils/log-validation.test.ts` | `test/unit/utils/log_validation_test.dart` | |
-| ⬜ | `test/unit/utils/monthly-recap.test.ts` | `test/unit/utils/monthly_recap_test.dart` | |
+| ✅ | `test/unit/utils/monthly-recap.test.ts` | `test/data/activity/monthly_recap_test.dart` | |
 | ⬜ | `test/unit/utils/share-report-pdf.test.ts` | `test/unit/utils/share_report_pdf_test.dart` | |
 
 ## 11. Native, build and store
