@@ -16,7 +16,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
-| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance done; lists, fleet, users still to port |
+| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
 | 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
@@ -72,7 +72,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/history` | `history.tsx` | push | 5.2 | `lib/features/logs/history_screen.dart` |
 | ⬜ | `/garage` | `garage.tsx` | push | 5.1 | Registered; placeholder screen |
 | ✅ | `/cars` | `cars.tsx` | push | 5.1 | `lib/features/vehicles/cars_screen.dart` |
-| ⬜ | `/fleet` | `fleet.tsx` | push | 5.5 | Registered; placeholder screen |
+| ✅ | `/fleet` | `fleet.tsx` | push | 5.5 | `lib/features/fleet/fleet_screen.dart`, `test/features/fleet/fleet_screen_test.dart`. Deliberate change: the cost caption gets the vehicle's unit (`Cost / km`); legacy passed none and showed a literal `{{unit}}` |
 | ⬜ | `/app-settings` | `app-settings.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/manage-data` | `manage-data.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/about` | `about.tsx` | push | 5.7 | Registered; placeholder screen |
@@ -203,7 +203,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | 🟨 | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart | 2 | Schema + open-in-place + seeds done; legacy data backfills (expense/maintenance items, list drivers) still to port |
 | 🟨 | `src/db/drivers.ts` | `lib/data/drivers/drivers.dart` (`DriverRepository`, licence helpers), same test | 2 | Repository done; the list facade / ID-collision rules from plan §5 still to check against lists.ts |
 | ✅ | `src/db/expenses.ts` | `lib/data/logs/expenses.dart` (`ExpenseRepository`), `test/data/logs/expenses_test.dart` | 2 | Legacy SQL and item rules kept. Quirk preserved: `categories` are pushed before `category`, so the first extra category becomes the primary |
-| ⬜ | `src/db/fleet.ts` | `lib/data/repositories/fleet.dart` | 2 |  |
+| ✅ | `src/db/fleet.ts` | `lib/data/fleet/fleet.dart` | 2 | `FleetMonthPoint` carries the month as a `DateTime`; the screen formats the label. `fleetUnitLabel` is garage.tsx's `unitLabel` |
 | ✅ | `src/db/fuelLogs.ts` | `lib/data/logs/fuel_logs.dart` (`FuelLogRepository`), `test/data/logs/fuel_logs_test.dart` | 2 | Legacy SQL kept, incl. repair metadata columns and the neighbour queries |
 | ✅ | `src/db/incomes.ts` | `lib/data/logs/incomes.dart` (`IncomeRepository`, `summarizeIncomes`), same test | 2 | Quirk kept: odometer sync ignores incomes, so an income's reading never moves the vehicle |
 | ✅ | `src/db/insurance.ts` | `lib/data/insurance/insurance.dart` | 2 | `active()` and `summary()` take an optional `today` for tests. |
@@ -326,7 +326,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/integration/db/attention.test.ts` | `test/data/attention/attention_test.dart` | |
 | ⬜ | `test/integration/db/driver-deletion.test.ts` | `test/integration/db/driver_deletion_test.dart` | |
 | ✅ | `test/integration/db/fixed-fuel-types.test.ts` | `test/data/lists/lists_test.dart` | |
-| ⬜ | `test/integration/db/fleet.test.ts` | `test/integration/db/fleet_test.dart` | |
+| ✅ | `test/integration/db/fleet.test.ts` | `test/data/fleet/fleet_test.dart` | Plus driver rollup and monthly totals |
 | ✅ | `test/integration/db/insurance.test.ts` | `test/data/insurance/insurance_test.dart` | | Schema-column checks are covered by the schema parity test. |
 | ⬜ | `test/integration/db/log-saving-atomic.test.ts` | `test/integration/db/log_saving_atomic_test.dart` | |
 | ✅ | `test/integration/db/log-search.test.ts` | `test/data/activity/record_search_test.dart` | |
