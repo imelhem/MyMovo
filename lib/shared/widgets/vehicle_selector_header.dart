@@ -1,13 +1,11 @@
 // Port of legacy-rn/src/components/reports/vehicle-selector-header.tsx: a
 // vehicle pill that picks one vehicle or the whole fleet (Reminders and
 // Reports).
-//
-// "Go to Garage" opens /garage; returning the picked vehicle waits for the
-// garage-selection port (same as VehicleDropdown).
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
+import '../../core/garage_selection.dart';
 import '../../app/theme.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -128,7 +126,12 @@ class VehicleSelectorHeader extends StatelessWidget {
         scope: scope,
         onGarage: () {
           Navigator.of(dialog).pop();
-          context.push('/garage');
+          // Legacy applied the pick when this screen regained focus; the
+          // screen is alive under the Garage, so it applies at once.
+          final request = registerGarageSelection(
+            (v) => onScope(VehicleScope.vehicle(v.id)),
+          );
+          context.push('/garage?pickerId=$request');
         },
       ),
     );

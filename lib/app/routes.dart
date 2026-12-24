@@ -85,7 +85,7 @@ const legacyRoutes = <LegacyRoute>[
     status: MigrationStatus.inProgress,
   ),
   LegacyRoute('/history', 'history.tsx', status: MigrationStatus.inProgress),
-  LegacyRoute('/garage', 'garage.tsx'),
+  LegacyRoute('/garage', 'garage.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/cars', 'cars.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/fleet', 'fleet.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/app-settings', 'app-settings.tsx'),

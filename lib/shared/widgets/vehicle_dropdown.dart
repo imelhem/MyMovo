@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../core/garage_selection.dart';
 import '../../data/db/legacy_location.dart';
 import '../../data/legacy/legacy_files.dart';
 import '../../data/vehicles/vehicles.dart';
@@ -258,9 +259,9 @@ class VehicleDropdown extends StatelessWidget {
       },
       onGarage: () {
         Navigator.of(sheet).pop();
-        // Legacy also registers a callback so a pick in the Garage list
-        // selects here; that comes with the Garage list screen.
-        context.push('/garage');
+        // A pick in the Garage list comes back here.
+        final request = registerGarageSelection((v) => onSelect(v.id));
+        context.push('/garage?pickerId=$request');
       },
     ),
   );

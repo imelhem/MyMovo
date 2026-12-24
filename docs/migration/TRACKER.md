@@ -70,7 +70,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | `lib/features/vehicles/vehicle_details_screen.dart`, `test/features/vehicles/vehicle_details_screen_test.dart`. Deliberate change: a new photo is copied before the old one is removed (legacy removed first, losing it if the copy failed) |
 | ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit waits for purchases (phase 6): until then `purchasesProvider` reports unsupported, so nothing is gated, as legacy without a store. Not yet checked on a device. |
 | ✅ | `/history` | `history.tsx` | push | 5.2 | `lib/features/logs/history_screen.dart` |
-| ⬜ | `/garage` | `garage.tsx` | push | 5.1 | Registered; placeholder screen |
+| ✅ | `/garage` | `garage.tsx` | push | 5.1 | `lib/features/vehicles/garage_list_screen.dart` (the home tab is `garage_screen.dart`), `test/features/vehicles/garage_list_screen_test.dart` |
 | ✅ | `/cars` | `cars.tsx` | push | 5.1 | `lib/features/vehicles/cars_screen.dart` |
 | ✅ | `/fleet` | `fleet.tsx` | push | 5.5 | `lib/features/fleet/fleet_screen.dart`, `test/features/fleet/fleet_screen_test.dart`. Deliberate change: the cost caption gets the vehicle's unit (`Cost / km`); legacy passed none and showed a literal `{{unit}}` |
 | ⬜ | `/app-settings` | `app-settings.tsx` | push | 5.7 | Registered; placeholder screen |
@@ -124,7 +124,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 | Device access goes through `DeviceMedia` (`deviceMediaProvider`). Camera denial comes from image_picker's error instead of a permission request first, and the Android manifest drops CAMERA (the system camera intent needs none). |
 | ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` is false until purchases land |
 | ⬜ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 |  |
-| ⬜ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 |  |
+| ✅ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 | `CustomPaint` in the legacy 280-wide viewBox (meet scaling); bar and marker animate unless animations are disabled. Text uses the app font, where legacy's unstyled Text fell back to the system font |
 | ⬜ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/line-chart.tsx` | `lib/shared/charts/line_chart.dart` | 4 |  |
 | ✅ | `src/components/date-field.tsx` | `lib/shared/widgets/form_fields.dart` (`DateField`) | 4 | Sunday-first grid; weekday/month names from intl `DateFormat` in the app language (legacy used `toLocaleDateString`). |
@@ -135,7 +135,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/form-field.tsx` | `lib/shared/widgets/form_fields.dart` (`AppFormField`) | 4 | Renamed: Flutter has its own `FormField`. |
 | ✅ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 | Font sizes capped through `scaledFontSize` |
 | ✅ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/screen_header.dart` (`HeaderIconButton`) | 4 | |
-| ⬜ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 |  |
+| ✅ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 | `KpiCard` and `KpiStatCard`; band and tone logic is `kpiStatus` |
 | ⬜ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 |  |
 | ✅ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 | The open picker follows the field through a `SearchAddPickerState` notifier. |
 | ✅ | `src/components/load-error.tsx` | `lib/shared/widgets/empty_screen.dart` (`LoadError`) | 4 | |
@@ -155,7 +155,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/reports/reveal.tsx` | `lib/features/reports/ui/reveal.dart` | 4 |  |
 | ⬜ | `src/components/reports/summary-grid.tsx` | `lib/features/reports/ui/summary_grid.dart` | 4 |  |
 | ⬜ | `src/components/reports/tile-metrics.ts` | `lib/features/reports/ui/tile_metrics.dart` | 4 |  |
-| 🟨 | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" opens `/garage` without the selection callback |
+| 🟨 | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" returns the pick through `garage_selection.dart` |
 | ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
 | ✅ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 | MaterialCommunityIcons glyphs come from `lib/app/mdi_icons.dart` (`tool/gen_mdi_icons.py`, legacy's font). The pulse honours reduced motion (`MediaQuery.disableAnimations`). The configure dialog is a `showGeneralDialog`. |
 | ✅ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 | `useScaledFontSize` caps are applied against the text scaler. Back pops, or `go(backTo)` with nothing to pop. |
@@ -166,7 +166,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
 | ✅ | `src/components/time-field.tsx` | `lib/shared/widgets/form_fields.dart` (`TimeField`) | 4 |  |
-| 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" opens `/garage` without the selection callback (waits for the garage screen) |
+| 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" returns the pick through `garage_selection.dart`; a car created there is not yet added to the form's list |
 | ✅ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
 | ✅ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 | `adjustsFontSizeToFit` on the plate is a `FittedBox(scaleDown)` |
 | ✅ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` (`VehicleSelectorContent`) | 4 | |
@@ -276,7 +276,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/i18n/types.ts` | `lib/app/language.dart` (`supportedLanguages`) | 1 |  |
 | ✅ | `src/i18n/useAppTranslation.ts` | AppLocalizations.of(context); key map in tool/i18n_key_map.json | 1 |  |
 | ✅ | `src/lib/add-record-navigation.ts` | lib/app/shell.dart (addRecordRoutes) | 1 |  |
-| ⬜ | `src/lib/garage-selection.ts` | `lib/core/garage_selection.dart` | 1 |  |
+| ✅ | `src/lib/garage-selection.ts` | `lib/core/garage_selection.dart` | 1 | Used by `VehicleDropdown` and `VehicleSelectorHeader`. The header applies the pick at once (legacy waited for refocus) |
 | ✅ | `src/lib/input-surface.ts` | `lib/shared/widgets/form_fields.dart` (`inputSurface`) | 1 |  |
 | ➖ | `src/lib/nativewind-interop.ts` | — | 1 | NativeWind only |
 | ➖ | `src/lib/svg.ts` | — | 1 | react-native-svg re-export; Flutter uses CustomPainter/flutter_svg |
@@ -356,8 +356,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/attachment-field.test.tsx` | `test/shared/attachment_field_test.dart` | The web-only case is dropped (plan §6). |
 | ⬜ | `test/unit/components/backup-actions.test.tsx` | `test/unit/components/backup_actions_test.dart` | |
 | ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
-| ⬜ | `test/unit/components/garage-form-return.test.tsx` | `test/unit/components/garage_form_return_test.dart` | |
-| ⬜ | `test/unit/components/garage-loading.test.tsx` | `test/unit/components/garage_loading_test.dart` | |
+| 🟨 | `test/unit/components/garage-form-return.test.tsx` | `test/core/garage_selection_test.dart` | Channel half done. The form half (a car created in Garage replaces the form's vehicle list entry) waits for `onSelect` to carry the returned vehicle |
+| ✅ | `test/unit/components/garage-loading.test.tsx` | `test/features/vehicles/garage_list_screen_test.dart` | DB failure simulated by renaming the vehicles table |
 | ✅ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/shared/log_form_test.dart` | |
 | ✅ | `test/unit/components/log-validation.test.tsx` | `test/shared/log_form_test.dart` | |
 | ⬜ | `test/unit/components/reminder-card.test.tsx` | `test/unit/components/reminder_card_test.dart` | |
