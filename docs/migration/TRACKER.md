@@ -81,7 +81,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/pro` | `pro.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/list-editor` | `list-editor.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/users` | `users.tsx` | push | 5.7 | Registered; placeholder screen |
-| ⬜ | `/incomes` | `incomes.tsx` | push | 5.3 | Registered; placeholder screen |
+| ✅ | `/incomes` | `incomes.tsx` | push | 5.3 | `lib/features/logs/incomes_screen.dart`. A vehicle switch shows the spinner, as legacy. |
 | ⬜ | `/lock` | `lock.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/language` | `language.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |

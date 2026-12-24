@@ -1,4 +1,5 @@
 import '../features/logs/expense_form_screen.dart';
+import '../features/logs/incomes_screen.dart';
 import '../features/logs/income_form_screen.dart';
 import '../features/checklists/checklists_screen.dart';
 import '../features/reminders/maintenance_schedules_redirect.dart';
@@ -76,6 +77,8 @@ final Map<String, ScreenBuilder> migratedScreens = {
     idParam: state.uri.queryParameters['id'],
     vehicleParam: state.uri.queryParameters['vehicleId'],
   ),
+  '/incomes': (context, state) =>
+      IncomesScreen(vehicleParam: state.uri.queryParameters['vehicleId']),
   '/maintenance/reminders': (context, state) => RemindersScreen(
     vehicleParam: state.uri.queryParameters['vehicleId'],
     reminderParam: state.uri.queryParameters['reminderId'],
