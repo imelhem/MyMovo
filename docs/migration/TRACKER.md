@@ -71,7 +71,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit waits for purchases (phase 6): until then `purchasesProvider` reports unsupported, so nothing is gated, as legacy without a store. Not yet checked on a device. |
 | ⬜ | `/history` | `history.tsx` | push | 5.2 | Registered; placeholder screen |
 | ⬜ | `/garage` | `garage.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/cars` | `cars.tsx` | push | 5.1 | Registered; placeholder screen |
+| ✅ | `/cars` | `cars.tsx` | push | 5.1 | `lib/features/vehicles/cars_screen.dart` |
 | ⬜ | `/fleet` | `fleet.tsx` | push | 5.5 | Registered; placeholder screen |
 | ⬜ | `/app-settings` | `app-settings.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/manage-data` | `manage-data.tsx` | push | 5.7 | Registered; placeholder screen |
@@ -190,7 +190,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ➖ | `src/hooks/useRefuelingNotifications.ts` | — | 5 | Platform stub / web variant; merged into the single Dart implementation |
 | ⬜ | `src/hooks/useResetStackOnEntry.ts` | `lib/shared/hooks/reset_stack_on_entry.dart` | 5 |  |
 | ✅ | `src/hooks/useTaskDuplicateCheck.tsx` | `lib/shared/log_form/task_duplicate_check.dart` | 5 | Controller plus `DuplicateCheckDialog`; Open existing does a `pushReplacement` (legacy `router.replace`) |
-| ⬜ | `src/hooks/useVehicleDeletion.tsx` | `lib/shared/hooks/vehicle_deletion.dart` | 5 |  |
+| ✅ | `src/hooks/useVehicleDeletion.tsx` | `lib/shared/hooks/vehicle_deletion.dart` | 5 | `VehicleDeletion` (state) and `VehicleDeletionDialog` |
 
 ## 6. Data layer (`src/db`)
 
@@ -363,7 +363,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/components/reminder-card.test.tsx` | `test/unit/components/reminder_card_test.dart` | |
 | ⬜ | `test/unit/components/rtl-layout.test.tsx` | `test/unit/components/rtl_layout_test.dart` | |
 | ✅ | `test/unit/components/search-add-picker.test.tsx` | `test/shared/form_fields_test.dart` | Runs against the real seeded lists instead of mocks. |
-| ⬜ | `test/unit/components/vehicle-deletion.test.tsx` | `test/unit/components/vehicle_deletion_test.dart` | |
+| ✅ | `test/unit/components/vehicle-deletion.test.tsx` | `test/shared/vehicle_deletion_test.dart` | Drives the state directly instead of a harness widget; `test/features/vehicles/cars_screen_test.dart` covers the dialog. |
 | ⬜ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/unit/components/vehicle_fuel_required_test.dart` | |
 | ⬜ | `test/unit/components/vehicle-photo-preview.test.tsx` | `test/unit/components/vehicle_photo_preview_test.dart` | |
 | ⬜ | `test/unit/components/widget-entry.test.tsx` | `test/unit/components/widget_entry_test.dart` | |
