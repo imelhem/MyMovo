@@ -61,7 +61,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|---|
 | 🟨 | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Open: search panel + header button, safety-check popup, ad banner, notification resync after load, `can('edit')` roles. ViewAll `hitSlop` not reproduced (touch target is the text) |
 | ⬜ | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | Registered; placeholder screen |
-| ⬜ | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | Registered; placeholder screen |
+| 🟨 | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | `lib/features/reminders/reminders_screen.dart`, `test/features/reminders/reminders_screen_test.dart`. Workspace for one vehicle or all, stats, filters, licence rows, suggestions, detail view with edit / delete / log, `?vehicleId=` and `?reminderId=`. Open: notification resync after load, `can()` roles, `useResetStackOnEntry` (tab `go` already resets). Scope changes stay in screen state instead of `router.setParams`. Failure alert uses Material's localized OK (RN's was always "OK") |
 | ⬜ | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | Registered; placeholder screen |
 | ⬜ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | Registered; placeholder screen |
 | ⬜ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | Registered; placeholder screen |
@@ -148,14 +148,14 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/radio-pressable.tsx` | `lib/shared/widgets/radio_pressable.dart` | 4 |  |
 | 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps. Open: in-feed ad slots (`adPlacement`) |
 | ⬜ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 |  |
-| ⬜ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 |  |
+| ✅ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 | |
 | ⬜ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 |  |
 | ⬜ | `src/components/reports/report-parts.tsx` | `lib/features/reports/ui/report_parts.dart` | 4 |  |
 | ⬜ | `src/components/reports/reports-tab-bar.tsx` | `lib/features/reports/ui/reports_tab_bar.dart` | 4 |  |
 | ⬜ | `src/components/reports/reveal.tsx` | `lib/features/reports/ui/reveal.dart` | 4 |  |
 | ⬜ | `src/components/reports/summary-grid.tsx` | `lib/features/reports/ui/summary_grid.dart` | 4 |  |
 | ⬜ | `src/components/reports/tile-metrics.ts` | `lib/features/reports/ui/tile_metrics.dart` | 4 |  |
-| ⬜ | `src/components/reports/vehicle-selector-header.tsx` | `lib/features/reports/ui/vehicle_selector_header.dart` | 4 |  |
+| 🟨 | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" opens `/garage` without the selection callback |
 | ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
 | ⬜ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 |  |
 | ⬜ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 |  |

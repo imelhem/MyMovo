@@ -52,6 +52,7 @@ const legacyRoutes = <LegacyRoute>[
     '/maintenance/reminders',
     '(tabs)/maintenance/reminders.tsx',
     presentation: Presentation.tab,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/settings',

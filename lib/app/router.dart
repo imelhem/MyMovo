@@ -1,4 +1,5 @@
 import '../features/garage/garage_screen.dart';
+import '../features/reminders/reminders_screen.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,10 @@ typedef ScreenBuilder = Widget Function(
 
 final Map<String, ScreenBuilder> migratedScreens = {
   '/': (context, state) => const GarageScreen(),
+  '/maintenance/reminders': (context, state) => RemindersScreen(
+    vehicleParam: state.uri.queryParameters['vehicleId'],
+    reminderParam: state.uri.queryParameters['reminderId'],
+  ),
 };
 
 Widget _screenFor(

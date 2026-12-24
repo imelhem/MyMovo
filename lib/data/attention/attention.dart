@@ -355,3 +355,13 @@ Future<void> markAttentionServiced(
   });
   await syncScheduleReminders(db, vehicleId: item.vehicleId, now: now);
 }
+
+/// A recurring service, or a reminder with a real repeat interval.
+bool attentionRepeats(AttentionItem item) {
+  if (item.schedule != null) return true;
+  final r = item.reminder;
+  return r?.frequencyType != null &&
+      r!.frequencyType!.isNotEmpty &&
+      r.frequencyType != 'none' &&
+      (r.frequencyValue ?? 0) > 0;
+}

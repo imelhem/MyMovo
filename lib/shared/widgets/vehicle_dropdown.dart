@@ -61,9 +61,18 @@ class VehiclePhoto extends ConsumerWidget {
 
 /// Vehicle identity with the dashboard odometer, as in the legacy selector.
 class VehicleSelectorContent extends ConsumerWidget {
-  const VehicleSelectorContent({super.key, required this.vehicle});
+  const VehicleSelectorContent({
+    super.key,
+    required this.vehicle,
+    this.title,
+    this.subtitle,
+  });
 
   final Vehicle? vehicle;
+
+  /// Overrides for the name and its second line (the "All vehicles" row).
+  final String? title;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,14 +82,18 @@ class VehicleSelectorContent extends ConsumerWidget {
     final v = vehicle;
     final value = v == null ? '—' : fmt.number(v.odometer, maxFraction: 1);
     final unit = fmt.odometerUnitSuffix(v?.odometerUnit.name);
-    final subtitle = v == null
-        ? ''
-        : [v.make, v.model]
-              .where((s) => s.isNotEmpty)
-              .join(' ')
-              .ifEmpty(
-                () => (v.plate ?? '').ifEmpty(() => l.vehiclesDropdownNoPlate),
-              );
+    final subtitle =
+        this.subtitle ??
+        (v == null
+            ? ''
+            : [v.make, v.model]
+                  .where((s) => s.isNotEmpty)
+                  .join(' ')
+                  .ifEmpty(
+                    () => (v.plate ?? '').ifEmpty(
+                      () => l.vehiclesDropdownNoPlate,
+                    ),
+                  ));
     return LayoutBuilder(
       builder: (context, box) =>
           _row(context, p, l, v, value, unit, subtitle, box.maxWidth),
@@ -118,7 +131,7 @@ class VehicleSelectorContent extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                v?.displayName ?? l.vehiclesDropdownSelectVehicle,
+                title ?? v?.displayName ?? l.vehiclesDropdownSelectVehicle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tw(TwSize.base, TwWeight.semibold, p.foreground),

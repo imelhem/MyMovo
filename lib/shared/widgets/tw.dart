@@ -24,7 +24,8 @@ enum TwSize {
   base(1 * twRem, 1.5 * twRem),
   lg(1.125 * twRem, 1.75 * twRem),
   xl(1.25 * twRem, 1.75 * twRem),
-  x2l(1.5 * twRem, 2 * twRem);
+  x2l(1.5 * twRem, 2 * twRem),
+  x3l(1.875 * twRem, 2.25 * twRem);
 
   const TwSize(this.size, this.lineHeight);
   final double size;

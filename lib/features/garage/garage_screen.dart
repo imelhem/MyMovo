@@ -21,6 +21,7 @@ import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/focus_task.dart';
 import '../../shared/labels.dart';
+import '../../shared/widgets/brand_button.dart';
 import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/main_tabs_header.dart';
 import '../../shared/widgets/record_timeline.dart';
@@ -147,7 +148,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
         child: EmptyScreen(
           title: l.vehiclesFirstVehicleTitle,
           description: l.vehiclesFirstVehicleHint,
-          action: _PrimaryButton(
+          action: BrandButton(
             icon: Ionicons.add,
             label: l.vehiclesFirstVehicleAction,
             onTap: () => context.openLegacy('/vehicle-form'),
@@ -817,43 +818,6 @@ class _NoActivity extends StatelessWidget {
             style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Pressed(
-      opacity: 0.9,
-      onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: sp(12)),
-        padding: EdgeInsets.symmetric(horizontal: sp(6), vertical: sp(3.5)),
-        decoration: BoxDecoration(
-          color: p.brand,
-          borderRadius: BorderRadius.circular(radius2xl),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 22, color: p.onBrand),
-            SizedBox(width: sp(2)),
-            Text(label, style: tw(TwSize.base, TwWeight.semibold, p.onBrand)),
-          ],
-        ),
       ),
     );
   }
