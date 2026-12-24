@@ -65,8 +65,8 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | Registered; placeholder screen |
 | ⬜ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | Registered; placeholder screen |
 | ⬜ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | Registered; placeholder screen |
-| ⬜ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | Registered; placeholder screen |
-| ⬜ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Registered; placeholder screen |
+| ✅ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | `lib/features/logs/log_list_screen.dart` (`LogListScreen`, fuel segment). Swipe deletes with no confirmation, as legacy. The segment switch is `pushReplacement`. |
+| ✅ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Same `LogListScreen`, expenses segment. |
 | ⬜ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | Registered; placeholder screen |
 | ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit waits for purchases (phase 6): until then `purchasesProvider` reports unsupported, so nothing is gated, as legacy without a store. Not yet checked on a device. |
 | ⬜ | `/history` | `history.tsx` | push | 5.2 | Registered; placeholder screen |
@@ -130,16 +130,16 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/date-field.tsx` | `lib/shared/widgets/form_fields.dart` (`DateField`) | 4 | Sunday-first grid; weekday/month names from intl `DateFormat` in the app language (legacy used `toLocaleDateString`). |
 | ✅ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 | Modal is a `showGeneralDialog`; the unused `manageRoute` prop is dropped |
 | ✅ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 | |
-| ⬜ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
+| ✅ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
 | ✅ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 | A `PositionedDirectional`; place it in a Stack. Optional `label` for semantics. |
 | ✅ | `src/components/form-field.tsx` | `lib/shared/widgets/form_fields.dart` (`AppFormField`) | 4 | Renamed: Flutter has its own `FormField`. |
-| ⬜ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 |  |
+| ✅ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 | Font sizes capped through `scaledFontSize` |
 | ✅ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/screen_header.dart` (`HeaderIconButton`) | 4 | |
 | ⬜ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 |  |
 | ⬜ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 |  |
 | ✅ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 | The open picker follows the field through a `SearchAddPickerState` notifier. |
 | ✅ | `src/components/load-error.tsx` | `lib/shared/widgets/empty_screen.dart` (`LoadError`) | 4 | |
-| ⬜ | `src/components/logs-scaffold.tsx` | `lib/shared/widgets/logs_scaffold.dart` | 4 |  |
+| ✅ | `src/components/logs-scaffold.tsx` | `lib/shared/widgets/logs_scaffold.dart` | 4 |  |
 | ✅ | `src/components/main-tabs-header.tsx` | `lib/shared/widgets/main_tabs_header.dart` | 4 | |
 | ⬜ | `src/components/maintenance-due-banner.tsx` | `lib/shared/widgets/maintenance_due_banner.dart` | 4 |  |
 | ✅ | `src/components/multi-type-modal.tsx` | `lib/shared/widgets/multi_type_picker.dart` | 4 | A function, `showMultiTypePicker`, that mirrors the parent's selection while open. |
@@ -161,7 +161,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 | `useScaledFontSize` caps are applied against the text scaler. Back pops, or `go(backTo)` with nothing to pop. |
 | ✅ | `src/components/search-add-picker.tsx` | `lib/shared/widgets/search_add_picker.dart` | 4 |  |
 | ⬜ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 |  |
-| ⬜ | `src/components/segment-control.tsx` | `lib/shared/widgets/segment_control.dart` | 4 |  |
+| ✅ | `src/components/segment-control.tsx` | `lib/shared/widgets/segment_control.dart` | 4 |  |
 | ✅ | `src/components/swipeable-row.tsx` | `lib/shared/widgets/swipeable_row.dart` | 4 | Hand-rolled (no package): friction 2, 40px threshold, action on the end edge. |
 | ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
@@ -170,14 +170,14 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
 | ⬜ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 |  |
 | ✅ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` (`VehicleSelectorContent`) | 4 | |
-| ⬜ | `src/components/vehicle-selector.tsx` | `lib/shared/widgets/vehicle_selector.dart` | 4 |  |
+| ✅ | `src/components/vehicle-selector.tsx` | `lib/shared/widgets/vehicle_selector.dart` | 4 |  |
 
 ## 5. Hooks
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
 | ⬜ | `src/hooks/useAppAlert.tsx` | `lib/shared/hooks/app_alert.dart` | 5 |  |
-| ⬜ | `src/hooks/useDynamicType.ts` | `lib/shared/hooks/dynamic_type.dart` | 5 |  |
+| ✅ | `src/hooks/useDynamicType.ts` | `lib/shared/hooks/dynamic_type.dart` | 5 | `scaledFontSize` returns the size that renders at the capped value once Flutter's own text scaling applies; `useFontSizeClass` is dropped (unused) |
 | ✅ | `src/hooks/useFocusTask.ts` | `lib/shared/focus_task.dart` (`FocusTask` mixin) | 5 | Same model as legacy: reload when the route is current again, 30 s timeout, stale results dropped by generation. The current route is the top pushed route (`visibleRoutePath`), because go_router's `push` leaves `uri` unchanged. Before that fix, screens did not reload after a form closed. |
 | ⬜ | `src/hooks/useFocusedInputScroll.ts` | `lib/shared/hooks/focused_input_scroll.dart` | 5 |  |
 | ✅ | `src/hooks/useInactiveVehicleGuard.tsx` | `lib/shared/log_form/inactive_vehicle_guard.dart` | 5 | `InactiveVehicleGuard` (ChangeNotifier) plus `InactiveVehicleDialog`. The form calls `watchVehicle` when its vehicle changes. The dialog title falls back to the new `commonError` string (legacy showed the humanized missing key "Error"). |

@@ -61,8 +61,16 @@ const legacyRoutes = <LegacyRoute>[
   ),
   LegacyRoute('/maintenance', '(tabs)/maintenance/index.tsx'),
   LegacyRoute('/maintenance/drivers', '(tabs)/maintenance/drivers.tsx'),
-  LegacyRoute('/logs', '(tabs)/logs/index.tsx'),
-  LegacyRoute('/logs/expenses', '(tabs)/logs/expenses.tsx'),
+  LegacyRoute(
+    '/logs',
+    '(tabs)/logs/index.tsx',
+    status: MigrationStatus.inProgress,
+  ),
+  LegacyRoute(
+    '/logs/expenses',
+    '(tabs)/logs/expenses.tsx',
+    status: MigrationStatus.inProgress,
+  ),
 
   // Root stack.
   LegacyRoute('/vehicle/:id', 'vehicle/[id].tsx'),

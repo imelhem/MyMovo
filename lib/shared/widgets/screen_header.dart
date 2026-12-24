@@ -7,6 +7,7 @@ import '../../app/ionicons.dart';
 import '../../app/theme.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../hooks/dynamic_type.dart';
 import 'tw.dart';
 import 'vehicle_dropdown.dart';
 
@@ -109,9 +110,8 @@ class ScreenHeader extends StatelessWidget {
         leading != null ||
         actions.isNotEmpty;
     // Legacy `useScaledFontSize(24, { max: 28 })` and `(12, { max: 15 })`.
-    final scaler = MediaQuery.textScalerOf(context);
     double scaled(double base, double max) =>
-        scaler.scale(base).clamp(base, max) / scaler.scale(1);
+        scaledFontSize(context, base, max: max);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
