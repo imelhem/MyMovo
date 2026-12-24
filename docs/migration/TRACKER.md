@@ -237,9 +237,9 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/reports/general.ts` | `lib/domain/reports/general.dart`, `test/domain/reports/general_test.dart` | 3 | |
 | ✅ | `src/reports/income.ts` | `lib/domain/reports/income.dart`, `test/domain/reports/income_test.dart` | 3 |  |
 | ⬜ | `src/reports/pdf-document.ts` | `lib/domain/reports/pdf_document.dart` | 3 |  |
-| ⬜ | `src/reports/reading.ts` | `lib/domain/reports/reading.dart` | 3 |  |
+| ✅ | `src/reports/reading.ts` | `lib/domain/reports/reading.dart`, `test/domain/reports/reading_test.dart` | 3 | |
 | ⬜ | `src/reports/refueling.ts` | `lib/domain/reports/refueling.dart` | 3 |  |
-| ⬜ | `src/reports/route.ts` | `lib/domain/reports/route.dart` | 3 |  |
+| ✅ | `src/reports/route.ts` | `lib/domain/reports/route.dart`, `test/domain/reports/route_test.dart` | 3 | |
 | ✅ | `src/reports/schedules.ts` | `lib/domain/reports/schedules.dart`, `test/domain/reports/schedules_test.dart` | 3 | |
 | ✅ | `src/reports/series.ts` | `lib/domain/reports/series.dart` | 3 | Adds `stableSorted`: legacy relied on JS's stable sort, which Dart's `List.sort` does not promise. `ranked` breaks ties by code unit, where legacy used `localeCompare` |
 | ✅ | `src/reports/service.ts` | `lib/domain/reports/service.dart`, `test/domain/reports/service_test.dart` | 3 |  |
@@ -390,10 +390,10 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/reports/general.test.ts` | `test/domain/reports/general_test.dart` | |
 | ✅ | `test/unit/reports/income.test.ts` | `test/domain/reports/income_test.dart` | |
 | ⬜ | `test/unit/reports/pdf-document.test.ts` | `test/unit/reports/pdf_document_test.dart` | |
-| ⬜ | `test/unit/reports/reading.test.ts` | `test/unit/reports/reading_test.dart` | |
+| ✅ | `test/unit/reports/reading.test.ts` | `test/domain/reports/reading_test.dart` | |
 | ⬜ | `test/unit/reports/refueling.test.ts` | `test/unit/reports/refueling_test.dart` | |
 | ⬜ | `test/unit/reports/reports-tab-bar.test.tsx` | `test/unit/reports/reports_tab_bar_test.dart` | |
-| ⬜ | `test/unit/reports/route.test.ts` | `test/unit/reports/route_test.dart` | |
+| ✅ | `test/unit/reports/route.test.ts` | `test/domain/reports/route_test.dart` | |
 | ✅ | `test/unit/reports/schedules.test.ts` | `test/domain/reports/schedules_test.dart` | |
 | ✅ | `test/unit/reports/service.test.ts` | `test/domain/reports/service_test.dart` | |
 | ✅ | `test/unit/reports/vehicle-comparison.test.ts` | `test/domain/reports/vehicle_comparison_test.dart` | |
