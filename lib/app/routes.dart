@@ -47,7 +47,12 @@ const legacyRoutes = <LegacyRoute>[
     presentation: Presentation.tab,
     status: MigrationStatus.inProgress,
   ),
-  LegacyRoute('/reports', '(tabs)/reports.tsx', presentation: Presentation.tab),
+  LegacyRoute(
+    '/reports',
+    '(tabs)/reports.tsx',
+    presentation: Presentation.tab,
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute(
     '/maintenance/reminders',
     '(tabs)/maintenance/reminders.tsx',

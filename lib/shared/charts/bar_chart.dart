@@ -80,12 +80,22 @@ class BarChart extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   spacing: sp(0.5),
                   children: [
-                    Text(
-                      d.value > 0 ? f.compact(d.value) : '',
-                      style: valueStyle,
+                    // Flexible: a narrow column wraps the figure, as RN does.
+                    Flexible(
+                      child: Text(
+                        d.value > 0 ? f.compact(d.value) : '',
+                        textAlign: TextAlign.center,
+                        style: valueStyle,
+                      ),
                     ),
                     if (paired && i < compare.length && compare[i].value > 0)
-                      Text(f.compact(compare[i].value), style: valueStyle),
+                      Flexible(
+                        child: Text(
+                          f.compact(compare[i].value),
+                          textAlign: TextAlign.center,
+                          style: valueStyle,
+                        ),
+                      ),
                   ],
                 ),
                 if (paired)

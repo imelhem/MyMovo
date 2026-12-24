@@ -1,6 +1,8 @@
 // Port of legacy-rn/src/components/reports/vehicle-selector-header.tsx: a
 // vehicle pill that picks one vehicle or the whole fleet (Reminders and
 // Reports).
+export '../../domain/reports/types.dart' show VehicleScope;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,27 +10,10 @@ import '../../app/ionicons.dart';
 import '../../core/garage_selection.dart';
 import '../../app/theme.dart';
 import '../../data/vehicles/vehicles.dart';
+import '../../domain/reports/types.dart' show VehicleScope;
 import '../../l10n/gen/app_localizations.dart';
 import 'tw.dart';
 import 'vehicle_dropdown.dart';
-
-/// Legacy `VehicleScope`: one vehicle, or all of them when [vehicleId] is
-/// null.
-@immutable
-class VehicleScope {
-  const VehicleScope.vehicle(int this.vehicleId);
-  const VehicleScope.all() : vehicleId = null;
-
-  final int? vehicleId;
-  bool get isAll => vehicleId == null;
-
-  @override
-  bool operator ==(Object other) =>
-      other is VehicleScope && other.vehicleId == vehicleId;
-
-  @override
-  int get hashCode => vehicleId.hashCode;
-}
 
 class VehicleSelectorHeader extends StatelessWidget {
   const VehicleSelectorHeader({

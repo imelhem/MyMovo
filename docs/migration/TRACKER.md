@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 28 of 53 routes migrated, 3 partial (all registered). Left: Reports tab, settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 28 of 53 routes migrated, 4 partial (all registered). Left: Reports PDF export, settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -60,7 +60,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | Status | Route | Legacy screen (`legacy-rn/src/app/…`) | Presentation | Slice | Notes |
 |---|---|---|---|---|---|
 | 🟨 | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Open: search panel + header button, safety-check popup, ad banner, notification resync after load, `can('edit')` roles. ViewAll `hitSlop` not reproduced (touch target is the text) |
-| ⬜ | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | Registered; placeholder screen |
+| 🟨 | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | `lib/features/reports/reports_screen.dart`, `test/features/reports/reports_screen_test.dart`. `tab`/`vehicle` live in the URL (`context.go`, as `router.setParams`); donut filters by `category`/`fuelType`/`serviceType`. Deliberate: `reports.slices.*` labels are translated for display (legacy showed raw keys), and the empty state drops `reports.empty.hint`, which no locale defines. Open: PDF share (`pdf-document.ts`, `share-report-pdf`) |
 | 🟨 | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | `lib/features/reminders/reminders_screen.dart`, `test/features/reminders/reminders_screen_test.dart`. Workspace for one vehicle or all, stats, filters, licence rows, suggestions, detail view with edit / delete / log, `?vehicleId=` and `?reminderId=`. Open: notification resync after load, `can()` roles, `useResetStackOnEntry` (tab `go` already resets). Scope changes stay in screen state instead of `router.setParams`. Failure alert uses Material's localized OK (RN's was always "OK") |
 | 🟨 | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | `lib/features/settings/settings_screen.dart`, `test/features/settings/settings_screen_test.dart`. Every section and row with `can()` gating, the Pro row when purchases are supported, the user and role row, language name, and Share app (`DeviceMedia.shareText`, with the failure notice). Open: the ad privacy row (`AdPrivacyOptions`, phase 6 ads). On a successful share, legacy's web-only "link copied" notice does not apply |
 | ✅ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | `lib/features/maintenance/maintenance_screen.dart`, `test/features/maintenance/maintenance_screen_test.dart`. Vehicle header, service cards, swipe to delete, drivers button, FAB, load error and retry. `useResetStackOnEntry` is not needed: go_router keeps one stack |
