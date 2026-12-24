@@ -87,10 +87,12 @@ class Pressed extends StatefulWidget {
     this.opacity = 0.7,
     this.semanticLabel,
     this.button = true,
+    this.onLongPress,
   });
 
   final Widget child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final double opacity;
   final String? semanticLabel;
   final bool button;
@@ -110,11 +112,15 @@ class _PressedState extends State<Pressed> {
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
       onTapDown: widget.onTap == null
           ? null
           : (_) => setState(() => _down = true),
       onTapUp: (_) => setState(() => _down = false),
       onTapCancel: () => setState(() => _down = false),
+      onLongPressEnd: widget.onLongPress == null
+          ? null
+          : (_) => setState(() => _down = false),
       child: Opacity(opacity: _down ? widget.opacity : 1, child: widget.child),
     ),
   );

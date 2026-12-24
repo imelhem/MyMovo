@@ -89,7 +89,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/log-view` | `log-view.tsx` | push | 5.2 | Registered; placeholder screen |
 | ⬜ | `/checklists` | `checklists.tsx` | push | 5.6 | Registered; placeholder screen |
 | ⬜ | `/checklist-run` | `checklist-run.tsx` | push | 5.6 | Registered; placeholder screen |
-| ⬜ | `/insurance` | `insurance.tsx` | push | 5.6 | Registered; placeholder screen |
+| ✅ | `/insurance` | `insurance.tsx` | push | 5.6 | `lib/features/insurance/insurance_screen.dart`. Long-press menu and confirmations use `showAlertButtons` (`lib/shared/alert.dart`). Checked on the Android emulator: add, list, swipe delete. |
 | ⬜ | `/maintenance-schedules` | `maintenance-schedules.tsx` | push | 5.4 | Registered; placeholder screen |
 | ⬜ | `/ui-stress` | `ui-stress.tsx` | push | 5.7 | Replace with widget catalogue (Phase 4) or drop |
 | ⬜ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | Registered; placeholder screen |
@@ -131,10 +131,10 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 |  |
 | ✅ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 | |
 | ⬜ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
-| ⬜ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 |  |
+| ✅ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 | A `PositionedDirectional`; place it in a Stack. Optional `label` for semantics. |
 | ✅ | `src/components/form-field.tsx` | `lib/shared/widgets/form_fields.dart` (`AppFormField`) | 4 | Renamed: Flutter has its own `FormField`. |
 | ⬜ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 |  |
-| ⬜ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/header_icon_button.dart` | 4 |  |
+| ✅ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/screen_header.dart` (`HeaderIconButton`) | 4 | |
 | ⬜ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 |  |
 | ⬜ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 |  |
 | ✅ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 | The open picker follows the field through a `SearchAddPickerState` notifier. |
@@ -158,11 +158,11 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | 🟨 | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" opens `/garage` without the selection callback |
 | ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
 | ⬜ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 |  |
-| ⬜ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 |  |
+| ✅ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 | `useScaledFontSize` caps are applied against the text scaler. Back pops, or `go(backTo)` with nothing to pop. |
 | ✅ | `src/components/search-add-picker.tsx` | `lib/shared/widgets/search_add_picker.dart` | 4 |  |
 | ⬜ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 |  |
 | ⬜ | `src/components/segment-control.tsx` | `lib/shared/widgets/segment_control.dart` | 4 |  |
-| ⬜ | `src/components/swipeable-row.tsx` | `lib/shared/widgets/swipeable_row.dart` | 4 |  |
+| ✅ | `src/components/swipeable-row.tsx` | `lib/shared/widgets/swipeable_row.dart` | 4 | Hand-rolled (no package): friction 2, 40px threshold, action on the end edge. |
 | ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
 | ✅ | `src/components/time-field.tsx` | `lib/shared/widgets/form_fields.dart` (`TimeField`) | 4 |  |
@@ -246,7 +246,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/reports/types.ts` | `lib/domain/reports/types.dart` | 3 |  |
 | ⬜ | `src/reports/vehicle-comparison.ts` | `lib/domain/reports/vehicle_comparison.dart` | 3 |  |
 | ✅ | `src/utils/activity-spend.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
-| ⬜ | `src/utils/app-version.ts` | `lib/core/utils/app_version.dart` | 3 |  |
+| ✅ | `src/utils/app-version.ts` | `lib/app/app_version.dart` (`appVersionProvider`) | 3 | Reads `package_info_plus`; the footer is `lib/shared/widgets/app_footer.dart`. |
 | ✅ | `src/utils/attachment-export.ts` | `lib/core/utils/attachment_export.dart` | 3 | Android "download" uses file_picker's save dialog (SAF create-document) for the folder picker plus copy. |
 | ➖ | `src/utils/attachment-export.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ✅ | `src/utils/dashboard-efficiency.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |

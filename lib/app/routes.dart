@@ -91,7 +91,11 @@ const legacyRoutes = <LegacyRoute>[
   LegacyRoute('/log-view', 'log-view.tsx'),
   LegacyRoute('/checklists', 'checklists.tsx'),
   LegacyRoute('/checklist-run', 'checklist-run.tsx'),
-  LegacyRoute('/insurance', 'insurance.tsx'),
+  LegacyRoute(
+    '/insurance',
+    'insurance.tsx',
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute('/maintenance-schedules', 'maintenance-schedules.tsx'),
   LegacyRoute('/ui-stress', 'ui-stress.tsx'),
 
