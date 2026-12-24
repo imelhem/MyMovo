@@ -101,7 +101,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/income-form` | `income-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ✅ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | `lib/features/checklists/checklist_form_screen.dart`. Only creates runs (legacy has no edit mode here). An unknown `templateId` falls back to the first template. |
 | ✅ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | `lib/features/insurance/insurance_form_screen.dart`; type and status labels in `insurance_labels.dart`. Shared `ChoicePill`/`LabeledGroup`/`AddVehicleButton` added to `form_chrome.dart`. |
-| ⬜ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | Registered; placeholder screen |
+| ✅ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | `lib/features/reminders/safety_checks_screen.dart`. Checked on the Android emulator. |
 | ✅ | `/maintenance-schedule-form` | `maintenance-schedule-form.tsx` | modal | 5.4 | `lib/features/reminders/schedule_form_screen.dart`. A template link converts the distance to miles; a template pill keeps km (legacy). An invalid interval counts as missing for the no-trigger rule, as JS `== null` does. Has the duplicate check, reminder sync on save, and Log service through the attention route. Checked on the Android emulator. |
 | ⬜ | `/onboarding/welcome` | `onboarding/welcome.tsx` | push | 5.1 | Registered; placeholder screen |
 | ⬜ | `/onboarding/language` | `onboarding/language.tsx` | push | 5.1 | Registered; placeholder screen |
@@ -157,7 +157,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/reports/tile-metrics.ts` | `lib/features/reports/ui/tile_metrics.dart` | 4 |  |
 | 🟨 | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" opens `/garage` without the selection callback |
 | ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
-| ⬜ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 |  |
+| ✅ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 | MaterialCommunityIcons glyphs come from `lib/app/mdi_icons.dart` (`tool/gen_mdi_icons.py`, legacy's font). The pulse honours reduced motion (`MediaQuery.disableAnimations`). The configure dialog is a `showGeneralDialog`. |
 | ✅ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 | `useScaledFontSize` caps are applied against the text scaler. Back pops, or `go(backTo)` with nothing to pop. |
 | ✅ | `src/components/search-add-picker.tsx` | `lib/shared/widgets/search_add_picker.dart` | 4 |  |
 | ⬜ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 |  |

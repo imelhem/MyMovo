@@ -78,6 +78,9 @@ flutter:
     - family: Ionicons
       fonts:
         - asset: assets/fonts/Ionicons.ttf
+    - family: MaterialCommunityIcons
+      fonts:
+        - asset: assets/fonts/MaterialCommunityIcons.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf

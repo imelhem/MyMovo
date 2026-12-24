@@ -1,0 +1,4 @@
+MaterialCommunityIcons.ttf is the font legacy ships through
+@expo/vector-icons (react-native-vector-icons, MIT; see Ionicons.LICENSE).
+Its glyphs are Material Design Icons by Pictogrammers
+(https://pictogrammers.com/docs/general/license/).
