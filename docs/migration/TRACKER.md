@@ -16,7 +16,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
-| 2 | Data layer | 🟨 Logs, reminders, checklists, drivers, activity done; attention, schedules, safety checks, insurance, lists, fleet, users still to port |
+| 2 | Data layer | 🟨 Logs, reminders, checklists, drivers, activity, schedules, safety checks, attention (read side) done; reminderLogging, insurance, lists, fleet, users still to port |
 | 3 | Domain logic and parity harness | ⬜ |
 | 4 | Design system and shared widgets | ⬜ |
 | 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
@@ -198,7 +198,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|
 | ✅ | `src/db/activity.ts` | `lib/data/activity/activity.dart` (`ActivityRepository`, sealed `TimelineItem`), same test | 2 | Edit/view routes are go_router locations |
 | ⬜ | `src/db/app-lock.ts` | `lib/data/repositories/app_lock.dart` | 2 |  |
-| ⬜ | `src/db/attention.ts` | `lib/data/repositories/attention.dart` | 2 |  |
+| 🟨 | `src/db/attention.ts` | `lib/data/attention/attention.dart`, `test/data/attention/attention_test.dart` | 2 | Read side (status, merge, counts) done; `attentionLogRoute` / workspace / `markAttentionServiced` wait for reminderLogging. Quirk kept: safety reminders are filtered out before they'd be labelled 'safety' |
 | ✅ | `src/db/checklists.ts` | `lib/data/checklists/checklists.dart` (`ChecklistRepository`), same test | 2 | Run items now loaded in batches |
 | 🟨 | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart | 2 | Schema + open-in-place + seeds done; legacy data backfills (expense/maintenance items, list drivers) still to port |
 | 🟨 | `src/db/drivers.ts` | `lib/data/drivers/drivers.dart` (`DriverRepository`, licence helpers), same test | 2 | Repository done; the list facade / ID-collision rules from plan §5 still to check against lists.ts |
@@ -213,15 +213,15 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/db/logValidation.ts` | `lib/data/repositories/log_validation.dart` | 2 |  |
 | ⬜ | `src/db/logValidationQueries.ts` | `lib/data/repositories/log_validation_queries.dart` | 2 |  |
 | ✅ | `src/db/maintenance.ts` | `lib/data/logs/maintenance.dart` (`MaintenanceRepository`), same test | 2 | Shares `line_items.dart` with expenses. Update overwrites payment method even when null (legacy) |
-| ⬜ | `src/db/maintenanceScheduleEngine.ts` | `lib/data/repositories/maintenance_schedule_engine.dart` | 2 |  |
-| ⬜ | `src/db/maintenanceScheduleNotifications.ts` | `lib/data/repositories/maintenance_schedule_notifications.dart` | 2 |  |
-| ⬜ | `src/db/maintenanceSchedules.ts` | `lib/data/repositories/maintenance_schedules.dart` | 2 |  |
+| ✅ | `src/db/maintenanceScheduleEngine.ts` | `lib/data/schedules/schedule_engine.dart`, `test/data/schedules/schedules_test.dart` | 2 | JS `Math.round` via `jsRound`; V8 day rollover kept in `utcDateMs` |
+| ✅ | `src/db/maintenanceScheduleNotifications.ts` | `lib/data/schedules/schedule_reminders.dart`, same test | 2 | |
+| ✅ | `src/db/maintenanceSchedules.ts` | `lib/data/schedules/schedules.dart` (`ScheduleRepository`), same test | 2 | `create`/`update` return null for legacy `no_trigger` |
 | ✅ | `src/db/query-options.ts` | `lib/data/sql.dart` (`DateBounds`, `itemQueryBatchSize`) | 2 | |
 | ✅ | `src/db/readings.ts` | `lib/data/logs/readings.dart` (`ReadingRepository`), `test/data/logs/readings_maintenance_test.dart` | 2 | Not transactional, as legacy |
 | ⬜ | `src/db/reminderLogging.ts` | `lib/data/repositories/reminder_logging.dart` | 2 | Table reminder_log_links already in schema.drift |
 | ✅ | `src/db/reminders.ts` | `lib/data/reminders/reminders.dart` (`ReminderRepository`), `test/data/reminders/reminders_test.dart` | 2 | Status/kind/frequency kept as unvalidated strings, as legacy. Completion dates stay UTC (`toISOString`), as legacy. `reminderScheduleId` lives here as `Reminder.scheduleId` |
 | ✅ | `src/db/routes.ts` | `lib/data/logs/routes.dart` (`RouteRepository`), `test/data/activity/activity_test.dart` | 2 | Routes don't touch the odometer (legacy) |
-| ⬜ | `src/db/safetyChecks.ts` | `lib/data/repositories/safety_checks.dart` | 2 |  |
+| ✅ | `src/db/safetyChecks.ts` | `lib/data/safety/safety_checks.dart`, `test/data/attention/attention_test.dart` | 2 | Two legacy cases that go through `createLogAndCompleteReminder` are ported with reminderLogging |
 | ✅ | `src/db/settings.ts` | `lib/data/settings/app_settings.dart` | 2 | Same keys and text encoding, so legacy-rn reads Flutter writes. `saveSettings` now runs in one transaction |
 | ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
 | ⬜ | `src/db/taskDuplicates.ts` | `lib/data/repositories/task_duplicates.dart` | 2 |  |
@@ -245,19 +245,19 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/reports/service.ts` | `lib/domain/reports/service.dart` | 3 |  |
 | ⬜ | `src/reports/types.ts` | `lib/domain/reports/types.dart` | 3 |  |
 | ⬜ | `src/reports/vehicle-comparison.ts` | `lib/domain/reports/vehicle_comparison.dart` | 3 |  |
-| ⬜ | `src/utils/activity-spend.ts` | `lib/core/utils/activity_spend.dart` | 3 |  |
+| ✅ | `src/utils/activity-spend.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
 | ⬜ | `src/utils/app-version.ts` | `lib/core/utils/app_version.dart` | 3 |  |
 | ⬜ | `src/utils/attachment-export.ts` | `lib/core/utils/attachment_export.dart` | 3 |  |
 | ➖ | `src/utils/attachment-export.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
-| ⬜ | `src/utils/dashboard-efficiency.ts` | `lib/core/utils/dashboard_efficiency.dart` | 3 |  |
-| ⬜ | `src/utils/date.ts` | `lib/core/utils/date.dart` | 3 |  |
-| ⬜ | `src/utils/format.ts` | `lib/core/utils/format.dart` | 3 |  |
+| ✅ | `src/utils/dashboard-efficiency.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
+| ✅ | `src/utils/date.ts` | `lib/core/dates.dart` | 3 | Plus `jsRound` and `utcDateMs` (JS semantics) |
+| 🟨 | `src/utils/format.ts` | `lib/app/format.dart` (`AppFormat`), `test/app/format_test.dart` | 3 | Numbers match ICU `toLocaleString` (480 cases generated with node); the translated helpers (`usageMeterLabel`, `fuelTypeLabel`, `formatTypeName`) come with their screens |
 | ⬜ | `src/utils/log-validation.ts` | `lib/core/utils/log_validation.dart` | 3 |  |
 | ⬜ | `src/utils/monthly-recap.ts` | `lib/core/utils/monthly_recap.dart` | 3 |  |
 | ⬜ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 |  |
 | ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ⬜ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
-| ⬜ | `src/utils/record-filter.ts` | `lib/core/utils/record_filter.dart` | 3 |  |
+| 🟨 | `src/utils/record-filter.ts` | `lib/data/activity/dashboard.dart` | 3 | `rangeBounds` done; `matchesTimelineItem` comes with the search panel |
 | ⬜ | `src/utils/share-app.ts` | `lib/core/utils/share_app.dart` | 3 |  |
 | ⬜ | `src/utils/share-report-pdf.ts` | `lib/core/utils/share_report_pdf.dart` | 3 |  |
 | ➖ | `src/utils/share-report-pdf.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
@@ -268,7 +268,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|
 | ⬜ | `src/context/session.tsx` | `lib/app/session_providers.dart` | 1 |  |
 | ✅ | `src/context/settings.tsx` | `lib/app/providers.dart` (`settingsProvider`, `themePreferenceProvider`) | 1 | `update`/`reload` as legacy; palette comes from the theme extension |
-| ⬜ | `src/i18n/formatting.ts` | `lib/core/i18n/formatting.dart` | 1 |  |
+| 🟨 | `src/i18n/formatting.ts` | `lib/app/format.dart` | 1 | Numbers done; `formatCurrency`/`formatDate` with the screens that use them |
 | ✅ | `src/i18n/index.ts` | lib/app/app.dart (localizationsDelegates) | 1 | Fallback to en is gen-l10n default |
 | ✅ | `src/i18n/languageService.ts` | `lib/app/language.dart`, `lib/app/providers.dart` (`LanguageController`) | 1 | RTL comes from `Directionality` via the locale; no I18nManager equivalent needed |
 | ✅ | `src/i18n/layoutDirection.ts` | Directionality from locale (no restart needed) | 1 |  |
@@ -323,7 +323,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/activity.test.ts` | `test/integration/db/activity_test.dart` | |
 | ⬜ | `test/integration/db/adblue.test.ts` | `test/integration/db/adblue_test.dart` | |
 | ⬜ | `test/integration/db/attachment-roundtrip.test.ts` | `test/integration/db/attachment_roundtrip_test.dart` | |
-| ⬜ | `test/integration/db/attention.test.ts` | `test/integration/db/attention_test.dart` | |
+| 🟨 | `test/integration/db/attention.test.ts` | `test/data/attention/attention_test.dart` | First case; the log-route cases wait for reminderLogging |
 | ⬜ | `test/integration/db/driver-deletion.test.ts` | `test/integration/db/driver_deletion_test.dart` | |
 | ⬜ | `test/integration/db/fixed-fuel-types.test.ts` | `test/integration/db/fixed_fuel_types_test.dart` | |
 | ⬜ | `test/integration/db/fleet.test.ts` | `test/integration/db/fleet_test.dart` | |
@@ -398,9 +398,9 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/reports/service.test.ts` | `test/unit/reports/service_test.dart` | |
 | ⬜ | `test/unit/reports/vehicle-comparison.test.ts` | `test/unit/reports/vehicle_comparison_test.dart` | |
 | ⬜ | `test/unit/services/device-owner-auth.test.ts` | `test/unit/services/device_owner_auth_test.dart` | |
-| ⬜ | `test/unit/utils/activity-spend.test.ts` | `test/unit/utils/activity_spend_test.dart` | |
+| ✅ | `test/unit/utils/activity-spend.test.ts` | `test/data/attention/attention_test.dart` | |
 | ⬜ | `test/unit/utils/attachment-export.test.ts` | `test/unit/utils/attachment_export_test.dart` | |
-| ⬜ | `test/unit/utils/dashboard-efficiency.test.ts` | `test/unit/utils/dashboard_efficiency_test.dart` | |
+| ✅ | `test/unit/utils/dashboard-efficiency.test.ts` | `test/data/attention/attention_test.dart` | |
 | ⬜ | `test/unit/utils/format-compact.test.ts` | `test/unit/utils/format_compact_test.dart` | |
 | ⬜ | `test/unit/utils/format-conversion.test.ts` | `test/unit/utils/format_conversion_test.dart` | |
 | ⬜ | `test/unit/utils/log-validation.test.ts` | `test/unit/utils/log_validation_test.dart` | |

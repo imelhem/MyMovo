@@ -80,8 +80,8 @@ void main() {
         expect(a.source, 'Other');
         expect(a.notes, isNull);
         // Legacy quirk, kept: the odometer sync doesn't read incomes, so an
-      // income's reading never moves the vehicle odometer.
-      expect((await VehicleRepository(db).byId(car))!.odometer, 0);
+        // income's reading never moves the vehicle odometer.
+        expect((await VehicleRepository(db).byId(car))!.odometer, 0);
         final s = summarizeIncomes([
           a,
           (await incomes.create(
