@@ -70,6 +70,7 @@ const legacyRoutes = <LegacyRoute>[
     '/vehicle-form',
     'vehicle-form.tsx',
     presentation: Presentation.modal,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute('/history', 'history.tsx'),
   LegacyRoute('/garage', 'garage.tsx'),

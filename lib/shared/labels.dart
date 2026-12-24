@@ -53,3 +53,17 @@ String formatTypeName(AppLocalizations l, Iterable<String> types) {
   if (clean.length == 1) return clean.single;
   return l.commonTypeNameOthers(clean.length - 1, clean.first);
 }
+
+/// Legacy `t(`vehicles.type.${type}`, { defaultValue: type })`.
+String vehicleTypeLabel(AppLocalizations l, String type) => switch (type) {
+  'Car' => l.vehiclesTypeCar,
+  'Motorcycle' => l.vehiclesTypeMotorcycle,
+  'Bus' => l.vehiclesTypeBus,
+  'Truck' => l.vehiclesTypeTruck,
+  'Airplane' => l.vehiclesTypeAirplane,
+  'Boat' => l.vehiclesTypeBoat,
+  'Tractor' => l.vehiclesTypeTractor,
+  'Generator' => l.vehiclesTypeGenerator,
+  'Other' => l.vehiclesTypeOther,
+  _ => type,
+};

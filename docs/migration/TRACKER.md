@@ -68,7 +68,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | Registered; placeholder screen |
 | ⬜ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Registered; placeholder screen |
 | ⬜ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | Registered; placeholder screen |
+| ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit waits for purchases (phase 6): until then `purchasesProvider` reports unsupported, so nothing is gated, as legacy without a store. Not yet checked on a device. |
 | ⬜ | `/history` | `history.tsx` | push | 5.2 | Registered; placeholder screen |
 | ⬜ | `/garage` | `garage.tsx` | push | 5.1 | Registered; placeholder screen |
 | ⬜ | `/cars` | `cars.tsx` | push | 5.1 | Registered; placeholder screen |
@@ -92,13 +92,13 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/insurance` | `insurance.tsx` | push | 5.6 | `lib/features/insurance/insurance_screen.dart`. Long-press menu and confirmations use `showAlertButtons` (`lib/shared/alert.dart`). Checked on the Android emulator: add, list, swipe delete. |
 | ✅ | `/maintenance-schedules` | `maintenance-schedules.tsx` | push | 5.4 | `lib/features/reminders/maintenance_schedules_redirect.dart`: goes to `/maintenance/reminders`, keeping `vehicleId`. |
 | ⬜ | `/ui-stress` | `ui-stress.tsx` | push | 5.7 | Replace with widget catalogue (Phase 4) or drop |
-| ✅ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | `lib/features/logs/fuel_log_form_screen.dart`. Fill-up trio, charging trio, session timer, plug-in hybrid modes. Not yet checked on a device. |
+| ✅ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | `lib/features/logs/fuel_log_form_screen.dart`. Fill-up trio, charging trio, session timer, plug-in hybrid modes. Checked on the Android emulator. |
 | ✅ | `/expense-form` | `expense-form.tsx` | modal | 5.3 | `lib/features/logs/expense_form_screen.dart`, covering create, edit, logging from a reminder, validation and the zero-total check. Content sits in a SafeArea (legacy iOS page sheets inset it). Text inputs are read with JS `Number`/`parseFloat` semantics (`lib/core/js_number.dart`). A non-numeric `?id=` opens a new form (legacy kept `NaN`). Checked on the Android emulator. |
 | ✅ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | `lib/features/logs/maintenance_form_screen.dart`, with the same shared parts as the expense form. Adds the kind pills, removable type chips, kept parts and labour costs, and reminders from schedules (the `[schedule:N]` tag is stripped) or safety checks (adds `SafetyCheckRepository.backsReminder`). Checked on the Android emulator. |
 | ✅ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | `lib/features/reminders/reminder_form_screen.dart`, with kind, due mode, recurrence and templates, and the duplicate check on create. Legacy quirks kept: the template summary's missing `reminderForm.dueDate` key shows humanized "Due Date", the template button reuses the reports "change vehicle" label, and seeded templates with repeat count 0 fill "0", which fails validation until cleared. Checked on the Android emulator. |
-| ✅ | `/route-form` | `route-form.tsx` | modal | 5.3 | `lib/features/logs/route_form_screen.dart`. Trip and freight modes, validation through `LogValidator`. |
+| ✅ | `/route-form` | `route-form.tsx` | modal | 5.3 | `lib/features/logs/route_form_screen.dart`. Trip and freight modes, validation through `LogValidator`. Checked on the Android emulator. |
 | ✅ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | `lib/features/logs/reading_form_screen.dart`, the first form on the shared `lib/shared/log_form/form_chrome.dart` frame. Meter labels are in `lib/shared/meter_labels.dart`. |
-| ✅ | `/income-form` | `income-form.tsx` | modal | 5.3 | `lib/features/logs/income_form_screen.dart`. The trip picker is a `showGeneralDialog`; tapping the selected trip clears it, as legacy. |
+| ✅ | `/income-form` | `income-form.tsx` | modal | 5.3 | `lib/features/logs/income_form_screen.dart`. The trip picker is a `showGeneralDialog`; tapping the selected trip clears it, as legacy. Checked on the Android emulator. |
 | ✅ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | `lib/features/checklists/checklist_form_screen.dart`. Only creates runs (legacy has no edit mode here). An unknown `templateId` falls back to the first template. |
 | ✅ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | `lib/features/insurance/insurance_form_screen.dart`; type and status labels in `insurance_labels.dart`. Shared `ChoicePill`/`LabeledGroup`/`AddVehicleButton` added to `form_chrome.dart`. |
 | ✅ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | `lib/features/reminders/safety_checks_screen.dart`. Checked on the Android emulator. |
@@ -128,7 +128,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/line-chart.tsx` | `lib/shared/charts/line_chart.dart` | 4 |  |
 | ✅ | `src/components/date-field.tsx` | `lib/shared/widgets/form_fields.dart` (`DateField`) | 4 | Sunday-first grid; weekday/month names from intl `DateFormat` in the app language (legacy used `toLocaleDateString`). |
-| ⬜ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 |  |
+| ✅ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 | Modal is a `showGeneralDialog`; the unused `manageRoute` prop is dropped |
 | ✅ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 | |
 | ⬜ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
 | ✅ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 | A `PositionedDirectional`; place it in a Stack. Optional `label` for semantics. |
@@ -167,7 +167,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
 | ✅ | `src/components/time-field.tsx` | `lib/shared/widgets/form_fields.dart` (`TimeField`) | 4 |  |
 | 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" opens `/garage` without the selection callback (waits for the garage screen) |
-| ⬜ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
+| ✅ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
 | ⬜ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 |  |
 | ✅ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` (`VehicleSelectorContent`) | 4 | |
 | ⬜ | `src/components/vehicle-selector.tsx` | `lib/shared/widgets/vehicle_selector.dart` | 4 |  |
@@ -307,7 +307,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/ads/provider.android.tsx` | `lib/core/platform/ads/provider.dart` | 6 |  |
 | ➖ | `src/ads/provider.tsx` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
 | ⬜ | `src/ads/sdk.android.ts` | `lib/core/platform/ads/sdk.dart` | 6 |  |
-| ⬜ | `src/purchases/context.ts` | `lib/core/platform/purchases/context.dart` | 6 |  |
+| 🟨 | `src/purchases/context.ts` | `lib/core/platform/purchases/context.dart` | 6 | `canAddVehicle`, `freeVehicleLimit` and an unsupported `purchasesProvider`. `hasActivePro`, packages, purchase and restore wait for the RevenueCat provider |
 | ⬜ | `src/purchases/provider.tsx` | `lib/core/platform/purchases/provider.dart` | 6 |  |
 
 ## 10. Tests
