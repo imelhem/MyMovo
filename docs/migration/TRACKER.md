@@ -121,7 +121,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/app-brand-title.tsx` | `lib/shared/widgets/brand_text.dart` (`AppBrandTitle`) | 4 | |
 | ⬜ | `src/components/app-direction.tsx` | `lib/shared/widgets/app_direction.dart` | 4 |  |
 | ⬜ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 |  |
-| ⬜ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 |  |
+| ✅ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 | Device access goes through `DeviceMedia` (`deviceMediaProvider`). Camera denial comes from image_picker's error instead of a permission request first, and the Android manifest drops CAMERA (the system camera intent needs none). |
 | ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` is false until purchases land |
 | ⬜ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 |  |
@@ -247,14 +247,14 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/reports/vehicle-comparison.ts` | `lib/domain/reports/vehicle_comparison.dart` | 3 |  |
 | ✅ | `src/utils/activity-spend.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
 | ⬜ | `src/utils/app-version.ts` | `lib/core/utils/app_version.dart` | 3 |  |
-| ⬜ | `src/utils/attachment-export.ts` | `lib/core/utils/attachment_export.dart` | 3 |  |
+| ✅ | `src/utils/attachment-export.ts` | `lib/core/utils/attachment_export.dart` | 3 | Android "download" uses file_picker's save dialog (SAF create-document) for the folder picker plus copy. |
 | ➖ | `src/utils/attachment-export.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ✅ | `src/utils/dashboard-efficiency.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
 | ✅ | `src/utils/date.ts` | `lib/core/dates.dart` | 3 | Plus `jsRound` and `utcDateMs` (JS semantics) |
 | 🟨 | `src/utils/format.ts` | `lib/app/format.dart` (`AppFormat`), `test/app/format_test.dart` | 3 | Numbers match ICU `toLocaleString` (480 cases generated with node); the translated helpers (`usageMeterLabel`, `fuelTypeLabel`, `formatTypeName`) come with their screens |
 | ⬜ | `src/utils/log-validation.ts` | `lib/core/utils/log_validation.dart` | 3 |  |
 | ✅ | `src/utils/monthly-recap.ts` | `lib/data/activity/monthly_recap.dart` | 3 | |
-| ⬜ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 |  |
+| ✅ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 | Stored as absolute `file://` URIs, as expo did; read back through `LegacyFiles.resolve`. |
 | ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ⬜ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
 | 🟨 | `src/utils/record-filter.ts` | `lib/data/activity/dashboard.dart` | 3 | `rangeBounds` done; `matchesTimelineItem` comes with the search panel |
@@ -353,7 +353,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ➖ | `test/unit/backup/store-web.test.ts` | — | Web target |
 | ⬜ | `test/unit/components/add-record-sheet.test.tsx` | `test/unit/components/add_record_sheet_test.dart` | |
 | ⬜ | `test/unit/components/app-lock-pin-reset.test.tsx` | `test/unit/components/app_lock_pin_reset_test.dart` | |
-| ⬜ | `test/unit/components/attachment-field.test.tsx` | `test/unit/components/attachment_field_test.dart` | |
+| ✅ | `test/unit/components/attachment-field.test.tsx` | `test/shared/attachment_field_test.dart` | The web-only case is dropped (plan §6). |
 | ⬜ | `test/unit/components/backup-actions.test.tsx` | `test/unit/components/backup_actions_test.dart` | |
 | ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
 | ⬜ | `test/unit/components/garage-form-return.test.tsx` | `test/unit/components/garage_form_return_test.dart` | |
@@ -399,7 +399,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/reports/vehicle-comparison.test.ts` | `test/unit/reports/vehicle_comparison_test.dart` | |
 | ⬜ | `test/unit/services/device-owner-auth.test.ts` | `test/unit/services/device_owner_auth_test.dart` | |
 | ✅ | `test/unit/utils/activity-spend.test.ts` | `test/data/attention/attention_test.dart` | |
-| ⬜ | `test/unit/utils/attachment-export.test.ts` | `test/unit/utils/attachment_export_test.dart` | |
+| ✅ | `test/unit/utils/attachment-export.test.ts` | `test/core/utils/attachment_export_test.dart` | The failed-copy cleanup case doesn't apply: the save dialog writes the bytes itself. |
 | ✅ | `test/unit/utils/dashboard-efficiency.test.ts` | `test/data/attention/attention_test.dart` | |
 | ⬜ | `test/unit/utils/format-compact.test.ts` | `test/unit/utils/format_compact_test.dart` | |
 | ⬜ | `test/unit/utils/format-conversion.test.ts` | `test/unit/utils/format_conversion_test.dart` | |

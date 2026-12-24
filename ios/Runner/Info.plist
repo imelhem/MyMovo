@@ -6,6 +6,10 @@
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Allow myMovo to take a photo for your vehicle.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Allow myMovo to access your photos so you can add them to your vehicles.</string>
 		<key>CFBundleDisplayName</key>
 		<string>Mymovo</string>
 		<key>CFBundleExecutable</key>

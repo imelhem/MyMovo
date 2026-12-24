@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mymovo/app/app.dart';
@@ -56,6 +57,7 @@ Future<AppDatabase> pumpInApp(
   WidgetTester tester,
   Widget child, {
   String language = 'en',
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues({PrefKeys.language: language});
   final prefs = await SharedPreferences.getInstance();
@@ -68,7 +70,7 @@ Future<AppDatabase> pumpInApp(
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: ready!.overrides,
+      overrides: [...ready!.overrides, ...overrides],
       child: MaterialApp(
         locale: Locale(language),
         supportedLocales: AppLocalizations.supportedLocales,
