@@ -17,9 +17,9 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
-| 3 | Domain logic and parity harness | ⬜ |
-| 4 | Design system and shared widgets | ⬜ |
-| 5 | Screens (slices 5.1–5.7) | ⬜ 0 of 53 routes migrated (all registered) |
+| 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
+| 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
+| 5 | Screens (slices 5.1–5.7) | 🟨 25 of 53 routes migrated, 2 partial (all registered). Left: log view, Reports and Settings tabs, settings screens, maintenance, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
