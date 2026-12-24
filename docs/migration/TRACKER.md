@@ -127,22 +127,22 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 |  |
 | ⬜ | `src/components/charts/line-chart.tsx` | `lib/shared/charts/line_chart.dart` | 4 |  |
-| ⬜ | `src/components/date-field.tsx` | `lib/shared/widgets/date_field.dart` | 4 |  |
+| ✅ | `src/components/date-field.tsx` | `lib/shared/widgets/form_fields.dart` (`DateField`) | 4 | Sunday-first grid; weekday/month names from intl `DateFormat` in the app language (legacy used `toLocaleDateString`). |
 | ⬜ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 |  |
 | ✅ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 | |
 | ⬜ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
 | ⬜ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 |  |
-| ⬜ | `src/components/form-field.tsx` | `lib/shared/widgets/form_field.dart` | 4 |  |
+| ✅ | `src/components/form-field.tsx` | `lib/shared/widgets/form_fields.dart` (`AppFormField`) | 4 | Renamed: Flutter has its own `FormField`. |
 | ⬜ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 |  |
 | ⬜ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/header_icon_button.dart` | 4 |  |
 | ⬜ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 |  |
 | ⬜ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 |  |
-| ⬜ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 |  |
+| ✅ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 | The open picker follows the field through a `SearchAddPickerState` notifier. |
 | ✅ | `src/components/load-error.tsx` | `lib/shared/widgets/empty_screen.dart` (`LoadError`) | 4 | |
 | ⬜ | `src/components/logs-scaffold.tsx` | `lib/shared/widgets/logs_scaffold.dart` | 4 |  |
 | ✅ | `src/components/main-tabs-header.tsx` | `lib/shared/widgets/main_tabs_header.dart` | 4 | |
 | ⬜ | `src/components/maintenance-due-banner.tsx` | `lib/shared/widgets/maintenance_due_banner.dart` | 4 |  |
-| ⬜ | `src/components/multi-type-modal.tsx` | `lib/shared/widgets/multi_type_modal.dart` | 4 |  |
+| ✅ | `src/components/multi-type-modal.tsx` | `lib/shared/widgets/multi_type_picker.dart` | 4 | A function, `showMultiTypePicker`, that mirrors the parent's selection while open. |
 | ⬜ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding_feature_step.dart` | 4 |  |
 | ⬜ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding_skip_button.dart` | 4 |  |
 | ⬜ | `src/components/radio-pressable.tsx` | `lib/shared/widgets/radio_pressable.dart` | 4 |  |
@@ -159,13 +159,13 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
 | ⬜ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 |  |
 | ⬜ | `src/components/screen-header.tsx` | `lib/shared/widgets/screen_header.dart` | 4 |  |
-| ⬜ | `src/components/search-add-picker.tsx` | `lib/shared/widgets/search_add_picker.dart` | 4 |  |
+| ✅ | `src/components/search-add-picker.tsx` | `lib/shared/widgets/search_add_picker.dart` | 4 |  |
 | ⬜ | `src/components/search-panel.tsx` | `lib/shared/widgets/search_panel.dart` | 4 |  |
 | ⬜ | `src/components/segment-control.tsx` | `lib/shared/widgets/segment_control.dart` | 4 |  |
 | ⬜ | `src/components/swipeable-row.tsx` | `lib/shared/widgets/swipeable_row.dart` | 4 |  |
 | ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
-| ⬜ | `src/components/time-field.tsx` | `lib/shared/widgets/time_field.dart` | 4 |  |
+| ✅ | `src/components/time-field.tsx` | `lib/shared/widgets/form_fields.dart` (`TimeField`) | 4 |  |
 | 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" opens `/garage` without the selection callback (waits for the garage screen) |
 | ⬜ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
 | ⬜ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 |  |
@@ -207,7 +207,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/fuelLogs.ts` | `lib/data/logs/fuel_logs.dart` (`FuelLogRepository`), `test/data/logs/fuel_logs_test.dart` | 2 | Legacy SQL kept, incl. repair metadata columns and the neighbour queries |
 | ✅ | `src/db/incomes.ts` | `lib/data/logs/incomes.dart` (`IncomeRepository`, `summarizeIncomes`), same test | 2 | Quirk kept: odometer sync ignores incomes, so an income's reading never moves the vehicle |
 | ⬜ | `src/db/insurance.ts` | `lib/data/repositories/insurance.dart` | 2 |  |
-| ⬜ | `src/db/lists.ts` | `lib/data/repositories/lists.dart` | 2 |  |
+| ✅ | `src/db/lists.ts` | `lib/data/lists/lists.dart` | 2 | Driver rename keeps the legacy quirk (clears the driver's other fields). `ensureSeeded` is not run at boot: both fresh and legacy installs are already at seed v2. |
 | ⬜ | `src/db/logSave.ts` | `lib/data/repositories/log_save.dart` | 2 |  |
 | ✅ | `src/db/logTransaction.ts` | `lib/data/sql.dart` (`withLogTransaction`) | 2 | Drift's `transaction()` gives the serialized, FK-on, nest-as-savepoint behaviour legacy built by hand; the native-connection test has no Dart equivalent |
 | ⬜ | `src/db/logValidation.ts` | `lib/data/repositories/log_validation.dart` | 2 |  |
@@ -277,7 +277,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/i18n/useAppTranslation.ts` | AppLocalizations.of(context); key map in tool/i18n_key_map.json | 1 |  |
 | ✅ | `src/lib/add-record-navigation.ts` | lib/app/shell.dart (addRecordRoutes) | 1 |  |
 | ⬜ | `src/lib/garage-selection.ts` | `lib/core/garage_selection.dart` | 1 |  |
-| ⬜ | `src/lib/input-surface.ts` | `lib/core/input_surface.dart` | 1 |  |
+| ✅ | `src/lib/input-surface.ts` | `lib/shared/widgets/form_fields.dart` (`inputSurface`) | 1 |  |
 | ➖ | `src/lib/nativewind-interop.ts` | — | 1 | NativeWind only |
 | ➖ | `src/lib/svg.ts` | — | 1 | react-native-svg re-export; Flutter uses CustomPainter/flutter_svg |
 | ➖ | `src/lib/svg.web.ts` | — | 1 | web variant |
@@ -325,7 +325,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/attachment-roundtrip.test.ts` | `test/integration/db/attachment_roundtrip_test.dart` | |
 | ✅ | `test/integration/db/attention.test.ts` | `test/data/attention/attention_test.dart` | |
 | ⬜ | `test/integration/db/driver-deletion.test.ts` | `test/integration/db/driver_deletion_test.dart` | |
-| ⬜ | `test/integration/db/fixed-fuel-types.test.ts` | `test/integration/db/fixed_fuel_types_test.dart` | |
+| ✅ | `test/integration/db/fixed-fuel-types.test.ts` | `test/data/lists/lists_test.dart` | |
 | ⬜ | `test/integration/db/fleet.test.ts` | `test/integration/db/fleet_test.dart` | |
 | ⬜ | `test/integration/db/insurance.test.ts` | `test/integration/db/insurance_test.dart` | |
 | ⬜ | `test/integration/db/log-saving-atomic.test.ts` | `test/integration/db/log_saving_atomic_test.dart` | |
@@ -362,7 +362,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/components/log-validation.test.tsx` | `test/unit/components/log_validation_test.dart` | |
 | ⬜ | `test/unit/components/reminder-card.test.tsx` | `test/unit/components/reminder_card_test.dart` | |
 | ⬜ | `test/unit/components/rtl-layout.test.tsx` | `test/unit/components/rtl_layout_test.dart` | |
-| ⬜ | `test/unit/components/search-add-picker.test.tsx` | `test/unit/components/search_add_picker_test.dart` | |
+| ✅ | `test/unit/components/search-add-picker.test.tsx` | `test/shared/form_fields_test.dart` | Runs against the real seeded lists instead of mocks. |
 | ⬜ | `test/unit/components/vehicle-deletion.test.tsx` | `test/unit/components/vehicle_deletion_test.dart` | |
 | ⬜ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/unit/components/vehicle_fuel_required_test.dart` | |
 | ⬜ | `test/unit/components/vehicle-photo-preview.test.tsx` | `test/unit/components/vehicle_photo_preview_test.dart` | |

@@ -1,10 +1,14 @@
 // Pumps the whole app over an in-memory database, as a fresh install
-// would start, with optional seed data and theme.
+// would start (legacy seed rows included), with optional data and theme.
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mymovo/app/app.dart';
 import 'package:mymovo/app/bootstrap.dart';
+import 'package:mymovo/app/theme.dart';
+import 'package:mymovo/l10n/gen/app_localizations.dart';
 import 'package:mymovo/data/db/database.dart' show AppDatabase;
 import 'package:mymovo/data/db/open_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,7 +21,9 @@ Future<AppDatabase> pumpMyMovo(
 }) async {
   SharedPreferences.setMockInitialValues({PrefKeys.language: language});
   final prefs = await SharedPreferences.getInstance();
-  final db = openMemoryDatabase();
+  final db = openMemoryDatabase(
+    seedJson: File('assets/seed/legacy_seed.json').readAsStringSync(),
+  );
   addTearDown(db.close);
   final ready = await tester.runAsync(() async {
     await seed?.call(db);
@@ -42,4 +48,39 @@ Future<void> settle(WidgetTester tester) async {
     );
     await tester.pumpAndSettle();
   }
+}
+
+/// Pumps one widget with the app's theme, localizations and providers over
+/// a seeded in-memory database (for shared widgets and fields).
+Future<AppDatabase> pumpInApp(
+  WidgetTester tester,
+  Widget child, {
+  String language = 'en',
+}) async {
+  SharedPreferences.setMockInitialValues({PrefKeys.language: language});
+  final prefs = await SharedPreferences.getInstance();
+  final db = openMemoryDatabase(
+    seedJson: File('assets/seed/legacy_seed.json').readAsStringSync(),
+  );
+  addTearDown(db.close);
+  final ready = await tester.runAsync(
+    () => prepareSession(db, prefs, deviceLocales: [Locale(language)]),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: ready!.overrides,
+      child: MaterialApp(
+        locale: Locale(language),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
+    ),
+  );
+  await settle(tester);
+  return db;
 }
