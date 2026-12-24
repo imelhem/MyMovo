@@ -18,6 +18,7 @@ double sp(num units) => units * twRem / 4;
 enum TwSize {
   px10(10, null),
   px11(11, null),
+  px13(13, null),
   xs(0.75 * twRem, 1 * twRem),
   sm(0.875 * twRem, 1.25 * twRem),
   px15(15, null),

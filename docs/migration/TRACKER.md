@@ -123,10 +123,10 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 |  |
 | ✅ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 | Device access goes through `DeviceMedia` (`deviceMediaProvider`). Camera denial comes from image_picker's error instead of a permission request first, and the Android manifest drops CAMERA (the system camera intent needs none). |
 | ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` is false until purchases land |
-| ⬜ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 |  |
+| ✅ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 | `Row`/`Container` bars, shared scale, 6/2px floor; `test/shared/charts/charts_test.dart` (legacy had no test) |
 | ✅ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 | `CustomPaint` in the legacy 280-wide viewBox (meet scaling); bar and marker animate unless animations are disabled. Text uses the app font, where legacy's unstyled Text fell back to the system font |
-| ⬜ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 |  |
-| ⬜ | `src/components/charts/line-chart.tsx` | `lib/shared/charts/line_chart.dart` | 4 |  |
+| ✅ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 | `CustomPaint` arcs matching the SVG dash segments (2px gaps). Caption keeps legacy's raw fractional total in the int plural string |
+| ✅ | `src/components/charts/line-chart.tsx` | `lib/shared/charts/line_chart.dart` | 4 | `CustomPaint` in the 320×150 viewBox with meet scaling; touch tooltip kept. Web-only keyboard navigation dropped; focus index 0 still enlarges the first inner point as on native |
 | ✅ | `src/components/date-field.tsx` | `lib/shared/widgets/form_fields.dart` (`DateField`) | 4 | Sunday-first grid; weekday/month names from intl `DateFormat` in the app language (legacy used `toLocaleDateString`). |
 | ✅ | `src/components/driver-select-field.tsx` | `lib/shared/widgets/driver_select_field.dart` | 4 | Modal is a `showGeneralDialog`; the unused `manageRoute` prop is dropped |
 | ✅ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 | |
