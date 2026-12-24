@@ -93,7 +93,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/maintenance-schedules` | `maintenance-schedules.tsx` | push | 5.4 | Registered; placeholder screen |
 | ⬜ | `/ui-stress` | `ui-stress.tsx` | push | 5.7 | Replace with widget catalogue (Phase 4) or drop |
 | ⬜ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | Registered; placeholder screen |
-| ⬜ | `/expense-form` | `expense-form.tsx` | modal | 5.3 | Registered; placeholder screen |
+| ✅ | `/expense-form` | `expense-form.tsx` | modal | 5.3 | `lib/features/logs/expense_form_screen.dart`, covering create, edit, logging from a reminder, validation and the zero-total check. Content sits in a SafeArea (legacy iOS page sheets inset it). Text inputs are read with JS `Number`/`parseFloat` semantics (`lib/core/js_number.dart`). A non-numeric `?id=` opens a new form (legacy kept `NaN`). Checked on the Android emulator. |
 | ⬜ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | Registered; placeholder screen |
 | ⬜ | `/reminder-form` | `reminder-form.tsx` | modal | 5.4 | Registered; placeholder screen |
 | ⬜ | `/route-form` | `route-form.tsx` | modal | 5.3 | Registered; placeholder screen |

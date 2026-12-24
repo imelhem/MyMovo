@@ -84,5 +84,6 @@ Future<void> showMultiTypePicker(
       return (id: pickerNameKey(item.name), name: item.name);
     },
   );
-  state.dispose();
+  // Not disposed: the dialog is still fading out (and rebuilds when the
+  // keyboard hides), and an unlistened notifier needs no cleanup.
 }

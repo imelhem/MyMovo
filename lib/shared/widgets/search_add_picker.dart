@@ -107,6 +107,8 @@ class SearchAddPicker extends StatefulWidget {
 class _SearchAddPickerState extends State<SearchAddPicker> {
   final _query = TextEditingController();
   final _focus = FocusNode();
+  // One merged listenable: a new one per build would re-subscribe each time.
+  late final Listenable _changes = Listenable.merge([widget.state, _query]);
   var _busy = false;
   var _failed = false;
   var _submitting = false;
@@ -183,7 +185,7 @@ class _SearchAddPickerState extends State<SearchAddPicker> {
                       borderRadius: BorderRadius.circular(radius2xl),
                     ),
                     child: ListenableBuilder(
-                      listenable: Listenable.merge([widget.state, _query]),
+                      listenable: _changes,
                       builder: (context, _) => _body(context, p, l),
                     ),
                   ),
