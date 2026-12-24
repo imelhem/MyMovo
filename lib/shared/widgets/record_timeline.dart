@@ -591,59 +591,84 @@ class _TimelineRow extends ConsumerWidget {
                       onChecklistToggle!(run.id, itemId, checked),
           ),
         ];
-      case ReminderItem(:final reminder):
-        return [
-          row(
-            l.maintenanceActivityStatus,
-            activityStatusLabel(l, reminder.status),
-          ),
-          if ((reminder.dueDate ?? '').isNotEmpty)
-            row(l.maintenanceActivityDueDate, reminder.dueDate!),
-          if (reminder.dueOdometer != null)
-            row(l.maintenanceCardOdometer, f.km(reminder.dueOdometer!, unit)),
-          if ((reminder.description ?? '').isNotEmpty)
-            row(l.maintenanceCardNote, reminder.description!),
-        ];
-      case ReadingItem(:final reading):
-        return [
-          row(l.maintenanceCardOdometer, f.km(reading.odometer, unit)),
-          if ((reading.notes ?? '').isNotEmpty)
-            row(l.maintenanceCardNote, reading.notes!),
-        ];
-      case IncomeItem(:final income):
-        final note = [
-          income.description,
-          income.notes,
-        ].where((s) => (s ?? '').isNotEmpty).join(' / ');
-        return [
-          row(l.maintenanceIncomeSource, income.source),
-          row(l.maintenanceIncomeAmount, f.money(income.amount)),
-          if ((income.paymentMethod ?? '').isNotEmpty)
-            row(l.maintenanceIncomePaymentMethod, income.paymentMethod!),
-          if (note.isNotEmpty) row(l.maintenanceCardNote, note),
-        ];
-      case RouteItem(:final route):
+      case ReminderItem() || ReadingItem() || IncomeItem() || RouteItem():
         // Place names are not passed on the dashboard (legacy), so origin
         // and destination rows never show here.
-        return [
-          row(l.maintenanceActivityDistance, f.km(route.distance, unit)),
-          if ((route.startDate ?? '').isNotEmpty)
-            row(
-              l.maintenanceActivityStart,
-              '${route.startDate} ${route.startTime ?? ''}',
-            ),
-          if ((route.endDate ?? '').isNotEmpty)
-            row(
-              l.maintenanceActivityEnd,
-              '${route.endDate} ${route.endTime ?? ''}',
-            ),
-          if ((route.reason ?? '').isNotEmpty)
-            row(l.maintenanceRouteFormReason, route.reason!),
-          if ((route.notes ?? '').isNotEmpty)
-            row(l.maintenanceCardNote, route.notes!),
-        ];
+        return extraActivityDetailRows(l, f, item, unit);
     }
   }
+}
+
+/// Legacy `ExtraActivityDetails`: the detail rows of a reminder, reading,
+/// trip or income, with the trip's places and the driver when known.
+List<Widget> extraActivityDetailRows(
+  AppLocalizations l,
+  AppFormat f,
+  TimelineItem item,
+  String? unit, {
+  List<({int id, String name})> places = const [],
+  String? driverName,
+}) {
+  Widget row(String label, String value) =>
+      DetailRow(label: label, value: value);
+  String? placeName(int? id) =>
+      places.where((p) => p.id == id).firstOrNull?.name;
+  final rows = switch (item) {
+    ReminderItem(:final reminder) => [
+      row(l.maintenanceActivityStatus, activityStatusLabel(l, reminder.status)),
+      if ((reminder.dueDate ?? '').isNotEmpty)
+        row(l.maintenanceActivityDueDate, reminder.dueDate!),
+      if (reminder.dueOdometer != null)
+        row(l.maintenanceCardOdometer, f.km(reminder.dueOdometer!, unit)),
+      if ((reminder.description ?? '').isNotEmpty)
+        row(l.maintenanceCardNote, reminder.description!),
+    ],
+    ReadingItem(:final reading) => [
+      row(l.maintenanceCardOdometer, f.km(reading.odometer, unit)),
+      if ((reading.notes ?? '').isNotEmpty)
+        row(l.maintenanceCardNote, reading.notes!),
+    ],
+    IncomeItem(:final income) => () {
+      final note = [
+        income.description,
+        income.notes,
+      ].where((s) => (s ?? '').isNotEmpty).join(' / ');
+      return [
+        row(l.maintenanceIncomeSource, income.source),
+        row(l.maintenanceIncomeAmount, f.money(income.amount)),
+        if ((income.paymentMethod ?? '').isNotEmpty)
+          row(l.maintenanceIncomePaymentMethod, income.paymentMethod!),
+        if (note.isNotEmpty) row(l.maintenanceCardNote, note),
+      ];
+    }(),
+    RouteItem(:final route) => [
+      row(l.maintenanceActivityDistance, f.km(route.distance, unit)),
+      if ((route.startDate ?? '').isNotEmpty)
+        row(
+          l.maintenanceActivityStart,
+          '${route.startDate} ${route.startTime ?? ''}',
+        ),
+      if ((route.endDate ?? '').isNotEmpty)
+        row(
+          l.maintenanceActivityEnd,
+          '${route.endDate} ${route.endTime ?? ''}',
+        ),
+      if (placeName(route.originPlaceId) case final name?)
+        row(l.maintenanceActivityOrigin, name),
+      if (placeName(route.destPlaceId) case final name?)
+        row(l.maintenanceActivityDestination, name),
+      if ((route.reason ?? '').isNotEmpty)
+        row(l.maintenanceRouteFormReason, route.reason!),
+      if ((route.notes ?? '').isNotEmpty)
+        row(l.maintenanceCardNote, route.notes!),
+    ],
+    _ => <Widget>[],
+  };
+  return [
+    ...rows,
+    if ((driverName ?? '').isNotEmpty)
+      row(l.maintenanceActivityDriver, driverName!),
+  ];
 }
 
 /// `label … value`, value end-aligned in up to two lines.

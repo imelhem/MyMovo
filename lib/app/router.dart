@@ -1,4 +1,5 @@
 import '../features/logs/expense_form_screen.dart';
+import '../features/logs/log_view_screen.dart';
 import '../features/logs/log_screen.dart';
 import '../features/vehicles/garage_list_screen.dart';
 import '../features/vehicles/vehicle_details_screen.dart';
@@ -116,6 +117,10 @@ final Map<String, ScreenBuilder> migratedScreens = {
   '/log': (context, state) => LogScreen(
     segmentParam: state.uri.queryParameters['segment'],
     vehicleParam: state.uri.queryParameters['vehicleId'],
+  ),
+  '/log-view': (context, state) => LogViewScreen(
+    kindParam: state.uri.queryParameters['kind'],
+    idParam: state.uri.queryParameters['id'],
   ),
   '/maintenance/reminders': (context, state) => RemindersScreen(
     vehicleParam: state.uri.queryParameters['vehicleId'],

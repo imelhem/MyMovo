@@ -81,6 +81,9 @@ flutter:
     - family: MaterialCommunityIcons
       fonts:
         - asset: assets/fonts/MaterialCommunityIcons.ttf
+    - family: Feather
+      fonts:
+        - asset: assets/fonts/Feather.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf

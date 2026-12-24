@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 25 of 53 routes migrated, 2 partial (all registered). Left: log view, Reports and Settings tabs, settings screens, maintenance, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 26 of 53 routes migrated, 2 partial (all registered). Left: Reports and Settings tabs, settings screens, maintenance, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -86,7 +86,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/language` | `language.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
 | ✅ | `/log` | `log.tsx` | push | 5.2 | `lib/features/logs/log_screen.dart`, `test/features/logs/log_screen_test.dart`. Nothing in legacy links here; kept for deep links. Saves straight to the repositories, as legacy did (no log-validation dialog or reminder link) |
-| ⬜ | `/log-view` | `log-view.tsx` | push | 5.2 | Registered; placeholder screen |
+| ✅ | `/log-view` | `log-view.tsx` | push | 5.2 | `lib/features/logs/log_view_screen.dart`: covers every record kind, checklist ticking, attachments and edit. Reloads when a deep link changes `kind`/`id`. Feather font bundled (`lib/app/feather_icons.dart`, `tool/gen_feather_icons.py`). Deliberate change: legacy named IBM Plex fonts it never loaded, so the screen fell back to the system font; here it uses the app's Fira sans and mono at the same sizes |
 | ✅ | `/checklists` | `checklists.tsx` | push | 5.6 | `lib/features/checklists/checklists_screen.dart`. Spinner only before the first load, as legacy; one shared new-item draft. Checked on the Android emulator. |
 | ✅ | `/checklist-run` | `checklist-run.tsx` | push | 5.6 | `lib/features/checklists/checklist_run_screen.dart`. Legacy keeps `chevron-back` in RTL here; kept. |
 | ✅ | `/insurance` | `insurance.tsx` | push | 5.6 | `lib/features/insurance/insurance_screen.dart`. Long-press menu and confirmations use `showAlertButtons` (`lib/shared/alert.dart`). Checked on the Android emulator: add, list, swipe delete. |
@@ -146,7 +146,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding_feature_step.dart` | 4 |  |
 | ⬜ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding_skip_button.dart` | 4 |  |
 | ⬜ | `src/components/radio-pressable.tsx` | `lib/shared/widgets/radio_pressable.dart` | 4 |  |
-| 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps. Open: in-feed ad slots (`adPlacement`) |
+| 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps; `extraActivityDetailRows` is legacy `ExtraActivityDetails`, shared with the record view. Open: in-feed ad slots (`adPlacement`) |
 | ⬜ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 |  |
 | ✅ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 | |
 | ⬜ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 |  |

@@ -101,7 +101,7 @@ const legacyRoutes = <LegacyRoute>[
   LegacyRoute('/language', 'language.tsx'),
   LegacyRoute('/widget', 'widget.tsx'),
   LegacyRoute('/log', 'log.tsx', status: MigrationStatus.inProgress),
-  LegacyRoute('/log-view', 'log-view.tsx'),
+  LegacyRoute('/log-view', 'log-view.tsx', status: MigrationStatus.inProgress),
   LegacyRoute(
     '/checklists',
     'checklists.tsx',
