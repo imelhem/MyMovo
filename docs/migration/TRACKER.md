@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 28 of 53 routes migrated, 4 partial (all registered). Left: Reports PDF export, settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 29 of 53 routes migrated, 3 partial (all registered). Left: settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -60,7 +60,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | Status | Route | Legacy screen (`legacy-rn/src/app/…`) | Presentation | Slice | Notes |
 |---|---|---|---|---|---|
 | 🟨 | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Open: search panel + header button, safety-check popup, ad banner, notification resync after load, `can('edit')` roles. ViewAll `hitSlop` not reproduced (touch target is the text) |
-| 🟨 | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | `lib/features/reports/reports_screen.dart`, `test/features/reports/reports_screen_test.dart`. `tab`/`vehicle` live in the URL (`context.go`, as `router.setParams`); donut filters by `category`/`fuelType`/`serviceType`. Deliberate: `reports.slices.*` labels are translated for display (legacy showed raw keys), and the empty state drops `reports.empty.hint`, which no locale defines. Open: PDF share (`pdf-document.ts`, `share-report-pdf`) |
+| ✅ | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | `lib/features/reports/reports_screen.dart`, `test/features/reports/reports_screen_test.dart`. `tab`/`vehicle` live in the URL (`context.go`, as `router.setParams`); donut filters by `category`/`fuelType`/`serviceType`. Deliberate: `reports.slices.*` labels are translated for display (legacy showed raw keys), and the empty state drops `reports.empty.hint`, which no locale defines. PDF share: `features/reports/pdf_document.dart` ports the HTML template verbatim (test `pdf_document_test.dart`); `shared/share_report_pdf.dart` prints it with `printing`'s `convertHtml` (platform WebView, as expo-print) and shares through `DeviceMedia`. Exported donut labels are translated like the screen's. Device check of the share sheet still pending: the emulator stalled under host memory pressure |
 | 🟨 | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | `lib/features/reminders/reminders_screen.dart`, `test/features/reminders/reminders_screen_test.dart`. Workspace for one vehicle or all, stats, filters, licence rows, suggestions, detail view with edit / delete / log, `?vehicleId=` and `?reminderId=`. Open: notification resync after load, `can()` roles, `useResetStackOnEntry` (tab `go` already resets). Scope changes stay in screen state instead of `router.setParams`. Failure alert uses Material's localized OK (RN's was always "OK") |
 | 🟨 | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | `lib/features/settings/settings_screen.dart`, `test/features/settings/settings_screen_test.dart`. Every section and row with `can()` gating, the Pro row when purchases are supported, the user and role row, language name, and Share app (`DeviceMedia.shareText`, with the failure notice). Open: the ad privacy row (`AdPrivacyOptions`, phase 6 ads). On a successful share, legacy's web-only "link copied" notice does not apply |
 | ✅ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | `lib/features/maintenance/maintenance_screen.dart`, `test/features/maintenance/maintenance_screen_test.dart`. Vehicle header, service cards, swipe to delete, drivers button, FAB, load error and retry. `useResetStackOnEntry` is not needed: go_router keeps one stack |
@@ -236,7 +236,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/reports/expense.ts` | `lib/domain/reports/expense.dart`, `test/domain/reports/expense_test.dart` | 3 | Odometer sampling now shared in `series.dart` (legacy repeated it in General and Expense) |
 | ✅ | `src/reports/general.ts` | `lib/domain/reports/general.dart`, `test/domain/reports/general_test.dart` | 3 | |
 | ✅ | `src/reports/income.ts` | `lib/domain/reports/income.dart`, `test/domain/reports/income_test.dart` | 3 |  |
-| ⬜ | `src/reports/pdf-document.ts` | `lib/domain/reports/pdf_document.dart` | 3 |  |
+| ✅ | `src/reports/pdf-document.ts` | `lib/features/reports/pdf_document.dart` | 3 | In `features/` because it formats through `AppFormat` and `fullValue`. Same HTML and CSS |
 | ✅ | `src/reports/reading.ts` | `lib/domain/reports/reading.dart`, `test/domain/reports/reading_test.dart` | 3 | |
 | ✅ | `src/reports/refueling.ts` | `lib/domain/reports/refueling.dart`, `test/domain/reports/refueling_test.dart` | 3 | Donut ties break by code-point label order (legacy `localeCompare`); only matters for equal totals |
 | ✅ | `src/reports/route.ts` | `lib/domain/reports/route.dart`, `test/domain/reports/route_test.dart` | 3 | |
@@ -259,7 +259,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
 | ✅ | `src/utils/record-filter.ts` | `lib/data/activity/dashboard.dart`, `lib/data/activity/record_search.dart` | 3 | `matchesTimelineItem` lists each record's legacy fields explicitly (legacy flattened the JS object) and takes its translated labels as `RecordSearchLabels` |
 | ⬜ | `src/utils/share-app.ts` | `lib/core/utils/share_app.dart` | 3 |  |
-| ⬜ | `src/utils/share-report-pdf.ts` | `lib/core/utils/share_report_pdf.dart` | 3 |  |
+| ✅ | `src/utils/share-report-pdf.ts` | `lib/shared/share_report_pdf.dart` | 3 | `printing` `convertHtml` (A4) + `DeviceMedia.share`; print dialog when sharing is unavailable |
 | ➖ | `src/utils/share-report-pdf.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 
 ## 8. App state, i18n, theme (`src/context`, `src/i18n`, `src/lib`)
@@ -389,7 +389,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/reports/expense.test.ts` | `test/domain/reports/expense_test.dart` | |
 | ✅ | `test/unit/reports/general.test.ts` | `test/domain/reports/general_test.dart` | |
 | ✅ | `test/unit/reports/income.test.ts` | `test/domain/reports/income_test.dart` | |
-| ⬜ | `test/unit/reports/pdf-document.test.ts` | `test/unit/reports/pdf_document_test.dart` | |
+| ✅ | `test/unit/reports/pdf-document.test.ts` | `test/features/reports/pdf_document_test.dart` | Real formatters instead of mocks; plus an empty-chart and ring-offset case |
 | ✅ | `test/unit/reports/reading.test.ts` | `test/domain/reports/reading_test.dart` | |
 | ✅ | `test/unit/reports/refueling.test.ts` | `test/domain/reports/refueling_test.dart` | |
 | ✅ | `test/unit/reports/reports-tab-bar.test.tsx` | `test/features/reports/reports_tab_bar_test.dart` | Plus an RTL case and `report_ui_helpers_test.dart` |
@@ -405,7 +405,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/utils/format-conversion.test.ts` | `test/unit/utils/format_conversion_test.dart` | |
 | ✅ | `test/unit/utils/log-validation.test.ts` | `test/data/validation/log_validation_test.dart` | |
 | ✅ | `test/unit/utils/monthly-recap.test.ts` | `test/data/activity/monthly_recap_test.dart` | |
-| ⬜ | `test/unit/utils/share-report-pdf.test.ts` | `test/unit/utils/share_report_pdf_test.dart` | |
+| ✅ | `test/unit/utils/share-report-pdf.test.ts` | `test/shared/share_report_pdf_test.dart` | |
 
 ## 11. Native, build and store
 

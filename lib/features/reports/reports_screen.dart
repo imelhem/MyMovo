@@ -32,12 +32,15 @@ import '../../domain/reports/service.dart';
 import '../../domain/reports/types.dart';
 import '../../domain/reports/vehicle_comparison.dart';
 import '../../core/dates.dart';
+import '../../core/utils/device_media.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../l10n/report_strings.dart';
 import '../../shared/focus_task.dart';
+import '../../shared/share_report_pdf.dart';
 import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/main_tabs_header.dart';
 import '../../shared/widgets/tw.dart';
+import 'pdf_document.dart';
 import '../../shared/widgets/vehicle_selector_header.dart';
 import 'ui/period_selector.dart';
 import 'ui/report_parts.dart';
@@ -120,6 +123,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
   var _customEnd = isoDate(DateTime.now());
   ReportDataset? _dataset;
   List<Vehicle> _vehicles = const [];
+
+  /// Legacy `pdfState`: null is idle, true is busy, false is failed.
+  bool? _pdf;
+  var _sharing = false;
   late final _entrance = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 420),
@@ -219,6 +226,67 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
     );
   }
 
+  /// Legacy `shareSummary`: export the computed report with the same donut
+  /// filters the screen shows.
+  Future<void> _share() async {
+    final result = _result, dataset = _dataset;
+    if (result == null || dataset == null || loading || _sharing) return;
+    _sharing = true;
+    setState(() => _pdf = true);
+    final l = AppLocalizations.of(context);
+    final tab = _tab, scope = _scope;
+    final owner = scope.isAll
+        ? null
+        : _vehicles.where((v) => v.id == scope.vehicleId).firstOrNull;
+    final bounds = dataset.bounds;
+    try {
+      final html = buildReportPdfHtml(
+        ReportPdfInput(
+          title: '${l.reportsTitle} — ${reportTabLabel(l, tab)}',
+          vehicle: owner?.displayName ?? l.reportsFiltersAllVehicles,
+          period: bounds == null
+              ? l.reportsPeriodAllTime
+              : '${bounds.from} – ${bounds.to}',
+          entries: l.reportsPeriodEntries(countEntries(dataset)),
+          result: ReportResult(
+            widgets: result.widgets,
+            charts: [
+              for (final chart in result.charts)
+                _filtered(translateChartLabels(l, chart)),
+            ],
+          ),
+          tab: tab.name,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+          unit: owner?.odometerUnit.name,
+          translate: (key) => reportString(l, key),
+          empty: l.reportsEmptyNoData,
+          format: ref.read(appFormatProvider),
+        ),
+      );
+      await shareReportPdf(
+        ref.read(deviceMediaProvider),
+        html,
+        'myMovo-${tab.name}-${scope.vehicleId ?? 'all'}-'
+        '${isoDate(DateTime.now())}.pdf',
+      );
+      if (mounted) setState(() => _pdf = null);
+    } catch (_) {
+      if (mounted) setState(() => _pdf = false);
+    } finally {
+      _sharing = false;
+    }
+  }
+
+  ChartSpec _filtered(ChartSpec chart) {
+    final filter = donutFilterFor(chart.key, widget.params);
+    return chart is DonutChartSpec && filter != null
+        ? DonutChartSpec(chart.key, [
+            for (final s in chart.slices)
+              if (s.label == filter) s,
+          ])
+        : chart;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -301,6 +369,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
           scope: scope,
           onScope: (s) =>
               _setParam('vehicle', s.isAll ? 'all' : '${s.vehicleId}'),
+          onShare: () => unawaited(_share()),
         ),
         ReportsTabBar(value: tab, onChange: (t) => _setParam('tab', t.name)),
         Padding(
@@ -315,6 +384,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
             entryCount: _dataset == null ? 0 : countEntries(_dataset!),
           ),
         ),
+        if (_pdf != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(2)),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                _pdf! ? l.reportsExportPreparing : l.reportsExportFailed,
+                style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+              ),
+            ),
+          ),
         Expanded(
           child: ListView(
             padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(32)),
