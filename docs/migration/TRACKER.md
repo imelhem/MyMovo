@@ -149,12 +149,12 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps; `extraActivityDetailRows` is legacy `ExtraActivityDetails`, shared with the record view. Open: in-feed ad slots (`adPlacement`) |
 | ⬜ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 |  |
 | ✅ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 | |
-| ⬜ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 |  |
-| ⬜ | `src/components/reports/report-parts.tsx` | `lib/features/reports/ui/report_parts.dart` | 4 |  |
-| ⬜ | `src/components/reports/reports-tab-bar.tsx` | `lib/features/reports/ui/reports_tab_bar.dart` | 4 |  |
-| ⬜ | `src/components/reports/reveal.tsx` | `lib/features/reports/ui/reveal.dart` | 4 |  |
-| ⬜ | `src/components/reports/summary-grid.tsx` | `lib/features/reports/ui/summary_grid.dart` | 4 |  |
-| ⬜ | `src/components/reports/tile-metrics.ts` | `lib/features/reports/ui/tile_metrics.dart` | 4 |  |
+| ✅ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 | Fading bottom sheet via `showGeneralDialog`; custom dates update live inside the sheet |
+| ✅ | `src/components/reports/report-parts.tsx` | `lib/features/reports/ui/report_parts.dart` | 4 | Dynamic `t(`reports.*`)` keys resolve through generated `lib/l10n/report_strings.dart` (`tool/gen_report_strings.py`). Carousel cards sit edge to edge as in legacy, where `style={{gap}}` on the ScrollView never reached them |
+| ✅ | `src/components/reports/reports-tab-bar.tsx` | `lib/features/reports/ui/reports_tab_bar.dart` | 4 | Brand segment painted inside the scroll content so it tracks the strip in both LTR and RTL; tested in Arabic too |
+| ✅ | `src/components/reports/reveal.tsx` | `lib/features/reports/ui/reveal.dart` | 4 | `AnimatedBuilder` over a shared `Animation<double>` |
+| ✅ | `src/components/reports/summary-grid.tsx` | `lib/features/reports/ui/summary_grid.dart` | 4 | `LayoutBuilder` replaces onLayout measuring |
+| ✅ | `src/components/reports/tile-metrics.ts` | `lib/features/reports/ui/tile_metrics.dart` | 4 | Plus `widgetUnit` (legacy `byUnit?.[0]?.unit`) |
 | ✅ | `src/components/reports/vehicle-selector-header.tsx` | `lib/shared/widgets/vehicle_selector_header.dart` | 4 | Shared with Reports. "Go to Garage" returns the pick through `garage_selection.dart` |
 | ⬜ | `src/components/safety-check-popup.tsx` | `lib/shared/widgets/safety_check_popup.dart` | 4 |  |
 | ✅ | `src/components/safety-checks-panel.tsx` | `lib/shared/widgets/safety_checks_panel.dart` | 4 | MaterialCommunityIcons glyphs come from `lib/app/mdi_icons.dart` (`tool/gen_mdi_icons.py`, legacy's font). The pulse honours reduced motion (`MediaQuery.disableAnimations`). The configure dialog is a `showGeneralDialog`. |
@@ -392,7 +392,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/reports/pdf-document.test.ts` | `test/unit/reports/pdf_document_test.dart` | |
 | ✅ | `test/unit/reports/reading.test.ts` | `test/domain/reports/reading_test.dart` | |
 | ✅ | `test/unit/reports/refueling.test.ts` | `test/domain/reports/refueling_test.dart` | |
-| ⬜ | `test/unit/reports/reports-tab-bar.test.tsx` | `test/unit/reports/reports_tab_bar_test.dart` | |
+| ✅ | `test/unit/reports/reports-tab-bar.test.tsx` | `test/features/reports/reports_tab_bar_test.dart` | Plus an RTL case and `report_ui_helpers_test.dart` |
 | ✅ | `test/unit/reports/route.test.ts` | `test/domain/reports/route_test.dart` | |
 | ✅ | `test/unit/reports/schedules.test.ts` | `test/domain/reports/schedules_test.dart` | |
 | ✅ | `test/unit/reports/service.test.ts` | `test/domain/reports/service_test.dart` | |
