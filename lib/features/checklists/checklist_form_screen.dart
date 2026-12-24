@@ -224,9 +224,15 @@ class _ChecklistFormState extends ConsumerState<ChecklistFormScreen> {
         VehicleDropdown(
           vehicles: _vehicles,
           selectedId: _vehicleId,
-          onSelect: (id) {
-            final vehicle = _vehicles.where((v) => v.id == id).firstOrNull;
-            if (vehicle == null || id == _vehicleId) return;
+          onSelect: (id, returned) {
+            setState(
+              () => _vehicles = withReturnedVehicle(_vehicles, id, returned),
+            );
+            final vehicle =
+                returned ?? _vehicles.where((v) => v.id == id).firstOrNull;
+            if (vehicle == null || (id == _vehicleId && returned == null)) {
+              return;
+            }
             setState(() {
               _errors = _Errors();
               _applyVehicle(vehicle);

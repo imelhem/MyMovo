@@ -27,7 +27,7 @@ class VehicleSelector extends StatelessWidget {
       child: VehicleDropdown(
         vehicles: vehicles,
         selectedId: selectedId,
-        onSelect: onSelect,
+        onSelect: (id, _) => onSelect(id),
       ),
     );
   }

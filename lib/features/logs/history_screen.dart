@@ -75,7 +75,7 @@ class _HistoryState extends ConsumerState<HistoryScreen>
     }
   }
 
-  void _select(int id) {
+  void _select(int id, [Vehicle? _]) {
     setState(() => _selectedId = id);
     ref.read(settingsRepositoryProvider).setLastVehicleId(id);
     _reload();

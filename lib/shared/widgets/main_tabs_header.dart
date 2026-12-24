@@ -85,7 +85,7 @@ class MainTabsHeader extends StatelessWidget {
                     child: VehicleDropdown(
                       vehicles: vehicles,
                       selectedId: selectedId,
-                      onSelect: onSelectVehicle!,
+                      onSelect: (id, _) => onSelectVehicle!(id),
                     ),
                   ),
                   if (vehicleAccessory != null) ...[

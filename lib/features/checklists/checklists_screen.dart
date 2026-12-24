@@ -100,7 +100,7 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
     if (mounted && request == _runsRequest) setState(() => _runs = list);
   }
 
-  void _selectVehicle(int id) {
+  void _selectVehicle(int id, [Vehicle? _]) {
     setState(() => _selectedId = id);
     ref.read(settingsRepositoryProvider).setLastVehicleId(id);
     _loadRuns();

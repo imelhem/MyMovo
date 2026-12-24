@@ -207,6 +207,16 @@ class VehicleSelectorContent extends ConsumerWidget {
   }
 }
 
+/// Legacy's `setVehicles` on a Garage return: [returned] replaces any entry
+/// with its id, at the end of the list.
+List<Vehicle> withReturnedVehicle(
+  List<Vehicle> vehicles,
+  int id,
+  Vehicle? returned,
+) => returned == null
+    ? vehicles
+    : [...vehicles.where((v) => v.id != id), returned];
+
 extension on String {
   String ifEmpty(String Function() other) => isEmpty ? other() : this;
 }
@@ -222,7 +232,10 @@ class VehicleDropdown extends StatelessWidget {
 
   final List<Vehicle> vehicles;
   final int? selectedId;
-  final ValueChanged<int> onSelect;
+
+  /// A pick from the list, or from the Garage, which also hands back the
+  /// vehicle ([returned]) since it may be one the caller has not loaded.
+  final void Function(int id, Vehicle? returned) onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -255,12 +268,12 @@ class VehicleDropdown extends StatelessWidget {
       selectedId: selectedId,
       onSelect: (id) {
         Navigator.of(sheet).pop();
-        onSelect(id);
+        onSelect(id, null);
       },
       onGarage: () {
         Navigator.of(sheet).pop();
         // A pick in the Garage list comes back here.
-        final request = registerGarageSelection((v) => onSelect(v.id));
+        final request = registerGarageSelection((v) => onSelect(v.id, v));
         context.push('/garage?pickerId=$request');
       },
     ),

@@ -133,7 +133,7 @@ class _SafetyChecksState extends ConsumerState<SafetyChecksScreen>
                       VehicleDropdown(
                         vehicles: _vehicles,
                         selectedId: _selectedId,
-                        onSelect: (id) {
+                        onSelect: (id, _) {
                           _vehicleParam = '$id';
                           ref
                               .read(settingsRepositoryProvider)

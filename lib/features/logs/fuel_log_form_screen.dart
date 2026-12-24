@@ -369,28 +369,32 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
     }
   }
 
-  void _selectVehicle(int id) {
-    final selected = _vehicles.where((v) => v.id == id).firstOrNull;
-    if (selected == null || id == _vehicleId) return;
+  void _selectVehicle(int id, [Vehicle? returned]) {
+    setState(() => _vehicles = withReturnedVehicle(_vehicles, id, returned));
+    final selected = returned ?? _vehicles.where((v) => v.id == id).firstOrNull;
+    if (selected == null || (id == _vehicleId && returned == null)) return;
     _ticker?.cancel();
     setState(() {
       _errors = _Errors();
-      _reminderId = null;
+      if (id != _vehicleId) _reminderId = null;
       _timerRunning = false;
       _timerStartedAt = null;
       _timerElapsed = 0;
-      for (final c in [
-        _liters,
-        _totalCost,
-        _chargingKwh,
-        _chargingSpeedKw,
-        _chargingDurationMin,
-        _chargingCostPerKwh,
-      ]) {
-        c.text = '';
+      // A car returned from the Garage keeps the amounts typed so far.
+      if (returned == null) {
+        for (final c in [
+          _liters,
+          _totalCost,
+          _chargingKwh,
+          _chargingSpeedKw,
+          _chargingDurationMin,
+          _chargingCostPerKwh,
+        ]) {
+          c.text = '';
+        }
+        _autoChargeField = null;
+        _costAuto = false;
       }
-      _autoChargeField = null;
-      _costAuto = false;
     });
     _applyVehicle(selected);
     ref.read(settingsRepositoryProvider).setLastVehicleId(id);

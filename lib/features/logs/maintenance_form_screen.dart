@@ -532,12 +532,18 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
         VehicleDropdown(
           vehicles: _vehicles,
           selectedId: _vehicleId,
-          onSelect: (id) {
-            final vehicle = _vehicles.where((v) => v.id == id).firstOrNull;
-            if (vehicle == null || id == _vehicleId) return;
+          onSelect: (id, returned) {
+            setState(
+              () => _vehicles = withReturnedVehicle(_vehicles, id, returned),
+            );
+            final vehicle =
+                returned ?? _vehicles.where((v) => v.id == id).firstOrNull;
+            if (vehicle == null || (id == _vehicleId && returned == null)) {
+              return;
+            }
             setState(() {
               _errors = _Errors();
-              _reminderId = null;
+              if (id != _vehicleId) _reminderId = null;
               _safetyCheck = false;
             });
             _applyVehicle(vehicle);

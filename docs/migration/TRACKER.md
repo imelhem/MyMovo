@@ -166,7 +166,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/tab-bar.tsx` | `lib/app/shell.dart` | 4 | Floating pill bar, Ionicons, raised add button. The add sheet itself is still interim |
 | ➖ | `src/components/theme-scope.tsx` | — | 4 | Replaced by ThemeData + AppPalette extension |
 | ✅ | `src/components/time-field.tsx` | `lib/shared/widgets/form_fields.dart` (`TimeField`) | 4 |  |
-| 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" returns the pick through `garage_selection.dart`; a car created there is not yet added to the form's list |
+| 🟨 | `src/components/vehicle-dropdown.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` | 4 | Picker with search past 5 vehicles. "Go to Garage" returns the pick through `garage_selection.dart`; `onSelect(id, returned)` carries a car created there, and each form adds it with `withReturnedVehicle` as legacy did |
 | ✅ | `src/components/vehicle-fuel-type-field.tsx` | `lib/shared/widgets/vehicle_fuel_type_field.dart` | 4 |  |
 | ✅ | `src/components/vehicle-identity-board.tsx` | `lib/shared/widgets/vehicle_identity_board.dart` | 4 | `adjustsFontSizeToFit` on the plate is a `FittedBox(scaleDown)` |
 | ✅ | `src/components/vehicle-selector-content.tsx` | `lib/shared/widgets/vehicle_dropdown.dart` (`VehicleSelectorContent`) | 4 | |
@@ -356,7 +356,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/attachment-field.test.tsx` | `test/shared/attachment_field_test.dart` | The web-only case is dropped (plan §6). |
 | ⬜ | `test/unit/components/backup-actions.test.tsx` | `test/unit/components/backup_actions_test.dart` | |
 | ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
-| 🟨 | `test/unit/components/garage-form-return.test.tsx` | `test/core/garage_selection_test.dart` | Channel half done. The form half (a car created in Garage replaces the form's vehicle list entry) waits for `onSelect` to carry the returned vehicle |
+| ✅ | `test/unit/components/garage-form-return.test.tsx` | `test/core/garage_selection_test.dart`, `test/features/logs/income_form_screen_test.dart` | The form half drives the real picker and Garage list |
 | ✅ | `test/unit/components/garage-loading.test.tsx` | `test/features/vehicles/garage_list_screen_test.dart` | DB failure simulated by renaming the vehicles table |
 | ✅ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/shared/log_form_test.dart` | |
 | ✅ | `test/unit/components/log-validation.test.tsx` | `test/shared/log_form_test.dart` | |

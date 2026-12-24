@@ -249,8 +249,11 @@ class _InsuranceFormState extends ConsumerState<InsuranceFormScreen> {
               ? VehicleDropdown(
                   vehicles: _vehicles,
                   selectedId: _vehicleId,
-                  onSelect: (id) {
-                    setState(() => _setVehicle(id));
+                  onSelect: (id, returned) {
+                    setState(() {
+                      _vehicles = withReturnedVehicle(_vehicles, id, returned);
+                      _setVehicle(id);
+                    });
                     ref.read(settingsRepositoryProvider).setLastVehicleId(id);
                   },
                 )

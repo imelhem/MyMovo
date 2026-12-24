@@ -206,9 +206,10 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
     });
   }
 
-  void _selectVehicle(int id) {
-    final owner = _vehicles.where((v) => v.id == id).firstOrNull;
+  void _selectVehicle(int id, [Vehicle? returned]) {
+    final owner = returned ?? _vehicles.where((v) => v.id == id).firstOrNull;
     setState(() {
+      _vehicles = withReturnedVehicle(_vehicles, id, returned);
       _setVehicle(id);
       // The interval is in the vehicle's own unit, so the label follows it.
       if (owner != null) _unit = owner.odometerUnit.name;

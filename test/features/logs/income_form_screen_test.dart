@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Scrollable;
 import 'package:mymovo/data/db/database.dart' show AppDatabase;
 import 'package:mymovo/data/logs/incomes.dart';
 import 'package:mymovo/data/logs/routes.dart';
+import 'package:mymovo/data/vehicles/vehicles.dart';
 import 'package:mymovo/features/logs/income_form_screen.dart';
+import 'package:mymovo/features/vehicles/garage_list_screen.dart';
+import 'package:mymovo/shared/widgets/vehicle_dropdown.dart';
 
 import '../../support/form_helpers.dart';
 import '../../support/pump_app.dart';
@@ -11,6 +15,7 @@ Future<List<Income>> incomes(WidgetTester tester, AppDatabase db) async =>
     (await tester.runAsync(() => IncomeRepository(db).list(testCar)))!;
 
 void main() {
+  garageReturnTests();
   testWidgets('adds an income with a source, a linked trip and payment', (
     tester,
   ) async {
@@ -95,5 +100,51 @@ void main() {
     final income = (await incomes(tester, db)).single;
     expect(income.routeId, isNull);
     expect(income.amount, 300);
+  });
+}
+
+// Port of the form half of
+// legacy-rn/test/unit/components/garage-form-return.test.tsx.
+void garageReturnTests() {
+  testWidgets('a car created in the Garage returns to the draft without '
+      'clearing its amount or description', (tester) async {
+    final db = await openFormAt(tester, '/income-form');
+    await tester.enterText(field('Amount received'), '475');
+    await tester.enterText(field('Description'), 'Airport trip');
+    await drainIo(tester);
+
+    // A car added while the form waits, then picked in the Garage.
+    await tester.runAsync(
+      () => VehicleRepository(db).create(
+        const NewVehicle(
+          make: 'Ford',
+          model: 'Transit',
+          name: 'New car',
+          odometer: 900,
+        ),
+      ),
+    );
+    await tapVisible(tester, find.byType(VehicleDropdown));
+    await tapVisible(tester, find.text('Go to Garage'));
+    expect(find.byType(GarageListScreen), findsOneWidget);
+    final select = find.bySemanticsLabel('Select: New car');
+    await tester.scrollUntilVisible(
+      select,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(GarageListScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tapVisible(tester, select);
+
+    expect(find.byType(GarageListScreen), findsNothing);
+    expect(find.byType(IncomeFormScreen), findsOneWidget);
+    expect(find.text('New car'), findsWidgets);
+    expect(fieldText(tester, 'Amount received'), '475');
+    expect(fieldText(tester, 'Description'), 'Airport trip');
+    expect(fieldText(tester, 'Odometer (km)'), '901');
   });
 }

@@ -589,9 +589,11 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
         VehicleDropdown(
           vehicles: _vehicles,
           selectedId: _vehicleId,
-          onSelect: (id) {
-            final vehicle = _vehicles.where((v) => v.id == id).firstOrNull;
+          onSelect: (id, returned) {
+            final vehicle =
+                returned ?? _vehicles.where((v) => v.id == id).firstOrNull;
             setState(() {
+              _vehicles = withReturnedVehicle(_vehicles, id, returned);
               _vehicleId = id;
               _guard.watchVehicle(id);
               _applyVehicle(vehicle);
