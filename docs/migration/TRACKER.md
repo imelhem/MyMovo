@@ -99,7 +99,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/route-form` | `route-form.tsx` | modal | 5.3 | Registered; placeholder screen |
 | ✅ | `/reading-form` | `reading-form.tsx` | modal | 5.3 | `lib/features/logs/reading_form_screen.dart`, the first form on the shared `lib/shared/log_form/form_chrome.dart` frame. Meter labels are in `lib/shared/meter_labels.dart`. |
 | ⬜ | `/income-form` | `income-form.tsx` | modal | 5.3 | Registered; placeholder screen |
-| ⬜ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | Registered; placeholder screen |
+| ✅ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | `lib/features/checklists/checklist_form_screen.dart`. Only creates runs (legacy has no edit mode here). An unknown `templateId` falls back to the first template. |
 | ⬜ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | Registered; placeholder screen |
 | ⬜ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | Registered; placeholder screen |
 | ✅ | `/maintenance-schedule-form` | `maintenance-schedule-form.tsx` | modal | 5.4 | `lib/features/reminders/schedule_form_screen.dart`. A template link converts the distance to miles; a template pill keeps km (legacy). An invalid interval counts as missing for the no-trigger rule, as JS `== null` does. Has the duplicate check, reminder sync on save, and Log service through the attention route. Checked on the Android emulator. |

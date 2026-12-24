@@ -72,6 +72,7 @@ TextStyle tw(
 }
 
 /// `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl` (rem based).
+const radiusMd = 0.375 * twRem;
 const radiusLg = 0.5 * twRem;
 const radiusXl = 0.75 * twRem;
 const radius2xl = 1 * twRem;
