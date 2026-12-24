@@ -102,7 +102,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/checklist-form` | `checklist-form.tsx` | modal | 5.6 | Registered; placeholder screen |
 | ⬜ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | Registered; placeholder screen |
 | ⬜ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | Registered; placeholder screen |
-| ⬜ | `/maintenance-schedule-form` | `maintenance-schedule-form.tsx` | modal | 5.4 | Registered; placeholder screen |
+| ✅ | `/maintenance-schedule-form` | `maintenance-schedule-form.tsx` | modal | 5.4 | `lib/features/reminders/schedule_form_screen.dart`. A template link converts the distance to miles; a template pill keeps km (legacy). An invalid interval counts as missing for the no-trigger rule, as JS `== null` does. Has the duplicate check, reminder sync on save, and Log service through the attention route. Checked on the Android emulator. |
 | ⬜ | `/onboarding/welcome` | `onboarding/welcome.tsx` | push | 5.1 | Registered; placeholder screen |
 | ⬜ | `/onboarding/language` | `onboarding/language.tsx` | push | 5.1 | Registered; placeholder screen |
 | ⬜ | `/onboarding/vehicle` | `onboarding/vehicle.tsx` | push | 5.1 | Registered; placeholder screen |

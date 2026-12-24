@@ -153,6 +153,7 @@ const legacyRoutes = <LegacyRoute>[
     '/maintenance-schedule-form',
     'maintenance-schedule-form.tsx',
     presentation: Presentation.modal,
+    status: MigrationStatus.inProgress,
   ),
 
   // Onboarding.
