@@ -10,64 +10,11 @@ double? _ratio(double? numerator, double? denominator) =>
     ? null
     : divide(numerator, denominator);
 
-typedef _Sample = ({int vehicleId, String date, int rank, int id, num value});
-
-/// Every odometer reading in the dataset, ordered by date, then source
-/// (reading, fuel, expense, service), then id.
-List<_Sample> _odometerSamples(ReportDataset d) {
-  final samples = <_Sample>[];
-  void push(int vehicleId, String date, int rank, int id, num? value) {
-    if (value != null && value.isFinite) {
-      samples.add((
-        vehicleId: vehicleId,
-        date: date,
-        rank: rank,
-        id: id,
-        value: value,
-      ));
-    }
-  }
-
-  for (final r in d.readings) {
-    push(r.vehicleId, r.date, 0, r.id, r.odometer);
-  }
-  for (final r in d.fuelLogs) {
-    push(r.vehicleId, r.date, 1, r.id, r.odometer);
-  }
-  for (final r in d.expenses) {
-    push(r.vehicleId, r.date, 2, r.id, r.odometer);
-  }
-  for (final r in d.services) {
-    push(r.vehicleId, r.date, 3, r.id, r.odometer);
-  }
-  return stableSorted(samples, (a, b) {
-    if (a.date != b.date) return a.date.compareTo(b.date);
-    final byRank = a.rank - b.rank;
-    return byRank != 0 ? byRank : a.id - b.id;
-  });
-}
-
-Map<int, List<double>> _distancesByVehicle(ReportDataset d) {
-  final perVehicle = <int, List<_Sample>>{};
-  for (final s in _odometerSamples(d)) {
-    (perVehicle[s.vehicleId] ??= []).add(s);
-  }
-  return {
-    for (final e in perVehicle.entries)
-      e.key: consecutiveDistances([
-        for (final s in byDateAsc(e.value, (s) => s.date, (s) => s.id)) s.value,
-      ]),
-  };
-}
-
-double? _groupDistance(Map<int, List<double>> distances, List<int> ids) =>
-    _totalOrNull([for (final id in ids) ...?distances[id]]);
-
 List<LinePoint> _odometerTrend(ReportDataset d) {
   final ids = scopedVehicleIds(d);
   if (ids.length != 1) return const [];
   final samples = stableSorted(
-    _odometerSamples(d).where((s) => s.vehicleId == ids.single),
+    odometerSamples(d).where((s) => s.vehicleId == ids.single),
     (a, b) => a.date.compareTo(b.date),
   );
   if (samples.isEmpty) return const [];
@@ -93,16 +40,16 @@ ReportResult buildGeneralReport(ReportDataset dataset) {
       : (incomeTotal ?? 0) - (costTotal ?? 0);
 
   final groups = unitGroups(dataset);
-  final distances = _distancesByVehicle(dataset);
+  final distances = distancesByVehicle(dataset);
   final single = !dataset.scope.isAll;
   final distance = breakdown(
     groups,
-    (_, ids) => _groupDistance(distances, ids),
+    (_, ids) => groupDistance(distances, ids),
     singleUnit: single,
   );
   final perDistance = breakdown(
     groups,
-    (_, ids) => _ratio(costTotal, _groupDistance(distances, ids)),
+    (_, ids) => _ratio(costTotal, groupDistance(distances, ids)),
     singleUnit: single,
   );
 

@@ -222,3 +222,67 @@ List<T> byDateAsc<T>(
 
 String scopeLabel(VehicleScope scope) =>
     scope.isAll ? 'all' : '${scope.vehicleId}';
+
+// --------------------------------------------------------------- odometer
+// Shared by the General and Expense reports (legacy repeated it in each).
+
+double? _totalOrNullS(List<num> values) => values.isEmpty ? null : sum(values);
+
+/// Every odometer reading in the dataset, ordered by date, then source
+/// (reading, fuel, expense, service), then id.
+typedef OdometerSample = ({
+  int vehicleId,
+  String date,
+  int rank,
+  int id,
+  num value,
+});
+
+List<OdometerSample> odometerSamples(ReportDataset d) {
+  final samples = <OdometerSample>[];
+  void push(int vehicleId, String date, int rank, int id, num? value) {
+    if (value != null && value.isFinite) {
+      samples.add((
+        vehicleId: vehicleId,
+        date: date,
+        rank: rank,
+        id: id,
+        value: value,
+      ));
+    }
+  }
+
+  for (final r in d.readings) {
+    push(r.vehicleId, r.date, 0, r.id, r.odometer);
+  }
+  for (final r in d.fuelLogs) {
+    push(r.vehicleId, r.date, 1, r.id, r.odometer);
+  }
+  for (final r in d.expenses) {
+    push(r.vehicleId, r.date, 2, r.id, r.odometer);
+  }
+  for (final r in d.services) {
+    push(r.vehicleId, r.date, 3, r.id, r.odometer);
+  }
+  return stableSorted(samples, (a, b) {
+    if (a.date != b.date) return a.date.compareTo(b.date);
+    final byRank = a.rank - b.rank;
+    return byRank != 0 ? byRank : a.id - b.id;
+  });
+}
+
+Map<int, List<double>> distancesByVehicle(ReportDataset d) {
+  final perVehicle = <int, List<OdometerSample>>{};
+  for (final s in odometerSamples(d)) {
+    (perVehicle[s.vehicleId] ??= []).add(s);
+  }
+  return {
+    for (final e in perVehicle.entries)
+      e.key: consecutiveDistances([
+        for (final s in byDateAsc(e.value, (s) => s.date, (s) => s.id)) s.value,
+      ]),
+  };
+}
+
+double? groupDistance(Map<int, List<double>> distances, List<int> ids) =>
+    _totalOrNullS([for (final id in ids) ...?distances[id]]);
