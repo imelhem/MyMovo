@@ -96,6 +96,34 @@ class LogDraft {
     );
   }
 
+  /// `JSON.stringify(draft)`: unset (null) fields are left out, as legacy
+  /// left out `undefined` ones; NaN and infinities become null, as in JS.
+  Map<String, Object?> toJson() {
+    Object? n(num? v) => v == null || v.isFinite ? v : null;
+    return {
+      'kind': kind.name,
+      'vehicleId': vehicleId,
+      'id': ?id,
+      'date': date,
+      'time': ?time,
+      'category': ?category,
+      if (numericValues.isNotEmpty)
+        'numericValues': {
+          for (final e in numericValues.entries) e.key: n(e.value),
+        },
+      if (amount != null) 'amount': n(amount),
+      if (quantity != null) 'quantity': n(quantity),
+      if (unitPrice != null) 'unitPrice': n(unitPrice),
+      if (odometer != null) 'odometer': n(odometer),
+      if (startOdometer != null) 'startOdometer': n(startOdometer),
+      if (distance != null) 'distance': n(distance),
+      if (capacity != null) 'capacity': n(capacity),
+      'endDate': ?endDate,
+      'endTime': ?endTime,
+      'meterUnit': ?meterUnit,
+    };
+  }
+
   num? field(String name) => switch (name) {
     'amount' => amount,
     'quantity' => quantity,
@@ -114,6 +142,13 @@ class LogIssue {
   final String field;
   final IssueSeverity severity;
   final Map<String, Object>? values;
+
+  Map<String, Object?> toJson() => {
+    'code': code,
+    'field': field,
+    'severity': severity.name,
+    'values': ?values,
+  };
 
   @override
   String toString() => 'LogIssue($code, $field, ${severity.name}, $values)';

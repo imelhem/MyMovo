@@ -58,13 +58,19 @@ Future<AppDatabase> pumpInApp(
   Widget child, {
   String language = 'en',
   List<Override> overrides = const [],
+  AppDatabase? database,
 }) async {
   SharedPreferences.setMockInitialValues({PrefKeys.language: language});
   final prefs = await SharedPreferences.getInstance();
-  final db = openMemoryDatabase(
-    seedJson: File('assets/seed/legacy_seed.json').readAsStringSync(),
-  );
-  addTearDown(db.close);
+  final AppDatabase db;
+  if (database != null) {
+    db = database;
+  } else {
+    db = openMemoryDatabase(
+      seedJson: File('assets/seed/legacy_seed.json').readAsStringSync(),
+    );
+    addTearDown(db.close);
+  }
   final ready = await tester.runAsync(
     () => prepareSession(db, prefs, deviceLocales: [Locale(language)]),
   );
@@ -85,4 +91,15 @@ Future<AppDatabase> pumpInApp(
   );
   await settle(tester);
   return db;
+}
+
+/// Lets real database and file IO started by the UI finish, then renders.
+Future<void> drainIo(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
 }

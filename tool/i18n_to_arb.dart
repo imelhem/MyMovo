@@ -132,6 +132,19 @@ void main(List<String> args) {
         arb['@$id'] = meta;
       }
     }
+    // Flutter-only strings survive every re-import.
+    for (final MapEntry(key: id, value: entry) in _flutterOnly(root).entries) {
+      final text = entry[lang] ?? entry['en'];
+      if (text is! String) continue;
+      arb[id] = text;
+      if (lang == 'en') {
+        arb['@$id'] = {
+          'description': entry['description'] ?? '',
+          if (entry['placeholders'] != null)
+            'placeholders': entry['placeholders'] as Object,
+        };
+      }
+    }
     for (final key in byKey.keys) {
       if (!ids.containsKey(key)) {
         report.add('- `$lang` has `$key` that en lacks; skipped');
@@ -212,4 +225,14 @@ List<String> _placeholders(Iterable<String> texts, {required bool plural}) {
     }
   }
   return names.toList();
+}
+
+Map<String, Map<String, Object?>> _flutterOnly(String root) {
+  final file = File('$root/lib/l10n/flutter_only_strings.json');
+  if (!file.existsSync()) return {};
+  final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  return {
+    for (final e in json.entries)
+      if (!e.key.startsWith('_')) e.key: (e.value as Map).cast<String, Object?>(),
+  };
 }

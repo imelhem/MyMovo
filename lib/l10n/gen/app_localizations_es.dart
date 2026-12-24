@@ -6154,4 +6154,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get vehiclesWidgetUnavailable =>
       'Este vehículo ya no está disponible. Elige otro en los ajustes del widget.';
+
+  @override
+  String get commonError => 'Error';
 }

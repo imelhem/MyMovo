@@ -6112,4 +6112,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get vehiclesWidgetUnavailable =>
       'هذه المركبة لم تعد متاحة. اختر مركبة أخرى في إعدادات الأداة.';
+
+  @override
+  String get commonError => 'خطأ';
 }

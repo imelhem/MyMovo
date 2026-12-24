@@ -7930,5 +7930,9 @@
   "vehiclesWidgetUnavailable": "This vehicle is no longer available. Choose another car in the widget settings.",
   "@vehiclesWidgetUnavailable": {
     "description": "Legacy key: vehicles.widgetUnavailable"
+  },
+  "commonError": "Error",
+  "@commonError": {
+    "description": "Dialog title for a failed check. Legacy t('common.error') had no string and showed the humanized key \"Error\"."
   }
 }

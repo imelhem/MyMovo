@@ -1693,5 +1693,6 @@
   "vehiclesTypeTractor": "Tractor",
   "vehiclesTypeTruck": "Camión",
   "vehiclesVehicleFallback": "Vehículo",
-  "vehiclesWidgetUnavailable": "Este vehículo ya no está disponible. Elige otro en los ajustes del widget."
+  "vehiclesWidgetUnavailable": "Este vehículo ya no está disponible. Elige otro en los ajustes del widget.",
+  "commonError": "Error"
 }

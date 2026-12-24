@@ -180,10 +180,10 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/hooks/useDynamicType.ts` | `lib/shared/hooks/dynamic_type.dart` | 5 |  |
 | ✅ | `src/hooks/useFocusTask.ts` | `lib/shared/focus_task.dart` (`FocusTask` mixin) | 5 | Same model as legacy: reload when the route is current again, 30 s timeout, stale results dropped by generation |
 | ⬜ | `src/hooks/useFocusedInputScroll.ts` | `lib/shared/hooks/focused_input_scroll.dart` | 5 |  |
-| ⬜ | `src/hooks/useInactiveVehicleGuard.tsx` | `lib/shared/hooks/inactive_vehicle_guard.dart` | 5 |  |
+| ✅ | `src/hooks/useInactiveVehicleGuard.tsx` | `lib/shared/log_form/inactive_vehicle_guard.dart` | 5 | `InactiveVehicleGuard` (ChangeNotifier) plus `InactiveVehicleDialog`. The form calls `watchVehicle` when its vehicle changes. The dialog title falls back to the new `commonError` string (legacy showed the humanized missing key "Error"). |
 | ⬜ | `src/hooks/useKeyboardOverlap.ts` | `lib/shared/hooks/keyboard_overlap.dart` | 5 |  |
-| ⬜ | `src/hooks/useLogSubmission.tsx` | `lib/shared/hooks/log_submission.dart` | 5 |  |
-| ⬜ | `src/hooks/useLogValidation.tsx` | `lib/shared/hooks/log_validation.dart` | 5 |  |
+| ✅ | `src/hooks/useLogSubmission.tsx` | `lib/shared/log_form/log_submission.dart` | 5 | `LogSubmission` reads the live session at each step; `LogPermissionDeniedView`. |
+| ✅ | `src/hooks/useLogValidation.tsx` | `lib/shared/log_form/log_validator.dart` | 5 | `LogValidator` plus `LogValidationDialog`, drawn inline over the form like RN's `<Modal visible>` (`InlineModal`). The acknowledgement's `draft_json` omits null fields. Missing strings humanize like i18next. |
 | ⬜ | `src/hooks/useOnboarding.ts` | `lib/shared/hooks/onboarding.dart` | 5 |  |
 | ⬜ | `src/hooks/useReducedMotion.ts` | `lib/shared/hooks/reduced_motion.dart` | 5 |  |
 | ⬜ | `src/hooks/useRefuelingNotifications.native.ts` | `lib/shared/hooks/refueling_notifications.dart` | 5 |  |
@@ -208,7 +208,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/incomes.ts` | `lib/data/logs/incomes.dart` (`IncomeRepository`, `summarizeIncomes`), same test | 2 | Quirk kept: odometer sync ignores incomes, so an income's reading never moves the vehicle |
 | ⬜ | `src/db/insurance.ts` | `lib/data/repositories/insurance.dart` | 2 |  |
 | ✅ | `src/db/lists.ts` | `lib/data/lists/lists.dart` | 2 | Driver rename keeps the legacy quirk (clears the driver's other fields). `ensureSeeded` is not run at boot: both fresh and legacy installs are already at seed v2. |
-| ⬜ | `src/db/logSave.ts` | `lib/data/repositories/log_save.dart` | 2 |  |
+| ✅ | `src/db/logSave.ts` | `lib/data/log_save.dart` | 2 |  |
 | ✅ | `src/db/logTransaction.ts` | `lib/data/sql.dart` (`withLogTransaction`) | 2 | Drift's `transaction()` gives the serialized, FK-on, nest-as-savepoint behaviour legacy built by hand; the native-connection test has no Dart equivalent |
 | ✅ | `src/db/logValidation.ts` | `lib/data/validation/validation_history.dart` | 2 | A JS `String(null)` category stays `'null'` (checklist runs without a template). |
 | ✅ | `src/db/logValidationQueries.ts` | `lib/data/validation/validation_history.dart` | 2 | Same SQL. |
@@ -256,7 +256,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/utils/monthly-recap.ts` | `lib/data/activity/monthly_recap.dart` | 3 | |
 | ✅ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 | Stored as absolute `file://` URIs, as expo did; read back through `LegacyFiles.resolve`. |
 | ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
-| ⬜ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
+| ✅ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
 | 🟨 | `src/utils/record-filter.ts` | `lib/data/activity/dashboard.dart` | 3 | `rangeBounds` done; `matchesTimelineItem` comes with the search panel |
 | ⬜ | `src/utils/share-app.ts` | `lib/core/utils/share_app.dart` | 3 |  |
 | ⬜ | `src/utils/share-report-pdf.ts` | `lib/core/utils/share_report_pdf.dart` | 3 |  |
@@ -358,8 +358,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
 | ⬜ | `test/unit/components/garage-form-return.test.tsx` | `test/unit/components/garage_form_return_test.dart` | |
 | ⬜ | `test/unit/components/garage-loading.test.tsx` | `test/unit/components/garage_loading_test.dart` | |
-| ⬜ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/unit/components/inactive_vehicle_guard_test.dart` | |
-| ⬜ | `test/unit/components/log-validation.test.tsx` | `test/unit/components/log_validation_test.dart` | |
+| ✅ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/shared/log_form_test.dart` | |
+| ✅ | `test/unit/components/log-validation.test.tsx` | `test/shared/log_form_test.dart` | |
 | ⬜ | `test/unit/components/reminder-card.test.tsx` | `test/unit/components/reminder_card_test.dart` | |
 | ⬜ | `test/unit/components/rtl-layout.test.tsx` | `test/unit/components/rtl_layout_test.dart` | |
 | ✅ | `test/unit/components/search-add-picker.test.tsx` | `test/shared/form_fields_test.dart` | Runs against the real seeded lists instead of mocks. |
@@ -376,7 +376,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/hooks/dynamic-type.test.tsx` | `test/unit/hooks/dynamic_type_test.dart` | |
 | ⬜ | `test/unit/hooks/focused-input-scroll.test.tsx` | `test/unit/hooks/focused_input_scroll_test.dart` | |
 | ⬜ | `test/unit/hooks/keyboard-overlap.test.tsx` | `test/unit/hooks/keyboard_overlap_test.dart` | |
-| ⬜ | `test/unit/hooks/log-submission.test.tsx` | `test/unit/hooks/log_submission_test.dart` | |
+| ✅ | `test/unit/hooks/log-submission.test.tsx` | `test/shared/log_form_test.dart` | Plus a role revoked mid-save rolling the write back. |
 | ⬜ | `test/unit/hooks/refueling-notifications.test.tsx` | `test/unit/hooks/refueling_notifications_test.dart` | |
 | ⬜ | `test/unit/hooks/useFocusTask.test.tsx` | `test/unit/hooks/useFocusTask_test.dart` | |
 | ⬜ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/unit/hooks/useOnboarding_initial_load_test.dart` | |

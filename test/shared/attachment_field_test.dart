@@ -44,17 +44,6 @@ void main() {
     ],
   );
 
-  /// Lets real file IO finish, then renders the result.
-  Future<void> drain(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('adds every selected photo and keeps existing attachments', (
     tester,
   ) async {
@@ -69,7 +58,7 @@ void main() {
       onBusy: busy.add,
     );
     await tester.tap(find.bySemanticsLabel('Add attachment'));
-    await drain(tester);
+    await drainIo(tester);
     final next = changes.single;
     expect(next, hasLength(3));
     expect(next.first, 'existing');
@@ -84,7 +73,7 @@ void main() {
     final changes = <List<String>>[];
     await pumpField(tester, value: [], onChanged: changes.add);
     await tester.tap(find.bySemanticsLabel('Add attachment'));
-    await drain(tester);
+    await drainIo(tester);
     expect(changes, isEmpty);
     expect(Directory(p.join(root.path, 'attachments')).existsSync(), isFalse);
   });
@@ -125,7 +114,7 @@ void main() {
       final changes = <List<String>>[];
       await pumpField(tester, value: [], onChanged: changes.add);
       await tester.tap(find.bySemanticsLabel('Add attachment'));
-      await drain(tester);
+      await drainIo(tester);
       expect(changes, isEmpty);
       expect(find.text('Could not add photo'), findsOneWidget);
     },
@@ -167,11 +156,11 @@ void main() {
       readOnly: true,
     );
     await tester.tap(find.bySemanticsLabel('Download'));
-    await drain(tester);
+    await drainIo(tester);
     expect(media.savedCopies, hasLength(1));
     expect(find.text('Attachment saved.'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Share'));
-    await drain(tester);
+    await drainIo(tester);
     expect(media.shared, hasLength(1));
     expect(find.bySemanticsLabel('Remove attachment'), findsNothing);
   });

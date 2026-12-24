@@ -10431,6 +10431,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This vehicle is no longer available. Choose another car in the widget settings.'**
   String get vehiclesWidgetUnavailable;
+
+  /// Dialog title for a failed check. Legacy t('common.error') had no string and showed the humanized key "Error".
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get commonError;
 }
 
 class _AppLocalizationsDelegate

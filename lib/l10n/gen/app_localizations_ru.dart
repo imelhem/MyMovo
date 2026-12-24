@@ -6153,4 +6153,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get vehiclesWidgetUnavailable =>
       'Этот автомобиль больше недоступен. Выберите другой в настройках виджета.';
+
+  @override
+  String get commonError => 'Ошибка';
 }

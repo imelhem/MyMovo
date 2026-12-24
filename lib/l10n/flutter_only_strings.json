@@ -1,0 +1,10 @@
+{
+  "_comment": "Strings the Flutter app needs that legacy-rn's locale files lack. tool/i18n_to_arb.dart merges these into every app_<lang>.arb, so re-importing keeps them. Each entry: id -> { description, placeholders?, <lang>: text }.",
+  "commonError": {
+    "description": "Dialog title for a failed check. Legacy t('common.error') had no string and showed the humanized key \"Error\".",
+    "en": "Error",
+    "ar": "خطأ",
+    "es": "Error",
+    "ru": "Ошибка"
+  }
+}
