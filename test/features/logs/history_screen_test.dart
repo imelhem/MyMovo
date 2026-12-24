@@ -6,7 +6,6 @@ import 'package:mymovo/data/logs/fuel_logs.dart';
 import 'package:mymovo/features/logs/history_screen.dart';
 
 import '../../support/form_helpers.dart';
-import '../../support/pump_app.dart';
 
 Future<void> seed(AppDatabase db) async {
   await FuelLogRepository(db).create(

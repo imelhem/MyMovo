@@ -58,7 +58,8 @@ void main() {
       onBusy: busy.add,
     );
     await tester.tap(find.bySemanticsLabel('Add attachment'));
-    await drainIo(tester);
+    // Copying the photos is real file IO: wait for it, not a fixed time.
+    await pumpUntil(tester, () => changes.isNotEmpty && busy.last == false);
     final next = changes.single;
     expect(next, hasLength(3));
     expect(next.first, 'existing');

@@ -94,6 +94,18 @@ Future<AppDatabase> pumpInApp(
 }
 
 /// Lets real database and file IO started by the UI finish, then renders.
+/// Like [drainIo], but keeps going (up to about 5s of real time) until
+/// [done] holds, for real file IO that can be slow under a loaded test run.
+Future<void> pumpUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 250 && !done(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
 Future<void> drainIo(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.runAsync(
