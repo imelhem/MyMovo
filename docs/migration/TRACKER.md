@@ -232,19 +232,19 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
-| ⬜ | `src/reports/dataset.ts` | `lib/domain/reports/dataset.dart` | 3 |  |
+| ✅ | `src/reports/dataset.ts` | `lib/domain/reports/dataset.dart` | 3 | |
 | ⬜ | `src/reports/expense.ts` | `lib/domain/reports/expense.dart` | 3 |  |
-| ⬜ | `src/reports/general.ts` | `lib/domain/reports/general.dart` | 3 |  |
+| ✅ | `src/reports/general.ts` | `lib/domain/reports/general.dart`, `test/domain/reports/general_test.dart` | 3 | |
 | ⬜ | `src/reports/income.ts` | `lib/domain/reports/income.dart` | 3 |  |
 | ⬜ | `src/reports/pdf-document.ts` | `lib/domain/reports/pdf_document.dart` | 3 |  |
 | ⬜ | `src/reports/reading.ts` | `lib/domain/reports/reading.dart` | 3 |  |
 | ⬜ | `src/reports/refueling.ts` | `lib/domain/reports/refueling.dart` | 3 |  |
 | ⬜ | `src/reports/route.ts` | `lib/domain/reports/route.dart` | 3 |  |
-| ⬜ | `src/reports/schedules.ts` | `lib/domain/reports/schedules.dart` | 3 |  |
-| ⬜ | `src/reports/series.ts` | `lib/domain/reports/series.dart` | 3 |  |
+| ✅ | `src/reports/schedules.ts` | `lib/domain/reports/schedules.dart`, `test/domain/reports/schedules_test.dart` | 3 | |
+| ✅ | `src/reports/series.ts` | `lib/domain/reports/series.dart` | 3 | Adds `stableSorted`: legacy relied on JS's stable sort, which Dart's `List.sort` does not promise. `ranked` breaks ties by code unit, where legacy used `localeCompare` |
 | ⬜ | `src/reports/service.ts` | `lib/domain/reports/service.dart` | 3 |  |
-| ⬜ | `src/reports/types.ts` | `lib/domain/reports/types.dart` | 3 |  |
-| ⬜ | `src/reports/vehicle-comparison.ts` | `lib/domain/reports/vehicle_comparison.dart` | 3 |  |
+| ✅ | `src/reports/types.ts` | `lib/domain/reports/types.dart` | 3 | `Widget` is `ReportWidget`; `ChartSpec` is a sealed class; `VehicleScope` holds a nullable vehicle id |
+| ✅ | `src/reports/vehicle-comparison.ts` | `lib/domain/reports/vehicle_comparison.dart`, `test/domain/reports/vehicle_comparison_test.dart` | 3 | |
 | ✅ | `src/utils/activity-spend.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
 | ✅ | `src/utils/app-version.ts` | `lib/app/app_version.dart` (`appVersionProvider`) | 3 | Reads `package_info_plus`; the footer is `lib/shared/widgets/app_footer.dart`. |
 | ✅ | `src/utils/attachment-export.ts` | `lib/core/utils/attachment_export.dart` | 3 | Android "download" uses file_picker's save dialog (SAF create-document) for the folder picker plus copy. |
@@ -387,16 +387,16 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/purchases/entitlements.test.ts` | `test/unit/purchases/entitlements_test.dart` | |
 | ⬜ | `test/unit/purchases/provider.test.tsx` | `test/unit/purchases/provider_test.dart` | |
 | ⬜ | `test/unit/reports/expense.test.ts` | `test/unit/reports/expense_test.dart` | |
-| ⬜ | `test/unit/reports/general.test.ts` | `test/unit/reports/general_test.dart` | |
+| ✅ | `test/unit/reports/general.test.ts` | `test/domain/reports/general_test.dart` | |
 | ⬜ | `test/unit/reports/income.test.ts` | `test/unit/reports/income_test.dart` | |
 | ⬜ | `test/unit/reports/pdf-document.test.ts` | `test/unit/reports/pdf_document_test.dart` | |
 | ⬜ | `test/unit/reports/reading.test.ts` | `test/unit/reports/reading_test.dart` | |
 | ⬜ | `test/unit/reports/refueling.test.ts` | `test/unit/reports/refueling_test.dart` | |
 | ⬜ | `test/unit/reports/reports-tab-bar.test.tsx` | `test/unit/reports/reports_tab_bar_test.dart` | |
 | ⬜ | `test/unit/reports/route.test.ts` | `test/unit/reports/route_test.dart` | |
-| ⬜ | `test/unit/reports/schedules.test.ts` | `test/unit/reports/schedules_test.dart` | |
+| ✅ | `test/unit/reports/schedules.test.ts` | `test/domain/reports/schedules_test.dart` | |
 | ⬜ | `test/unit/reports/service.test.ts` | `test/unit/reports/service_test.dart` | |
-| ⬜ | `test/unit/reports/vehicle-comparison.test.ts` | `test/unit/reports/vehicle_comparison_test.dart` | |
+| ✅ | `test/unit/reports/vehicle-comparison.test.ts` | `test/domain/reports/vehicle_comparison_test.dart` | |
 | ⬜ | `test/unit/services/device-owner-auth.test.ts` | `test/unit/services/device_owner_auth_test.dart` | |
 | ✅ | `test/unit/utils/activity-spend.test.ts` | `test/data/attention/attention_test.dart` | |
 | ✅ | `test/unit/utils/attachment-export.test.ts` | `test/core/utils/attachment_export_test.dart` | The failed-copy cleanup case doesn't apply: the save dialog writes the bytes itself. |
