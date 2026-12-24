@@ -59,7 +59,11 @@ const legacyRoutes = <LegacyRoute>[
     '(tabs)/settings.tsx',
     presentation: Presentation.tab,
   ),
-  LegacyRoute('/maintenance', '(tabs)/maintenance/index.tsx'),
+  LegacyRoute(
+    '/maintenance',
+    '(tabs)/maintenance/index.tsx',
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute('/maintenance/drivers', '(tabs)/maintenance/drivers.tsx'),
   LegacyRoute(
     '/logs',
