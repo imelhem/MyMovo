@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 27 of 53 routes migrated, 2 partial (all registered). Left: Reports and Settings tabs, settings screens, drivers, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 28 of 53 routes migrated, 2 partial (all registered). Left: Reports and Settings tabs, settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -64,7 +64,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | 🟨 | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | `lib/features/reminders/reminders_screen.dart`, `test/features/reminders/reminders_screen_test.dart`. Workspace for one vehicle or all, stats, filters, licence rows, suggestions, detail view with edit / delete / log, `?vehicleId=` and `?reminderId=`. Open: notification resync after load, `can()` roles, `useResetStackOnEntry` (tab `go` already resets). Scope changes stay in screen state instead of `router.setParams`. Failure alert uses Material's localized OK (RN's was always "OK") |
 | ⬜ | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | Registered; placeholder screen |
 | ✅ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | `lib/features/maintenance/maintenance_screen.dart`, `test/features/maintenance/maintenance_screen_test.dart`. Vehicle header, service cards, swipe to delete, drivers button, FAB, load error and retry. `useResetStackOnEntry` is not needed: go_router keeps one stack |
-| ⬜ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | Registered; placeholder screen |
+| ✅ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | `lib/features/maintenance/drivers_screen.dart`, `test/features/maintenance/drivers_screen_test.dart`. This month's driver rollup, rows with inactive and licence badges, a sliding detail view (edit and delete gated by `can()`), the add/edit sheet with validation, and swipe to delete with the linked-records warning |
 | ✅ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | `lib/features/logs/log_list_screen.dart` (`LogListScreen`, fuel segment). Swipe deletes with no confirmation, as legacy. The segment switch is `pushReplacement`. |
 | ✅ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Same `LogListScreen`, expenses segment. |
 | ✅ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | `lib/features/vehicles/vehicle_details_screen.dart`, `test/features/vehicles/vehicle_details_screen_test.dart`. Deliberate change: a new photo is copied before the old one is removed (legacy removed first, losing it if the copy failed) |
