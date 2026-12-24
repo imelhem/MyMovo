@@ -87,7 +87,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/log` | `log.tsx` | push | 5.2 | Registered; placeholder screen |
 | ⬜ | `/log-view` | `log-view.tsx` | push | 5.2 | Registered; placeholder screen |
-| ⬜ | `/checklists` | `checklists.tsx` | push | 5.6 | Registered; placeholder screen |
+| ✅ | `/checklists` | `checklists.tsx` | push | 5.6 | `lib/features/checklists/checklists_screen.dart`. Spinner only before the first load, as legacy; one shared new-item draft. Not yet checked on a device. |
 | ✅ | `/checklist-run` | `checklist-run.tsx` | push | 5.6 | `lib/features/checklists/checklist_run_screen.dart`. Legacy keeps `chevron-back` in RTL here; kept. |
 | ✅ | `/insurance` | `insurance.tsx` | push | 5.6 | `lib/features/insurance/insurance_screen.dart`. Long-press menu and confirmations use `showAlertButtons` (`lib/shared/alert.dart`). Checked on the Android emulator: add, list, swipe delete. |
 | ✅ | `/maintenance-schedules` | `maintenance-schedules.tsx` | push | 5.4 | `lib/features/reminders/maintenance_schedules_redirect.dart`: goes to `/maintenance/reminders`, keeping `vehicleId`. |

@@ -1,4 +1,5 @@
 import '../features/logs/expense_form_screen.dart';
+import '../features/checklists/checklists_screen.dart';
 import '../features/reminders/maintenance_schedules_redirect.dart';
 import '../features/checklists/checklist_run_screen.dart';
 import '../features/reminders/safety_checks_screen.dart';
@@ -69,6 +70,7 @@ final Map<String, ScreenBuilder> migratedScreens = {
   '/maintenance-schedules': (context, state) => MaintenanceSchedulesRedirect(
     vehicleParam: state.uri.queryParameters['vehicleId'],
   ),
+  '/checklists': (context, state) => const ChecklistsScreen(),
   '/maintenance/reminders': (context, state) => RemindersScreen(
     vehicleParam: state.uri.queryParameters['vehicleId'],
     reminderParam: state.uri.queryParameters['reminderId'],
