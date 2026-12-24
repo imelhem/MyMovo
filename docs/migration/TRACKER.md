@@ -85,7 +85,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/lock` | `lock.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/language` | `language.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
-| ⬜ | `/log` | `log.tsx` | push | 5.2 | Registered; placeholder screen |
+| ✅ | `/log` | `log.tsx` | push | 5.2 | `lib/features/logs/log_screen.dart`, `test/features/logs/log_screen_test.dart`. Nothing in legacy links here; kept for deep links. Saves straight to the repositories, as legacy did (no log-validation dialog or reminder link) |
 | ⬜ | `/log-view` | `log-view.tsx` | push | 5.2 | Registered; placeholder screen |
 | ✅ | `/checklists` | `checklists.tsx` | push | 5.6 | `lib/features/checklists/checklists_screen.dart`. Spinner only before the first load, as legacy; one shared new-item draft. Checked on the Android emulator. |
 | ✅ | `/checklist-run` | `checklist-run.tsx` | push | 5.6 | `lib/features/checklists/checklist_run_screen.dart`. Legacy keeps `chevron-back` in RTL here; kept. |
