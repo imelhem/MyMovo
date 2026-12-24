@@ -9,8 +9,10 @@ import '../data/db/database.dart' hide AppSettings;
 import '../data/db/open_database.dart';
 import '../data/legacy/legacy_kv_store.dart';
 import '../data/settings/app_settings.dart';
+import '../data/users/users.dart';
 import 'language.dart';
 import 'providers.dart';
+import 'session.dart';
 
 /// Preference keys. The legacy AsyncStorage names are kept so the importer
 /// is a plain copy and the code reads like the legacy source.
@@ -26,17 +28,20 @@ class Bootstrapped {
     required this.prefs,
     required this.settings,
     required this.language,
+    this.session = SessionState.closed,
   });
   final AppDatabase db;
   final SharedPreferences prefs;
   final AppSettings settings;
   final String language;
+  final SessionState session;
 
   List<Override> get overrides => [
     databaseProvider.overrideWithValue(db),
     preferencesProvider.overrideWithValue(prefs),
     initialSettingsProvider.overrideWithValue(settings),
     startupLanguageProvider.overrideWithValue(language),
+    initialSessionProvider.overrideWithValue(session),
   ];
 }
 
@@ -78,7 +83,15 @@ Future<Bootstrapped> prepareSession(
     await repo.save({SettingKey.language: code});
     settings = settings.withPatch({SettingKey.language: code});
   }
-  return Bootstrapped(db: db, prefs: prefs, settings: settings, language: code);
+  // Legacy initializeDatabase re-seeds the owner on every launch.
+  await UserRepository(db).ensureDefaultOwner();
+  return Bootstrapped(
+    db: db,
+    prefs: prefs,
+    settings: settings,
+    language: code,
+    session: await loadSession(db),
+  );
 }
 
 /// One-time copy of the legacy AsyncStorage values (plan §4.3). Values the

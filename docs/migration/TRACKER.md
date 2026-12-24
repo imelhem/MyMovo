@@ -210,8 +210,8 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/lists.ts` | `lib/data/lists/lists.dart` | 2 | Driver rename keeps the legacy quirk (clears the driver's other fields). `ensureSeeded` is not run at boot: both fresh and legacy installs are already at seed v2. |
 | ⬜ | `src/db/logSave.ts` | `lib/data/repositories/log_save.dart` | 2 |  |
 | ✅ | `src/db/logTransaction.ts` | `lib/data/sql.dart` (`withLogTransaction`) | 2 | Drift's `transaction()` gives the serialized, FK-on, nest-as-savepoint behaviour legacy built by hand; the native-connection test has no Dart equivalent |
-| ⬜ | `src/db/logValidation.ts` | `lib/data/repositories/log_validation.dart` | 2 |  |
-| ⬜ | `src/db/logValidationQueries.ts` | `lib/data/repositories/log_validation_queries.dart` | 2 |  |
+| ✅ | `src/db/logValidation.ts` | `lib/data/validation/validation_history.dart` | 2 | A JS `String(null)` category stays `'null'` (checklist runs without a template). |
+| ✅ | `src/db/logValidationQueries.ts` | `lib/data/validation/validation_history.dart` | 2 | Same SQL. |
 | ✅ | `src/db/maintenance.ts` | `lib/data/logs/maintenance.dart` (`MaintenanceRepository`), same test | 2 | Shares `line_items.dart` with expenses. Update overwrites payment method even when null (legacy) |
 | ✅ | `src/db/maintenanceScheduleEngine.ts` | `lib/data/schedules/schedule_engine.dart`, `test/data/schedules/schedules_test.dart` | 2 | JS `Math.round` via `jsRound`; V8 day rollover kept in `utcDateMs` |
 | ✅ | `src/db/maintenanceScheduleNotifications.ts` | `lib/data/schedules/schedule_reminders.dart`, same test | 2 | |
@@ -225,7 +225,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/settings.ts` | `lib/data/settings/app_settings.dart` | 2 | Same keys and text encoding, so legacy-rn reads Flutter writes. `saveSettings` now runs in one transaction |
 | ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
 | ⬜ | `src/db/taskDuplicates.ts` | `lib/data/repositories/task_duplicates.dart` | 2 |  |
-| ⬜ | `src/db/users.ts` | `lib/data/repositories/users.dart` | 2 |  |
+| ✅ | `src/db/users.ts` | `lib/data/users/users.dart` | 2 | Fails closed, as legacy. `ensureDefaultOwner` runs on every launch from `prepareSession`. An omitted PIN on update is the `_keep` default, standing in for legacy `undefined`. |
 | ✅ | `src/db/vehicles.ts` | `lib/data/vehicles/vehicles.dart` (`VehicleRepository`), `test/data/vehicles/vehicles_test.dart` | 2 | Legacy SQL kept. `undefined` vs `null` in updates is `VehiclePatch` + `Patch(value)`. Odometer is `num` (legacy wrote JS numbers into an INTEGER column) |
 
 ## 7. Domain logic (`src/reports`, `src/utils`)
@@ -252,7 +252,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/utils/dashboard-efficiency.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
 | ✅ | `src/utils/date.ts` | `lib/core/dates.dart` | 3 | Plus `jsRound` and `utcDateMs` (JS semantics) |
 | 🟨 | `src/utils/format.ts` | `lib/app/format.dart` (`AppFormat`), `test/app/format_test.dart` | 3 | Numbers match ICU `toLocaleString` (480 cases generated with node); the translated helpers (`usageMeterLabel`, `fuelTypeLabel`, `formatTypeName`) come with their screens |
-| ⬜ | `src/utils/log-validation.ts` | `lib/core/utils/log_validation.dart` | 3 |  |
+| ✅ | `src/utils/log-validation.ts` | `lib/data/validation/log_validation.dart` | 3 | Stable sorts, like JS. Local-time `Date.parse` for trip speed; `Math.max(1, NaN)` stays NaN. |
 | ✅ | `src/utils/monthly-recap.ts` | `lib/data/activity/monthly_recap.dart` | 3 | |
 | ✅ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 | Stored as absolute `file://` URIs, as expo did; read back through `LegacyFiles.resolve`. |
 | ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
@@ -266,7 +266,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
-| ⬜ | `src/context/session.tsx` | `lib/app/session_providers.dart` | 1 |  |
+| 🟨 | `src/context/session.tsx` | `lib/app/session.dart` (`sessionProvider`) | 1 | Loaded before the first frame, so `can()` is synchronous from frame one; fails closed when not loaded. `resetPin` waits for `src/db/app-lock.ts`. |
 | ✅ | `src/context/settings.tsx` | `lib/app/providers.dart` (`settingsProvider`, `themePreferenceProvider`) | 1 | `update`/`reload` as legacy; palette comes from the theme extension |
 | 🟨 | `src/i18n/formatting.ts` | `lib/app/format.dart` | 1 | Numbers done; `formatCurrency`/`formatDate` with the screens that use them |
 | ✅ | `src/i18n/index.ts` | lib/app/app.dart (localizationsDelegates) | 1 | Fallback to en is gen-l10n default |
@@ -317,7 +317,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | Status | Legacy test | Dart counterpart | Notes |
 |---|---|---|---|
 | ⬜ | `test/integration/authz/pin-reset.test.ts` | `test/integration/authz/pin_reset_test.dart` | |
-| ⬜ | `test/integration/authz/session.test.tsx` | `test/integration/authz/session_test.dart` | |
+| ✅ | `test/integration/authz/session.test.tsx` | `test/app/session_test.dart` | Plus unknown-role and sign-in cases. |
 | ⬜ | `test/integration/backup/delete-file.test.ts` | `test/integration/backup/delete_file_test.dart` | |
 | ⬜ | `test/integration/backup/restore.test.ts` | `test/integration/backup/restore_test.dart` | |
 | ⬜ | `test/integration/db/activity.test.ts` | `test/integration/db/activity_test.dart` | |
@@ -330,8 +330,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/insurance.test.ts` | `test/integration/db/insurance_test.dart` | |
 | ⬜ | `test/integration/db/log-saving-atomic.test.ts` | `test/integration/db/log_saving_atomic_test.dart` | |
 | ⬜ | `test/integration/db/log-search.test.ts` | `test/integration/db/log_search_test.dart` | |
-| ⬜ | `test/integration/db/log-validation-context.test.ts` | `test/integration/db/log_validation_context_test.dart` | |
-| ⬜ | `test/integration/db/log-validation.test.ts` | `test/integration/db/log_validation_test.dart` | |
+| ✅ | `test/integration/db/log-validation-context.test.ts` | `test/data/validation/validation_history_test.dart` | The "no notes/attachments" check is enforced by the `LogDraft` type itself. |
+| ✅ | `test/integration/db/log-validation.test.ts` | `test/data/validation/validation_history_test.dart` | |
 | ⬜ | `test/integration/db/log-vehicle-selection.test.ts` | `test/integration/db/log_vehicle_selection_test.dart` | |
 | 🟨 | `test/integration/db/migrations.test.ts` | `test/data/legacy_schema_parity_test.dart` | Schema parity + open-in-place + repair done; boot idempotency & item backfill cases pending |
 | ✅ | `test/integration/db/reminder-logging.test.ts` | `test/data/reminders/reminder_logging_test.dart` | |
@@ -371,7 +371,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/db/log-transaction-native.test.ts` | `test/unit/db/log_transaction_native_test.dart` | |
 | ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
 | ⬜ | `test/unit/db/startup.test.ts` | `test/unit/db/startup_test.dart` | |
-| ⬜ | `test/unit/db/users-authz.test.ts` | `test/unit/db/users_authz_test.dart` | |
+| ✅ | `test/unit/db/users-authz.test.ts` | `test/data/users/users_test.dart` | Unmapped role strings can't reach `can()` in Dart: the enum rules them out. |
 | ⬜ | `test/unit/hooks/app-alert.test.tsx` | `test/unit/hooks/app_alert_test.dart` | |
 | ⬜ | `test/unit/hooks/dynamic-type.test.tsx` | `test/unit/hooks/dynamic_type_test.dart` | |
 | ⬜ | `test/unit/hooks/focused-input-scroll.test.tsx` | `test/unit/hooks/focused_input_scroll_test.dart` | |
@@ -403,7 +403,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/utils/dashboard-efficiency.test.ts` | `test/data/attention/attention_test.dart` | |
 | ⬜ | `test/unit/utils/format-compact.test.ts` | `test/unit/utils/format_compact_test.dart` | |
 | ⬜ | `test/unit/utils/format-conversion.test.ts` | `test/unit/utils/format_conversion_test.dart` | |
-| ⬜ | `test/unit/utils/log-validation.test.ts` | `test/unit/utils/log_validation_test.dart` | |
+| ✅ | `test/unit/utils/log-validation.test.ts` | `test/data/validation/log_validation_test.dart` | |
 | ✅ | `test/unit/utils/monthly-recap.test.ts` | `test/data/activity/monthly_recap_test.dart` | |
 | ⬜ | `test/unit/utils/share-report-pdf.test.ts` | `test/unit/utils/share_report_pdf_test.dart` | |
 
