@@ -23,6 +23,9 @@ abstract class DeviceMedia {
   /// Opens the share sheet; false when the user dismissed it.
   Future<bool> share(String path, String mimeType);
 
+  /// Shares [text] through the share sheet; false when dismissed.
+  Future<bool> shareText(String text, {String? title});
+
   /// Asks where to save a copy; false when the user cancelled.
   Future<bool> saveCopy(String fileName, Uint8List bytes, String mimeType);
 
@@ -68,6 +71,14 @@ class PlatformDeviceMedia implements DeviceMedia {
   Future<bool> share(String path, String mimeType) async {
     final result = await SharePlus.instance.share(
       ShareParams(files: [XFile(path, mimeType: mimeType)]),
+    );
+    return result.status != ShareResultStatus.dismissed;
+  }
+
+  @override
+  Future<bool> shareText(String text, {String? title}) async {
+    final result = await SharePlus.instance.share(
+      ShareParams(text: text, title: title),
     );
     return result.status != ShareResultStatus.dismissed;
   }

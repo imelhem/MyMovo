@@ -58,6 +58,7 @@ const legacyRoutes = <LegacyRoute>[
     '/settings',
     '(tabs)/settings.tsx',
     presentation: Presentation.tab,
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/maintenance',

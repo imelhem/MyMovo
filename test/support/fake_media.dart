@@ -11,6 +11,8 @@ class FakeMedia implements DeviceMedia {
   bool saveAccepted = true;
   final shared = <(String, String)>[];
   final savedCopies = <(String, String)>[];
+  final sharedTexts = <String>[];
+  Future<bool> Function(String text)? onShareText;
 
   @override
   Future<List<String>> pickImages() => onPick();
@@ -24,6 +26,12 @@ class FakeMedia implements DeviceMedia {
   Future<bool> share(String path, String mimeType) async {
     shared.add((path, mimeType));
     return true;
+  }
+
+  @override
+  Future<bool> shareText(String text, {String? title}) async {
+    sharedTexts.add(text);
+    return onShareText?.call(text) ?? true;
   }
 
   @override

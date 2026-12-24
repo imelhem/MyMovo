@@ -1,0 +1,399 @@
+// Port of legacy-rn/src/app/(tabs)/settings.tsx: the Settings tab, a list of
+// sections that open the settings, vehicle, data and about screens.
+//
+// The ad privacy row (legacy `AdPrivacyOptions`) arrives with the ads
+// integration (phase 6); until then there is no consent form to reopen.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/ionicons.dart';
+import '../../app/providers.dart';
+import '../../app/router.dart';
+import '../../app/session.dart';
+import '../../app/theme.dart';
+import '../../core/platform/purchases/context.dart';
+import '../../core/utils/device_media.dart';
+import '../../data/users/users.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/hooks/dynamic_type.dart';
+import '../../shared/widgets/main_tabs_header.dart';
+import '../../shared/widgets/tw.dart';
+
+/// Legacy `APP_STORE_URL`.
+const appStoreUrl = 'https://play.google.com/store/apps/details?id=mymovo.mypp';
+
+/// Legacy `LANGUAGE_NAMES`: each language in its own script.
+const languageNames = {
+  'en': 'English',
+  'es': 'Español',
+  'ar': 'العربية',
+  'ru': 'Русский',
+};
+
+String userRoleLabel(AppLocalizations l, UserRole role) => switch (role) {
+  UserRole.owner => l.maintenanceUsersRoleOwner,
+  UserRole.manager => l.maintenanceUsersRoleManager,
+  UserRole.driver => l.maintenanceUsersRoleDriver,
+  UserRole.viewer => l.maintenanceUsersRoleViewer,
+};
+
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsState();
+}
+
+class _SettingsState extends ConsumerState<SettingsScreen> {
+  var _shareNotice = '';
+  var _sharing = false;
+
+  Future<void> _share(AppLocalizations l) async {
+    if (_sharing) return;
+    setState(() {
+      _sharing = true;
+      _shareNotice = '';
+    });
+    try {
+      await ref
+          .read(deviceMediaProvider)
+          .shareText(
+            '${l.settingsRowsShareMessage}\n$appStoreUrl',
+            title: 'myMovo',
+          );
+    } catch (_) {
+      if (mounted) setState(() => _shareNotice = l.settingsRowsShareFailed);
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final purchases = ref.watch(purchasesProvider);
+    final session = ref.watch(sessionProvider);
+    final language = ref.watch(languageProvider).languageCode;
+    final user = session.user;
+    void open(String location) => context.openLegacy(location);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MainTabsHeader(title: l.settingsTitle, showVehicleSelector: false),
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(16)),
+            children: [
+              for (final section in <Widget>[
+                if (purchases.supported)
+                  SettingsSection(
+                    title: 'myMovo Pro',
+                    children: [
+                      SettingsRow(
+                        icon: Ionicons.sparklesOutline,
+                        label: purchases.hasPro
+                            ? l.settingsProActive
+                            : l.settingsProUpgrade,
+                        sublabel: l.settingsProFeatures,
+                        onTap: () => open('/pro'),
+                      ),
+                    ],
+                  ),
+                SettingsSection(
+                  title: l.settingsGeneral,
+                  children: [
+                    SettingsRow(
+                      icon: Ionicons.optionsIcon,
+                      label: l.settingsRowsSettings,
+                      sublabel: l.settingsRowsSettingsHint,
+                      onTap: () => open('/app-settings'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.languageOutline,
+                      label: l.settingsLanguageLabel,
+                      sublabel: languageNames[language],
+                      onTap: () => open('/language'),
+                    ),
+                    if (user != null)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: sp(2),
+                          vertical: sp(3),
+                        ),
+                        child: Row(
+                          spacing: sp(3),
+                          children: [
+                            _iconTile(p, Ionicons.personCircleOutline),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    user.name,
+                                    style: tw(
+                                      TwSize.base,
+                                      TwWeight.medium,
+                                      p.foreground,
+                                    ),
+                                  ),
+                                  Text(
+                                    user.role == null
+                                        ? ''
+                                        : userRoleLabel(l, user.role!),
+                                    style: tw(
+                                      TwSize.sm,
+                                      TwWeight.regular,
+                                      p.foregroundMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                SettingsSection(
+                  title: l.settingsVehicle,
+                  children: [
+                    SettingsRow(
+                      icon: Ionicons.shieldCheckmarkOutline,
+                      label: l.maintenanceSafetyTitle,
+                      sublabel: l.maintenanceSafetySettingsHint,
+                      onTap: () => open('/safety-checks'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.bus,
+                      label: l.vehiclesDetailGarage,
+                      sublabel: l.maintenanceFleetSubtitle,
+                      onTap: () => open('/garage'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.people,
+                      label: l.maintenanceDriversTitle,
+                      sublabel: l.maintenanceDriversSubtitle,
+                      onTap: () => open('/maintenance/drivers'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.construct,
+                      label: l.settingsRowsServiceHistory,
+                      sublabel: l.settingsRowsServiceHistoryHint,
+                      onTap: () => open('/maintenance'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.notifications,
+                      label: l.maintenanceUnifiedDashboardTitle,
+                      sublabel: l.maintenanceUnifiedScopeHint,
+                      onTap: () => open('/maintenance/reminders'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.shieldCheckmarkOutline,
+                      label: l.insuranceTitle,
+                      sublabel: l.insuranceListEntryHint,
+                      onTap: () => open('/insurance'),
+                    ),
+                  ],
+                ),
+                SettingsSection(
+                  title: l.settingsManage,
+                  children: [
+                    if (session.can(UserAction.manageUsers))
+                      SettingsRow(
+                        icon: Ionicons.lockClosedOutline,
+                        label: l.maintenanceUsersAppLock,
+                        sublabel: l.maintenanceUsersAppLockHint,
+                        onTap: () => open('/users'),
+                      ),
+                    SettingsRow(
+                      icon: Ionicons.libraryOutline,
+                      label: l.settingsRowsAppAssets,
+                      sublabel: l.settingsRowsAppAssetsHint,
+                      onTap: () => open('/manage-data'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.checkboxOutline,
+                      label: l.settingsRowsChecklists,
+                      sublabel: l.settingsRowsChecklistsHint,
+                      onTap: () => open('/checklists'),
+                    ),
+                  ],
+                ),
+                // One row: export and restore share a screen (legacy).
+                SettingsSection(
+                  title: l.settingsData,
+                  children: [
+                    if (session.can(UserAction.manageSettings))
+                      SettingsRow(
+                        icon: Ionicons.cloudUploadOutline,
+                        label: l.settingsRowsExportData,
+                        sublabel: l.settingsRowsExportDataHint,
+                        onTap: () => open('/backup'),
+                      ),
+                  ],
+                ),
+                SettingsSection(
+                  title: l.settingsAbout,
+                  children: [
+                    SettingsRow(
+                      icon: Ionicons.shareSocialOutline,
+                      label: l.settingsRowsShareApp,
+                      sublabel: _shareNotice.isNotEmpty
+                          ? _shareNotice
+                          : l.settingsRowsShareAppHint,
+                      onTap: () => _share(l),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.informationCircleOutline,
+                      label: l.settingsRowsAboutVehico,
+                      sublabel: l.commonAppSlogan,
+                      onTap: () => open('/about'),
+                    ),
+                    SettingsRow(
+                      icon: Ionicons.documentTextOutline,
+                      label: l.aboutRowsPrivacyPolicy,
+                      sublabel: l.aboutRowsPrivacyPolicyHint,
+                      onTap: () => open('/privacy'),
+                    ),
+                  ],
+                ),
+              ].indexed)
+                Padding(
+                  padding: EdgeInsets.only(top: section.$1 == 0 ? 0 : sp(5)),
+                  child: section.$2,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Widget _iconTile(AppPalette p, IconData icon) => Container(
+  width: sp(10),
+  height: sp(10),
+  decoration: BoxDecoration(
+    color: p.backgroundElevated,
+    borderRadius: BorderRadius.circular(radiusXl),
+  ),
+  child: Icon(icon, size: 20, color: p.brand),
+);
+
+/// Legacy `Section`: an uppercase caption over a card of rows.
+class SettingsSection extends StatelessWidget {
+  const SettingsSection({
+    super.key,
+    required this.title,
+    required this.children,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: sp(1),
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(sp(2), 0, sp(2), sp(1)),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title.toUpperCase(),
+              style: tw(
+                TwSize.xs,
+                TwWeight.medium,
+                p.foregroundMuted,
+                wider: true,
+              ).copyWith(fontSize: scaledFontSize(context, 11, max: 13)),
+            ),
+          ),
+        ),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(2)),
+          decoration: BoxDecoration(
+            color: p.card,
+            border: Border.all(color: p.border),
+            borderRadius: BorderRadius.circular(radius3xl),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Legacy `SettingsRow`.
+class SettingsRow extends StatelessWidget {
+  const SettingsRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.sublabel,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? sublabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Semantics(
+      button: true,
+      child: Pressed(
+        opacity: 0.7,
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: sp(2), vertical: sp(3)),
+          child: Row(
+            spacing: sp(3),
+            children: [
+              _iconTile(p, icon),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: scaledFontSize(context, 16, max: 20),
+                        fontWeight: FontWeight.w500,
+                        color: p.foreground,
+                      ),
+                    ),
+                    if ((sublabel ?? '').isNotEmpty)
+                      Text(
+                        sublabel!,
+                        style: TextStyle(
+                          fontSize: scaledFontSize(context, 13, max: 16),
+                          fontWeight: FontWeight.w400,
+                          color: p.foregroundMuted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Icon(
+                rtl ? Ionicons.chevronBack : Ionicons.chevronForward,
+                size: 18,
+                color: p.foregroundMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
