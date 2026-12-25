@@ -17,12 +17,12 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | ✅ Done. See §2 |
 | 2 | Data layer | ✅ Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users, the App Lock PIN reset, `startup.ts` and the legacy boot backfills done |
-| 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
+| 3 | Domain logic and parity harness | ✅ All 26 modules done, reports maths included (§7) |
 | 4 | Design system and shared widgets | ✅ All 53 components done |
 | 5 | Screens (slices 5.1–5.7) | ✅ All 53 routes migrated |
-| 6 | Platform integrations | ⬜ |
-| 7 | Upgrade-path QA | ⬜ |
-| 8 | Release | ⬜ |
+| 6 | Platform integrations | ✅ Notifications, backup, purchases, ads (consent and banners), Android widgets, release signing and R8 (§9, §11). Play-signed build waits on the signing credentials |
+| 7 | Upgrade-path QA | 🟨 Emulator: install over the production RN build, data, photos, backup (§2, §12); pre-migration snapshot of `vehico.db`. Open: real phone, Pro and UMP consent across the update, widgets placed under RN, upgrade matrix (§12) |
+| 8 | Release | ⬜ Needs the decisions in §13 and the crash reporting choice (§2) |
 
 ## 2. Foundation (Phases 0–1)
 
