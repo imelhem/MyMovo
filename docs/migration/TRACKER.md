@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 30 of 53 routes migrated, 3 partial (all registered). Left: settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 31 of 53 routes migrated, 3 partial (all registered). Left: settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -83,7 +83,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/users` | `users.tsx` | push | 5.7 | Registered; placeholder screen |
 | ✅ | `/incomes` | `incomes.tsx` | push | 5.3 | `lib/features/logs/incomes_screen.dart`. A vehicle switch shows the spinner, as legacy. |
 | ⬜ | `/lock` | `lock.tsx` | push | 5.7 | Registered; placeholder screen |
-| ⬜ | `/language` | `language.tsx` | push | 5.7 | Registered; placeholder screen |
+| ✅ | `/language` | `language.tsx` | push | 5.7 | `lib/features/settings/language_screen.dart`, `test/features/settings/language_screen_test.dart`. Verified on the emulator, including the switch to Arabic (right to left) |
 | ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
 | ✅ | `/log` | `log.tsx` | push | 5.2 | `lib/features/logs/log_screen.dart`, `test/features/logs/log_screen_test.dart`. Nothing in legacy links here; kept for deep links. Saves straight to the repositories, as legacy did (no log-validation dialog or reminder link) |
 | ✅ | `/log-view` | `log-view.tsx` | push | 5.2 | `lib/features/logs/log_view_screen.dart`: covers every record kind, checklist ticking, attachments and edit. Reloads when a deep link changes `kind`/`id`. Feather font bundled (`lib/app/feather_icons.dart`, `tool/gen_feather_icons.py`). Deliberate change: legacy named IBM Plex fonts it never loaded, so the screen fell back to the system font; here it uses the app's Fira sans and mono at the same sizes |
@@ -136,7 +136,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 | Font sizes capped through `scaledFontSize` |
 | ✅ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/screen_header.dart` (`HeaderIconButton`) | 4 | |
 | ✅ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 | `KpiCard` and `KpiStatCard`; band and tone logic is `kpiStatus` |
-| ⬜ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 |  |
+| ✅ | `src/components/language-selector.tsx` | `lib/shared/widgets/language_selector.dart` | 4 | Legacy order (en, es, ar, ru), which differs from `supportedLanguages`; `languageNames` now lives here. Select goes through `LanguageController.set` |
 | ✅ | `src/components/list-select-field.tsx` | `lib/shared/widgets/list_select_field.dart` | 4 | The open picker follows the field through a `SearchAddPickerState` notifier. |
 | ✅ | `src/components/load-error.tsx` | `lib/shared/widgets/empty_screen.dart` (`LoadError`) | 4 | |
 | ✅ | `src/components/logs-scaffold.tsx` | `lib/shared/widgets/logs_scaffold.dart` | 4 |  |
@@ -381,7 +381,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/hooks/useFocusTask.test.tsx` | `test/unit/hooks/useFocusTask_test.dart` | |
 | ⬜ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/unit/hooks/useOnboarding_initial_load_test.dart` | |
 | ⬜ | `test/unit/hooks/useOnboarding.test.tsx` | `test/unit/hooks/useOnboarding_test.dart` | |
-| ⬜ | `test/unit/i18n/language-switch.test.tsx` | `test/unit/i18n/language_switch_test.dart` | |
+| ✅ | `test/unit/i18n/language-switch.test.tsx` | `test/features/settings/language_screen_test.dart` | Drives the selector UI instead of the hook; also checks the settings mirror |
 | ⬜ | `test/unit/i18n/rtl-direction.test.ts` | `test/unit/i18n/rtl_direction_test.dart` | |
 | ⬜ | `test/unit/lib/widget-navigation.test.ts` | `test/unit/lib/widget_navigation_test.dart` | |
 | ⬜ | `test/unit/purchases/entitlements.test.ts` | `test/unit/purchases/entitlements_test.dart` | |

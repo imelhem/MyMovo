@@ -1,6 +1,7 @@
 import '../features/logs/expense_form_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/app_settings_screen.dart';
+import '../features/settings/language_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/maintenance/drivers_screen.dart';
 import '../features/maintenance/maintenance_screen.dart';
@@ -49,6 +50,7 @@ typedef ScreenBuilder = Widget Function(
 final Map<String, ScreenBuilder> migratedScreens = {
   '/': (context, state) => const GarageScreen(),
   '/app-settings': (context, state) => const AppSettingsScreen(),
+  '/language': (context, state) => const LanguageScreen(),
   '/expense-form': (context, state) => ExpenseFormScreen(
     idParam: state.uri.queryParameters['id'],
     vehicleParam: state.uri.queryParameters['vehicleId'],

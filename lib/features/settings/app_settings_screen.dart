@@ -11,9 +11,9 @@ import '../../app/theme.dart';
 import '../../core/dates.dart';
 import '../../data/settings/app_settings.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/language_selector.dart' show languageNames;
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/tw.dart';
-import 'settings_screen.dart' show languageNames;
 
 /// Legacy `fillLabelFor`.
 String fillUnitLabel(AppLocalizations l, String key) => switch (key) {

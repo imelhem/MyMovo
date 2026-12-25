@@ -17,18 +17,11 @@ import '../../data/users/users.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/hooks/dynamic_type.dart';
 import '../../shared/widgets/main_tabs_header.dart';
+import '../../shared/widgets/language_selector.dart' show languageNames;
 import '../../shared/widgets/tw.dart';
 
 /// Legacy `APP_STORE_URL`.
 const appStoreUrl = 'https://play.google.com/store/apps/details?id=mymovo.mypp';
-
-/// Legacy `LANGUAGE_NAMES`: each language in its own script.
-const languageNames = {
-  'en': 'English',
-  'es': 'Español',
-  'ar': 'العربية',
-  'ru': 'Русский',
-};
 
 String userRoleLabel(AppLocalizations l, UserRole role) => switch (role) {
   UserRole.owner => l.maintenanceUsersRoleOwner,
