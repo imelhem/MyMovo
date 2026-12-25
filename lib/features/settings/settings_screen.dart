@@ -1,8 +1,8 @@
 // Port of legacy-rn/src/app/(tabs)/settings.tsx: the Settings tab, a list of
 // sections that open the settings, vehicle, data and about screens.
-//
-// The ad privacy row (legacy `AdPrivacyOptions`) arrives with the ads
-// integration (phase 6); until then there is no consent form to reopen.
+import '../../core/platform/ads/ads.dart';
+import '../../core/platform/ads/ad_widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -79,6 +79,8 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
             padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(16)),
             children: [
               for (final section in <Widget>[
+                if (ref.watch(adsProvider).privacyOptionsRequired)
+                  const AdPrivacyOptions(),
                 if (purchases.supported)
                   SettingsSection(
                     title: 'myMovo Pro',

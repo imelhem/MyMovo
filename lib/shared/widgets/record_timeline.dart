@@ -1,6 +1,9 @@
 // Port of legacy-rn/src/components/record-timeline.tsx: the expandable,
 // rail-connected record list with per-kind details and monthly recaps.
 // The inline ad slots come with the ads port.
+import '../../core/platform/ads/ad_widgets.dart';
+import '../../core/platform/ads/config.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,6 +136,7 @@ class RecordTimeline extends ConsumerStatefulWidget {
     required this.onDelete,
     required this.onView,
     this.onChecklistToggle,
+    this.adPlacement,
   });
 
   final List<TimelineItem> items;
@@ -143,6 +147,10 @@ class RecordTimeline extends ConsumerStatefulWidget {
   final ValueChanged<TimelineItem> onDelete;
   final ValueChanged<TimelineItem> onView;
   final ChecklistToggle? onChecklistToggle;
+
+  /// Legacy `adPlacement`: this list's place in the whole feed. An in-feed
+  /// banner follows every fifth record, never after the last.
+  final ({int offset, int total})? adPlacement;
 
   @override
   ConsumerState<RecordTimeline> createState() => _RecordTimelineState();
@@ -192,6 +200,10 @@ class _RecordTimelineState extends ConsumerState<RecordTimeline> {
             onView: () => widget.onView(item),
             onChecklistToggle: widget.onChecklistToggle,
           ),
+          if (widget.adPlacement case final ad?
+              when (ad.offset + index + 1) % 5 == 0 &&
+                  ad.offset + index + 1 < ad.total)
+            const InlineAdBanner(unitId: logListBannerId),
         ],
       ],
     );

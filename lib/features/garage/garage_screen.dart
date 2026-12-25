@@ -3,6 +3,8 @@
 // Not yet here, tracked in docs/migration/TRACKER.md: the search panel and
 // its header button, the safety-check popup, the dashboard ad banner, the
 // notification resync after load, and role checks (everyone can edit).
+import '../../core/platform/ads/ad_widgets.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -358,6 +360,8 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
       );
     }
 
+    if (!filtering) yield const InlineAdBanner();
+
     // Recent activity: records grouped by day.
     yield SizedBox(height: sp(6));
     yield _SectionHead(
@@ -382,7 +386,10 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
       return;
     }
     final canEdit = ref.watch(sessionProvider).can(UserAction.edit);
+    var before = 0;
     for (final (index, group) in groups.indexed) {
+      final adOffset = before;
+      before += group.items.length;
       final offset = _daysFromToday(group.date);
       final label = offset == 0
           ? l.vehiclesDashboardToday
@@ -411,6 +418,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
         onDelete: _requestDelete,
         onView: (item) => context.openLegacy(item.viewLocation),
         onChecklistToggle: canEdit ? _toggleChecklistItem : null,
+        adPlacement: (offset: adOffset, total: feed.length),
       );
     }
   }

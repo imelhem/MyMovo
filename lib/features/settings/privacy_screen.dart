@@ -1,9 +1,11 @@
 // Port of legacy-rn/src/app/privacy.tsx: the full privacy policy. Section
 // order lives here, not in the locale files, so a translator cannot reorder
 // the policy.
-//
-// Open: legacy's `AdPrivacyOptions` (consent form link) arrives with the
-// ads port in phase 6.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/platform/ads/ads.dart';
+import '../../core/platform/ads/ad_widgets.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -61,6 +63,15 @@ class PrivacyScreen extends StatelessWidget {
                   BrandText(
                     l.aboutPolicyIntro,
                     style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                  ),
+                  Consumer(
+                    builder: (context, ref, _) =>
+                        ref.watch(adsProvider).privacyOptionsRequired
+                        ? Padding(
+                            padding: EdgeInsets.only(top: sp(4)),
+                            child: const AdPrivacyOptions(),
+                          )
+                        : const SizedBox.shrink(),
                   ),
                   for (final (title, body) in policySections(l)) ...[
                     SizedBox(height: sp(4)),

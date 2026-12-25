@@ -240,6 +240,7 @@ class _HistoryState extends ConsumerState<HistoryScreen>
                         onEdit: (item) => context.openLegacy(item.editLocation),
                         onDelete: _requestDelete,
                         onView: (item) => context.openLegacy(item.viewLocation),
+                        adPlacement: (offset: 0, total: visible.length),
                       ),
                     )
                   else if (_loaded)

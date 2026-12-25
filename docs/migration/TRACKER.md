@@ -18,8 +18,8 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 1 | Foundation: project, theme, i18n, router, CI | ✅ Done. See §2 |
 | 2 | Data layer | ✅ Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users, the App Lock PIN reset, `startup.ts` and the legacy boot backfills done |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
-| 4 | Design system and shared widgets | 🟨 52 of 53 components done. Left: `record-timeline`'s in-feed ad slots (with phase 6 ads) |
-| 5 | Screens (slices 5.1–5.7) | 🟨 49 of 53 routes migrated, 4 partial. No route left on a placeholder |
+| 4 | Design system and shared widgets | ✅ All 53 components done |
+| 5 | Screens (slices 5.1–5.7) | ✅ All 53 routes migrated |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -59,10 +59,10 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Route | Legacy screen (`legacy-rn/src/app/…`) | Presentation | Slice | Notes |
 |---|---|---|---|---|---|
-| 🟨 | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Search (header button, SearchPanel over every record, results count, no-matches art) and the `can('edit')` gate on the checklist toggle done. Notification refresh after each load done. Open: ad banner (with Ads). ViewAll `hitSlop` not reproduced (touch target is the text) |
+| ✅ | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Search (header button, SearchPanel over every record, results count, no-matches art) and the `can('edit')` gate on the checklist toggle done. Notification refresh after each load done. Dashboard and in-feed banners done. ViewAll `hitSlop` not reproduced (touch target is the text) |
 | ✅ | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | `lib/features/reports/reports_screen.dart`, `test/features/reports/reports_screen_test.dart`. `tab`/`vehicle` live in the URL (`context.go`, as `router.setParams`); donut filters by `category`/`fuelType`/`serviceType`. Deliberate: `reports.slices.*` labels are translated for display (legacy showed raw keys), and the empty state drops `reports.empty.hint`, which no locale defines. PDF share: `features/reports/pdf_document.dart` ports the HTML template verbatim (test `pdf_document_test.dart`); `shared/share_report_pdf.dart` prints it with `printing`'s `convertHtml` (platform WebView, as expo-print) and shares through `DeviceMedia`. Exported donut labels are translated like the screen's. Verified on the Android emulator: share sheet with `myMovo-expense-all-<date>.pdf`, A4 PDF with metrics and charts |
 | ✅ | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | `lib/features/reminders/reminders_screen.dart`, `test/features/reminders/reminders_screen_test.dart`. Workspace for one vehicle or all, stats, filters, licence rows, suggestions, detail view with edit / delete / log, `?vehicleId=` and `?reminderId=`. Notification refresh after each load done; `useResetStackOnEntry` covered by the tab `go`; `can()` gates as legacy (Add and suggestions on create; Edit, Delete and Log on edit, delete and create). Scope changes stay in screen state instead of `router.setParams`. Failure alert uses Material's localized OK (RN's was always "OK") |
-| 🟨 | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | `lib/features/settings/settings_screen.dart`, `test/features/settings/settings_screen_test.dart`. Every section and row with `can()` gating, the Pro row when purchases are supported, the user and role row, language name, and Share app (`DeviceMedia.shareText`, with the failure notice). Open: the ad privacy row (`AdPrivacyOptions`, phase 6 ads). On a successful share, legacy's web-only "link copied" notice does not apply |
+| ✅ | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | `lib/features/settings/settings_screen.dart`, `test/features/settings/settings_screen_test.dart`. Every section and row with `can()` gating, the Pro row when purchases are supported, the user and role row, language name, and Share app (`DeviceMedia.shareText`, with the failure notice). Ad privacy row done. On a successful share, legacy's web-only "link copied" notice does not apply |
 | ✅ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | `lib/features/maintenance/maintenance_screen.dart`, `test/features/maintenance/maintenance_screen_test.dart`. Vehicle header, service cards, swipe to delete, drivers button, FAB, load error and retry. `useResetStackOnEntry` is not needed: go_router keeps one stack |
 | ✅ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | `lib/features/maintenance/drivers_screen.dart`, `test/features/maintenance/drivers_screen_test.dart`. This month's driver rollup, rows with inactive and licence badges, a sliding detail view (edit and delete gated by `can()`), the add/edit sheet with validation, and swipe to delete with the linked-records warning |
 | ✅ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | `lib/features/logs/log_list_screen.dart` (`LogListScreen`, fuel segment). Swipe deletes with no confirmation, as legacy. The segment switch is `pushReplacement`. |
@@ -76,7 +76,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/app-settings` | `app-settings.tsx` | push | 5.7 | `lib/features/settings/app_settings_screen.dart`, `test/features/settings/app_settings_screen_test.dart` (legacy had no test). Theme, language link, date / currency / fill / efficiency sheets, custom currency with validation, decimals, odometer note, reminder advance and time (saved only when valid), example line. Sheets use `showModalBottomSheet` (its own slide) instead of legacy's 220 ms translate; keyboard avoidance is the sheet's `viewInsets` padding |
 | ✅ | `/manage-data` | `manage-data.tsx` | push | 5.7 | `lib/features/settings/manage_data_screen.dart`, `test/features/settings/lists_screens_test.dart`. Counts reload on focus. Charging networks and income sources have no translation in any locale, so they show legacy's English fallback (`listCategoryRowLabel`) |
 | ✅ | `/about` | `about.tsx` | push | 5.7 | `lib/features/settings/about_screen.dart`, `test/features/settings/about_privacy_screen_test.dart`. App card, four highlights, policy link, footer; all text through `BrandText` as legacy |
-| 🟨 | `/privacy` | `privacy.tsx` | push | 5.7 | `lib/features/settings/privacy_screen.dart`, same test. Intro, the 14 sections in legacy order, effective date, footer outside the scroll. Open: `AdPrivacyOptions` (phase 6 ads) |
+| ✅ | `/privacy` | `privacy.tsx` | push | 5.7 | `lib/features/settings/privacy_screen.dart`, same test. Intro, the 14 sections in legacy order, effective date, footer outside the scroll. `AdPrivacyOptions` after the intro, as legacy |
 | ✅ | `/backup` | `backup.tsx` | push | 5.7 | `lib/features/settings/backup_screen.dart`, `test/features/settings/backup_screen_test.dart`. Export (plain / encrypted), import by picker or from the saved list, mode choice plus two confirmations, share, delete with confirm, Pro gate before export and restore. The folder is legacy's `<filesDir>/backups`, so legacy-made backups are listed. Dates use the app locale (`DateFormat.yMd().add_jms()`) where legacy used the device's `toLocaleString`. Checked on the emulator: layout, Pro gate, a saved row, delete (export/restore are Pro-gated there, as no billing) |
 | ✅ | `/pro` | `pro.tsx` | push | 5.7 | `lib/features/settings/pro_screen.dart`, links through `url_launcher`. A real purchase still needs a Play-enabled device (emulator has no billing). |
 | ✅ | `/list-editor` | `list-editor.tsx` | push | 5.7 | `lib/features/settings/list_editor_screen.dart`, same test. Fixed fuel types, add / rename dialog (`InlineModal`), swipe to delete with confirm, usage counts, expense categories open `/reports?tab=expense&category=`. Title falls back to "List" for the two untranslated categories, as legacy. Checked on the emulator |
@@ -146,7 +146,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding.dart` | 4 | The progress bar fills over the 420 ms entrance (legacy 520 ms) |
 | ✅ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding.dart` | 4 | Press spring as an `AnimatedScale` |
 | ✅ | `src/components/radio-pressable.tsx` | inline `Semantics(inMutuallyExclusiveGroup, checked)` | 4 | On native it is only the radio role and checked state, which every call site (language selector, app settings, backup) sets. The rest is RN Web keyboard handling |
-| 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps; `extraActivityDetailRows` is legacy `ExtraActivityDetails`, shared with the record view. Open: in-feed ad slots (`adPlacement`) |
+| ✅ | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps; `extraActivityDetailRows` is legacy `ExtraActivityDetails`, shared with the record view. In-feed ad slots (`adPlacement`): a banner after every fifth record, never after the last |
 | ✅ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 | Only `/ui-stress` uses it, as in legacy. Badge days use the UTC date, as legacy's `toISOString` |
 | ✅ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 | |
 | ✅ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 | Fading bottom sheet via `showGeneralDialog`; custom dates update live inside the sheet |
@@ -299,14 +299,14 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ➖ | `src/backup/store.web.ts` | — | 6 | Web target dropped or deferred (plan §6) |
 | ✅ | `src/backup/tables.ts` | `lib/data/backup/tables.dart` | 6 |  |
 | ✅ | `src/backup/types.ts` | `lib/data/backup/types.dart` | 6 |  |
-| ⬜ | `src/ads/config.ts` | `lib/core/platform/ads/config.dart` | 6 |  |
-| ⬜ | `src/ads/context.ts` | `lib/core/platform/ads/context.dart` | 6 |  |
-| ⬜ | `src/ads/dashboard-banner.android.tsx` | `lib/core/platform/ads/dashboard_banner.dart` | 6 |  |
+| ✅ | `src/ads/config.ts` | `lib/core/platform/ads/config.dart` | 6 | Same app ID and units; `testBannerId` is RN's `TestIds.BANNER` |
+| ✅ | `src/ads/context.ts` | `lib/core/platform/ads/ads.dart` (`AdsState`, `adsProvider`) | 6 | Off-Android `adsSdkProvider` is null, which is legacy's `disabledAds` |
+| ✅ | `src/ads/dashboard-banner.android.tsx` | `lib/core/platform/ads/ad_widgets.dart` (`InlineAdBanner`) | 6 | google_mobile_ads inline adaptive banner, width − 32, max 100, non-personalised, test unit in debug. Focus is the route being current with its tab visible (TickerMode). The platform view sits behind `adViewBuilderProvider` for tests. Emulator: the test banner renders on the Garage after consent |
 | ➖ | `src/ads/dashboard-banner.tsx` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
-| ⬜ | `src/ads/privacy-options.tsx` | `lib/core/platform/ads/privacy_options.dart` | 6 |  |
-| ⬜ | `src/ads/provider.android.tsx` | `lib/core/platform/ads/provider.dart` | 6 |  |
+| ✅ | `src/ads/privacy-options.tsx` | `lib/core/platform/ads/ad_widgets.dart` (`AdPrivacyOptions`) | 6 | In Settings (first section) and Privacy (after the intro), only when UMP requires it |
+| ✅ | `src/ads/provider.android.tsx` | `lib/core/platform/ads/ads.dart` (`AdsController`) | 6 | Same order: consent, then initialise once; coalesced starts; fail closed and retry later |
 | ➖ | `src/ads/provider.tsx` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
-| ⬜ | `src/ads/sdk.android.ts` | `lib/core/platform/ads/sdk.dart` | 6 |  |
+| ✅ | `src/ads/sdk.android.ts` | `lib/core/platform/ads/ads.dart` (`AdsSdk`, `GoogleAdsSdk`) | 6 | `gatherConsent` is UMP `requestConsentInfoUpdate` + `loadAndShowConsentFormIfRequired` |
 | ✅ | `src/purchases/context.ts` | `lib/core/platform/purchases/context.dart` | 6 | SDK types are reduced to `StoreCustomer` (the `pro` entitlement) and `StorePackage`, so screens and tests don't touch the SDK. |
 | ✅ | `src/purchases/provider.tsx` | `lib/core/platform/purchases/provider.dart`, `store.dart` | 6 | `purchases_flutter` behind a `StoreClient` interface. Same key, Android only, refresh on launch/resume/each minute, customer-info listener, cancel returns false. Checked on the emulator (no Play billing there): plans unavailable and the retry error show as legacy; no refresh loop. |
 
@@ -348,8 +348,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/migration-export/schema-export.test.ts` | — | Exporter for Flutter fixtures, not a regression test |
 | ✅ | `test/migration-export/backup-export.test.ts` | — | Exporter: v1 backup fixtures for `test/data/backup/legacy_files_test.dart` |
 | ✅ | `test/migration-export/flutter-backup-import.test.ts` (new) | — | Legacy restores the Flutter-written fixtures from `test/data/backup/flutter_files_test.dart` |
-| ⬜ | `test/unit/ads/banner.test.tsx` | `test/unit/ads/banner_test.dart` | |
-| ⬜ | `test/unit/ads/consent.test.tsx` | `test/unit/ads/consent_test.dart` | |
+| ✅ | `test/unit/ads/banner.test.tsx` | `test/core/platform/ads/ads_test.dart` | |
+| ✅ | `test/unit/ads/consent.test.tsx` | `test/core/platform/ads/ads_test.dart` | |
 | ✅ | `test/unit/backup/crypto.test.ts` | `test/data/backup/crypto_test.dart` | Base64 helpers are `dart:convert`'s, not re-tested |
 | ➖ | `test/unit/backup/store-web.test.ts` | — | Web target |
 | ✅ | `test/unit/components/add-record-sheet.test.tsx` | `test/shared/widgets/add_record_sheet_test.dart` | |
@@ -421,7 +421,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | Notification channel `reminders` (same ID), icon, colour `#127774` | `app.json` expo-notifications | Channel name, importance, vibration and light from legacy `configureNotifications`; small icon `notification_icon` from `mymovo-monochrome.png`; accent `#127774` (app.json; the `#208AEF` noted here before was wrong). Manifest: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, the plugin's receivers. compileSdk 37 (plugin requirement), targetSdk unchanged |
 | ✅ | Biometric PIN reset: `MainActivity` is a `FlutterFragmentActivity` (same class name and package), pre-v31 launch/normal themes have AppCompat parents (local_auth crashes on Android ≤ 8 otherwise; minSdk 24), iOS `NSFaceIDUsageDescription` | `app.json` expo-local-authentication | Face ID text copied verbatim. `USE_BIOMETRIC` comes from the plugin's manifest. Checked: the app boots on the emulator with the new activity and themes. |
 | ⬜ | Permission strings (photos, camera) | `app.json` expo-image-picker | Copy text verbatim |
-| ⬜ | AdMob app ID in manifest, UMP consent | `src/ads/config.ts` | Same IDs |
+| ✅ | AdMob app ID in manifest, UMP consent | `src/ads/config.ts` | Same IDs; `DELAY_APP_MEASUREMENT_INIT` as app.json. iOS Info.plist carries legacy's test `GADApplicationIdentifier` (ads stay Android-only) |
 | 🟨 | RevenueCat key and entitlement | `src/purchases/provider.tsx` | Same public key and `pro` entitlement in code. Pro users keeping Pro needs a check on a Play-enabled device (row below). |
 
 ## 12. Data continuity checks (plan §4)
