@@ -251,7 +251,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ➖ | `src/utils/attachment-export.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ✅ | `src/utils/dashboard-efficiency.ts` | `lib/data/activity/dashboard.dart`, `test/data/attention/attention_test.dart` | 3 | |
 | ✅ | `src/utils/date.ts` | `lib/core/dates.dart` | 3 | Plus `jsRound` and `utcDateMs` (JS semantics) |
-| 🟨 | `src/utils/format.ts` | `lib/app/format.dart` (`AppFormat`), `test/app/format_test.dart` | 3 | Numbers match ICU `toLocaleString` (480 cases generated with node); the translated helpers (`usageMeterLabel`, `fuelTypeLabel`, `formatTypeName`) come with their screens |
+| ✅ | `src/utils/format.ts` | `lib/app/format.dart` (`AppFormat`), `lib/shared/labels.dart`, `lib/shared/meter_labels.dart`; `test/app/format_test.dart`, `test/shared/labels_test.dart` | 3 | Numbers match ICU `toLocaleString` (480 cases generated with node). Translated helpers (`usageMeterLabel`, `fuelTypeLabel`, `formatTypeName`) take `AppLocalizations`; plurals come from the ARB files as i18next's did |
 | ✅ | `src/utils/log-validation.ts` | `lib/data/validation/log_validation.dart` | 3 | Stable sorts, like JS. Local-time `Date.parse` for trip speed; `Math.max(1, NaN)` stays NaN. |
 | ✅ | `src/utils/monthly-recap.ts` | `lib/data/activity/monthly_recap.dart` | 3 | |
 | ✅ | `src/utils/photo.ts` | `lib/core/utils/photo.dart` | 3 | Stored as absolute `file://` URIs, as expo did; read back through `LegacyFiles.resolve`. |
@@ -266,9 +266,9 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
-| 🟨 | `src/context/session.tsx` | `lib/app/session.dart` (`sessionProvider`) | 1 | Loaded before the first frame, so `can()` is synchronous from frame one; fails closed when not loaded. `resetPin` added. |
+| ✅ | `src/context/session.tsx` | `lib/app/session.dart` (`sessionProvider`), `test/app/session_test.dart` | 1 | Loaded before the first frame, so `can()` is synchronous from frame one; fails closed when not loaded. Same load, sign-in, sign-out, lock toggle and PIN reset rules (personal mode only with no lock and no session id) |
 | ✅ | `src/context/settings.tsx` | `lib/app/providers.dart` (`settingsProvider`, `themePreferenceProvider`) | 1 | `update`/`reload` as legacy; palette comes from the theme extension |
-| 🟨 | `src/i18n/formatting.ts` | `lib/app/format.dart` | 1 | Numbers done; `formatCurrency`/`formatDate` with the screens that use them |
+| ✅ | `src/i18n/formatting.ts` | `lib/app/format.dart` | 1 | `formatNumber`/`formatInteger`/`getActiveLocaleTag` ported. `formatCurrency`, `formatDate`, `formatTime` and `formatRelativeTime` are not called anywhere in legacy, so they are not ported |
 | ✅ | `src/i18n/index.ts` | lib/app/app.dart (localizationsDelegates) | 1 | Fallback to en is gen-l10n default |
 | ✅ | `src/i18n/languageService.ts` | `lib/app/language.dart`, `lib/app/providers.dart` (`LanguageController`) | 1 | RTL comes from `Directionality` via the locale; no I18nManager equivalent needed |
 | ✅ | `src/i18n/layoutDirection.ts` | Directionality from locale (no restart needed) | 1 |  |
@@ -333,7 +333,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/integration/db/log-validation-context.test.ts` | `test/data/validation/validation_history_test.dart` | The "no notes/attachments" check is enforced by the `LogDraft` type itself. |
 | ✅ | `test/integration/db/log-validation.test.ts` | `test/data/validation/validation_history_test.dart` | |
 | ✅ | `test/integration/db/log-vehicle-selection.test.ts` | `test/data/logs/log_vehicle_selection_test.dart` |  |
-| 🟨 | `test/integration/db/migrations.test.ts` | `test/data/legacy_schema_parity_test.dart` | Schema parity + open-in-place + repair done; boot idempotency & item backfill cases pending |
+| ✅ | `test/integration/db/migrations.test.ts` | `test/data/db/migrations_test.dart`, `test/data/db/legacy_boot_test.dart`, `test/data/legacy_schema_parity_test.dart` | Boot idempotency, foreign keys, the legitimate-zero backfill cases, driver list migration, no checklist resurrection, fuel repair columns. The DB name is in `frozen_identifiers_test.dart` |
 | ✅ | `test/integration/db/reminder-logging.test.ts` | `test/data/reminders/reminder_logging_test.dart` | |
 | ✅ | `test/integration/db/reminder-workspace.test.ts` | `test/data/attention/reminder_workspace_test.dart` | |
 | ✅ | `test/integration/db/report-query-bounds.test.ts` | `test/data/logs/report_query_bounds_test.dart` | Drift can't spy on statements the way Jest did, so the 500-id batching is checked through `itemQueryBatchSize` and 1,101 records loading with their items |
