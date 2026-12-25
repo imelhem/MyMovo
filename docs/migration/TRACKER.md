@@ -258,7 +258,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ➖ | `src/utils/photo.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 | ✅ | `src/utils/read-timeout.ts` | `lib/core/utils/read_timeout.dart` | 3 |  |
 | ✅ | `src/utils/record-filter.ts` | `lib/data/activity/dashboard.dart`, `lib/data/activity/record_search.dart` | 3 | `matchesTimelineItem` lists each record's legacy fields explicitly (legacy flattened the JS object) and takes its translated labels as `RecordSearchLabels` |
-| ⬜ | `src/utils/share-app.ts` | `lib/core/utils/share_app.dart` | 3 |  |
+| ✅ | `src/utils/share-app.ts` | `lib/features/settings/settings_screen.dart` (`_share`, `appStoreUrl`) over `DeviceMedia.shareText` | 3 | Same title and `message\nURL` text; its only caller is Settings. The web branch (navigator.share, clipboard) is dropped with the web target. Tested in `settings_screen_test.dart` |
 | ✅ | `src/utils/share-report-pdf.ts` | `lib/shared/share_report_pdf.dart` | 3 | `printing` `convertHtml` (A4) + `DeviceMedia.share`; print dialog when sharing is unavailable |
 | ➖ | `src/utils/share-report-pdf.web.ts` | — | 3 | Web target dropped or deferred (plan §6) |
 
@@ -320,29 +320,29 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/integration/authz/session.test.tsx` | `test/app/session_test.dart` | Plus unknown-role and sign-in cases. |
 | ✅ | `test/integration/backup/delete-file.test.ts` | `test/data/backup/backup_test.dart` | |
 | ✅ | `test/integration/backup/restore.test.ts` | `test/data/backup/backup_test.dart` | Real SQLite in memory, real files in a temp dir |
-| ⬜ | `test/integration/db/activity.test.ts` | `test/integration/db/activity_test.dart` | |
-| ⬜ | `test/integration/db/adblue.test.ts` | `test/integration/db/adblue_test.dart` | |
+| ✅ | `test/integration/db/activity.test.ts` | `test/data/activity/activity_feed_test.dart` |  |
+| ✅ | `test/integration/db/adblue.test.ts` | `test/data/safety/adblue_test.dart` |  |
 | ⬜ | `test/integration/db/attachment-roundtrip.test.ts` | `test/integration/db/attachment_roundtrip_test.dart` | |
 | ✅ | `test/integration/db/attention.test.ts` | `test/data/attention/attention_test.dart` | |
-| ⬜ | `test/integration/db/driver-deletion.test.ts` | `test/integration/db/driver_deletion_test.dart` | |
+| ✅ | `test/integration/db/driver-deletion.test.ts` | `test/data/drivers/driver_deletion_test.dart` |  |
 | ✅ | `test/integration/db/fixed-fuel-types.test.ts` | `test/data/lists/lists_test.dart` | |
 | ✅ | `test/integration/db/fleet.test.ts` | `test/data/fleet/fleet_test.dart` | Plus driver rollup and monthly totals |
 | ✅ | `test/integration/db/insurance.test.ts` | `test/data/insurance/insurance_test.dart` | | Schema-column checks are covered by the schema parity test. |
-| ⬜ | `test/integration/db/log-saving-atomic.test.ts` | `test/integration/db/log_saving_atomic_test.dart` | |
+| ✅ | `test/integration/db/log-saving-atomic.test.ts` | `test/data/logs/log_saving_atomic_test.dart` |  |
 | ✅ | `test/integration/db/log-search.test.ts` | `test/data/activity/record_search_test.dart` | |
 | ✅ | `test/integration/db/log-validation-context.test.ts` | `test/data/validation/validation_history_test.dart` | The "no notes/attachments" check is enforced by the `LogDraft` type itself. |
 | ✅ | `test/integration/db/log-validation.test.ts` | `test/data/validation/validation_history_test.dart` | |
-| ⬜ | `test/integration/db/log-vehicle-selection.test.ts` | `test/integration/db/log_vehicle_selection_test.dart` | |
+| ✅ | `test/integration/db/log-vehicle-selection.test.ts` | `test/data/logs/log_vehicle_selection_test.dart` |  |
 | 🟨 | `test/integration/db/migrations.test.ts` | `test/data/legacy_schema_parity_test.dart` | Schema parity + open-in-place + repair done; boot idempotency & item backfill cases pending |
 | ✅ | `test/integration/db/reminder-logging.test.ts` | `test/data/reminders/reminder_logging_test.dart` | |
 | ✅ | `test/integration/db/reminder-workspace.test.ts` | `test/data/attention/reminder_workspace_test.dart` | |
-| ⬜ | `test/integration/db/report-query-bounds.test.ts` | `test/integration/db/report_query_bounds_test.dart` | |
+| ✅ | `test/integration/db/report-query-bounds.test.ts` | `test/data/logs/report_query_bounds_test.dart` | Drift can't spy on statements the way Jest did, so the 500-id batching is checked through `itemQueryBatchSize` and 1,101 records loading with their items |
 | ✅ | `test/integration/db/safety-checks.test.ts` | `test/data/attention/attention_test.dart` (safety checks group) | |
-| ⬜ | `test/integration/db/safety-popup.test.ts` | `test/integration/db/safety_popup_test.dart` | |
+| ✅ | `test/integration/db/safety-popup.test.ts` | `test/data/safety/safety_popup_test.dart` |  |
 | ✅ | `test/integration/db/startup-simulation.test.ts` | `test/data/db/legacy_boot_test.dart` | The orphan-driver case now asserts startup succeeds (deliberate change). Malformed-schema and page-capacity cases are covered by `repairSchema` and the startup error screen rather than re-run here |
-| ⬜ | `test/integration/db/unified-tasks.test.ts` | `test/integration/db/unified_tasks_test.dart` | |
-| ⬜ | `test/integration/db/vehicle-scope.test.ts` | `test/integration/db/vehicle_scope_test.dart` | |
-| ⬜ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | |
+| ✅ | `test/integration/db/unified-tasks.test.ts` | `test/data/attention/unified_tasks_test.dart` |  |
+| ✅ | `test/integration/db/vehicle-scope.test.ts` | `test/data/logs/vehicle_scope_test.dart` |  |
+| ⬜ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | Runs the native widget's SQL assets: ported with the Android widgets |
 | ✅ | `test/integration/notifications/refueling.test.ts` | `test/core/services/notifications_test.dart` | |
 | ✅ | `test/integration/onboarding/first-run.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/migration-export/schema-export.test.ts` | — | Exporter for Flutter fixtures, not a regression test |
