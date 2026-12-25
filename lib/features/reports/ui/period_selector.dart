@@ -86,7 +86,7 @@ class PeriodSelector extends StatelessWidget {
                       Text(
                         bounds == null
                             ? l.reportsPeriodAllTime
-                            : '(${bounds.from} – ${bounds.to})',
+                            : periodRangeText(bounds.from, bounds.to),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tw(
@@ -267,3 +267,10 @@ class PeriodSelector extends StatelessWidget {
     );
   }
 }
+
+/// The selected period as one left-to-right run, start date first, without
+/// the brackets legacy wrapped it in. The LTR isolate keeps the ISO dates
+/// and the dash in reading order inside RTL (Arabic) layouts, where the
+/// bracketed legacy text came out mirrored (UX Phase 1, 2026-12-25).
+String periodRangeText(String from, String to) =>
+    '\u2066$from \u2013 $to\u2069';
