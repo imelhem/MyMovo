@@ -439,7 +439,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | Pro entitlement survives update | RevenueCat sandbox |
 | ⬜ | UMP consent survives update | UMP debug geography |
 | 🟨 | Placed widgets survive update | Same provider class names and `mymovo_widget_prefs`. ✅ A placed widget kept its car across a debug → release update of the Flutter app. ⬜ Over the RN build |
-| ⬜ | Snapshot of `vehico.db` taken before the first Flutter migration step | Pattern: Milleem `openLocalDatabase` snapshot/restore |
+| ✅ | Snapshot of `vehico.db` taken before the first Flutter migration step | `lib/data/db/db_snapshot.dart`, `openWithSnapshot` in `lib/data/db/open_database.dart`, `test/data/db/db_snapshot_test.dart`. When the file holds data and its user_version is below the latest (RN leaves 0), `vehico.db` and its WAL are copied to `vehico.db.pre-v<N>`. A throwing step puts the copy back and raises `DatabaseMigrationException` (startup error screen, no crash loop on a half-migrated file); the copy is deleted after 3 clean launches. Fresh installs take none |
 | ⬜ | Upgrade matrix: Flutter build over RN 1.0.16 (code 23) and over the previous release, with real-size data | Phase 7 |
 
 ## 13. Legacy gaps and decisions
