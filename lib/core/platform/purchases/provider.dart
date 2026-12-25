@@ -3,7 +3,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +15,11 @@ final purchasesSupportedProvider = Provider<bool>(
   (ref) => !kIsWeb && Platform.isAndroid,
 );
 
+/// Test builds only: `--dart-define=MYMOVO_FORCE_PRO=true` grants Pro without
+/// a store (iOS has none). Ignored in release builds, so it cannot ship.
+const forceProForTesting =
+    !kReleaseMode && bool.fromEnvironment('MYMOVO_FORCE_PRO');
+
 final storeClientProvider = Provider<StoreClient>((ref) => RevenueCatStore());
 
 class PurchasesController extends Notifier<PurchasesState> {
@@ -22,6 +27,13 @@ class PurchasesController extends Notifier<PurchasesState> {
 
   @override
   PurchasesState build() {
+    if (forceProForTesting) {
+      return const PurchasesState(
+        supported: false,
+        ready: true,
+        customer: StoreCustomer(pro: ProEntitlement(isActive: true)),
+      );
+    }
     if (!ref.watch(purchasesSupportedProvider)) {
       return PurchasesState.unsupported;
     }

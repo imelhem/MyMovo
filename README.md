@@ -34,6 +34,8 @@ flutter run
 flutter analyze && flutter test
 ```
 
+To test Pro features without a store purchase (iOS has none), add `--dart-define=MYMOVO_FORCE_PRO=true` to a debug or profile build, e.g. `flutter run --profile --dart-define=MYMOVO_FORCE_PRO=true`. Release builds ignore it.
+
 The Flutter build keeps the legacy package ID (`mymovo.mypp`). It installs as an update and opens the existing database, photos and settings in place. `test/core/frozen_identifiers_test.dart` guards this.
 
 ## Legacy React Native app
