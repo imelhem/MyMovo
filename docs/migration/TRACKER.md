@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 29 of 53 routes migrated, 3 partial (all registered). Left: settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 30 of 53 routes migrated, 3 partial (all registered). Left: settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -73,7 +73,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/garage` | `garage.tsx` | push | 5.1 | `lib/features/vehicles/garage_list_screen.dart` (the home tab is `garage_screen.dart`), `test/features/vehicles/garage_list_screen_test.dart` |
 | ✅ | `/cars` | `cars.tsx` | push | 5.1 | `lib/features/vehicles/cars_screen.dart` |
 | ✅ | `/fleet` | `fleet.tsx` | push | 5.5 | `lib/features/fleet/fleet_screen.dart`, `test/features/fleet/fleet_screen_test.dart`. Deliberate change: the cost caption gets the vehicle's unit (`Cost / km`); legacy passed none and showed a literal `{{unit}}` |
-| ⬜ | `/app-settings` | `app-settings.tsx` | push | 5.7 | Registered; placeholder screen |
+| ✅ | `/app-settings` | `app-settings.tsx` | push | 5.7 | `lib/features/settings/app_settings_screen.dart`, `test/features/settings/app_settings_screen_test.dart` (legacy had no test). Theme, language link, date / currency / fill / efficiency sheets, custom currency with validation, decimals, odometer note, reminder advance and time (saved only when valid), example line. Sheets use `showModalBottomSheet` (its own slide) instead of legacy's 220 ms translate; keyboard avoidance is the sheet's `viewInsets` padding |
 | ⬜ | `/manage-data` | `manage-data.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/about` | `about.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/privacy` | `privacy.tsx` | push | 5.7 | Registered; placeholder screen |
