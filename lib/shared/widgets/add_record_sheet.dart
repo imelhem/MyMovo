@@ -13,21 +13,17 @@ import '../../app/theme.dart';
 import '../../data/users/users.dart';
 import '../../l10n/gen/app_localizations.dart';
 
-typedef _Option = ({String key, IconData icon, Color dark});
+typedef _Option = ({String key, IconData icon});
 
 const _options = <_Option>[
-  (key: 'fuel', icon: Ionicons.flashOutline, dark: Color(0xFF00DAF3)),
-  (key: 'expense', icon: Ionicons.receiptOutline, dark: Color(0xFFFFB95F)),
-  (key: 'service', icon: Ionicons.buildOutline, dark: Color(0xFFFFB4AB)),
-  (
-    key: 'reminder',
-    icon: Ionicons.notificationsOutline,
-    dark: Color(0xFFFFC681),
-  ),
-  (key: 'reading', icon: Ionicons.speedometerOutline, dark: Color(0xFF4EDEA3)),
-  (key: 'route', icon: Ionicons.gitBranchOutline, dark: Color(0xFF9CF0FF)),
-  (key: 'checklist', icon: Ionicons.listOutline, dark: Color(0xFF4EDEA3)),
-  (key: 'income', icon: Ionicons.cashOutline, dark: Color(0xFF4EDEA3)),
+  (key: 'fuel', icon: Ionicons.flashOutline),
+  (key: 'expense', icon: Ionicons.receiptOutline),
+  (key: 'service', icon: Ionicons.buildOutline),
+  (key: 'reminder', icon: Ionicons.notificationsOutline),
+  (key: 'reading', icon: Ionicons.speedometerOutline),
+  (key: 'route', icon: Ionicons.gitBranchOutline),
+  (key: 'checklist', icon: Ionicons.listOutline),
+  (key: 'income', icon: Ionicons.cashOutline),
 ];
 
 /// Opens the Add logs menu over the whole app. A tile closes it and pushes
@@ -122,7 +118,7 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
             math.max(media.padding.bottom, 16),
           ),
           decoration: BoxDecoration(
-            color: dark ? const Color(0xFF262A31) : p.card,
+            color: p.card,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             boxShadow: const [
               BoxShadow(
@@ -166,15 +162,9 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
                                 _Tile(
                                   option: option,
                                   width: tileWidth,
-                                  color: dark
-                                      ? option.dark
-                                      : _lightColor(p, option.key),
-                                  background: dark
-                                      ? const Color(0xFF0A0E14)
-                                      : p.background,
-                                  border: dark
-                                      ? const Color(0xFF151B23)
-                                      : p.border,
+                                  color: _tileColor(p, option.key),
+                                  background: p.background,
+                                  border: p.border,
                                   enabled: mayCreate,
                                   onTap: () => widget.onOpen(
                                     addRecordRoutes[option.key]!,
@@ -227,7 +217,9 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
     );
   }
 
-  static Color _lightColor(AppPalette p, String key) => switch (key) {
+  // Brand palette (2026-12-25): both themes take the tile accents from the
+  // palette; legacy hard-coded a separate set of dark accents.
+  static Color _tileColor(AppPalette p, String key) => switch (key) {
     'service' => p.danger,
     'expense' || 'reminder' => p.amber,
     'reading' || 'checklist' || 'income' => p.live,
@@ -273,7 +265,7 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: dark ? const Color(0xFF1C2026) : p.background,
+                    color: p.background,
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Icon(
@@ -438,13 +430,15 @@ class _Tile extends StatelessWidget {
                       ),
                     ),
                     Text(label, style: _sans(16, 21, p.foreground)),
+                    // Sans body text (2026-12-25); legacy set it in FiraCode
+                    // with wide tracking, which reads poorly in Arabic.
                     Text(
                       description,
-                      style: _code(
-                        11,
-                        16,
+                      style: _sans(
+                        12,
+                        17,
                         p.foregroundMuted,
-                      ).copyWith(letterSpacing: 0.2),
+                      ).copyWith(fontWeight: FontWeight.w400),
                     ),
                   ],
                 ),
