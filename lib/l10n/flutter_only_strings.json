@@ -6,5 +6,726 @@
     "ar": "خطأ",
     "es": "Error",
     "ru": "Ошибка"
+  },
+  "commonAddRecordMenuTitle": {
+    "description": "Legacy key: common.addRecord.menuTitle. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Add Operational Record",
+    "ar": "إضافة سجل تشغيلي",
+    "es": "Añadir registro operativo",
+    "ru": "Добавить запись"
+  },
+  "commonAddRecordDismiss": {
+    "description": "Legacy key: common.addRecord.dismiss. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Dismiss",
+    "ar": "إغلاق",
+    "es": "Cerrar",
+    "ru": "Закрыть"
+  },
+  "commonAddRecordLocalNote": {
+    "description": "Legacy key: common.addRecord.localNote. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Stored locally on your device",
+    "ar": "يُحفظ محليًا على جهازك",
+    "es": "Se guarda en tu dispositivo",
+    "ru": "Хранится только на вашем устройстве"
+  },
+  "commonAddRecordMenuFuelLabel": {
+    "description": "Legacy key: common.addRecord.menu.fuel.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Fuel / Charging",
+    "ar": "وقود / شحن",
+    "es": "Combustible / carga",
+    "ru": "Топливо / зарядка"
+  },
+  "commonAddRecordMenuFuelCategory": {
+    "description": "Legacy key: common.addRecord.menu.fuel.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Energy",
+    "ar": "طاقة",
+    "es": "Energía",
+    "ru": "Энергия"
+  },
+  "commonAddRecordMenuFuelDescription": {
+    "description": "Legacy key: common.addRecord.menu.fuel.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Refuel or EV charging session",
+    "ar": "تعبئة وقود أو جلسة شحن كهربائي",
+    "es": "Repostaje o sesión de carga eléctrica",
+    "ru": "Заправка или зарядка электромобиля"
+  },
+  "commonAddRecordMenuExpenseLabel": {
+    "description": "Legacy key: common.addRecord.menu.expense.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Expense Log",
+    "ar": "مصروف",
+    "es": "Gasto",
+    "ru": "Расход"
+  },
+  "commonAddRecordMenuExpenseCategory": {
+    "description": "Legacy key: common.addRecord.menu.expense.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Cost",
+    "ar": "تكلفة",
+    "es": "Coste",
+    "ru": "Затраты"
+  },
+  "commonAddRecordMenuExpenseDescription": {
+    "description": "Legacy key: common.addRecord.menu.expense.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Tolls, parking, fees & supplies",
+    "ar": "رسوم الطرق والمواقف والرسوم الأخرى واللوازم",
+    "es": "Peajes, aparcamiento, tasas y suministros",
+    "ru": "Платные дороги, парковка, сборы и расходники"
+  },
+  "commonAddRecordMenuServiceLabel": {
+    "description": "Legacy key: common.addRecord.menu.service.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Service / Maintenance",
+    "ar": "خدمة / صيانة",
+    "es": "Servicio / mantenimiento",
+    "ru": "Обслуживание / ремонт"
+  },
+  "commonAddRecordMenuServiceCategory": {
+    "description": "Legacy key: common.addRecord.menu.service.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Repair",
+    "ar": "إصلاح",
+    "es": "Reparación",
+    "ru": "Ремонт"
+  },
+  "commonAddRecordMenuServiceDescription": {
+    "description": "Legacy key: common.addRecord.menu.service.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Preventive & corrective repair",
+    "ar": "صيانة وقائية وإصلاح الأعطال",
+    "es": "Mantenimiento preventivo y correctivo",
+    "ru": "Плановое и внеплановое обслуживание"
+  },
+  "commonAddRecordMenuReminderLabel": {
+    "description": "Legacy key: common.addRecord.menu.reminder.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Reminder",
+    "ar": "تذكير",
+    "es": "Recordatorio",
+    "ru": "Напоминание"
+  },
+  "commonAddRecordMenuReminderCategory": {
+    "description": "Legacy key: common.addRecord.menu.reminder.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Alert",
+    "ar": "تنبيه",
+    "es": "Aviso",
+    "ru": "Оповещение"
+  },
+  "commonAddRecordMenuReminderDescription": {
+    "description": "Legacy key: common.addRecord.menu.reminder.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Time or odometer triggered alert",
+    "ar": "تنبيه حسب التاريخ أو قراءة العداد",
+    "es": "Aviso por fecha o por kilometraje",
+    "ru": "Оповещение по дате или пробегу"
+  },
+  "commonAddRecordMenuReadingLabel": {
+    "description": "Legacy key: common.addRecord.menu.reading.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Meter Reading",
+    "ar": "قراءة العداد",
+    "es": "Lectura del contador",
+    "ru": "Показания одометра"
+  },
+  "commonAddRecordMenuReadingCategory": {
+    "description": "Legacy key: common.addRecord.menu.reading.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Mileage",
+    "ar": "المسافة",
+    "es": "Kilometraje",
+    "ru": "Пробег"
+  },
+  "commonAddRecordMenuReadingDescription": {
+    "description": "Legacy key: common.addRecord.menu.reading.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Explicit mileage/hour meter",
+    "ar": "تسجيل المسافة أو ساعات التشغيل",
+    "es": "Registro de kilometraje u horas de uso",
+    "ru": "Пробег или моточасы"
+  },
+  "commonAddRecordMenuRouteLabel": {
+    "description": "Legacy key: common.addRecord.menu.route.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Route / Trip",
+    "ar": "مسار / رحلة",
+    "es": "Ruta / viaje",
+    "ru": "Маршрут / поездка"
+  },
+  "commonAddRecordMenuRouteCategory": {
+    "description": "Legacy key: common.addRecord.menu.route.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Dispatch",
+    "ar": "نقل",
+    "es": "Transporte",
+    "ru": "Перевозка"
+  },
+  "commonAddRecordMenuRouteDescription": {
+    "description": "Legacy key: common.addRecord.menu.route.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Passenger trip or cargo freight",
+    "ar": "رحلة ركاب أو شحن بضائع",
+    "es": "Viaje de pasajeros o transporte de carga",
+    "ru": "Перевозка пассажиров или груза"
+  },
+  "commonAddRecordMenuChecklistLabel": {
+    "description": "Legacy key: common.addRecord.menu.checklist.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Checklist Run",
+    "ar": "قائمة فحص",
+    "es": "Lista de comprobación",
+    "ru": "Чек-лист"
+  },
+  "commonAddRecordMenuChecklistCategory": {
+    "description": "Legacy key: common.addRecord.menu.checklist.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Safety",
+    "ar": "سلامة",
+    "es": "Seguridad",
+    "ru": "Безопасность"
+  },
+  "commonAddRecordMenuChecklistDescription": {
+    "description": "Legacy key: common.addRecord.menu.checklist.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Pre-trip safety & vehicle inspection",
+    "ar": "فحص السلامة والمركبة قبل الرحلة",
+    "es": "Revisión de seguridad y del vehículo antes del viaje",
+    "ru": "Проверка безопасности и осмотр перед поездкой"
+  },
+  "commonAddRecordMenuIncomeLabel": {
+    "description": "Legacy key: common.addRecord.menu.income.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Income Record",
+    "ar": "دخل",
+    "es": "Ingreso",
+    "ru": "Доход"
+  },
+  "commonAddRecordMenuIncomeCategory": {
+    "description": "Legacy key: common.addRecord.menu.income.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Revenue",
+    "ar": "إيراد",
+    "es": "Ingresos",
+    "ru": "Выручка"
+  },
+  "commonAddRecordMenuIncomeDescription": {
+    "description": "Legacy key: common.addRecord.menu.income.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).",
+    "en": "Trip payout, contract or earnings",
+    "ar": "أجرة رحلة أو عقد أو أرباح",
+    "es": "Pago de viaje, contrato u otras ganancias",
+    "ru": "Оплата поездки, контракт или заработок"
+  },
+  "maintenanceReportsDriverReports": {
+    "description": "Legacy key: maintenance.reports.driverReports. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Driver reports",
+    "ar": "تقارير السائقين",
+    "es": "Informes por conductor",
+    "ru": "Отчёты по водителям"
+  },
+  "maintenanceReportsIncomeCount": {
+    "description": "Legacy key: maintenance.reports.incomeCount. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "en": "{count, plural, one{{count} entry} other{{count} entries}}",
+    "ar": "{count, plural, zero{لا توجد إدخالات} one{إدخال واحد} two{إدخالان} few{{count} إدخالات} many{{count} إدخالًا} other{{count} إدخال}}",
+    "es": "{count, plural, one{{count} entrada} other{{count} entradas}}",
+    "ru": "{count, plural, one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}"
+  },
+  "maintenanceReportsIncomePerTrip": {
+    "description": "Legacy key: maintenance.reports.incomePerTrip. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Per trip",
+    "ar": "لكل رحلة",
+    "es": "Por viaje",
+    "ru": "За поездку"
+  },
+  "maintenanceReportsIncomeTitle": {
+    "description": "Legacy key: maintenance.reports.incomeTitle. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Income & reimbursements",
+    "ar": "الدخل والتعويضات",
+    "es": "Ingresos y reembolsos",
+    "ru": "Доходы и компенсации"
+  },
+  "maintenanceReportsIncomeTotal": {
+    "description": "Legacy key: maintenance.reports.incomeTotal. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Income",
+    "ar": "الدخل",
+    "es": "Ingresos",
+    "ru": "Доход"
+  },
+  "maintenanceReportsNetAfterCosts": {
+    "description": "Legacy key: maintenance.reports.netAfterCosts. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Net",
+    "ar": "الصافي",
+    "es": "Neto",
+    "ru": "Чистый итог"
+  },
+  "maintenanceReportsTripEconomics": {
+    "description": "Legacy key: maintenance.reports.tripEconomics. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Trip economics",
+    "ar": "اقتصاديات الرحلات",
+    "es": "Economía de los viajes",
+    "ru": "Экономика поездок"
+  },
+  "maintenanceReportsTripTotals": {
+    "description": "Legacy key: maintenance.reports.tripTotals. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "placeholders": {
+      "income": {
+        "type": "Object"
+      },
+      "pay": {
+        "type": "Object"
+      },
+      "net": {
+        "type": "Object"
+      }
+    },
+    "en": "Routes: {income} income · {pay} reimbursements · {net} net",
+    "ar": "الرحلات: دخل {income} · تعويضات {pay} · صافي {net}",
+    "es": "Rutas: {income} ingresos · {pay} reembolsos · {net} neto",
+    "ru": "Маршруты: доход {income} · компенсации {pay} · чистый итог {net}"
+  },
+  "maintenanceRouteFormDriverReimbursement": {
+    "description": "Legacy key: maintenance.routeForm.driverReimbursement. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Driver reimbursement",
+    "ar": "تعويض السائق",
+    "es": "Reembolso al conductor",
+    "ru": "Компенсация водителю"
+  },
+  "maintenanceRouteFormTripIncome": {
+    "description": "Legacy key: maintenance.routeForm.tripIncome. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "en": "Trip income",
+    "ar": "دخل الرحلة",
+    "es": "Ingresos del viaje",
+    "ru": "Доход за поездку"
+  },
+  "maintenanceRouteFormTripNet": {
+    "description": "Legacy key: maintenance.routeForm.tripNet. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    },
+    "en": "Trip net: {value}",
+    "ar": "صافي الرحلة: {value}",
+    "es": "Neto del viaje: {value}",
+    "ru": "Чистый итог поездки: {value}"
+  },
+  "brandTierFree": {
+    "description": "Header tier after \"myMovo - \" for users without Pro (legacy hard-coded English).",
+    "en": "Free",
+    "ar": "مجاني",
+    "es": "Gratis",
+    "ru": "Бесплатно"
+  },
+  "brandTierPro": {
+    "description": "Header tier after \"myMovo - \" for Pro users. \"Pro\" is the product name, kept in every language as legacy did.",
+    "en": "Pro",
+    "ar": "Pro",
+    "es": "Pro",
+    "ru": "Pro"
+  },
+  "settingsProSectionTitle": {
+    "description": "Settings section heading above the Pro row (legacy hard-coded \"myMovo Pro\").",
+    "en": "myMovo Pro",
+    "ar": "اشتراك Pro",
+    "es": "myMovo Pro",
+    "ru": "myMovo Pro"
+  },
+  "seedValueCarWash": {
+    "description": "Display label for the seeded list value \"Car wash\" (stored as English; shown translated, storage unchanged).",
+    "en": "Car wash",
+    "ar": "غسيل السيارة",
+    "es": "Lavado",
+    "ru": "Мойка"
+  },
+  "seedValueFinance": {
+    "description": "Display label for the seeded list value \"Finance\" (stored as English; shown translated, storage unchanged).",
+    "en": "Finance",
+    "ar": "تمويل",
+    "es": "Financiación",
+    "ru": "Финансирование"
+  },
+  "seedValueFine": {
+    "description": "Display label for the seeded list value \"Fine\" (stored as English; shown translated, storage unchanged).",
+    "en": "Fine",
+    "ar": "مخالفة",
+    "es": "Multa",
+    "ru": "Штраф"
+  },
+  "seedValueInspections": {
+    "description": "Display label for the seeded list value \"Inspections\" (stored as English; shown translated, storage unchanged).",
+    "en": "Inspections",
+    "ar": "فحوصات",
+    "es": "Inspecciones",
+    "ru": "Техосмотр"
+  },
+  "seedValuePayment": {
+    "description": "Display label for the seeded list value \"Payment\" (stored as English; shown translated, storage unchanged).",
+    "en": "Payment",
+    "ar": "دفعة",
+    "es": "Pago",
+    "ru": "Платёж"
+  },
+  "seedValueRegistration": {
+    "description": "Display label for the seeded list value \"Registration\" (stored as English; shown translated, storage unchanged).",
+    "en": "Registration",
+    "ar": "تسجيل",
+    "es": "Matriculación",
+    "ru": "Регистрация"
+  },
+  "seedValueTax": {
+    "description": "Display label for the seeded list value \"Tax\" (stored as English; shown translated, storage unchanged).",
+    "en": "Tax",
+    "ar": "ضريبة",
+    "es": "Impuesto",
+    "ru": "Налог"
+  },
+  "seedValueClientPayment": {
+    "description": "Display label for the seeded list value \"Client payment\" (stored as English; shown translated, storage unchanged).",
+    "en": "Client payment",
+    "ar": "دفعة عميل",
+    "es": "Pago de cliente",
+    "ru": "Оплата клиента"
+  },
+  "seedValueFreight": {
+    "description": "Display label for the seeded list value \"Freight\" (stored as English; shown translated, storage unchanged).",
+    "en": "Freight",
+    "ar": "شحن",
+    "es": "Flete",
+    "ru": "Грузоперевозка"
+  },
+  "seedValueRental": {
+    "description": "Display label for the seeded list value \"Rental\" (stored as English; shown translated, storage unchanged).",
+    "en": "Rental",
+    "ar": "تأجير",
+    "es": "Alquiler",
+    "ru": "Аренда"
+  },
+  "seedValueDelivery": {
+    "description": "Display label for the seeded list value \"Delivery\" (stored as English; shown translated, storage unchanged).",
+    "en": "Delivery",
+    "ar": "توصيل",
+    "es": "Entrega",
+    "ru": "Доставка"
+  },
+  "seedValueTour": {
+    "description": "Display label for the seeded list value \"Tour\" (stored as English; shown translated, storage unchanged).",
+    "en": "Tour",
+    "ar": "جولة",
+    "es": "Excursión",
+    "ru": "Экскурсия"
+  },
+  "seedValueGratuity": {
+    "description": "Display label for the seeded list value \"Gratuity\" (stored as English; shown translated, storage unchanged).",
+    "en": "Gratuity",
+    "ar": "إكرامية",
+    "es": "Propina",
+    "ru": "Чаевые"
+  },
+  "seedValueBonus": {
+    "description": "Display label for the seeded list value \"Bonus\" (stored as English; shown translated, storage unchanged).",
+    "en": "Bonus",
+    "ar": "مكافأة",
+    "es": "Bonificación",
+    "ru": "Бонус"
+  },
+  "seedValueOilChange": {
+    "description": "Display label for the seeded list value \"Oil Change\" (stored as English; shown translated, storage unchanged).",
+    "en": "Oil Change",
+    "ar": "تغيير الزيت",
+    "es": "Cambio de aceite",
+    "ru": "Замена масла"
+  },
+  "seedValueFrontBrake": {
+    "description": "Display label for the seeded list value \"Front brake\" (stored as English; shown translated, storage unchanged).",
+    "en": "Front brake",
+    "ar": "الفرامل الأمامية",
+    "es": "Freno delantero",
+    "ru": "Передние тормоза"
+  },
+  "seedValueRearBrake": {
+    "description": "Display label for the seeded list value \"Rear brake\" (stored as English; shown translated, storage unchanged).",
+    "en": "Rear brake",
+    "ar": "الفرامل الخلفية",
+    "es": "Freno trasero",
+    "ru": "Задние тормоза"
+  },
+  "seedValueBrakePads": {
+    "description": "Display label for the seeded list value \"Brake pads\" (stored as English; shown translated, storage unchanged).",
+    "en": "Brake pads",
+    "ar": "فحمات الفرامل",
+    "es": "Pastillas de freno",
+    "ru": "Тормозные колодки"
+  },
+  "seedValueBrakeDiscs": {
+    "description": "Display label for the seeded list value \"Brake discs\" (stored as English; shown translated, storage unchanged).",
+    "en": "Brake discs",
+    "ar": "أقراص الفرامل",
+    "es": "Discos de freno",
+    "ru": "Тормозные диски"
+  },
+  "seedValueEngineOil": {
+    "description": "Display label for the seeded list value \"Engine oil\" (stored as English; shown translated, storage unchanged).",
+    "en": "Engine oil",
+    "ar": "زيت المحرك",
+    "es": "Aceite de motor",
+    "ru": "Моторное масло"
+  },
+  "seedValueOilFilter": {
+    "description": "Display label for the seeded list value \"Oil filter\" (stored as English; shown translated, storage unchanged).",
+    "en": "Oil filter",
+    "ar": "فلتر الزيت",
+    "es": "Filtro de aceite",
+    "ru": "Масляный фильтр"
+  },
+  "seedValueAirFilter": {
+    "description": "Display label for the seeded list value \"Air filter\" (stored as English; shown translated, storage unchanged).",
+    "en": "Air filter",
+    "ar": "فلتر الهواء",
+    "es": "Filtro de aire",
+    "ru": "Воздушный фильтр"
+  },
+  "seedValueCabinFilter": {
+    "description": "Display label for the seeded list value \"Cabin filter\" (stored as English; shown translated, storage unchanged).",
+    "en": "Cabin filter",
+    "ar": "فلتر المقصورة",
+    "es": "Filtro de habitáculo",
+    "ru": "Салонный фильтр"
+  },
+  "seedValueFuelFilter": {
+    "description": "Display label for the seeded list value \"Fuel filter\" (stored as English; shown translated, storage unchanged).",
+    "en": "Fuel filter",
+    "ar": "فلتر الوقود",
+    "es": "Filtro de combustible",
+    "ru": "Топливный фильтр"
+  },
+  "seedValueSparkPlugs": {
+    "description": "Display label for the seeded list value \"Spark plugs\" (stored as English; shown translated, storage unchanged).",
+    "en": "Spark plugs",
+    "ar": "شمعات الإشعال",
+    "es": "Bujías",
+    "ru": "Свечи зажигания"
+  },
+  "seedValueTires": {
+    "description": "Display label for the seeded list value \"Tires\" (stored as English; shown translated, storage unchanged).",
+    "en": "Tires",
+    "ar": "الإطارات",
+    "es": "Neumáticos",
+    "ru": "Шины"
+  },
+  "seedValueBattery": {
+    "description": "Display label for the seeded list value \"Battery\" (stored as English; shown translated, storage unchanged).",
+    "en": "Battery",
+    "ar": "البطارية",
+    "es": "Batería",
+    "ru": "Аккумулятор"
+  },
+  "seedValueTimingBelt": {
+    "description": "Display label for the seeded list value \"Timing belt\" (stored as English; shown translated, storage unchanged).",
+    "en": "Timing belt",
+    "ar": "سير التوقيت",
+    "es": "Correa de distribución",
+    "ru": "Ремень ГРМ"
+  },
+  "seedValueWiperBlades": {
+    "description": "Display label for the seeded list value \"Wiper blades\" (stored as English; shown translated, storage unchanged).",
+    "en": "Wiper blades",
+    "ar": "شفرات المساحات",
+    "es": "Escobillas",
+    "ru": "Щётки стеклоочистителя"
+  },
+  "seedValueWheelAlignment": {
+    "description": "Display label for the seeded list value \"Wheel alignment\" (stored as English; shown translated, storage unchanged).",
+    "en": "Wheel alignment",
+    "ar": "ضبط زوايا العجلات",
+    "es": "Alineación",
+    "ru": "Развал-схождение"
+  },
+  "seedValueClutch": {
+    "description": "Display label for the seeded list value \"Clutch\" (stored as English; shown translated, storage unchanged).",
+    "en": "Clutch",
+    "ar": "القابض",
+    "es": "Embrague",
+    "ru": "Сцепление"
+  },
+  "seedValueTransmissionFluid": {
+    "description": "Display label for the seeded list value \"Transmission fluid\" (stored as English; shown translated, storage unchanged).",
+    "en": "Transmission fluid",
+    "ar": "زيت ناقل الحركة",
+    "es": "Líquido de transmisión",
+    "ru": "Трансмиссионное масло"
+  },
+  "seedValueCoolant": {
+    "description": "Display label for the seeded list value \"Coolant\" (stored as English; shown translated, storage unchanged).",
+    "en": "Coolant",
+    "ar": "سائل التبريد",
+    "es": "Refrigerante",
+    "ru": "Охлаждающая жидкость"
+  },
+  "seedValueBrakesFluid": {
+    "description": "Display label for the seeded list value \"Brakes fluid\" (stored as English; shown translated, storage unchanged).",
+    "en": "Brakes fluid",
+    "ar": "سائل الفرامل",
+    "es": "Líquido de frenos",
+    "ru": "Тормозная жидкость"
+  },
+  "seedValueWheelBalance": {
+    "description": "Display label for the seeded list value \"Wheel balance\" (stored as English; shown translated, storage unchanged).",
+    "en": "Wheel balance",
+    "ar": "موازنة العجلات",
+    "es": "Equilibrado de ruedas",
+    "ru": "Балансировка колёс"
+  },
+  "seedValueTireRotation": {
+    "description": "Display label for the seeded list value \"Tire rotation\" (stored as English; shown translated, storage unchanged).",
+    "en": "Tire rotation",
+    "ar": "تدوير الإطارات",
+    "es": "Rotación de neumáticos",
+    "ru": "Перестановка шин"
+  },
+  "seedValueDrainOil": {
+    "description": "Display label for the seeded list value \"Drain oil\" (stored as English; shown translated, storage unchanged).",
+    "en": "Drain oil",
+    "ar": "تصريف الزيت",
+    "es": "Vaciado de aceite",
+    "ru": "Слив масла"
+  },
+  "seedValueSuspension": {
+    "description": "Display label for the seeded list value \"Suspension\" (stored as English; shown translated, storage unchanged).",
+    "en": "Suspension",
+    "ar": "نظام التعليق",
+    "es": "Suspensión",
+    "ru": "Подвеска"
+  },
+  "seedValueWheelBearings": {
+    "description": "Display label for the seeded list value \"Wheel bearings\" (stored as English; shown translated, storage unchanged).",
+    "en": "Wheel bearings",
+    "ar": "محامل العجلات",
+    "es": "Rodamientos de rueda",
+    "ru": "Ступичные подшипники"
+  },
+  "seedValueClientDelivery": {
+    "description": "Display label for the seeded list value \"Client delivery\" (stored as English; shown translated, storage unchanged).",
+    "en": "Client delivery",
+    "ar": "توصيل لعميل",
+    "es": "Entrega a cliente",
+    "ru": "Доставка клиенту"
+  },
+  "seedValueBusinessTrip": {
+    "description": "Display label for the seeded list value \"Business trip\" (stored as English; shown translated, storage unchanged).",
+    "en": "Business trip",
+    "ar": "رحلة عمل",
+    "es": "Viaje de negocios",
+    "ru": "Командировка"
+  },
+  "seedValuePersonal": {
+    "description": "Display label for the seeded list value \"Personal\" (stored as English; shown translated, storage unchanged).",
+    "en": "Personal",
+    "ar": "شخصي",
+    "es": "Personal",
+    "ru": "Личная поездка"
+  },
+  "seedValueAirportPickup": {
+    "description": "Display label for the seeded list value \"Airport pickup\" (stored as English; shown translated, storage unchanged).",
+    "en": "Airport pickup",
+    "ar": "توصيل من المطار",
+    "es": "Recogida en el aeropuerto",
+    "ru": "Встреча в аэропорту"
+  },
+  "seedValueCargoTransport": {
+    "description": "Display label for the seeded list value \"Cargo transport\" (stored as English; shown translated, storage unchanged).",
+    "en": "Cargo transport",
+    "ar": "نقل بضائع",
+    "es": "Transporte de carga",
+    "ru": "Перевозка груза"
+  },
+  "seedValueMaintenanceVisit": {
+    "description": "Display label for the seeded list value \"Maintenance visit\" (stored as English; shown translated, storage unchanged).",
+    "en": "Maintenance visit",
+    "ar": "زيارة صيانة",
+    "es": "Visita de mantenimiento",
+    "ru": "Визит на обслуживание"
+  },
+  "seedValueMeeting": {
+    "description": "Display label for the seeded list value \"Meeting\" (stored as English; shown translated, storage unchanged).",
+    "en": "Meeting",
+    "ar": "اجتماع",
+    "es": "Reunión",
+    "ru": "Встреча"
+  },
+  "seedValueGeneralCargo": {
+    "description": "Display label for the seeded list value \"General cargo\" (stored as English; shown translated, storage unchanged).",
+    "en": "General cargo",
+    "ar": "بضائع عامة",
+    "es": "Carga general",
+    "ru": "Генеральный груз"
+  },
+  "seedValueRefrigerated": {
+    "description": "Display label for the seeded list value \"Refrigerated\" (stored as English; shown translated, storage unchanged).",
+    "en": "Refrigerated",
+    "ar": "مبرّدة",
+    "es": "Refrigerada",
+    "ru": "Рефрижераторный груз"
+  },
+  "seedValueFragile": {
+    "description": "Display label for the seeded list value \"Fragile\" (stored as English; shown translated, storage unchanged).",
+    "en": "Fragile",
+    "ar": "قابلة للكسر",
+    "es": "Frágil",
+    "ru": "Хрупкий груз"
+  },
+  "seedValueLiquid": {
+    "description": "Display label for the seeded list value \"Liquid\" (stored as English; shown translated, storage unchanged).",
+    "en": "Liquid",
+    "ar": "سوائل",
+    "es": "Líquidos",
+    "ru": "Жидкий груз"
+  },
+  "seedValueConstructionMaterials": {
+    "description": "Display label for the seeded list value \"Construction materials\" (stored as English; shown translated, storage unchanged).",
+    "en": "Construction materials",
+    "ar": "مواد بناء",
+    "es": "Materiales de construcción",
+    "ru": "Стройматериалы"
+  },
+  "seedValueFurniture": {
+    "description": "Display label for the seeded list value \"Furniture\" (stored as English; shown translated, storage unchanged).",
+    "en": "Furniture",
+    "ar": "أثاث",
+    "es": "Muebles",
+    "ru": "Мебель"
+  },
+  "seedValueDocuments": {
+    "description": "Display label for the seeded list value \"Documents\" (stored as English; shown translated, storage unchanged).",
+    "en": "Documents",
+    "ar": "مستندات",
+    "es": "Documentos",
+    "ru": "Документы"
+  },
+  "seedValueElectronics": {
+    "description": "Display label for the seeded list value \"Electronics\" (stored as English; shown translated, storage unchanged).",
+    "en": "Electronics",
+    "ar": "إلكترونيات",
+    "es": "Electrónica",
+    "ru": "Электроника"
+  },
+  "seedValueFood": {
+    "description": "Display label for the seeded list value \"Food\" (stored as English; shown translated, storage unchanged).",
+    "en": "Food",
+    "ar": "أغذية",
+    "es": "Alimentos",
+    "ru": "Продукты питания"
+  },
+  "seedValueLivestock": {
+    "description": "Display label for the seeded list value \"Livestock\" (stored as English; shown translated, storage unchanged).",
+    "en": "Livestock",
+    "ar": "مواشٍ",
+    "es": "Ganado",
+    "ru": "Скот"
+  },
+  "maintenanceUsersAppLockHint": {
+    "description": "Legacy key: maintenance.users.appLockHint. Arabic says \"رمز الدخول\" (as the lock screen does) instead of the Latin \"PIN\" (UX Phase 1, 2026-12-25).",
+    "en": "Set a PIN to lock the app",
+    "ar": "تعيين رمز دخول لقفل التطبيق",
+    "es": "Configurar PIN para bloquear la app",
+    "ru": "Установить PIN-код для блокировки"
+  },
+  "maintenanceUsersChangePin": {
+    "description": "Legacy key: maintenance.users.changePin. Arabic says \"رمز الدخول\" (as the lock screen does) instead of the Latin \"PIN\" (UX Phase 1, 2026-12-25).",
+    "en": "Change PIN",
+    "ar": "تغيير رمز الدخول",
+    "es": "Cambiar PIN",
+    "ru": "Изменить PIN"
+  },
+  "maintenanceUsersSetPin": {
+    "description": "Legacy key: maintenance.users.setPin. Arabic says \"رمز الدخول\" (as the lock screen does) instead of the Latin \"PIN\" (UX Phase 1, 2026-12-25).",
+    "en": "Set PIN",
+    "ar": "تعيين رمز الدخول",
+    "es": "Establecer PIN",
+    "ru": "Установить PIN"
   }
 }

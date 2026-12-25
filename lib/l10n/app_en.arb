@@ -538,7 +538,7 @@
   },
   "commonAddRecordDismiss": "Dismiss",
   "@commonAddRecordDismiss": {
-    "description": "Legacy key: common.addRecord.dismiss"
+    "description": "Legacy key: common.addRecord.dismiss. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordExpense": "Expense",
   "@commonAddRecordExpense": {
@@ -554,107 +554,107 @@
   },
   "commonAddRecordLocalNote": "Stored locally on your device",
   "@commonAddRecordLocalNote": {
-    "description": "Legacy key: common.addRecord.localNote"
+    "description": "Legacy key: common.addRecord.localNote. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuChecklistCategory": "Safety",
   "@commonAddRecordMenuChecklistCategory": {
-    "description": "Legacy key: common.addRecord.menu.checklist.category"
+    "description": "Legacy key: common.addRecord.menu.checklist.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuChecklistDescription": "Pre-trip safety & vehicle inspection",
   "@commonAddRecordMenuChecklistDescription": {
-    "description": "Legacy key: common.addRecord.menu.checklist.description"
+    "description": "Legacy key: common.addRecord.menu.checklist.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuChecklistLabel": "Checklist Run",
   "@commonAddRecordMenuChecklistLabel": {
-    "description": "Legacy key: common.addRecord.menu.checklist.label"
+    "description": "Legacy key: common.addRecord.menu.checklist.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuExpenseCategory": "Cost",
   "@commonAddRecordMenuExpenseCategory": {
-    "description": "Legacy key: common.addRecord.menu.expense.category"
+    "description": "Legacy key: common.addRecord.menu.expense.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuExpenseDescription": "Tolls, parking, fees & supplies",
   "@commonAddRecordMenuExpenseDescription": {
-    "description": "Legacy key: common.addRecord.menu.expense.description"
+    "description": "Legacy key: common.addRecord.menu.expense.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuExpenseLabel": "Expense Log",
   "@commonAddRecordMenuExpenseLabel": {
-    "description": "Legacy key: common.addRecord.menu.expense.label"
+    "description": "Legacy key: common.addRecord.menu.expense.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuFuelCategory": "Energy",
   "@commonAddRecordMenuFuelCategory": {
-    "description": "Legacy key: common.addRecord.menu.fuel.category"
+    "description": "Legacy key: common.addRecord.menu.fuel.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuFuelDescription": "Refuel or EV charging session",
   "@commonAddRecordMenuFuelDescription": {
-    "description": "Legacy key: common.addRecord.menu.fuel.description"
+    "description": "Legacy key: common.addRecord.menu.fuel.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuFuelLabel": "Fuel / Charging",
   "@commonAddRecordMenuFuelLabel": {
-    "description": "Legacy key: common.addRecord.menu.fuel.label"
+    "description": "Legacy key: common.addRecord.menu.fuel.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuIncomeCategory": "Revenue",
   "@commonAddRecordMenuIncomeCategory": {
-    "description": "Legacy key: common.addRecord.menu.income.category"
+    "description": "Legacy key: common.addRecord.menu.income.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuIncomeDescription": "Trip payout, contract or earnings",
   "@commonAddRecordMenuIncomeDescription": {
-    "description": "Legacy key: common.addRecord.menu.income.description"
+    "description": "Legacy key: common.addRecord.menu.income.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuIncomeLabel": "Income Record",
   "@commonAddRecordMenuIncomeLabel": {
-    "description": "Legacy key: common.addRecord.menu.income.label"
+    "description": "Legacy key: common.addRecord.menu.income.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuReadingCategory": "Mileage",
   "@commonAddRecordMenuReadingCategory": {
-    "description": "Legacy key: common.addRecord.menu.reading.category"
+    "description": "Legacy key: common.addRecord.menu.reading.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuReadingDescription": "Explicit mileage/hour meter",
   "@commonAddRecordMenuReadingDescription": {
-    "description": "Legacy key: common.addRecord.menu.reading.description"
+    "description": "Legacy key: common.addRecord.menu.reading.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuReadingLabel": "Meter Reading",
   "@commonAddRecordMenuReadingLabel": {
-    "description": "Legacy key: common.addRecord.menu.reading.label"
+    "description": "Legacy key: common.addRecord.menu.reading.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuReminderCategory": "Alert",
   "@commonAddRecordMenuReminderCategory": {
-    "description": "Legacy key: common.addRecord.menu.reminder.category"
+    "description": "Legacy key: common.addRecord.menu.reminder.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuReminderDescription": "Time or odometer triggered alert",
   "@commonAddRecordMenuReminderDescription": {
-    "description": "Legacy key: common.addRecord.menu.reminder.description"
+    "description": "Legacy key: common.addRecord.menu.reminder.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuReminderLabel": "Reminder",
   "@commonAddRecordMenuReminderLabel": {
-    "description": "Legacy key: common.addRecord.menu.reminder.label"
+    "description": "Legacy key: common.addRecord.menu.reminder.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuRouteCategory": "Dispatch",
   "@commonAddRecordMenuRouteCategory": {
-    "description": "Legacy key: common.addRecord.menu.route.category"
+    "description": "Legacy key: common.addRecord.menu.route.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuRouteDescription": "Passenger trip or cargo freight",
   "@commonAddRecordMenuRouteDescription": {
-    "description": "Legacy key: common.addRecord.menu.route.description"
+    "description": "Legacy key: common.addRecord.menu.route.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuRouteLabel": "Route / Trip",
   "@commonAddRecordMenuRouteLabel": {
-    "description": "Legacy key: common.addRecord.menu.route.label"
+    "description": "Legacy key: common.addRecord.menu.route.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuServiceCategory": "Repair",
   "@commonAddRecordMenuServiceCategory": {
-    "description": "Legacy key: common.addRecord.menu.service.category"
+    "description": "Legacy key: common.addRecord.menu.service.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuServiceDescription": "Preventive & corrective repair",
   "@commonAddRecordMenuServiceDescription": {
-    "description": "Legacy key: common.addRecord.menu.service.description"
+    "description": "Legacy key: common.addRecord.menu.service.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuServiceLabel": "Service / Maintenance",
   "@commonAddRecordMenuServiceLabel": {
-    "description": "Legacy key: common.addRecord.menu.service.label"
+    "description": "Legacy key: common.addRecord.menu.service.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordMenuTitle": "Add Operational Record",
   "@commonAddRecordMenuTitle": {
-    "description": "Legacy key: common.addRecord.menuTitle"
+    "description": "Legacy key: common.addRecord.menuTitle. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25)."
   },
   "commonAddRecordReading": "Reading",
   "@commonAddRecordReading": {
@@ -4431,7 +4431,7 @@
   },
   "maintenanceReportsDriverReports": "Driver reports",
   "@maintenanceReportsDriverReports": {
-    "description": "Legacy key: maintenance.reports.driverReports"
+    "description": "Legacy key: maintenance.reports.driverReports. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceReportsEfficiencyHint": "Log at least two fill-ups with odometer readings to see the trend.",
   "@maintenanceReportsEfficiencyHint": {
@@ -4516,7 +4516,7 @@
   },
   "maintenanceReportsIncomeCount": "{count, plural, one{{count} entry} other{{count} entries}}",
   "@maintenanceReportsIncomeCount": {
-    "description": "Legacy key: maintenance.reports.incomeCount",
+    "description": "Legacy key: maintenance.reports.incomeCount. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -4529,15 +4529,15 @@
   },
   "maintenanceReportsIncomePerTrip": "Per trip",
   "@maintenanceReportsIncomePerTrip": {
-    "description": "Legacy key: maintenance.reports.incomePerTrip"
+    "description": "Legacy key: maintenance.reports.incomePerTrip. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceReportsIncomeTitle": "Income & reimbursements",
   "@maintenanceReportsIncomeTitle": {
-    "description": "Legacy key: maintenance.reports.incomeTitle"
+    "description": "Legacy key: maintenance.reports.incomeTitle. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceReportsIncomeTotal": "Income",
   "@maintenanceReportsIncomeTotal": {
-    "description": "Legacy key: maintenance.reports.incomeTotal"
+    "description": "Legacy key: maintenance.reports.incomeTotal. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceReportsLocationCompareHint": "Tag charges as home or public to compare what each one costs.",
   "@maintenanceReportsLocationCompareHint": {
@@ -4570,7 +4570,7 @@
   },
   "maintenanceReportsNetAfterCosts": "Net",
   "@maintenanceReportsNetAfterCosts": {
-    "description": "Legacy key: maintenance.reports.netAfterCosts"
+    "description": "Legacy key: maintenance.reports.netAfterCosts. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceReportsNoCategoryExpenses": "No {category} expenses in this period.",
   "@maintenanceReportsNoCategoryExpenses": {
@@ -4691,11 +4691,11 @@
   },
   "maintenanceReportsTripEconomics": "Trip economics",
   "@maintenanceReportsTripEconomics": {
-    "description": "Legacy key: maintenance.reports.tripEconomics"
+    "description": "Legacy key: maintenance.reports.tripEconomics. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceReportsTripTotals": "Routes: {income} income · {pay} reimbursements · {net} net",
   "@maintenanceReportsTripTotals": {
-    "description": "Legacy key: maintenance.reports.tripTotals",
+    "description": "Legacy key: maintenance.reports.tripTotals. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
     "placeholders": {
       "income": {
         "type": "Object"
@@ -4771,7 +4771,7 @@
   },
   "maintenanceRouteFormDriverReimbursement": "Driver reimbursement",
   "@maintenanceRouteFormDriverReimbursement": {
-    "description": "Legacy key: maintenance.routeForm.driverReimbursement"
+    "description": "Legacy key: maintenance.routeForm.driverReimbursement. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceRouteFormEdit": "Edit Route",
   "@maintenanceRouteFormEdit": {
@@ -4901,11 +4901,11 @@
   },
   "maintenanceRouteFormTripIncome": "Trip income",
   "@maintenanceRouteFormTripIncome": {
-    "description": "Legacy key: maintenance.routeForm.tripIncome"
+    "description": "Legacy key: maintenance.routeForm.tripIncome. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25)."
   },
   "maintenanceRouteFormTripNet": "Trip net: {value}",
   "@maintenanceRouteFormTripNet": {
-    "description": "Legacy key: maintenance.routeForm.tripNet",
+    "description": "Legacy key: maintenance.routeForm.tripNet. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).",
     "placeholders": {
       "value": {
         "type": "Object"
@@ -5505,11 +5505,11 @@
   },
   "maintenanceUsersAppLockHint": "Set a PIN to lock the app",
   "@maintenanceUsersAppLockHint": {
-    "description": "Legacy key: maintenance.users.appLockHint"
+    "description": "Legacy key: maintenance.users.appLockHint. Arabic says \"رمز الدخول\" (as the lock screen does) instead of the Latin \"PIN\" (UX Phase 1, 2026-12-25)."
   },
   "maintenanceUsersChangePin": "Change PIN",
   "@maintenanceUsersChangePin": {
-    "description": "Legacy key: maintenance.users.changePin"
+    "description": "Legacy key: maintenance.users.changePin. Arabic says \"رمز الدخول\" (as the lock screen does) instead of the Latin \"PIN\" (UX Phase 1, 2026-12-25)."
   },
   "maintenanceUsersDeleteMessage": "Delete {name}? Their records stay, but lose the assignment.",
   "@maintenanceUsersDeleteMessage": {
@@ -5622,7 +5622,7 @@
   },
   "maintenanceUsersSetPin": "Set PIN",
   "@maintenanceUsersSetPin": {
-    "description": "Legacy key: maintenance.users.setPin"
+    "description": "Legacy key: maintenance.users.setPin. Arabic says \"رمز الدخول\" (as the lock screen does) instead of the Latin \"PIN\" (UX Phase 1, 2026-12-25)."
   },
   "maintenanceUsersSignOut": "Sign out",
   "@maintenanceUsersSignOut": {
@@ -7934,5 +7934,241 @@
   "commonError": "Error",
   "@commonError": {
     "description": "Dialog title for a failed check. Legacy t('common.error') had no string and showed the humanized key \"Error\"."
+  },
+  "brandTierFree": "Free",
+  "@brandTierFree": {
+    "description": "Header tier after \"myMovo - \" for users without Pro (legacy hard-coded English)."
+  },
+  "brandTierPro": "Pro",
+  "@brandTierPro": {
+    "description": "Header tier after \"myMovo - \" for Pro users. \"Pro\" is the product name, kept in every language as legacy did."
+  },
+  "settingsProSectionTitle": "myMovo Pro",
+  "@settingsProSectionTitle": {
+    "description": "Settings section heading above the Pro row (legacy hard-coded \"myMovo Pro\")."
+  },
+  "seedValueCarWash": "Car wash",
+  "@seedValueCarWash": {
+    "description": "Display label for the seeded list value \"Car wash\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFinance": "Finance",
+  "@seedValueFinance": {
+    "description": "Display label for the seeded list value \"Finance\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFine": "Fine",
+  "@seedValueFine": {
+    "description": "Display label for the seeded list value \"Fine\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueInspections": "Inspections",
+  "@seedValueInspections": {
+    "description": "Display label for the seeded list value \"Inspections\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValuePayment": "Payment",
+  "@seedValuePayment": {
+    "description": "Display label for the seeded list value \"Payment\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueRegistration": "Registration",
+  "@seedValueRegistration": {
+    "description": "Display label for the seeded list value \"Registration\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueTax": "Tax",
+  "@seedValueTax": {
+    "description": "Display label for the seeded list value \"Tax\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueClientPayment": "Client payment",
+  "@seedValueClientPayment": {
+    "description": "Display label for the seeded list value \"Client payment\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFreight": "Freight",
+  "@seedValueFreight": {
+    "description": "Display label for the seeded list value \"Freight\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueRental": "Rental",
+  "@seedValueRental": {
+    "description": "Display label for the seeded list value \"Rental\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueDelivery": "Delivery",
+  "@seedValueDelivery": {
+    "description": "Display label for the seeded list value \"Delivery\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueTour": "Tour",
+  "@seedValueTour": {
+    "description": "Display label for the seeded list value \"Tour\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueGratuity": "Gratuity",
+  "@seedValueGratuity": {
+    "description": "Display label for the seeded list value \"Gratuity\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueBonus": "Bonus",
+  "@seedValueBonus": {
+    "description": "Display label for the seeded list value \"Bonus\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueOilChange": "Oil Change",
+  "@seedValueOilChange": {
+    "description": "Display label for the seeded list value \"Oil Change\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFrontBrake": "Front brake",
+  "@seedValueFrontBrake": {
+    "description": "Display label for the seeded list value \"Front brake\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueRearBrake": "Rear brake",
+  "@seedValueRearBrake": {
+    "description": "Display label for the seeded list value \"Rear brake\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueBrakePads": "Brake pads",
+  "@seedValueBrakePads": {
+    "description": "Display label for the seeded list value \"Brake pads\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueBrakeDiscs": "Brake discs",
+  "@seedValueBrakeDiscs": {
+    "description": "Display label for the seeded list value \"Brake discs\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueEngineOil": "Engine oil",
+  "@seedValueEngineOil": {
+    "description": "Display label for the seeded list value \"Engine oil\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueOilFilter": "Oil filter",
+  "@seedValueOilFilter": {
+    "description": "Display label for the seeded list value \"Oil filter\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueAirFilter": "Air filter",
+  "@seedValueAirFilter": {
+    "description": "Display label for the seeded list value \"Air filter\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueCabinFilter": "Cabin filter",
+  "@seedValueCabinFilter": {
+    "description": "Display label for the seeded list value \"Cabin filter\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFuelFilter": "Fuel filter",
+  "@seedValueFuelFilter": {
+    "description": "Display label for the seeded list value \"Fuel filter\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueSparkPlugs": "Spark plugs",
+  "@seedValueSparkPlugs": {
+    "description": "Display label for the seeded list value \"Spark plugs\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueTires": "Tires",
+  "@seedValueTires": {
+    "description": "Display label for the seeded list value \"Tires\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueBattery": "Battery",
+  "@seedValueBattery": {
+    "description": "Display label for the seeded list value \"Battery\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueTimingBelt": "Timing belt",
+  "@seedValueTimingBelt": {
+    "description": "Display label for the seeded list value \"Timing belt\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueWiperBlades": "Wiper blades",
+  "@seedValueWiperBlades": {
+    "description": "Display label for the seeded list value \"Wiper blades\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueWheelAlignment": "Wheel alignment",
+  "@seedValueWheelAlignment": {
+    "description": "Display label for the seeded list value \"Wheel alignment\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueClutch": "Clutch",
+  "@seedValueClutch": {
+    "description": "Display label for the seeded list value \"Clutch\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueTransmissionFluid": "Transmission fluid",
+  "@seedValueTransmissionFluid": {
+    "description": "Display label for the seeded list value \"Transmission fluid\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueCoolant": "Coolant",
+  "@seedValueCoolant": {
+    "description": "Display label for the seeded list value \"Coolant\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueBrakesFluid": "Brakes fluid",
+  "@seedValueBrakesFluid": {
+    "description": "Display label for the seeded list value \"Brakes fluid\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueWheelBalance": "Wheel balance",
+  "@seedValueWheelBalance": {
+    "description": "Display label for the seeded list value \"Wheel balance\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueTireRotation": "Tire rotation",
+  "@seedValueTireRotation": {
+    "description": "Display label for the seeded list value \"Tire rotation\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueDrainOil": "Drain oil",
+  "@seedValueDrainOil": {
+    "description": "Display label for the seeded list value \"Drain oil\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueSuspension": "Suspension",
+  "@seedValueSuspension": {
+    "description": "Display label for the seeded list value \"Suspension\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueWheelBearings": "Wheel bearings",
+  "@seedValueWheelBearings": {
+    "description": "Display label for the seeded list value \"Wheel bearings\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueClientDelivery": "Client delivery",
+  "@seedValueClientDelivery": {
+    "description": "Display label for the seeded list value \"Client delivery\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueBusinessTrip": "Business trip",
+  "@seedValueBusinessTrip": {
+    "description": "Display label for the seeded list value \"Business trip\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValuePersonal": "Personal",
+  "@seedValuePersonal": {
+    "description": "Display label for the seeded list value \"Personal\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueAirportPickup": "Airport pickup",
+  "@seedValueAirportPickup": {
+    "description": "Display label for the seeded list value \"Airport pickup\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueCargoTransport": "Cargo transport",
+  "@seedValueCargoTransport": {
+    "description": "Display label for the seeded list value \"Cargo transport\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueMaintenanceVisit": "Maintenance visit",
+  "@seedValueMaintenanceVisit": {
+    "description": "Display label for the seeded list value \"Maintenance visit\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueMeeting": "Meeting",
+  "@seedValueMeeting": {
+    "description": "Display label for the seeded list value \"Meeting\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueGeneralCargo": "General cargo",
+  "@seedValueGeneralCargo": {
+    "description": "Display label for the seeded list value \"General cargo\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueRefrigerated": "Refrigerated",
+  "@seedValueRefrigerated": {
+    "description": "Display label for the seeded list value \"Refrigerated\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFragile": "Fragile",
+  "@seedValueFragile": {
+    "description": "Display label for the seeded list value \"Fragile\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueLiquid": "Liquid",
+  "@seedValueLiquid": {
+    "description": "Display label for the seeded list value \"Liquid\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueConstructionMaterials": "Construction materials",
+  "@seedValueConstructionMaterials": {
+    "description": "Display label for the seeded list value \"Construction materials\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFurniture": "Furniture",
+  "@seedValueFurniture": {
+    "description": "Display label for the seeded list value \"Furniture\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueDocuments": "Documents",
+  "@seedValueDocuments": {
+    "description": "Display label for the seeded list value \"Documents\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueElectronics": "Electronics",
+  "@seedValueElectronics": {
+    "description": "Display label for the seeded list value \"Electronics\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueFood": "Food",
+  "@seedValueFood": {
+    "description": "Display label for the seeded list value \"Food\" (stored as English; shown translated, storage unchanged)."
+  },
+  "seedValueLivestock": "Livestock",
+  "@seedValueLivestock": {
+    "description": "Display label for the seeded list value \"Livestock\" (stored as English; shown translated, storage unchanged)."
   }
 }

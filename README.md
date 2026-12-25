@@ -69,7 +69,7 @@ The migration code is done (phases 1–6 in the [tracker](docs/migration/TRACKER
 - PINs are stored in plain text in `users.pin`: hash them on first Flutter launch (a rollback build must still read them), or wait until the rollout completes.
 - Role checks exist only in the UI: decide whether to enforce them in the repositories too.
 - Known data quirks in `docs/DATA_FUNCTIONS.md` (e.g. `deleteDriver` leaves `incomes.driver_id`): preserved for now, fix after the migration.
-- 103 strings legacy never translated (ar 38, es 27, ru 38, listed in `tool/i18n_report.md`) show in English: translate before release.
+- The 103 strings legacy never translated were translated on `ux/foundations` (2026-12-25, `lib/l10n/flutter_only_strings.json`), along with display labels for the seeded English list values. They were written by an agent: have a native speaker review the Arabic, Spanish and Russian before release.
 
 ## License
 

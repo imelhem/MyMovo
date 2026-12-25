@@ -443,7 +443,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get commonAddRecordDismiss => 'Dismiss';
+  String get commonAddRecordDismiss => 'Закрыть';
 
   @override
   String get commonAddRecordExpense => 'Расход';
@@ -455,90 +455,89 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonAddRecordIncome => 'Доход';
 
   @override
-  String get commonAddRecordLocalNote => 'Stored locally on your device';
+  String get commonAddRecordLocalNote => 'Хранится только на вашем устройстве';
 
   @override
-  String get commonAddRecordMenuChecklistCategory => 'Safety';
+  String get commonAddRecordMenuChecklistCategory => 'Безопасность';
 
   @override
   String get commonAddRecordMenuChecklistDescription =>
-      'Pre-trip safety & vehicle inspection';
+      'Проверка безопасности и осмотр перед поездкой';
 
   @override
-  String get commonAddRecordMenuChecklistLabel => 'Checklist Run';
+  String get commonAddRecordMenuChecklistLabel => 'Чек-лист';
 
   @override
-  String get commonAddRecordMenuExpenseCategory => 'Cost';
+  String get commonAddRecordMenuExpenseCategory => 'Затраты';
 
   @override
   String get commonAddRecordMenuExpenseDescription =>
-      'Tolls, parking, fees & supplies';
+      'Платные дороги, парковка, сборы и расходники';
 
   @override
-  String get commonAddRecordMenuExpenseLabel => 'Expense Log';
+  String get commonAddRecordMenuExpenseLabel => 'Расход';
 
   @override
-  String get commonAddRecordMenuFuelCategory => 'Energy';
+  String get commonAddRecordMenuFuelCategory => 'Энергия';
 
   @override
   String get commonAddRecordMenuFuelDescription =>
-      'Refuel or EV charging session';
+      'Заправка или зарядка электромобиля';
 
   @override
-  String get commonAddRecordMenuFuelLabel => 'Fuel / Charging';
+  String get commonAddRecordMenuFuelLabel => 'Топливо / зарядка';
 
   @override
-  String get commonAddRecordMenuIncomeCategory => 'Revenue';
+  String get commonAddRecordMenuIncomeCategory => 'Выручка';
 
   @override
   String get commonAddRecordMenuIncomeDescription =>
-      'Trip payout, contract or earnings';
+      'Оплата поездки, контракт или заработок';
 
   @override
-  String get commonAddRecordMenuIncomeLabel => 'Income Record';
+  String get commonAddRecordMenuIncomeLabel => 'Доход';
 
   @override
-  String get commonAddRecordMenuReadingCategory => 'Mileage';
+  String get commonAddRecordMenuReadingCategory => 'Пробег';
 
   @override
-  String get commonAddRecordMenuReadingDescription =>
-      'Explicit mileage/hour meter';
+  String get commonAddRecordMenuReadingDescription => 'Пробег или моточасы';
 
   @override
-  String get commonAddRecordMenuReadingLabel => 'Meter Reading';
+  String get commonAddRecordMenuReadingLabel => 'Показания одометра';
 
   @override
-  String get commonAddRecordMenuReminderCategory => 'Alert';
+  String get commonAddRecordMenuReminderCategory => 'Оповещение';
 
   @override
   String get commonAddRecordMenuReminderDescription =>
-      'Time or odometer triggered alert';
+      'Оповещение по дате или пробегу';
 
   @override
-  String get commonAddRecordMenuReminderLabel => 'Reminder';
+  String get commonAddRecordMenuReminderLabel => 'Напоминание';
 
   @override
-  String get commonAddRecordMenuRouteCategory => 'Dispatch';
+  String get commonAddRecordMenuRouteCategory => 'Перевозка';
 
   @override
   String get commonAddRecordMenuRouteDescription =>
-      'Passenger trip or cargo freight';
+      'Перевозка пассажиров или груза';
 
   @override
-  String get commonAddRecordMenuRouteLabel => 'Route / Trip';
+  String get commonAddRecordMenuRouteLabel => 'Маршрут / поездка';
 
   @override
-  String get commonAddRecordMenuServiceCategory => 'Repair';
+  String get commonAddRecordMenuServiceCategory => 'Ремонт';
 
   @override
   String get commonAddRecordMenuServiceDescription =>
-      'Preventive & corrective repair';
+      'Плановое и внеплановое обслуживание';
 
   @override
-  String get commonAddRecordMenuServiceLabel => 'Service / Maintenance';
+  String get commonAddRecordMenuServiceLabel => 'Обслуживание / ремонт';
 
   @override
-  String get commonAddRecordMenuTitle => 'Add Operational Record';
+  String get commonAddRecordMenuTitle => 'Добавить запись';
 
   @override
   String get commonAddRecordReading => 'Показание';
@@ -3435,7 +3434,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maintenanceReportsCostPerHour => 'Затраты / час';
 
   @override
-  String get maintenanceReportsDriverReports => 'Driver reports';
+  String get maintenanceReportsDriverReports => 'Отчёты по водителям';
 
   @override
   String get maintenanceReportsEfficiencyHint =>
@@ -3496,8 +3495,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries',
-      one: '$count entry',
+      other: '$count записи',
+      many: '$count записей',
+      few: '$count записи',
+      one: '$count запись',
     );
     return '$_temp0';
   }
@@ -3506,13 +3507,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maintenanceReportsIncomePerHour => 'Доход / час';
 
   @override
-  String get maintenanceReportsIncomePerTrip => 'Per trip';
+  String get maintenanceReportsIncomePerTrip => 'За поездку';
 
   @override
-  String get maintenanceReportsIncomeTitle => 'Income & reimbursements';
+  String get maintenanceReportsIncomeTitle => 'Доходы и компенсации';
 
   @override
-  String get maintenanceReportsIncomeTotal => 'Income';
+  String get maintenanceReportsIncomeTotal => 'Доход';
 
   @override
   String get maintenanceReportsLocationCompareHint =>
@@ -3537,7 +3538,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maintenanceReportsMonthlySpend => 'Расходы по месяцам';
 
   @override
-  String get maintenanceReportsNetAfterCosts => 'Net';
+  String get maintenanceReportsNetAfterCosts => 'Чистый итог';
 
   @override
   String maintenanceReportsNoCategoryExpenses(Object category) {
@@ -3627,11 +3628,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maintenanceReportsTotalSpend => 'всего потрачено';
 
   @override
-  String get maintenanceReportsTripEconomics => 'Trip economics';
+  String get maintenanceReportsTripEconomics => 'Экономика поездок';
 
   @override
   String maintenanceReportsTripTotals(Object income, Object pay, Object net) {
-    return 'Routes: $income income · $pay reimbursements · $net net';
+    return 'Маршруты: доход $income · компенсации $pay · чистый итог $net';
   }
 
   @override
@@ -3678,7 +3679,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maintenanceRouteFormDriver => 'Водитель';
 
   @override
-  String get maintenanceRouteFormDriverReimbursement => 'Driver reimbursement';
+  String get maintenanceRouteFormDriverReimbursement => 'Компенсация водителю';
 
   @override
   String get maintenanceRouteFormEdit => 'Изменить маршрут';
@@ -3780,11 +3781,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maintenanceRouteFormTrip => 'Поездка';
 
   @override
-  String get maintenanceRouteFormTripIncome => 'Trip income';
+  String get maintenanceRouteFormTripIncome => 'Доход за поездку';
 
   @override
   String maintenanceRouteFormTripNet(Object value) {
-    return 'Trip net: $value';
+    return 'Чистый итог поездки: $value';
   }
 
   @override
@@ -6156,4 +6157,181 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonError => 'Ошибка';
+
+  @override
+  String get brandTierFree => 'Бесплатно';
+
+  @override
+  String get brandTierPro => 'Pro';
+
+  @override
+  String get settingsProSectionTitle => 'myMovo Pro';
+
+  @override
+  String get seedValueCarWash => 'Мойка';
+
+  @override
+  String get seedValueFinance => 'Финансирование';
+
+  @override
+  String get seedValueFine => 'Штраф';
+
+  @override
+  String get seedValueInspections => 'Техосмотр';
+
+  @override
+  String get seedValuePayment => 'Платёж';
+
+  @override
+  String get seedValueRegistration => 'Регистрация';
+
+  @override
+  String get seedValueTax => 'Налог';
+
+  @override
+  String get seedValueClientPayment => 'Оплата клиента';
+
+  @override
+  String get seedValueFreight => 'Грузоперевозка';
+
+  @override
+  String get seedValueRental => 'Аренда';
+
+  @override
+  String get seedValueDelivery => 'Доставка';
+
+  @override
+  String get seedValueTour => 'Экскурсия';
+
+  @override
+  String get seedValueGratuity => 'Чаевые';
+
+  @override
+  String get seedValueBonus => 'Бонус';
+
+  @override
+  String get seedValueOilChange => 'Замена масла';
+
+  @override
+  String get seedValueFrontBrake => 'Передние тормоза';
+
+  @override
+  String get seedValueRearBrake => 'Задние тормоза';
+
+  @override
+  String get seedValueBrakePads => 'Тормозные колодки';
+
+  @override
+  String get seedValueBrakeDiscs => 'Тормозные диски';
+
+  @override
+  String get seedValueEngineOil => 'Моторное масло';
+
+  @override
+  String get seedValueOilFilter => 'Масляный фильтр';
+
+  @override
+  String get seedValueAirFilter => 'Воздушный фильтр';
+
+  @override
+  String get seedValueCabinFilter => 'Салонный фильтр';
+
+  @override
+  String get seedValueFuelFilter => 'Топливный фильтр';
+
+  @override
+  String get seedValueSparkPlugs => 'Свечи зажигания';
+
+  @override
+  String get seedValueTires => 'Шины';
+
+  @override
+  String get seedValueBattery => 'Аккумулятор';
+
+  @override
+  String get seedValueTimingBelt => 'Ремень ГРМ';
+
+  @override
+  String get seedValueWiperBlades => 'Щётки стеклоочистителя';
+
+  @override
+  String get seedValueWheelAlignment => 'Развал-схождение';
+
+  @override
+  String get seedValueClutch => 'Сцепление';
+
+  @override
+  String get seedValueTransmissionFluid => 'Трансмиссионное масло';
+
+  @override
+  String get seedValueCoolant => 'Охлаждающая жидкость';
+
+  @override
+  String get seedValueBrakesFluid => 'Тормозная жидкость';
+
+  @override
+  String get seedValueWheelBalance => 'Балансировка колёс';
+
+  @override
+  String get seedValueTireRotation => 'Перестановка шин';
+
+  @override
+  String get seedValueDrainOil => 'Слив масла';
+
+  @override
+  String get seedValueSuspension => 'Подвеска';
+
+  @override
+  String get seedValueWheelBearings => 'Ступичные подшипники';
+
+  @override
+  String get seedValueClientDelivery => 'Доставка клиенту';
+
+  @override
+  String get seedValueBusinessTrip => 'Командировка';
+
+  @override
+  String get seedValuePersonal => 'Личная поездка';
+
+  @override
+  String get seedValueAirportPickup => 'Встреча в аэропорту';
+
+  @override
+  String get seedValueCargoTransport => 'Перевозка груза';
+
+  @override
+  String get seedValueMaintenanceVisit => 'Визит на обслуживание';
+
+  @override
+  String get seedValueMeeting => 'Встреча';
+
+  @override
+  String get seedValueGeneralCargo => 'Генеральный груз';
+
+  @override
+  String get seedValueRefrigerated => 'Рефрижераторный груз';
+
+  @override
+  String get seedValueFragile => 'Хрупкий груз';
+
+  @override
+  String get seedValueLiquid => 'Жидкий груз';
+
+  @override
+  String get seedValueConstructionMaterials => 'Стройматериалы';
+
+  @override
+  String get seedValueFurniture => 'Мебель';
+
+  @override
+  String get seedValueDocuments => 'Документы';
+
+  @override
+  String get seedValueElectronics => 'Электроника';
+
+  @override
+  String get seedValueFood => 'Продукты питания';
+
+  @override
+  String get seedValueLivestock => 'Скот';
 }

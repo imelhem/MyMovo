@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/gen/app_localizations.dart';
 
-/// The "my" of myMovo is always this teal, in both themes (legacy).
-const _myColor = Color(0xFF127774);
-
-/// Text where every "myMovo" renders as the brand mark: "my" regular teal,
-/// "Movo" bold (foreground in dark, black in light), isolated LTR.
+/// Text where every "myMovo" renders as the brand mark: "my" regular in the
+/// brand teal, "Movo" bold in the foreground (ink), isolated LTR. Brand
+/// palette (2026-12-25): legacy kept "my" #127774 in dark too, where it
+/// was hard to read, and "Movo" pure black in light.
 class BrandText extends StatelessWidget {
   const BrandText(this.text, {super.key, this.style, this.textAlign});
 
@@ -21,23 +21,19 @@ class BrandText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final parts = text.split('myMovo');
     final spans = <InlineSpan>[];
     for (var i = 0; i < parts.length; i++) {
       if (i > 0) {
         spans.addAll([
           const TextSpan(text: '\u2066'),
-          const TextSpan(
+          TextSpan(
             text: 'my',
-            style: TextStyle(color: _myColor, fontWeight: FontWeight.w400),
+            style: TextStyle(color: p.brand, fontWeight: FontWeight.w400),
           ),
           TextSpan(
             text: 'Movo',
-            style: TextStyle(
-              color: dark ? p.foreground : const Color(0xFF000000),
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(color: p.foreground, fontWeight: FontWeight.w700),
           ),
           const TextSpan(text: '\u2069'),
         ]);
@@ -56,7 +52,8 @@ final hasProProvider = Provider<bool>(
   (ref) => ref.watch(purchasesProvider).hasPro,
 );
 
-/// "myMovo - Pro" / "myMovo - Free", kept together in RTL headers.
+/// "myMovo - Pro" / "myMovo - Free", kept together in RTL headers. The
+/// tier is translated (UX Phase 1, 2026-12-25; legacy hard-coded English).
 class AppBrandTitle extends ConsumerWidget {
   const AppBrandTitle({super.key, this.style, this.textAlign});
 
@@ -64,9 +61,14 @@ class AppBrandTitle extends ConsumerWidget {
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => BrandText(
-    '\u2066myMovo - ${ref.watch(hasProProvider) ? 'Pro' : 'Free'}\u2069',
-    style: style,
-    textAlign: textAlign,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final tier = ref.watch(hasProProvider) ? l.brandTierPro : l.brandTierFree;
+    // The brand stays LTR; the tier keeps its own script direction.
+    return BrandText(
+      '\u2066myMovo - \u2068$tier\u2069\u2069',
+      style: style,
+      textAlign: textAlign,
+    );
+  }
 }

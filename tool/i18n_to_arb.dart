@@ -77,6 +77,7 @@ void main(List<String> args) {
     ids[key] = id;
   }
 
+  final flutterOnly = _flutterOnly(root);
   for (final lang in languages) {
     final byKey = messages[lang]!;
     final arb = <String, Object>{'@@locale': lang};
@@ -85,7 +86,8 @@ void main(List<String> args) {
       final templateForms = template[key]!;
       final forms = byKey[key];
       if (forms == null) {
-        if (lang != 'en') {
+        // A flutter-only entry with this id supplies the missing text.
+        if (lang != 'en' && flutterOnly[id]?[lang] == null) {
           report.add('- `$lang` missing `$key` (falls back to en)');
         }
         continue;
@@ -133,7 +135,7 @@ void main(List<String> args) {
       }
     }
     // Flutter-only strings survive every re-import.
-    for (final MapEntry(key: id, value: entry) in _flutterOnly(root).entries) {
+    for (final MapEntry(key: id, value: entry) in flutterOnly.entries) {
       final text = entry[lang] ?? entry['en'];
       if (text is! String) continue;
       arb[id] = text;

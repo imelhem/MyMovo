@@ -6086,4 +6086,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonError => 'Error';
+
+  @override
+  String get brandTierFree => 'Free';
+
+  @override
+  String get brandTierPro => 'Pro';
+
+  @override
+  String get settingsProSectionTitle => 'myMovo Pro';
+
+  @override
+  String get seedValueCarWash => 'Car wash';
+
+  @override
+  String get seedValueFinance => 'Finance';
+
+  @override
+  String get seedValueFine => 'Fine';
+
+  @override
+  String get seedValueInspections => 'Inspections';
+
+  @override
+  String get seedValuePayment => 'Payment';
+
+  @override
+  String get seedValueRegistration => 'Registration';
+
+  @override
+  String get seedValueTax => 'Tax';
+
+  @override
+  String get seedValueClientPayment => 'Client payment';
+
+  @override
+  String get seedValueFreight => 'Freight';
+
+  @override
+  String get seedValueRental => 'Rental';
+
+  @override
+  String get seedValueDelivery => 'Delivery';
+
+  @override
+  String get seedValueTour => 'Tour';
+
+  @override
+  String get seedValueGratuity => 'Gratuity';
+
+  @override
+  String get seedValueBonus => 'Bonus';
+
+  @override
+  String get seedValueOilChange => 'Oil Change';
+
+  @override
+  String get seedValueFrontBrake => 'Front brake';
+
+  @override
+  String get seedValueRearBrake => 'Rear brake';
+
+  @override
+  String get seedValueBrakePads => 'Brake pads';
+
+  @override
+  String get seedValueBrakeDiscs => 'Brake discs';
+
+  @override
+  String get seedValueEngineOil => 'Engine oil';
+
+  @override
+  String get seedValueOilFilter => 'Oil filter';
+
+  @override
+  String get seedValueAirFilter => 'Air filter';
+
+  @override
+  String get seedValueCabinFilter => 'Cabin filter';
+
+  @override
+  String get seedValueFuelFilter => 'Fuel filter';
+
+  @override
+  String get seedValueSparkPlugs => 'Spark plugs';
+
+  @override
+  String get seedValueTires => 'Tires';
+
+  @override
+  String get seedValueBattery => 'Battery';
+
+  @override
+  String get seedValueTimingBelt => 'Timing belt';
+
+  @override
+  String get seedValueWiperBlades => 'Wiper blades';
+
+  @override
+  String get seedValueWheelAlignment => 'Wheel alignment';
+
+  @override
+  String get seedValueClutch => 'Clutch';
+
+  @override
+  String get seedValueTransmissionFluid => 'Transmission fluid';
+
+  @override
+  String get seedValueCoolant => 'Coolant';
+
+  @override
+  String get seedValueBrakesFluid => 'Brakes fluid';
+
+  @override
+  String get seedValueWheelBalance => 'Wheel balance';
+
+  @override
+  String get seedValueTireRotation => 'Tire rotation';
+
+  @override
+  String get seedValueDrainOil => 'Drain oil';
+
+  @override
+  String get seedValueSuspension => 'Suspension';
+
+  @override
+  String get seedValueWheelBearings => 'Wheel bearings';
+
+  @override
+  String get seedValueClientDelivery => 'Client delivery';
+
+  @override
+  String get seedValueBusinessTrip => 'Business trip';
+
+  @override
+  String get seedValuePersonal => 'Personal';
+
+  @override
+  String get seedValueAirportPickup => 'Airport pickup';
+
+  @override
+  String get seedValueCargoTransport => 'Cargo transport';
+
+  @override
+  String get seedValueMaintenanceVisit => 'Maintenance visit';
+
+  @override
+  String get seedValueMeeting => 'Meeting';
+
+  @override
+  String get seedValueGeneralCargo => 'General cargo';
+
+  @override
+  String get seedValueRefrigerated => 'Refrigerated';
+
+  @override
+  String get seedValueFragile => 'Fragile';
+
+  @override
+  String get seedValueLiquid => 'Liquid';
+
+  @override
+  String get seedValueConstructionMaterials => 'Construction materials';
+
+  @override
+  String get seedValueFurniture => 'Furniture';
+
+  @override
+  String get seedValueDocuments => 'Documents';
+
+  @override
+  String get seedValueElectronics => 'Electronics';
+
+  @override
+  String get seedValueFood => 'Food';
+
+  @override
+  String get seedValueLivestock => 'Livestock';
 }

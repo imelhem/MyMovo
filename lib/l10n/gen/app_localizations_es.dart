@@ -445,7 +445,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get commonAddRecordDismiss => 'Dismiss';
+  String get commonAddRecordDismiss => 'Cerrar';
 
   @override
   String get commonAddRecordExpense => 'Gasto';
@@ -457,90 +457,90 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonAddRecordIncome => 'Ingreso';
 
   @override
-  String get commonAddRecordLocalNote => 'Stored locally on your device';
+  String get commonAddRecordLocalNote => 'Se guarda en tu dispositivo';
 
   @override
-  String get commonAddRecordMenuChecklistCategory => 'Safety';
+  String get commonAddRecordMenuChecklistCategory => 'Seguridad';
 
   @override
   String get commonAddRecordMenuChecklistDescription =>
-      'Pre-trip safety & vehicle inspection';
+      'Revisión de seguridad y del vehículo antes del viaje';
 
   @override
-  String get commonAddRecordMenuChecklistLabel => 'Checklist Run';
+  String get commonAddRecordMenuChecklistLabel => 'Lista de comprobación';
 
   @override
-  String get commonAddRecordMenuExpenseCategory => 'Cost';
+  String get commonAddRecordMenuExpenseCategory => 'Coste';
 
   @override
   String get commonAddRecordMenuExpenseDescription =>
-      'Tolls, parking, fees & supplies';
+      'Peajes, aparcamiento, tasas y suministros';
 
   @override
-  String get commonAddRecordMenuExpenseLabel => 'Expense Log';
+  String get commonAddRecordMenuExpenseLabel => 'Gasto';
 
   @override
-  String get commonAddRecordMenuFuelCategory => 'Energy';
+  String get commonAddRecordMenuFuelCategory => 'Energía';
 
   @override
   String get commonAddRecordMenuFuelDescription =>
-      'Refuel or EV charging session';
+      'Repostaje o sesión de carga eléctrica';
 
   @override
-  String get commonAddRecordMenuFuelLabel => 'Fuel / Charging';
+  String get commonAddRecordMenuFuelLabel => 'Combustible / carga';
 
   @override
-  String get commonAddRecordMenuIncomeCategory => 'Revenue';
+  String get commonAddRecordMenuIncomeCategory => 'Ingresos';
 
   @override
   String get commonAddRecordMenuIncomeDescription =>
-      'Trip payout, contract or earnings';
+      'Pago de viaje, contrato u otras ganancias';
 
   @override
-  String get commonAddRecordMenuIncomeLabel => 'Income Record';
+  String get commonAddRecordMenuIncomeLabel => 'Ingreso';
 
   @override
-  String get commonAddRecordMenuReadingCategory => 'Mileage';
+  String get commonAddRecordMenuReadingCategory => 'Kilometraje';
 
   @override
   String get commonAddRecordMenuReadingDescription =>
-      'Explicit mileage/hour meter';
+      'Registro de kilometraje u horas de uso';
 
   @override
-  String get commonAddRecordMenuReadingLabel => 'Meter Reading';
+  String get commonAddRecordMenuReadingLabel => 'Lectura del contador';
 
   @override
-  String get commonAddRecordMenuReminderCategory => 'Alert';
+  String get commonAddRecordMenuReminderCategory => 'Aviso';
 
   @override
   String get commonAddRecordMenuReminderDescription =>
-      'Time or odometer triggered alert';
+      'Aviso por fecha o por kilometraje';
 
   @override
-  String get commonAddRecordMenuReminderLabel => 'Reminder';
+  String get commonAddRecordMenuReminderLabel => 'Recordatorio';
 
   @override
-  String get commonAddRecordMenuRouteCategory => 'Dispatch';
+  String get commonAddRecordMenuRouteCategory => 'Transporte';
 
   @override
   String get commonAddRecordMenuRouteDescription =>
-      'Passenger trip or cargo freight';
+      'Viaje de pasajeros o transporte de carga';
 
   @override
-  String get commonAddRecordMenuRouteLabel => 'Route / Trip';
+  String get commonAddRecordMenuRouteLabel => 'Ruta / viaje';
 
   @override
-  String get commonAddRecordMenuServiceCategory => 'Repair';
+  String get commonAddRecordMenuServiceCategory => 'Reparación';
 
   @override
   String get commonAddRecordMenuServiceDescription =>
-      'Preventive & corrective repair';
+      'Mantenimiento preventivo y correctivo';
 
   @override
-  String get commonAddRecordMenuServiceLabel => 'Service / Maintenance';
+  String get commonAddRecordMenuServiceLabel => 'Servicio / mantenimiento';
 
   @override
-  String get commonAddRecordMenuTitle => 'Add Operational Record';
+  String get commonAddRecordMenuTitle => 'Añadir registro operativo';
 
   @override
   String get commonAddRecordReading => 'Lectura';
@@ -6157,4 +6157,181 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get commonError => 'Error';
+
+  @override
+  String get brandTierFree => 'Gratis';
+
+  @override
+  String get brandTierPro => 'Pro';
+
+  @override
+  String get settingsProSectionTitle => 'myMovo Pro';
+
+  @override
+  String get seedValueCarWash => 'Lavado';
+
+  @override
+  String get seedValueFinance => 'Financiación';
+
+  @override
+  String get seedValueFine => 'Multa';
+
+  @override
+  String get seedValueInspections => 'Inspecciones';
+
+  @override
+  String get seedValuePayment => 'Pago';
+
+  @override
+  String get seedValueRegistration => 'Matriculación';
+
+  @override
+  String get seedValueTax => 'Impuesto';
+
+  @override
+  String get seedValueClientPayment => 'Pago de cliente';
+
+  @override
+  String get seedValueFreight => 'Flete';
+
+  @override
+  String get seedValueRental => 'Alquiler';
+
+  @override
+  String get seedValueDelivery => 'Entrega';
+
+  @override
+  String get seedValueTour => 'Excursión';
+
+  @override
+  String get seedValueGratuity => 'Propina';
+
+  @override
+  String get seedValueBonus => 'Bonificación';
+
+  @override
+  String get seedValueOilChange => 'Cambio de aceite';
+
+  @override
+  String get seedValueFrontBrake => 'Freno delantero';
+
+  @override
+  String get seedValueRearBrake => 'Freno trasero';
+
+  @override
+  String get seedValueBrakePads => 'Pastillas de freno';
+
+  @override
+  String get seedValueBrakeDiscs => 'Discos de freno';
+
+  @override
+  String get seedValueEngineOil => 'Aceite de motor';
+
+  @override
+  String get seedValueOilFilter => 'Filtro de aceite';
+
+  @override
+  String get seedValueAirFilter => 'Filtro de aire';
+
+  @override
+  String get seedValueCabinFilter => 'Filtro de habitáculo';
+
+  @override
+  String get seedValueFuelFilter => 'Filtro de combustible';
+
+  @override
+  String get seedValueSparkPlugs => 'Bujías';
+
+  @override
+  String get seedValueTires => 'Neumáticos';
+
+  @override
+  String get seedValueBattery => 'Batería';
+
+  @override
+  String get seedValueTimingBelt => 'Correa de distribución';
+
+  @override
+  String get seedValueWiperBlades => 'Escobillas';
+
+  @override
+  String get seedValueWheelAlignment => 'Alineación';
+
+  @override
+  String get seedValueClutch => 'Embrague';
+
+  @override
+  String get seedValueTransmissionFluid => 'Líquido de transmisión';
+
+  @override
+  String get seedValueCoolant => 'Refrigerante';
+
+  @override
+  String get seedValueBrakesFluid => 'Líquido de frenos';
+
+  @override
+  String get seedValueWheelBalance => 'Equilibrado de ruedas';
+
+  @override
+  String get seedValueTireRotation => 'Rotación de neumáticos';
+
+  @override
+  String get seedValueDrainOil => 'Vaciado de aceite';
+
+  @override
+  String get seedValueSuspension => 'Suspensión';
+
+  @override
+  String get seedValueWheelBearings => 'Rodamientos de rueda';
+
+  @override
+  String get seedValueClientDelivery => 'Entrega a cliente';
+
+  @override
+  String get seedValueBusinessTrip => 'Viaje de negocios';
+
+  @override
+  String get seedValuePersonal => 'Personal';
+
+  @override
+  String get seedValueAirportPickup => 'Recogida en el aeropuerto';
+
+  @override
+  String get seedValueCargoTransport => 'Transporte de carga';
+
+  @override
+  String get seedValueMaintenanceVisit => 'Visita de mantenimiento';
+
+  @override
+  String get seedValueMeeting => 'Reunión';
+
+  @override
+  String get seedValueGeneralCargo => 'Carga general';
+
+  @override
+  String get seedValueRefrigerated => 'Refrigerada';
+
+  @override
+  String get seedValueFragile => 'Frágil';
+
+  @override
+  String get seedValueLiquid => 'Líquidos';
+
+  @override
+  String get seedValueConstructionMaterials => 'Materiales de construcción';
+
+  @override
+  String get seedValueFurniture => 'Muebles';
+
+  @override
+  String get seedValueDocuments => 'Documentos';
+
+  @override
+  String get seedValueElectronics => 'Electrónica';
+
+  @override
+  String get seedValueFood => 'Alimentos';
+
+  @override
+  String get seedValueLivestock => 'Ganado';
 }

@@ -822,7 +822,7 @@ abstract class AppLocalizations {
   /// **'{label}, coming soon'**
   String commonAddRecordComingSoon(Object label);
 
-  /// Legacy key: common.addRecord.dismiss
+  /// Legacy key: common.addRecord.dismiss. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Dismiss'**
@@ -846,157 +846,157 @@ abstract class AppLocalizations {
   /// **'Income'**
   String get commonAddRecordIncome;
 
-  /// Legacy key: common.addRecord.localNote
+  /// Legacy key: common.addRecord.localNote. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Stored locally on your device'**
   String get commonAddRecordLocalNote;
 
-  /// Legacy key: common.addRecord.menu.checklist.category
+  /// Legacy key: common.addRecord.menu.checklist.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Safety'**
   String get commonAddRecordMenuChecklistCategory;
 
-  /// Legacy key: common.addRecord.menu.checklist.description
+  /// Legacy key: common.addRecord.menu.checklist.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Pre-trip safety & vehicle inspection'**
   String get commonAddRecordMenuChecklistDescription;
 
-  /// Legacy key: common.addRecord.menu.checklist.label
+  /// Legacy key: common.addRecord.menu.checklist.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Checklist Run'**
   String get commonAddRecordMenuChecklistLabel;
 
-  /// Legacy key: common.addRecord.menu.expense.category
+  /// Legacy key: common.addRecord.menu.expense.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Cost'**
   String get commonAddRecordMenuExpenseCategory;
 
-  /// Legacy key: common.addRecord.menu.expense.description
+  /// Legacy key: common.addRecord.menu.expense.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Tolls, parking, fees & supplies'**
   String get commonAddRecordMenuExpenseDescription;
 
-  /// Legacy key: common.addRecord.menu.expense.label
+  /// Legacy key: common.addRecord.menu.expense.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Expense Log'**
   String get commonAddRecordMenuExpenseLabel;
 
-  /// Legacy key: common.addRecord.menu.fuel.category
+  /// Legacy key: common.addRecord.menu.fuel.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Energy'**
   String get commonAddRecordMenuFuelCategory;
 
-  /// Legacy key: common.addRecord.menu.fuel.description
+  /// Legacy key: common.addRecord.menu.fuel.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Refuel or EV charging session'**
   String get commonAddRecordMenuFuelDescription;
 
-  /// Legacy key: common.addRecord.menu.fuel.label
+  /// Legacy key: common.addRecord.menu.fuel.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Fuel / Charging'**
   String get commonAddRecordMenuFuelLabel;
 
-  /// Legacy key: common.addRecord.menu.income.category
+  /// Legacy key: common.addRecord.menu.income.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Revenue'**
   String get commonAddRecordMenuIncomeCategory;
 
-  /// Legacy key: common.addRecord.menu.income.description
+  /// Legacy key: common.addRecord.menu.income.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Trip payout, contract or earnings'**
   String get commonAddRecordMenuIncomeDescription;
 
-  /// Legacy key: common.addRecord.menu.income.label
+  /// Legacy key: common.addRecord.menu.income.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Income Record'**
   String get commonAddRecordMenuIncomeLabel;
 
-  /// Legacy key: common.addRecord.menu.reading.category
+  /// Legacy key: common.addRecord.menu.reading.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Mileage'**
   String get commonAddRecordMenuReadingCategory;
 
-  /// Legacy key: common.addRecord.menu.reading.description
+  /// Legacy key: common.addRecord.menu.reading.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Explicit mileage/hour meter'**
   String get commonAddRecordMenuReadingDescription;
 
-  /// Legacy key: common.addRecord.menu.reading.label
+  /// Legacy key: common.addRecord.menu.reading.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Meter Reading'**
   String get commonAddRecordMenuReadingLabel;
 
-  /// Legacy key: common.addRecord.menu.reminder.category
+  /// Legacy key: common.addRecord.menu.reminder.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Alert'**
   String get commonAddRecordMenuReminderCategory;
 
-  /// Legacy key: common.addRecord.menu.reminder.description
+  /// Legacy key: common.addRecord.menu.reminder.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Time or odometer triggered alert'**
   String get commonAddRecordMenuReminderDescription;
 
-  /// Legacy key: common.addRecord.menu.reminder.label
+  /// Legacy key: common.addRecord.menu.reminder.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Reminder'**
   String get commonAddRecordMenuReminderLabel;
 
-  /// Legacy key: common.addRecord.menu.route.category
+  /// Legacy key: common.addRecord.menu.route.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Dispatch'**
   String get commonAddRecordMenuRouteCategory;
 
-  /// Legacy key: common.addRecord.menu.route.description
+  /// Legacy key: common.addRecord.menu.route.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Passenger trip or cargo freight'**
   String get commonAddRecordMenuRouteDescription;
 
-  /// Legacy key: common.addRecord.menu.route.label
+  /// Legacy key: common.addRecord.menu.route.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Route / Trip'**
   String get commonAddRecordMenuRouteLabel;
 
-  /// Legacy key: common.addRecord.menu.service.category
+  /// Legacy key: common.addRecord.menu.service.category. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Repair'**
   String get commonAddRecordMenuServiceCategory;
 
-  /// Legacy key: common.addRecord.menu.service.description
+  /// Legacy key: common.addRecord.menu.service.description. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Preventive & corrective repair'**
   String get commonAddRecordMenuServiceDescription;
 
-  /// Legacy key: common.addRecord.menu.service.label
+  /// Legacy key: common.addRecord.menu.service.label. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Service / Maintenance'**
   String get commonAddRecordMenuServiceLabel;
 
-  /// Legacy key: common.addRecord.menuTitle
+  /// Legacy key: common.addRecord.menuTitle. Legacy ar/es/ru lacked it and showed English; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Add Operational Record'**
@@ -5800,7 +5800,7 @@ abstract class AppLocalizations {
   /// **'Cost / hour'**
   String get maintenanceReportsCostPerHour;
 
-  /// Legacy key: maintenance.reports.driverReports
+  /// Legacy key: maintenance.reports.driverReports. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Driver reports'**
@@ -5890,7 +5890,7 @@ abstract class AppLocalizations {
   /// **'Hours tracked'**
   String get maintenanceReportsHoursTracked;
 
-  /// Legacy key: maintenance.reports.incomeCount
+  /// Legacy key: maintenance.reports.incomeCount. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} entry} other{{count} entries}}'**
@@ -5902,19 +5902,19 @@ abstract class AppLocalizations {
   /// **'Income / hour'**
   String get maintenanceReportsIncomePerHour;
 
-  /// Legacy key: maintenance.reports.incomePerTrip
+  /// Legacy key: maintenance.reports.incomePerTrip. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Per trip'**
   String get maintenanceReportsIncomePerTrip;
 
-  /// Legacy key: maintenance.reports.incomeTitle
+  /// Legacy key: maintenance.reports.incomeTitle. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Income & reimbursements'**
   String get maintenanceReportsIncomeTitle;
 
-  /// Legacy key: maintenance.reports.incomeTotal
+  /// Legacy key: maintenance.reports.incomeTotal. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Income'**
@@ -5956,7 +5956,7 @@ abstract class AppLocalizations {
   /// **'Monthly spend'**
   String get maintenanceReportsMonthlySpend;
 
-  /// Legacy key: maintenance.reports.netAfterCosts
+  /// Legacy key: maintenance.reports.netAfterCosts. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Net'**
@@ -6076,13 +6076,13 @@ abstract class AppLocalizations {
   /// **'total spend'**
   String get maintenanceReportsTotalSpend;
 
-  /// Legacy key: maintenance.reports.tripEconomics
+  /// Legacy key: maintenance.reports.tripEconomics. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Trip economics'**
   String get maintenanceReportsTripEconomics;
 
-  /// Legacy key: maintenance.reports.tripTotals
+  /// Legacy key: maintenance.reports.tripTotals. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Routes: {income} income · {pay} reimbursements · {net} net'**
@@ -6160,7 +6160,7 @@ abstract class AppLocalizations {
   /// **'Driver'**
   String get maintenanceRouteFormDriver;
 
-  /// Legacy key: maintenance.routeForm.driverReimbursement
+  /// Legacy key: maintenance.routeForm.driverReimbursement. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Driver reimbursement'**
@@ -6340,13 +6340,13 @@ abstract class AppLocalizations {
   /// **'Trip'**
   String get maintenanceRouteFormTrip;
 
-  /// Legacy key: maintenance.routeForm.tripIncome
+  /// Legacy key: maintenance.routeForm.tripIncome. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Trip income'**
   String get maintenanceRouteFormTripIncome;
 
-  /// Legacy key: maintenance.routeForm.tripNet
+  /// Legacy key: maintenance.routeForm.tripNet. Legacy ar/ru lacked it; translated for UX Phase 1 (2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Trip net: {value}'**
@@ -7090,13 +7090,13 @@ abstract class AppLocalizations {
   /// **'App Lock'**
   String get maintenanceUsersAppLock;
 
-  /// Legacy key: maintenance.users.appLockHint
+  /// Legacy key: maintenance.users.appLockHint. Arabic says "رمز الدخول" (as the lock screen does) instead of the Latin "PIN" (UX Phase 1, 2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Set a PIN to lock the app'**
   String get maintenanceUsersAppLockHint;
 
-  /// Legacy key: maintenance.users.changePin
+  /// Legacy key: maintenance.users.changePin. Arabic says "رمز الدخول" (as the lock screen does) instead of the Latin "PIN" (UX Phase 1, 2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Change PIN'**
@@ -7258,7 +7258,7 @@ abstract class AppLocalizations {
   /// **'Role'**
   String get maintenanceUsersRoleLabel;
 
-  /// Legacy key: maintenance.users.setPin
+  /// Legacy key: maintenance.users.setPin. Arabic says "رمز الدخول" (as the lock screen does) instead of the Latin "PIN" (UX Phase 1, 2026-12-25).
   ///
   /// In en, this message translates to:
   /// **'Set PIN'**
@@ -10437,6 +10437,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get commonError;
+
+  /// Header tier after "myMovo - " for users without Pro (legacy hard-coded English).
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get brandTierFree;
+
+  /// Header tier after "myMovo - " for Pro users. "Pro" is the product name, kept in every language as legacy did.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get brandTierPro;
+
+  /// Settings section heading above the Pro row (legacy hard-coded "myMovo Pro").
+  ///
+  /// In en, this message translates to:
+  /// **'myMovo Pro'**
+  String get settingsProSectionTitle;
+
+  /// Display label for the seeded list value "Car wash" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Car wash'**
+  String get seedValueCarWash;
+
+  /// Display label for the seeded list value "Finance" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get seedValueFinance;
+
+  /// Display label for the seeded list value "Fine" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Fine'**
+  String get seedValueFine;
+
+  /// Display label for the seeded list value "Inspections" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Inspections'**
+  String get seedValueInspections;
+
+  /// Display label for the seeded list value "Payment" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get seedValuePayment;
+
+  /// Display label for the seeded list value "Registration" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Registration'**
+  String get seedValueRegistration;
+
+  /// Display label for the seeded list value "Tax" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get seedValueTax;
+
+  /// Display label for the seeded list value "Client payment" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Client payment'**
+  String get seedValueClientPayment;
+
+  /// Display label for the seeded list value "Freight" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Freight'**
+  String get seedValueFreight;
+
+  /// Display label for the seeded list value "Rental" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Rental'**
+  String get seedValueRental;
+
+  /// Display label for the seeded list value "Delivery" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get seedValueDelivery;
+
+  /// Display label for the seeded list value "Tour" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Tour'**
+  String get seedValueTour;
+
+  /// Display label for the seeded list value "Gratuity" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Gratuity'**
+  String get seedValueGratuity;
+
+  /// Display label for the seeded list value "Bonus" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus'**
+  String get seedValueBonus;
+
+  /// Display label for the seeded list value "Oil Change" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Change'**
+  String get seedValueOilChange;
+
+  /// Display label for the seeded list value "Front brake" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Front brake'**
+  String get seedValueFrontBrake;
+
+  /// Display label for the seeded list value "Rear brake" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Rear brake'**
+  String get seedValueRearBrake;
+
+  /// Display label for the seeded list value "Brake pads" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Brake pads'**
+  String get seedValueBrakePads;
+
+  /// Display label for the seeded list value "Brake discs" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Brake discs'**
+  String get seedValueBrakeDiscs;
+
+  /// Display label for the seeded list value "Engine oil" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Engine oil'**
+  String get seedValueEngineOil;
+
+  /// Display label for the seeded list value "Oil filter" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Oil filter'**
+  String get seedValueOilFilter;
+
+  /// Display label for the seeded list value "Air filter" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Air filter'**
+  String get seedValueAirFilter;
+
+  /// Display label for the seeded list value "Cabin filter" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Cabin filter'**
+  String get seedValueCabinFilter;
+
+  /// Display label for the seeded list value "Fuel filter" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel filter'**
+  String get seedValueFuelFilter;
+
+  /// Display label for the seeded list value "Spark plugs" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Spark plugs'**
+  String get seedValueSparkPlugs;
+
+  /// Display label for the seeded list value "Tires" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Tires'**
+  String get seedValueTires;
+
+  /// Display label for the seeded list value "Battery" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get seedValueBattery;
+
+  /// Display label for the seeded list value "Timing belt" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Timing belt'**
+  String get seedValueTimingBelt;
+
+  /// Display label for the seeded list value "Wiper blades" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Wiper blades'**
+  String get seedValueWiperBlades;
+
+  /// Display label for the seeded list value "Wheel alignment" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel alignment'**
+  String get seedValueWheelAlignment;
+
+  /// Display label for the seeded list value "Clutch" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Clutch'**
+  String get seedValueClutch;
+
+  /// Display label for the seeded list value "Transmission fluid" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Transmission fluid'**
+  String get seedValueTransmissionFluid;
+
+  /// Display label for the seeded list value "Coolant" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Coolant'**
+  String get seedValueCoolant;
+
+  /// Display label for the seeded list value "Brakes fluid" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Brakes fluid'**
+  String get seedValueBrakesFluid;
+
+  /// Display label for the seeded list value "Wheel balance" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel balance'**
+  String get seedValueWheelBalance;
+
+  /// Display label for the seeded list value "Tire rotation" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Tire rotation'**
+  String get seedValueTireRotation;
+
+  /// Display label for the seeded list value "Drain oil" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Drain oil'**
+  String get seedValueDrainOil;
+
+  /// Display label for the seeded list value "Suspension" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension'**
+  String get seedValueSuspension;
+
+  /// Display label for the seeded list value "Wheel bearings" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel bearings'**
+  String get seedValueWheelBearings;
+
+  /// Display label for the seeded list value "Client delivery" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Client delivery'**
+  String get seedValueClientDelivery;
+
+  /// Display label for the seeded list value "Business trip" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Business trip'**
+  String get seedValueBusinessTrip;
+
+  /// Display label for the seeded list value "Personal" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get seedValuePersonal;
+
+  /// Display label for the seeded list value "Airport pickup" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Airport pickup'**
+  String get seedValueAirportPickup;
+
+  /// Display label for the seeded list value "Cargo transport" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Cargo transport'**
+  String get seedValueCargoTransport;
+
+  /// Display label for the seeded list value "Maintenance visit" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance visit'**
+  String get seedValueMaintenanceVisit;
+
+  /// Display label for the seeded list value "Meeting" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting'**
+  String get seedValueMeeting;
+
+  /// Display label for the seeded list value "General cargo" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'General cargo'**
+  String get seedValueGeneralCargo;
+
+  /// Display label for the seeded list value "Refrigerated" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Refrigerated'**
+  String get seedValueRefrigerated;
+
+  /// Display label for the seeded list value "Fragile" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Fragile'**
+  String get seedValueFragile;
+
+  /// Display label for the seeded list value "Liquid" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Liquid'**
+  String get seedValueLiquid;
+
+  /// Display label for the seeded list value "Construction materials" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Construction materials'**
+  String get seedValueConstructionMaterials;
+
+  /// Display label for the seeded list value "Furniture" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Furniture'**
+  String get seedValueFurniture;
+
+  /// Display label for the seeded list value "Documents" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get seedValueDocuments;
+
+  /// Display label for the seeded list value "Electronics" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get seedValueElectronics;
+
+  /// Display label for the seeded list value "Food" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get seedValueFood;
+
+  /// Display label for the seeded list value "Livestock" (stored as English; shown translated, storage unchanged).
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock'**
+  String get seedValueLivestock;
 }
 
 class _AppLocalizationsDelegate

@@ -120,7 +120,8 @@ void main() {
     expect(tester.takeException(), isNull);
     final dir = Directionality.of(tester.element(find.text('Work truck')));
     expect(dir, TextDirection.rtl);
-    await tester.scrollUntilVisible(find.text('Parking'), 300);
+    // The seeded "Parking" category shows translated (UX Phase 1).
+    await tester.scrollUntilVisible(find.text('مواقف'), 300);
     expect(tester.takeException(), isNull);
   });
 

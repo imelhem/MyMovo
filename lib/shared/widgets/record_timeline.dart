@@ -49,23 +49,30 @@ String itemTitle(TimelineItem item, AppLocalizations l) => switch (item) {
     _or(log.station ?? '', l.maintenanceTimelineFuelStop),
   ),
   ExpenseItemRow(:final expense) => _or(
-    formatTypeName(l, [for (final i in expense.items) i.category]),
-    expense.category,
+    formatTypeName(l, [
+      for (final i in expense.items) seedValueLabel(l, i.category),
+    ]),
+    seedValueLabel(l, expense.category),
   ),
   ServiceItem(:final service) => _or(
-    formatTypeName(l, [for (final i in service.items) i.serviceType]),
-    service.serviceType,
+    formatTypeName(l, [
+      for (final i in service.items) seedValueLabel(l, i.serviceType),
+    ]),
+    seedValueLabel(l, service.serviceType),
   ),
   ChecklistItem(:final run) =>
     run.templateName ?? l.maintenanceTimelineChecklist,
   ReminderItem(:final reminder) => reminder.title,
   ReadingItem() => l.maintenanceRecordTypesReading,
   RouteItem(:final route) => _or(
-    route.reason ?? '',
-    _or(route.cargoType ?? '', l.maintenanceRecordTypesRoute),
+    seedValueLabel(l, route.reason ?? ''),
+    _or(
+      seedValueLabel(l, route.cargoType ?? ''),
+      l.maintenanceRecordTypesRoute,
+    ),
   ),
   IncomeItem(:final income) => _or(
-    income.source,
+    seedValueLabel(l, income.source),
     l.maintenanceRecordTypesIncome,
   ),
 };
@@ -576,7 +583,7 @@ class _TimelineRow extends ConsumerWidget {
         ];
       case ExpenseItemRow(:final expense):
         return [
-          row(l.maintenanceCardCategory, expense.category),
+          row(l.maintenanceCardCategory, seedValueLabel(l, expense.category)),
           row(l.maintenanceCardAmount, f.money(expense.amount)),
           row(
             l.maintenanceCardNote,
@@ -646,7 +653,7 @@ List<Widget> extraActivityDetailRows(
         income.notes,
       ].where((s) => (s ?? '').isNotEmpty).join(' / ');
       return [
-        row(l.maintenanceIncomeSource, income.source),
+        row(l.maintenanceIncomeSource, seedValueLabel(l, income.source)),
         row(l.maintenanceIncomeAmount, f.money(income.amount)),
         if ((income.paymentMethod ?? '').isNotEmpty)
           row(l.maintenanceIncomePaymentMethod, income.paymentMethod!),
@@ -670,7 +677,7 @@ List<Widget> extraActivityDetailRows(
       if (placeName(route.destPlaceId) case final name?)
         row(l.maintenanceActivityDestination, name),
       if ((route.reason ?? '').isNotEmpty)
-        row(l.maintenanceRouteFormReason, route.reason!),
+        row(l.maintenanceRouteFormReason, seedValueLabel(l, route.reason!)),
       if ((route.notes ?? '').isNotEmpty)
         row(l.maintenanceCardNote, route.notes!),
     ],

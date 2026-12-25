@@ -6,6 +6,7 @@ import '../../core/platform/ads/ad_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/shell.dart' show tabBarClearance;
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -76,14 +77,19 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
         MainTabsHeader(title: l.settingsTitle, showVehicleSelector: false),
         Expanded(
           child: ListView(
-            padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(16)),
+            padding: EdgeInsets.fromLTRB(
+              sp(4),
+              sp(4),
+              sp(4),
+              tabBarClearance(context),
+            ),
             children: [
               for (final section in <Widget>[
                 if (ref.watch(adsProvider).privacyOptionsRequired)
                   const AdPrivacyOptions(),
                 if (purchases.supported)
                   SettingsSection(
-                    title: 'myMovo Pro',
+                    title: l.settingsProSectionTitle,
                     children: [
                       SettingsRow(
                         icon: Ionicons.sparklesOutline,

@@ -434,7 +434,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get commonAddRecordDismiss => 'Dismiss';
+  String get commonAddRecordDismiss => 'إغلاق';
 
   @override
   String get commonAddRecordExpense => 'مصروف';
@@ -446,90 +446,89 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonAddRecordIncome => 'دخل';
 
   @override
-  String get commonAddRecordLocalNote => 'Stored locally on your device';
+  String get commonAddRecordLocalNote => 'يُحفظ محليًا على جهازك';
 
   @override
-  String get commonAddRecordMenuChecklistCategory => 'Safety';
+  String get commonAddRecordMenuChecklistCategory => 'سلامة';
 
   @override
   String get commonAddRecordMenuChecklistDescription =>
-      'Pre-trip safety & vehicle inspection';
+      'فحص السلامة والمركبة قبل الرحلة';
 
   @override
-  String get commonAddRecordMenuChecklistLabel => 'Checklist Run';
+  String get commonAddRecordMenuChecklistLabel => 'قائمة فحص';
 
   @override
-  String get commonAddRecordMenuExpenseCategory => 'Cost';
+  String get commonAddRecordMenuExpenseCategory => 'تكلفة';
 
   @override
   String get commonAddRecordMenuExpenseDescription =>
-      'Tolls, parking, fees & supplies';
+      'رسوم الطرق والمواقف والرسوم الأخرى واللوازم';
 
   @override
-  String get commonAddRecordMenuExpenseLabel => 'Expense Log';
+  String get commonAddRecordMenuExpenseLabel => 'مصروف';
 
   @override
-  String get commonAddRecordMenuFuelCategory => 'Energy';
+  String get commonAddRecordMenuFuelCategory => 'طاقة';
 
   @override
   String get commonAddRecordMenuFuelDescription =>
-      'Refuel or EV charging session';
+      'تعبئة وقود أو جلسة شحن كهربائي';
 
   @override
-  String get commonAddRecordMenuFuelLabel => 'Fuel / Charging';
+  String get commonAddRecordMenuFuelLabel => 'وقود / شحن';
 
   @override
-  String get commonAddRecordMenuIncomeCategory => 'Revenue';
+  String get commonAddRecordMenuIncomeCategory => 'إيراد';
 
   @override
   String get commonAddRecordMenuIncomeDescription =>
-      'Trip payout, contract or earnings';
+      'أجرة رحلة أو عقد أو أرباح';
 
   @override
-  String get commonAddRecordMenuIncomeLabel => 'Income Record';
+  String get commonAddRecordMenuIncomeLabel => 'دخل';
 
   @override
-  String get commonAddRecordMenuReadingCategory => 'Mileage';
+  String get commonAddRecordMenuReadingCategory => 'المسافة';
 
   @override
   String get commonAddRecordMenuReadingDescription =>
-      'Explicit mileage/hour meter';
+      'تسجيل المسافة أو ساعات التشغيل';
 
   @override
-  String get commonAddRecordMenuReadingLabel => 'Meter Reading';
+  String get commonAddRecordMenuReadingLabel => 'قراءة العداد';
 
   @override
-  String get commonAddRecordMenuReminderCategory => 'Alert';
+  String get commonAddRecordMenuReminderCategory => 'تنبيه';
 
   @override
   String get commonAddRecordMenuReminderDescription =>
-      'Time or odometer triggered alert';
+      'تنبيه حسب التاريخ أو قراءة العداد';
 
   @override
-  String get commonAddRecordMenuReminderLabel => 'Reminder';
+  String get commonAddRecordMenuReminderLabel => 'تذكير';
 
   @override
-  String get commonAddRecordMenuRouteCategory => 'Dispatch';
+  String get commonAddRecordMenuRouteCategory => 'نقل';
 
   @override
-  String get commonAddRecordMenuRouteDescription =>
-      'Passenger trip or cargo freight';
+  String get commonAddRecordMenuRouteDescription => 'رحلة ركاب أو شحن بضائع';
 
   @override
-  String get commonAddRecordMenuRouteLabel => 'Route / Trip';
+  String get commonAddRecordMenuRouteLabel => 'مسار / رحلة';
 
   @override
-  String get commonAddRecordMenuServiceCategory => 'Repair';
+  String get commonAddRecordMenuServiceCategory => 'إصلاح';
 
   @override
   String get commonAddRecordMenuServiceDescription =>
-      'Preventive & corrective repair';
+      'صيانة وقائية وإصلاح الأعطال';
 
   @override
-  String get commonAddRecordMenuServiceLabel => 'Service / Maintenance';
+  String get commonAddRecordMenuServiceLabel => 'خدمة / صيانة';
 
   @override
-  String get commonAddRecordMenuTitle => 'Add Operational Record';
+  String get commonAddRecordMenuTitle => 'إضافة سجل تشغيلي';
 
   @override
   String get commonAddRecordReading => 'قراءة';
@@ -3420,7 +3419,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceReportsCostPerHour => 'التكلفة / ساعة';
 
   @override
-  String get maintenanceReportsDriverReports => 'Driver reports';
+  String get maintenanceReportsDriverReports => 'تقارير السائقين';
 
   @override
   String get maintenanceReportsEfficiencyHint =>
@@ -3481,8 +3480,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries',
-      one: '$count entry',
+      other: '$count إدخال',
+      many: '$count إدخالًا',
+      few: '$count إدخالات',
+      two: 'إدخالان',
+      one: 'إدخال واحد',
+      zero: 'لا توجد إدخالات',
     );
     return '$_temp0';
   }
@@ -3491,13 +3494,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceReportsIncomePerHour => 'الدخل / ساعة';
 
   @override
-  String get maintenanceReportsIncomePerTrip => 'Per trip';
+  String get maintenanceReportsIncomePerTrip => 'لكل رحلة';
 
   @override
-  String get maintenanceReportsIncomeTitle => 'Income & reimbursements';
+  String get maintenanceReportsIncomeTitle => 'الدخل والتعويضات';
 
   @override
-  String get maintenanceReportsIncomeTotal => 'Income';
+  String get maintenanceReportsIncomeTotal => 'الدخل';
 
   @override
   String get maintenanceReportsLocationCompareHint =>
@@ -3522,7 +3525,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceReportsMonthlySpend => 'الإنفاق الشهري';
 
   @override
-  String get maintenanceReportsNetAfterCosts => 'Net';
+  String get maintenanceReportsNetAfterCosts => 'الصافي';
 
   @override
   String maintenanceReportsNoCategoryExpenses(Object category) {
@@ -3616,11 +3619,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceReportsTotalSpend => 'إجمالي الإنفاق';
 
   @override
-  String get maintenanceReportsTripEconomics => 'Trip economics';
+  String get maintenanceReportsTripEconomics => 'اقتصاديات الرحلات';
 
   @override
   String maintenanceReportsTripTotals(Object income, Object pay, Object net) {
-    return 'Routes: $income income · $pay reimbursements · $net net';
+    return 'الرحلات: دخل $income · تعويضات $pay · صافي $net';
   }
 
   @override
@@ -3665,7 +3668,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceRouteFormDriver => 'السائق';
 
   @override
-  String get maintenanceRouteFormDriverReimbursement => 'Driver reimbursement';
+  String get maintenanceRouteFormDriverReimbursement => 'تعويض السائق';
 
   @override
   String get maintenanceRouteFormEdit => 'تعديل الرحلة';
@@ -3760,11 +3763,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceRouteFormTrip => 'رحلة';
 
   @override
-  String get maintenanceRouteFormTripIncome => 'Trip income';
+  String get maintenanceRouteFormTripIncome => 'دخل الرحلة';
 
   @override
   String maintenanceRouteFormTripNet(Object value) {
-    return 'Trip net: $value';
+    return 'صافي الرحلة: $value';
   }
 
   @override
@@ -4198,10 +4201,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceUsersAppLock => 'قفل التطبيق';
 
   @override
-  String get maintenanceUsersAppLockHint => 'تعيين رمز PIN لقفل التطبيق';
+  String get maintenanceUsersAppLockHint => 'تعيين رمز دخول لقفل التطبيق';
 
   @override
-  String get maintenanceUsersChangePin => 'تغيير رمز PIN';
+  String get maintenanceUsersChangePin => 'تغيير رمز الدخول';
 
   @override
   String maintenanceUsersDeleteMessage(Object name) {
@@ -4291,7 +4294,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceUsersRoleLabel => 'الدور';
 
   @override
-  String get maintenanceUsersSetPin => 'تعيين رمز PIN';
+  String get maintenanceUsersSetPin => 'تعيين رمز الدخول';
 
   @override
   String get maintenanceUsersSignOut => 'تسجيل الخروج';
@@ -6115,4 +6118,181 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonError => 'خطأ';
+
+  @override
+  String get brandTierFree => 'مجاني';
+
+  @override
+  String get brandTierPro => 'Pro';
+
+  @override
+  String get settingsProSectionTitle => 'اشتراك Pro';
+
+  @override
+  String get seedValueCarWash => 'غسيل السيارة';
+
+  @override
+  String get seedValueFinance => 'تمويل';
+
+  @override
+  String get seedValueFine => 'مخالفة';
+
+  @override
+  String get seedValueInspections => 'فحوصات';
+
+  @override
+  String get seedValuePayment => 'دفعة';
+
+  @override
+  String get seedValueRegistration => 'تسجيل';
+
+  @override
+  String get seedValueTax => 'ضريبة';
+
+  @override
+  String get seedValueClientPayment => 'دفعة عميل';
+
+  @override
+  String get seedValueFreight => 'شحن';
+
+  @override
+  String get seedValueRental => 'تأجير';
+
+  @override
+  String get seedValueDelivery => 'توصيل';
+
+  @override
+  String get seedValueTour => 'جولة';
+
+  @override
+  String get seedValueGratuity => 'إكرامية';
+
+  @override
+  String get seedValueBonus => 'مكافأة';
+
+  @override
+  String get seedValueOilChange => 'تغيير الزيت';
+
+  @override
+  String get seedValueFrontBrake => 'الفرامل الأمامية';
+
+  @override
+  String get seedValueRearBrake => 'الفرامل الخلفية';
+
+  @override
+  String get seedValueBrakePads => 'فحمات الفرامل';
+
+  @override
+  String get seedValueBrakeDiscs => 'أقراص الفرامل';
+
+  @override
+  String get seedValueEngineOil => 'زيت المحرك';
+
+  @override
+  String get seedValueOilFilter => 'فلتر الزيت';
+
+  @override
+  String get seedValueAirFilter => 'فلتر الهواء';
+
+  @override
+  String get seedValueCabinFilter => 'فلتر المقصورة';
+
+  @override
+  String get seedValueFuelFilter => 'فلتر الوقود';
+
+  @override
+  String get seedValueSparkPlugs => 'شمعات الإشعال';
+
+  @override
+  String get seedValueTires => 'الإطارات';
+
+  @override
+  String get seedValueBattery => 'البطارية';
+
+  @override
+  String get seedValueTimingBelt => 'سير التوقيت';
+
+  @override
+  String get seedValueWiperBlades => 'شفرات المساحات';
+
+  @override
+  String get seedValueWheelAlignment => 'ضبط زوايا العجلات';
+
+  @override
+  String get seedValueClutch => 'القابض';
+
+  @override
+  String get seedValueTransmissionFluid => 'زيت ناقل الحركة';
+
+  @override
+  String get seedValueCoolant => 'سائل التبريد';
+
+  @override
+  String get seedValueBrakesFluid => 'سائل الفرامل';
+
+  @override
+  String get seedValueWheelBalance => 'موازنة العجلات';
+
+  @override
+  String get seedValueTireRotation => 'تدوير الإطارات';
+
+  @override
+  String get seedValueDrainOil => 'تصريف الزيت';
+
+  @override
+  String get seedValueSuspension => 'نظام التعليق';
+
+  @override
+  String get seedValueWheelBearings => 'محامل العجلات';
+
+  @override
+  String get seedValueClientDelivery => 'توصيل لعميل';
+
+  @override
+  String get seedValueBusinessTrip => 'رحلة عمل';
+
+  @override
+  String get seedValuePersonal => 'شخصي';
+
+  @override
+  String get seedValueAirportPickup => 'توصيل من المطار';
+
+  @override
+  String get seedValueCargoTransport => 'نقل بضائع';
+
+  @override
+  String get seedValueMaintenanceVisit => 'زيارة صيانة';
+
+  @override
+  String get seedValueMeeting => 'اجتماع';
+
+  @override
+  String get seedValueGeneralCargo => 'بضائع عامة';
+
+  @override
+  String get seedValueRefrigerated => 'مبرّدة';
+
+  @override
+  String get seedValueFragile => 'قابلة للكسر';
+
+  @override
+  String get seedValueLiquid => 'سوائل';
+
+  @override
+  String get seedValueConstructionMaterials => 'مواد بناء';
+
+  @override
+  String get seedValueFurniture => 'أثاث';
+
+  @override
+  String get seedValueDocuments => 'مستندات';
+
+  @override
+  String get seedValueElectronics => 'إلكترونيات';
+
+  @override
+  String get seedValueFood => 'أغذية';
+
+  @override
+  String get seedValueLivestock => 'مواشٍ';
 }
