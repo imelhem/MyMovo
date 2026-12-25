@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/format.dart';
 import '../../app/ionicons.dart';
+import '../../app/notification_sync.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
@@ -149,6 +150,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       _completedMonth = workspace.completedThisMonth;
       _licenses = licenseReminders(drivers, todayIso());
     });
+    // Legacy: show newly due reminders and rebuild the date schedules.
+    refreshReminderNotifications(ref);
 
     final reminderParam = widget.reminderParam;
     if (reminderParam != null && _openedReminder != reminderParam) {

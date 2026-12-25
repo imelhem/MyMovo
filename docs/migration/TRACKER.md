@@ -59,9 +59,9 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Route | Legacy screen (`legacy-rn/src/app/…`) | Presentation | Slice | Notes |
 |---|---|---|---|---|---|
-| 🟨 | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Search (header button, SearchPanel over every record, results count, no-matches art) and the `can('edit')` gate on the checklist toggle done. Open: ad banner (with Ads), notification resync after load (with Notifications). ViewAll `hitSlop` not reproduced (touch target is the text) |
+| 🟨 | `/` | `(tabs)/index.tsx` | tab | 5.1 | `lib/features/garage/garage_screen.dart`, `test/features/garage/garage_screen_test.dart`. Attention counts, this month (spend, efficiency, trends), checklist card, recent activity with recaps, delete, checklist toggle, reload on focus. Search (header button, SearchPanel over every record, results count, no-matches art) and the `can('edit')` gate on the checklist toggle done. Notification refresh after each load done. Open: ad banner (with Ads). ViewAll `hitSlop` not reproduced (touch target is the text) |
 | ✅ | `/reports` | `(tabs)/reports.tsx` | tab | 5.5 | `lib/features/reports/reports_screen.dart`, `test/features/reports/reports_screen_test.dart`. `tab`/`vehicle` live in the URL (`context.go`, as `router.setParams`); donut filters by `category`/`fuelType`/`serviceType`. Deliberate: `reports.slices.*` labels are translated for display (legacy showed raw keys), and the empty state drops `reports.empty.hint`, which no locale defines. PDF share: `features/reports/pdf_document.dart` ports the HTML template verbatim (test `pdf_document_test.dart`); `shared/share_report_pdf.dart` prints it with `printing`'s `convertHtml` (platform WebView, as expo-print) and shares through `DeviceMedia`. Exported donut labels are translated like the screen's. Verified on the Android emulator: share sheet with `myMovo-expense-all-<date>.pdf`, A4 PDF with metrics and charts |
-| 🟨 | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | `lib/features/reminders/reminders_screen.dart`, `test/features/reminders/reminders_screen_test.dart`. Workspace for one vehicle or all, stats, filters, licence rows, suggestions, detail view with edit / delete / log, `?vehicleId=` and `?reminderId=`. Open: notification resync after load, `can()` roles, `useResetStackOnEntry` (tab `go` already resets). Scope changes stay in screen state instead of `router.setParams`. Failure alert uses Material's localized OK (RN's was always "OK") |
+| 🟨 | `/maintenance/reminders` | `(tabs)/maintenance/reminders.tsx` | tab | 5.4 | `lib/features/reminders/reminders_screen.dart`, `test/features/reminders/reminders_screen_test.dart`. Workspace for one vehicle or all, stats, filters, licence rows, suggestions, detail view with edit / delete / log, `?vehicleId=` and `?reminderId=`. Notification refresh after each load done; `useResetStackOnEntry` covered by the tab `go`. Open: `can()` roles. Scope changes stay in screen state instead of `router.setParams`. Failure alert uses Material's localized OK (RN's was always "OK") |
 | 🟨 | `/settings` | `(tabs)/settings.tsx` | tab | 5.7 | `lib/features/settings/settings_screen.dart`, `test/features/settings/settings_screen_test.dart`. Every section and row with `can()` gating, the Pro row when purchases are supported, the user and role row, language name, and Share app (`DeviceMedia.shareText`, with the failure notice). Open: the ad privacy row (`AdPrivacyOptions`, phase 6 ads). On a successful share, legacy's web-only "link copied" notice does not apply |
 | ✅ | `/maintenance` | `(tabs)/maintenance/index.tsx` | push | 5.4 | `lib/features/maintenance/maintenance_screen.dart`, `test/features/maintenance/maintenance_screen_test.dart`. Vehicle header, service cards, swipe to delete, drivers button, FAB, load error and retry. `useResetStackOnEntry` is not needed: go_router keeps one stack |
 | ✅ | `/maintenance/drivers` | `(tabs)/maintenance/drivers.tsx` | push | 5.4 | `lib/features/maintenance/drivers_screen.dart`, `test/features/maintenance/drivers_screen_test.dart`. This month's driver rollup, rows with inactive and licence badges, a sliding detail view (edit and delete gated by `can()`), the add/edit sheet with validation, and swipe to delete with the linked-records warning |
@@ -186,7 +186,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/hooks/useLogValidation.tsx` | `lib/shared/log_form/log_validator.dart` | 5 | `LogValidator` plus `LogValidationDialog`, drawn inline over the form like RN's `<Modal visible>` (`InlineModal`). The acknowledgement's `draft_json` omits null fields. Missing strings humanize like i18next. |
 | ✅ | `src/hooks/useOnboarding.ts` | `lib/app/onboarding.dart` (`onboardingProvider`) | 5 | Same AsyncStorage key, imported into preferences |
 | ✅ | `src/hooks/useReducedMotion.ts` | `MediaQuery.disableAnimationsOf` | 5 | The OS "remove animations" setting, live; used by CheckIcon, onboarding, the safety popup |
-| ⬜ | `src/hooks/useRefuelingNotifications.native.ts` | `lib/shared/hooks/refueling_notifications.dart` | 5 |  |
+| ✅ | `src/hooks/useRefuelingNotifications.native.ts` | `lib/app/notification_sync.dart` (`RefuelingNotificationSync`, started by `MyMovoApp`) | 5 | Syncs on start, every route change, resume, and changes to the refueling flag, reminder time or language; permission asked once per app session |
 | ➖ | `src/hooks/useRefuelingNotifications.ts` | — | 5 | Platform stub / web variant; merged into the single Dart implementation |
 | ✅ | `src/hooks/useResetStackOnEntry.ts` | `openLegacy` → `go` for tab routes | 5 | A tab destination (the maintenance screens) opens with `go`, which replaces the stack, so stale siblings can't build up |
 | ✅ | `src/hooks/useTaskDuplicateCheck.tsx` | `lib/shared/log_form/task_duplicate_check.dart` | 5 | Controller plus `DuplicateCheckDialog`; Open existing does a `pushReplacement` (legacy `router.replace`) |
@@ -290,8 +290,8 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|
 | ✅ | `src/services/device-owner-auth.native.ts` | `lib/core/services/device_owner_auth.dart` | 6 | `local_auth` 3, passcode fallback on. "No enrolled level" maps to `isDeviceSupported() == false`; `LocalAuthException` codes for missing credentials/hardware map to `unavailable`, the rest to `cancelled`; any other error fails closed. Needs `FlutterFragmentActivity` and AppCompat launch themes (section 11). |
 | ➖ | `src/services/device-owner-auth.ts` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
-| ⬜ | `src/services/notifications.ts` | `lib/core/services/notifications.dart` | 6 |  |
-| ⬜ | `src/services/refueling-notifications.ts` | `lib/core/services/refueling_notifications.dart` | 6 |  |
+| ✅ | `src/services/notifications.ts` | `lib/core/services/notifications.dart` (`ReminderNotifications`, `NotificationPort`) | 6 | flutter_local_notifications. Int ids by range (date reminders = reminder id, refueling 1e9+vehicle, due-now 1.5e9+reminder) instead of expo's string ids. Exact alarms only when the OS allows, as expo. No tap handler, as legacy. Garage and Reminders run `refreshReminderNotifications` after each load |
+| ✅ | `src/services/refueling-notifications.ts` | `lib/core/services/notifications.dart` (`RefuelingNotifications`) | 6 | Same query, signature state in `app_settings`, serialised reconciles. Checked on the emulator: permission prompt, channel, alarm at last refuel + 7 days 09:00 |
 | ✅ | `src/backup/confirm-restore.ts` | `lib/data/backup/confirm_restore.dart` | 6 |  |
 | ✅ | `src/backup/crypto.ts` | `lib/data/backup/crypto.dart` | 6 |  |
 | ✅ | `src/backup/index.ts` | `lib/data/backup/backup.dart` | 6 | `BackupService` (export, safety backup, inspect, restore) plus `parseBackupFile`, `validatePayload`, `applyRestore`. An optional table that is present but not a list is an error here (legacy crashed on it) |
@@ -343,7 +343,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/unified-tasks.test.ts` | `test/integration/db/unified_tasks_test.dart` | |
 | ⬜ | `test/integration/db/vehicle-scope.test.ts` | `test/integration/db/vehicle_scope_test.dart` | |
 | ⬜ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | |
-| ⬜ | `test/integration/notifications/refueling.test.ts` | `test/integration/notifications/refueling_test.dart` | |
+| ✅ | `test/integration/notifications/refueling.test.ts` | `test/core/services/notifications_test.dart` | |
 | ✅ | `test/integration/onboarding/first-run.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/migration-export/schema-export.test.ts` | — | Exporter for Flutter fixtures, not a regression test |
 | ✅ | `test/migration-export/backup-export.test.ts` | — | Exporter: v1 backup fixtures for `test/data/backup/legacy_files_test.dart` |
@@ -378,7 +378,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/hooks/focused-input-scroll.test.tsx` | — | Framework behaviour (see the hook row) |
 | ✅ | `test/unit/hooks/keyboard-overlap.test.tsx` | — | Framework behaviour (see the hook row) |
 | ✅ | `test/unit/hooks/log-submission.test.tsx` | `test/shared/log_form_test.dart` | Plus a role revoked mid-save rolling the write back. |
-| ⬜ | `test/unit/hooks/refueling-notifications.test.tsx` | `test/unit/hooks/refueling_notifications_test.dart` | |
+| ✅ | `test/unit/hooks/refueling-notifications.test.tsx` | `test/app/notification_sync_test.dart` | |
 | ✅ | `test/unit/hooks/useFocusTask.test.tsx` | `test/shared/focus_task_test.dart` | Porting it found that `FocusTask` never loaded without a router; fixed |
 | ✅ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/unit/hooks/useOnboarding.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
@@ -418,7 +418,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | R8 minify + resource shrinking, ProGuard rules for plugins | same | |
 | ⬜ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | |
 | ⬜ | iOS scene lifecycle | `app.json` → `./plugins/withIosSceneLifecycle` | **Plugin file is missing from legacy-rn/plugins.** Find out what it did |
-| ⬜ | Notification channel `reminders` (same ID), icon, colour `#208AEF` | `app.json` expo-notifications | |
+| ✅ | Notification channel `reminders` (same ID), icon, colour `#127774` | `app.json` expo-notifications | Channel name, importance, vibration and light from legacy `configureNotifications`; small icon `notification_icon` from `mymovo-monochrome.png`; accent `#127774` (app.json; the `#208AEF` noted here before was wrong). Manifest: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, the plugin's receivers. compileSdk 37 (plugin requirement), targetSdk unchanged |
 | ✅ | Biometric PIN reset: `MainActivity` is a `FlutterFragmentActivity` (same class name and package), pre-v31 launch/normal themes have AppCompat parents (local_auth crashes on Android ≤ 8 otherwise; minSdk 24), iOS `NSFaceIDUsageDescription` | `app.json` expo-local-authentication | Face ID text copied verbatim. `USE_BIOMETRIC` comes from the plugin's manifest. Checked: the app boots on the emulator with the new activity and themes. |
 | ⬜ | Permission strings (photos, camera) | `app.json` expo-image-picker | Copy text verbatim |
 | ⬜ | AdMob app ID in manifest, UMP consent | `src/ads/config.ts` | Same IDs |
@@ -435,7 +435,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | Legacy data backfills ported (expense_items / maintenance_items from parent rows; list-based drivers → `drivers`) | `lib/data/db/legacy_boot.dart`, `test/data/db/legacy_boot_test.dart` |
 | 🟨 | Photo and attachment `file://` URIs resolve after update; iOS container-path rewrite | `lib/data/legacy/legacy_files.dart`, `test/data/legacy_files_test.dart`. ✅ Android photo resolves as stored; ✅ iOS simulator: stale container UUID resolved. ⬜ attachments JSON exercised, screens using the resolver |
 | ✅ | Backup v1 restores in Flutter; a Flutter backup restores in RN | Legacy fixtures restore in Flutter (`legacy_files_test.dart`); Flutter fixtures, plain and encrypted, restore in legacy (`legacy-rn/test/migration-export/flutter-backup-import.test.ts`) |
-| ⬜ | Notification schedules rebuilt on first launch | |
+| ✅ | Notification schedules rebuilt on first launch | The update drops expo's alarms. Date reminders are rebuilt on the first Garage load; refueling states whose reminder was still pending are forgotten once (`forgetUndeliveredLegacySchedules`, flag `migration.refueling_schedules_rebuilt`) so they are scheduled again, while delivered ones stay acknowledged |
 | ⬜ | Pro entitlement survives update | RevenueCat sandbox |
 | ⬜ | UMP consent survives update | UMP debug geography |
 | ⬜ | Placed widgets survive update | |

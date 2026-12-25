@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
+import '../../app/notification_sync.dart';
 import '../../app/router.dart';
 import '../../app/session.dart';
 import '../../app/theme.dart';
@@ -87,6 +88,7 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
       _items = items;
       _attention = attention;
     });
+    refreshReminderNotifications(ref);
     // Legacy SafetyCheckPopup's focus effect (once per app session).
     if (mounted) {
       unawaited(

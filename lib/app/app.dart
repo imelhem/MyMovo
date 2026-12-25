@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'notification_sync.dart';
 import 'onboarding.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -38,8 +39,17 @@ class _MyMovoAppState extends ConsumerState<MyMovoApp> {
 
   static bool _isLocked(SessionState s) => s.ready && s.locked;
 
+  late final _notifications = RefuelingNotificationSync(ref, _router);
+
+  @override
+  void initState() {
+    super.initState();
+    _notifications.start();
+  }
+
   @override
   void dispose() {
+    _notifications.dispose();
     _router.dispose();
     _locked.dispose();
     _onboarding.dispose();
@@ -53,6 +63,15 @@ class _MyMovoAppState extends ConsumerState<MyMovoApp> {
       onboardingProvider,
       (_, _) => _onboarding.value = _showOnboarding(),
     );
+    // Legacy hook deps: the refueling preference, the reminder time and the
+    // language.
+    ref.listen(settingsProvider, (prev, next) {
+      if (prev?.reminderRefueling != next.reminderRefueling ||
+          prev?.reminderTime != next.reminderTime) {
+        _notifications.sync();
+      }
+    });
+    ref.listen(languageProvider, (_, _) => _notifications.sync());
     return MaterialApp.router(
       title: 'MyMovo',
       debugShowCheckedModeBanner: false,
