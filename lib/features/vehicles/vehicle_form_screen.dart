@@ -6,25 +6,21 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/format.dart';
-import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/js_number.dart';
 import '../../core/platform/purchases/context.dart';
 import '../../core/platform/purchases/provider.dart';
-import '../../core/utils/device_media.dart';
 import '../../core/utils/photo.dart';
 import '../../data/patch.dart';
 import '../../data/safety/safety_checks.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../shared/alert.dart';
 import '../../shared/labels.dart';
-import '../../shared/log_form/form_chrome.dart';
 import '../../shared/widgets/driver_select_field.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/tw.dart';
-import '../../shared/widgets/vehicle_dropdown.dart';
+import '../../shared/widgets/vehicle_form_parts.dart';
 import '../../shared/widgets/vehicle_fuel_type_field.dart';
 
 class _Errors {
@@ -110,50 +106,11 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
   }
 
   Future<void> _pickPhoto(bool fromCamera) async {
-    final l = AppLocalizations.of(context);
-    final media = ref.read(deviceMediaProvider);
-    final List<String> picked;
-    try {
-      picked = fromCamera
-          ? [?await media.takePhoto()]
-          : (await media.pickImages()).take(1).toList();
-    } on MediaAccessDenied {
-      if (mounted) {
-        await showAlert(
-          context,
-          l.commonPermissionsRequired,
-          fromCamera
-              ? l.vehiclesFormPhotoCameraAccess
-              : l.vehiclesFormPhotoLibraryAccess,
-        );
-      }
-      return;
-    } catch (_) {
-      if (mounted) {
-        await showAlert(
-          context,
-          l.commonPermissionsCouldNotAddPhoto,
-          l.vehiclesFormCouldNotSavePhoto,
-        );
-      }
-      return;
-    }
-    if (picked.isEmpty || !mounted) return;
-    try {
-      final root = await ref.read(documentRootProvider.future);
-      final saved = await saveVehiclePhoto(picked.first, root);
-      // Remove the replaced photo so it doesn't leak storage.
-      removePhoto(_photoUri);
-      if (mounted) setState(() => _photoUri = saved);
-    } catch (_) {
-      if (mounted) {
-        await showAlert(
-          context,
-          l.commonPermissionsCouldNotAddPhoto,
-          l.vehiclesFormCouldNotSavePhoto,
-        );
-      }
-    }
+    final saved = await pickVehiclePhoto(context, ref, fromCamera: fromCamera);
+    if (saved == null || !mounted) return;
+    // Remove the replaced photo so it doesn't leak storage.
+    removePhoto(_photoUri);
+    setState(() => _photoUri = saved);
   }
 
   Future<void> _save() async {
@@ -279,7 +236,14 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                     style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
                   ),
                 ),
-                _photo(p, l),
+                VehiclePhotoField(
+                  uri: _photoUri,
+                  onPick: _pickPhoto,
+                  onRemove: () {
+                    removePhoto(_photoUri);
+                    setState(() => _photoUri = null);
+                  },
+                ),
                 AppFormField(
                   label: l.vehiclesFormName,
                   controller: _name,
@@ -330,38 +294,14 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                   editable: !_odometerLocked,
                   mono: true,
                 ),
-                LabeledGroup(
-                  label: l.vehiclesFormOdometerUnit,
-                  child: Container(
-                    padding: EdgeInsets.all(sp(1)),
-                    decoration: BoxDecoration(
-                      color: p.backgroundElevated,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                    child: Row(
-                      children: [
-                        for (final (unit, text) in [
-                          (OdometerUnit.km, l.vehiclesFormUnitKm),
-                          (OdometerUnit.mi, l.vehiclesFormUnitMi),
-                          (OdometerUnit.hours, l.vehiclesFormUnitHrs),
-                        ])
-                          Expanded(child: _unitOption(p, unit, text)),
-                      ],
-                    ),
-                  ),
+                OdometerUnitSelector(
+                  value: _odometerUnit,
+                  onChanged: (unit) => setState(() => _odometerUnit = unit),
                 ),
-                LabeledGroup(
-                  label: l.vehiclesFormVehicleType,
-                  child: PillWrap(
-                    children: [
-                      for (final type in vehicleTypes)
-                        ChoicePill(
-                          label: vehicleTypeLabel(l, type),
-                          active: type == _vehicleType,
-                          onTap: () => setState(() => _vehicleType = type),
-                        ),
-                    ],
-                  ),
+                VehicleTypePicker(
+                  value: _vehicleType,
+                  label: (type) => vehicleTypeLabel(l, type),
+                  onChanged: (type) => setState(() => _vehicleType = type),
                 ),
                 VehicleFuelTypeField(
                   value: _fuelType,
@@ -373,7 +313,11 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                   error: _errors.fuelType,
                 ),
                 if (isDieselFuel(_fuelType)) _adblue(p, l),
-                if (_fuelType.startsWith('Hybrid')) _plugin(p, l),
+                if (_fuelType.startsWith('Hybrid'))
+                  PluginHybridToggle(
+                    value: _isPluginHybrid,
+                    onChanged: (v) => setState(() => _isPluginHybrid = v),
+                  ),
                 DriverSelectField(
                   label: l.maintenanceDriversAssign,
                   value: _driverIds,
@@ -406,121 +350,6 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                   ],
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _photo(AppPalette p, AppLocalizations l) {
-    Widget chip(String text, VoidCallback onTap, {Color? color}) => Pressed(
-      opacity: 0.7,
-      semanticLabel: text,
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
-        decoration: BoxDecoration(
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(9999),
-        ),
-        child: ExcludeSemantics(
-          child: Text(
-            text,
-            style: tw(TwSize.sm, TwWeight.regular, color ?? p.foreground),
-          ),
-        ),
-      ),
-    );
-    final size = sp(28);
-    final photoUri = _photoUri;
-    return Column(
-      children: [
-        Pressed(
-          opacity: 0.8,
-          semanticLabel: photoUri != null
-              ? l.vehiclesFormChangePhoto
-              : l.vehiclesFormAddPhoto,
-          onTap: () => _pickPhoto(false),
-          child: CustomPaint(
-            foregroundPainter: DashedBorderPainter(p.border),
-            child: Container(
-              width: size,
-              height: size,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: p.backgroundElevated,
-                borderRadius: BorderRadius.circular(radius2xl),
-              ),
-              child: VehiclePhoto(
-                uri: photoUri,
-                size: size,
-                radius: radius2xl,
-                fallback: ExcludeSemantics(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: sp(1),
-                    children: [
-                      Icon(Ionicons.camera, size: 28, color: p.foregroundMuted),
-                      Text(
-                        l.vehiclesFormAddPhoto,
-                        style: tw(
-                          TwSize.xs,
-                          TwWeight.regular,
-                          p.foregroundMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.only(top: sp(2)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: sp(2),
-            children: [
-              chip(l.vehiclesFormLibrary, () => _pickPhoto(false)),
-              chip(l.vehiclesFormCamera, () => _pickPhoto(true)),
-              if (photoUri != null)
-                chip(l.vehiclesFormRemovePhoto, () {
-                  removePhoto(photoUri);
-                  setState(() => _photoUri = null);
-                }, color: p.danger),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _unitOption(AppPalette p, OdometerUnit unit, String text) {
-    final active = unit == _odometerUnit;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: active,
-      child: Pressed(
-        opacity: 1,
-        semanticLabel: text,
-        onTap: () => setState(() => _odometerUnit = unit),
-        child: Container(
-          alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(vertical: sp(2)),
-          decoration: BoxDecoration(
-            color: active ? p.brand : null,
-            borderRadius: BorderRadius.circular(9999),
-          ),
-          child: ExcludeSemantics(
-            child: Text(
-              text,
-              style: tw(
-                TwSize.sm,
-                active ? TwWeight.semibold : TwWeight.regular,
-                active ? p.onBrand : p.foreground,
-              ),
             ),
           ),
         ),
@@ -589,65 +418,6 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
           ],
         ),
       ],
-    ),
-  );
-
-  Widget _plugin(AppPalette p, AppLocalizations l) => Semantics(
-    checked: _isPluginHybrid,
-    child: Pressed(
-      opacity: 0.8,
-      semanticLabel: l.vehiclesFormPluginHybrid,
-      onTap: () => setState(() => _isPluginHybrid = !_isPluginHybrid),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(radius2xl),
-        ),
-        child: ExcludeSemantics(
-          child: Row(
-            spacing: sp(3),
-            children: [
-              Container(
-                width: sp(6),
-                height: sp(6),
-                decoration: BoxDecoration(
-                  color: _isPluginHybrid ? p.brand : p.backgroundElevated,
-                  border: Border.all(
-                    color: _isPluginHybrid ? p.brand : p.border,
-                    width: 2,
-                  ),
-                  borderRadius: BorderRadius.circular(radiusMd),
-                ),
-                child: _isPluginHybrid
-                    // Legacy hardcodes the checkmark colour.
-                    ? const Icon(
-                        Ionicons.checkmark,
-                        size: 16,
-                        color: Color(0xFF12161A),
-                      )
-                    : null,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.vehiclesFormPluginHybrid,
-                      style: tw(TwSize.base, TwWeight.regular, p.foreground),
-                    ),
-                    Text(
-                      l.vehiclesFormPluginHybridHint,
-                      style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     ),
   );
 

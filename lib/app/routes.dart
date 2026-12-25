@@ -219,25 +219,49 @@ const legacyRoutes = <LegacyRoute>[
   ),
 
   // Onboarding.
-  LegacyRoute('/onboarding/welcome', 'onboarding/welcome.tsx'),
-  LegacyRoute('/onboarding/language', 'onboarding/language.tsx'),
-  LegacyRoute('/onboarding/vehicle', 'onboarding/vehicle.tsx'),
-  LegacyRoute('/onboarding/features/fuel', 'onboarding/features/fuel.tsx'),
+  LegacyRoute(
+    '/onboarding/welcome',
+    'onboarding/welcome.tsx',
+    status: MigrationStatus.inProgress,
+  ),
+  LegacyRoute(
+    '/onboarding/language',
+    'onboarding/language.tsx',
+    status: MigrationStatus.inProgress,
+  ),
+  LegacyRoute(
+    '/onboarding/vehicle',
+    'onboarding/vehicle.tsx',
+    status: MigrationStatus.inProgress,
+  ),
+  LegacyRoute(
+    '/onboarding/features/fuel',
+    'onboarding/features/fuel.tsx',
+    status: MigrationStatus.inProgress,
+  ),
   LegacyRoute(
     '/onboarding/features/expenses',
     'onboarding/features/expenses.tsx',
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/onboarding/features/maintenance',
     'onboarding/features/maintenance.tsx',
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/onboarding/features/checklists',
     'onboarding/features/checklists.tsx',
+    status: MigrationStatus.inProgress,
   ),
   LegacyRoute(
     '/onboarding/features/reports',
     'onboarding/features/reports.tsx',
+    status: MigrationStatus.inProgress,
   ),
-  LegacyRoute('/onboarding/features/fleet', 'onboarding/features/fleet.tsx'),
+  LegacyRoute(
+    '/onboarding/features/fleet',
+    'onboarding/features/fleet.tsx',
+    status: MigrationStatus.inProgress,
+  ),
 ];

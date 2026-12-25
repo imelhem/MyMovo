@@ -28,7 +28,10 @@ void main() {
   testWidgets('shell shows the four tabs and opens the add-record sheet', (
     tester,
   ) async {
-    await pumpApp(tester, prefs: {PrefKeys.language: 'en'});
+    await pumpApp(
+      tester,
+      prefs: {PrefKeys.language: 'en', PrefKeys.onboardingCompleted: '1'},
+    );
     // Legacy tab labels: common.tabs.garage is the brand name.
     expect(find.text('myMovo'), findsWidgets);
     expect(find.text('Reports'), findsWidgets);
@@ -41,6 +44,12 @@ void main() {
     await tester.tap(find.byIcon(Ionicons.add).last);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.local_gas_station_rounded), findsOneWidget);
+  });
+
+  testWidgets('a fresh install opens onboarding', (tester) async {
+    await pumpApp(tester, prefs: {PrefKeys.language: 'en'});
+    expect(find.text('Continue'), findsOneWidget);
+    expect(find.byKey(const Key('tab-bar')), findsNothing);
   });
 
   testWidgets('Arabic runs right to left', (tester) async {

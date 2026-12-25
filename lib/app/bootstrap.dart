@@ -10,7 +10,9 @@ import '../data/db/open_database.dart';
 import '../data/legacy/legacy_kv_store.dart';
 import '../data/settings/app_settings.dart';
 import '../data/users/users.dart';
+import '../data/vehicles/vehicles.dart';
 import 'language.dart';
+import 'onboarding.dart';
 import 'providers.dart';
 import 'session.dart';
 
@@ -29,6 +31,7 @@ class Bootstrapped {
     required this.settings,
     required this.language,
     this.session = SessionState.closed,
+    this.vehicleCount = 0,
   });
   final AppDatabase db;
   final SharedPreferences prefs;
@@ -36,12 +39,16 @@ class Bootstrapped {
   final String language;
   final SessionState session;
 
+  /// Vehicles at startup, for the onboarding gate.
+  final int vehicleCount;
+
   List<Override> get overrides => [
     databaseProvider.overrideWithValue(db),
     preferencesProvider.overrideWithValue(prefs),
     initialSettingsProvider.overrideWithValue(settings),
     startupLanguageProvider.overrideWithValue(language),
     initialSessionProvider.overrideWithValue(session),
+    initialVehicleCountProvider.overrideWithValue(vehicleCount),
   ];
 }
 
@@ -91,7 +98,17 @@ Future<Bootstrapped> prepareSession(
     settings: settings,
     language: code,
     session: await loadSession(db),
+    vehicleCount: await _vehicleCount(db),
   );
+}
+
+/// Legacy AppGate's `getVehicles(db).length`; a failed read counts as none.
+Future<int> _vehicleCount(AppDatabase db) async {
+  try {
+    return (await VehicleRepository(db).all()).length;
+  } catch (_) {
+    return 0;
+  }
 }
 
 /// One-time copy of the legacy AsyncStorage values (plan §4.3). Values the

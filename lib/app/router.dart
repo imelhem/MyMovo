@@ -1,7 +1,11 @@
 import '../features/logs/expense_form_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/about_screen.dart';
+import '../features/onboarding/language_screen.dart';
+import '../features/onboarding/vehicle_screen.dart';
+import '../features/onboarding/welcome_screen.dart';
 import '../features/settings/app_settings_screen.dart';
+import '../shared/widgets/onboarding.dart';
 import '../features/settings/backup_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/list_editor_screen.dart';
@@ -46,6 +50,7 @@ import '../features/reminders/reminders_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'onboarding.dart';
 import 'routes.dart';
 import 'shell.dart';
 import 'unmigrated_screen.dart';
@@ -70,6 +75,11 @@ final Map<String, ScreenBuilder> migratedScreens = {
   ),
   '/pro': (context, state) => const ProScreen(),
   '/backup': (context, state) => const BackupScreen(),
+  '/onboarding/welcome': (context, state) => const OnboardingWelcomeScreen(),
+  '/onboarding/language': (context, state) => const OnboardingLanguageScreen(),
+  '/onboarding/vehicle': (context, state) => const OnboardingVehicleScreen(),
+  for (final step in onboardingSteps)
+    step.path: (context, state) => OnboardingFeatureStepScreen(step: step),
   '/lock': (context, state) =>
       LockScreen(widgetReturnTo: state.uri.queryParameters['widgetReturnTo']),
   '/list-editor': (context, state) =>
@@ -210,6 +220,7 @@ String? lockRedirect(bool locked, Uri uri) {
 GoRouter buildRouter({
   String initialLocation = '/',
   bool Function()? locked,
+  bool Function()? onboarding,
   Listenable? refresh,
 }) {
   final tabs = legacyRoutes.where((r) => r.presentation == Presentation.tab);
@@ -217,10 +228,10 @@ GoRouter buildRouter({
   return GoRouter(
     initialLocation: initialLocation,
     refreshListenable: refresh,
+    // Legacy AppGate: the lock first, then onboarding.
     redirect: (context, state) =>
-        lockRedirect(locked?.call() ?? false, state.uri),
-    // TODO(migration): the onboarding half of legacy AppGate, with the
-    // onboarding screens.
+        lockRedirect(locked?.call() ?? false, state.uri) ??
+        onboardingRedirect(onboarding?.call() ?? false, state.uri),
     routes: [
       ShellRoute(
         builder: (context, state, child) =>

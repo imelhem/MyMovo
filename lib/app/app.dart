@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'onboarding.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'session.dart';
@@ -20,10 +21,19 @@ class MyMovoApp extends ConsumerStatefulWidget {
 class _MyMovoAppState extends ConsumerState<MyMovoApp> {
   /// Drives the router's App Lock redirect.
   late final _locked = ValueNotifier(_isLocked(ref.read(sessionProvider)));
+
+  /// Drives the onboarding redirect.
+  late final _onboarding = ValueNotifier(_showOnboarding());
   late final GoRouter _router = buildRouter(
     initialLocation: widget.initialLocation,
     locked: () => _locked.value,
-    refresh: _locked,
+    onboarding: () => _onboarding.value,
+    refresh: Listenable.merge([_locked, _onboarding]),
+  );
+
+  bool _showOnboarding() => showOnboarding(
+    completed: ref.read(onboardingProvider),
+    vehicleCount: ref.read(initialVehicleCountProvider),
   );
 
   static bool _isLocked(SessionState s) => s.ready && s.locked;
@@ -32,12 +42,17 @@ class _MyMovoAppState extends ConsumerState<MyMovoApp> {
   void dispose() {
     _router.dispose();
     _locked.dispose();
+    _onboarding.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen(sessionProvider, (_, next) => _locked.value = _isLocked(next));
+    ref.listen(
+      onboardingProvider,
+      (_, _) => _onboarding.value = _showOnboarding(),
+    );
     return MaterialApp.router(
       title: 'MyMovo',
       debugShowCheckedModeBanner: false,

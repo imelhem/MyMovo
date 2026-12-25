@@ -15,11 +15,11 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
-| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: the onboarding half of AppGate (with the onboarding screens). See §2 |
+| 1 | Foundation: project, theme, i18n, router, CI | ✅ Done. See §2 |
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 39 of 53 routes migrated, 4 partial (all registered). Left: onboarding, `/ui-stress` |
+| 5 | Screens (slices 5.1–5.7) | 🟨 48 of 53 routes migrated, 4 partial (all registered). Left: `/ui-stress` |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -42,7 +42,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | ✅ | Router: all 53 legacy routes registered, tab shell, modal presentation | `lib/app/routes.dart`, `router.dart`, `shell.dart` | Placeholders until migrated |
 | ✅ | Startup error screen instead of crash loop | `lib/app/app.dart` | |
 | ✅ | CI: Flutter analyze/test + generated-code check; legacy Jest job kept | `.github/workflows/ci.yml` | |
-| 🟨 | App Lock and onboarding redirects (legacy `AppGate`) | `lib/app/router.dart` | App Lock done: `lockRedirect` sends every location but `/lock` to `/lock` (with a validated `widgetReturnTo` from `/widget`), re-run on session changes through `refreshListenable`. A redirect runs before any page builds, so a locked screen never mounts, as legacy's render-time guard. Checked on the emulator: turning the lock on, a deep link while locked, Back, and a cold start all stay on `/lock`. Onboarding redirect still open. |
+| ✅ | App Lock and onboarding redirects (legacy `AppGate`) | `lib/app/router.dart`, `lib/app/onboarding.dart` | `lockRedirect` first (every location but `/lock` goes to `/lock`, with a validated `widgetReturnTo` from `/widget`), then `onboardingRedirect` (not completed and no vehicles at startup sends everything outside `/onboarding/` to the welcome). The vehicle count is read once at boot, as legacy's gate. Redirects run before any page builds, so a gated screen never mounts |
 | ✅ | Settings provider (theme preference, units, formats) from `app_settings` | `lib/app/providers.dart` (`settingsProvider`), `lib/data/settings/app_settings.dart` | Loaded before the first frame, as legacy. Tests: `test/data/app_settings_test.dart`, `test/app/language_test.dart` |
 | ✅ | Language fallback to legacy SQLite `language` setting | `lib/app/language.dart`, `lib/app/bootstrap.dart` (`prepareSession`) | Saved → SQLite row → device → en; the row stays a mirror. **Deliberate change:** legacy treated a *missing* row as 'en' and overrode the device locale on fresh installs; now only a stored row counts |
 | ✅ | App icons and splash (`flutter_launcher_icons`, `flutter_native_splash`) | `flutter_launcher_icons.yaml`, `flutter_native_splash.yaml`, `assets/launcher/` | As legacy app.json: icon `mymovo-icon.png`, adaptive bg `#0E8C7F` with the full-bleed foreground (no inset, identical to the shipped APK), splash `#12161A` + icon. No monochrome icon, as legacy (`android-icon-monochrome.png` is Expo's placeholder). iOS icon upscaled from 512 px: needs a 1024 px source before the first App Store build |
@@ -103,15 +103,15 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/insurance-form` | `insurance-form.tsx` | modal | 5.6 | `lib/features/insurance/insurance_form_screen.dart`; type and status labels in `insurance_labels.dart`. Shared `ChoicePill`/`LabeledGroup`/`AddVehicleButton` added to `form_chrome.dart`. |
 | ✅ | `/safety-checks` | `safety-checks.tsx` | modal | 5.6 | `lib/features/reminders/safety_checks_screen.dart`. Checked on the Android emulator. |
 | ✅ | `/maintenance-schedule-form` | `maintenance-schedule-form.tsx` | modal | 5.4 | `lib/features/reminders/schedule_form_screen.dart`. A template link converts the distance to miles; a template pill keeps km (legacy). An invalid interval counts as missing for the no-trigger rule, as JS `== null` does. Has the duplicate check, reminder sync on save, and Log service through the attention route. Checked on the Android emulator. |
-| ⬜ | `/onboarding/welcome` | `onboarding/welcome.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/language` | `onboarding/language.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/vehicle` | `onboarding/vehicle.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/features/fuel` | `onboarding/features/fuel.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/features/expenses` | `onboarding/features/expenses.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/features/maintenance` | `onboarding/features/maintenance.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/features/checklists` | `onboarding/features/checklists.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/features/reports` | `onboarding/features/reports.tsx` | push | 5.1 | Registered; placeholder screen |
-| ⬜ | `/onboarding/features/fleet` | `onboarding/features/fleet.tsx` | push | 5.1 | Registered; placeholder screen |
+| ✅ | `/onboarding/welcome` | `onboarding/welcome.tsx` | push | 5.1 | `lib/features/onboarding/welcome_screen.dart`, `test/features/onboarding/onboarding_test.dart`. First-run and returning variants, staggered entrance. Checked on the emulator |
+| ✅ | `/onboarding/language` | `onboarding/language.tsx` | push | 5.1 | `lib/features/onboarding/language_screen.dart`, same test. Checked on the emulator |
+| ✅ | `/onboarding/vehicle` | `onboarding/vehicle.tsx` | push | 5.1 | `lib/features/onboarding/vehicle_screen.dart`, same test. As legacy, saves only the first driver (no `vehicle_drivers` rows, no safety-check sync), unlike the vehicle form. Photo, unit, type and plug-in pieces now shared with the vehicle form (`lib/shared/widgets/vehicle_form_parts.dart`). Checked on the emulator |
+| ✅ | `/onboarding/features/fuel` | `onboarding/features/fuel.tsx` | push | 5.1 | `OnboardingFeatureStepScreen` + `onboardingSteps` in `lib/shared/widgets/onboarding.dart`; same test |
+| ✅ | `/onboarding/features/expenses` | `onboarding/features/expenses.tsx` | push | 5.1 | `OnboardingFeatureStepScreen` + `onboardingSteps` in `lib/shared/widgets/onboarding.dart`; same test |
+| ✅ | `/onboarding/features/maintenance` | `onboarding/features/maintenance.tsx` | push | 5.1 | `OnboardingFeatureStepScreen` + `onboardingSteps` in `lib/shared/widgets/onboarding.dart`; same test |
+| ✅ | `/onboarding/features/checklists` | `onboarding/features/checklists.tsx` | push | 5.1 | `OnboardingFeatureStepScreen` + `onboardingSteps` in `lib/shared/widgets/onboarding.dart`; same test |
+| ✅ | `/onboarding/features/reports` | `onboarding/features/reports.tsx` | push | 5.1 | `OnboardingFeatureStepScreen` + `onboardingSteps` in `lib/shared/widgets/onboarding.dart`; same test |
+| ✅ | `/onboarding/features/fleet` | `onboarding/features/fleet.tsx` | push | 5.1 | `OnboardingFeatureStepScreen` + `onboardingSteps` in `lib/shared/widgets/onboarding.dart`; same test |
 
 ## 4. Shared components
 
@@ -143,8 +143,8 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/main-tabs-header.tsx` | `lib/shared/widgets/main_tabs_header.dart` | 4 | |
 | ⬜ | `src/components/maintenance-due-banner.tsx` | `lib/shared/widgets/maintenance_due_banner.dart` | 4 |  |
 | ✅ | `src/components/multi-type-modal.tsx` | `lib/shared/widgets/multi_type_picker.dart` | 4 | A function, `showMultiTypePicker`, that mirrors the parent's selection while open. |
-| ⬜ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding_feature_step.dart` | 4 |  |
-| ⬜ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding_skip_button.dart` | 4 |  |
+| ✅ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding.dart` | 4 | The progress bar fills over the 420 ms entrance (legacy 520 ms) |
+| ✅ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding.dart` | 4 | Press spring as an `AnimatedScale` |
 | ⬜ | `src/components/radio-pressable.tsx` | `lib/shared/widgets/radio_pressable.dart` | 4 |  |
 | 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps; `extraActivityDetailRows` is legacy `ExtraActivityDetails`, shared with the record view. Open: in-feed ad slots (`adPlacement`) |
 | ⬜ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 |  |
@@ -184,7 +184,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/hooks/useKeyboardOverlap.ts` | `lib/shared/hooks/keyboard_overlap.dart` | 5 |  |
 | ✅ | `src/hooks/useLogSubmission.tsx` | `lib/shared/log_form/log_submission.dart` | 5 | `LogSubmission` reads the live session at each step; `LogPermissionDeniedView`. |
 | ✅ | `src/hooks/useLogValidation.tsx` | `lib/shared/log_form/log_validator.dart` | 5 | `LogValidator` plus `LogValidationDialog`, drawn inline over the form like RN's `<Modal visible>` (`InlineModal`). The acknowledgement's `draft_json` omits null fields. Missing strings humanize like i18next. |
-| ⬜ | `src/hooks/useOnboarding.ts` | `lib/shared/hooks/onboarding.dart` | 5 |  |
+| ✅ | `src/hooks/useOnboarding.ts` | `lib/app/onboarding.dart` (`onboardingProvider`) | 5 | Same AsyncStorage key, imported into preferences |
 | ⬜ | `src/hooks/useReducedMotion.ts` | `lib/shared/hooks/reduced_motion.dart` | 5 |  |
 | ⬜ | `src/hooks/useRefuelingNotifications.native.ts` | `lib/shared/hooks/refueling_notifications.dart` | 5 |  |
 | ➖ | `src/hooks/useRefuelingNotifications.ts` | — | 5 | Platform stub / web variant; merged into the single Dart implementation |
@@ -344,7 +344,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/vehicle-scope.test.ts` | `test/integration/db/vehicle_scope_test.dart` | |
 | ⬜ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | |
 | ⬜ | `test/integration/notifications/refueling.test.ts` | `test/integration/notifications/refueling_test.dart` | |
-| ⬜ | `test/integration/onboarding/first-run.test.tsx` | `test/integration/onboarding/first_run_test.dart` | |
+| ✅ | `test/integration/onboarding/first-run.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/migration-export/schema-export.test.ts` | — | Exporter for Flutter fixtures, not a regression test |
 | ✅ | `test/migration-export/backup-export.test.ts` | — | Exporter: v1 backup fixtures for `test/data/backup/legacy_files_test.dart` |
 | ✅ | `test/migration-export/flutter-backup-import.test.ts` (new) | — | Legacy restores the Flutter-written fixtures from `test/data/backup/flutter_files_test.dart` |
@@ -380,8 +380,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/hooks/log-submission.test.tsx` | `test/shared/log_form_test.dart` | Plus a role revoked mid-save rolling the write back. |
 | ⬜ | `test/unit/hooks/refueling-notifications.test.tsx` | `test/unit/hooks/refueling_notifications_test.dart` | |
 | ⬜ | `test/unit/hooks/useFocusTask.test.tsx` | `test/unit/hooks/useFocusTask_test.dart` | |
-| ⬜ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/unit/hooks/useOnboarding_initial_load_test.dart` | |
-| ⬜ | `test/unit/hooks/useOnboarding.test.tsx` | `test/unit/hooks/useOnboarding_test.dart` | |
+| ✅ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
+| ✅ | `test/unit/hooks/useOnboarding.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/unit/i18n/language-switch.test.tsx` | `test/features/settings/language_screen_test.dart` | Drives the selector UI instead of the hook; also checks the settings mirror |
 | ⬜ | `test/unit/i18n/rtl-direction.test.ts` | `test/unit/i18n/rtl_direction_test.dart` | |
 | ✅ | `test/unit/lib/widget-navigation.test.ts` | `test/core/widget_navigation_test.dart` | |

@@ -21,8 +21,12 @@ Future<AppDatabase> pumpMyMovo(
   Future<void> Function(AppDatabase db)? seed,
   List<Override> overrides = const [],
   String initialLocation = '/',
+  bool onboarded = true,
 }) async {
-  SharedPreferences.setMockInitialValues({PrefKeys.language: language});
+  SharedPreferences.setMockInitialValues({
+    PrefKeys.language: language,
+    if (onboarded) PrefKeys.onboardingCompleted: '1',
+  });
   final prefs = await SharedPreferences.getInstance();
   final db = openMemoryDatabase(
     seedJson: File('assets/seed/legacy_seed.json').readAsStringSync(),
