@@ -30,6 +30,44 @@ void main() {
     expect(await vehicles(tester, db), hasLength(1));
   });
 
+  // legacy-rn/test/unit/components/vehicle-fuel-required.test.tsx
+  testWidgets('an empty fuel type blocks saving until one is chosen', (
+    tester,
+  ) async {
+    final db = await openFormAt(tester, '/vehicle-form');
+    await tester.enterText(field('Make'), 'Test make');
+    await tester.enterText(field('Model'), 'Test model');
+    await tapVisible(tester, find.text('Add vehicle'));
+    const required = 'Select a fuel type before saving this vehicle.';
+    expect(find.text(required), findsOneWidget);
+    expect(await vehicles(tester, db), hasLength(1));
+    // A second tap keeps the choice: a radio, not a toggle.
+    await tapVisible(tester, find.bySemanticsLabel('Diesel'));
+    await tapVisible(tester, find.bySemanticsLabel('Diesel'));
+    final diesel = tester.widget<Semantics>(
+      find
+          .ancestor(
+            of: find.byWidgetPredicate(
+              (w) => w is Semantics && w.properties.label == 'Diesel',
+            ),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  w.properties.inMutuallyExclusiveGroup == true,
+            ),
+          )
+          .first,
+    );
+    expect(diesel.properties.checked, isTrue);
+    expect(find.text(required), findsNothing);
+    await tapVisible(tester, find.text('Add vehicle'));
+    final added = (await vehicles(
+      tester,
+      db,
+    )).firstWhere((v) => v.make == 'Test make');
+    expect(added.fuelType, 'Diesel');
+  });
+
   testWidgets('adds a diesel truck in miles with AdBlue and a new driver', (
     tester,
   ) async {

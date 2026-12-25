@@ -356,7 +356,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/app-lock-pin-reset.test.tsx` | `test/features/settings/users_screen_test.dart` | The web-hiding case is dropped (no web build). |
 | ✅ | `test/unit/components/attachment-field.test.tsx` | `test/shared/attachment_field_test.dart` | The web-only case is dropped (plan §6). |
 | ✅ | `test/unit/components/backup-actions.test.tsx` | `test/features/settings/backup_screen_test.dart` | Plus export, share and pick cases |
-| ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
+| ✅ | `test/unit/components/dashboard-checklist.test.tsx` | `test/shared/widgets/checklist_details_test.dart` |  |
 | ✅ | `test/unit/components/garage-form-return.test.tsx` | `test/core/garage_selection_test.dart`, `test/features/logs/income_form_screen_test.dart` | The form half drives the real picker and Garage list |
 | ✅ | `test/unit/components/garage-loading.test.tsx` | `test/features/vehicles/garage_list_screen_test.dart` | DB failure simulated by renaming the vehicles table |
 | ✅ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/shared/log_form_test.dart` | |
@@ -365,11 +365,11 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/components/rtl-layout.test.tsx` | `test/unit/components/rtl_layout_test.dart` | |
 | ✅ | `test/unit/components/search-add-picker.test.tsx` | `test/shared/form_fields_test.dart` | Runs against the real seeded lists instead of mocks. |
 | ✅ | `test/unit/components/vehicle-deletion.test.tsx` | `test/shared/vehicle_deletion_test.dart` | Drives the state directly instead of a harness widget; `test/features/vehicles/cars_screen_test.dart` covers the dialog. |
-| ⬜ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/unit/components/vehicle_fuel_required_test.dart` | |
-| ⬜ | `test/unit/components/vehicle-photo-preview.test.tsx` | `test/unit/components/vehicle_photo_preview_test.dart` | |
+| ✅ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/features/vehicles/vehicle_form_screen_test.dart`, `test/features/onboarding/onboarding_test.dart` |  |
+| ✅ | `test/unit/components/vehicle-photo-preview.test.tsx` | `test/features/vehicles/vehicle_photo_preview_test.dart` |  |
 | ✅ | `test/unit/components/widget-entry.test.tsx` | `test/features/vehicles/widget_entry_screen_test.dart` | Checks the real navigation stack instead of a mocked `replace`. |
 | ✅ | `test/unit/components/widget-unlock.test.tsx` | `test/features/settings/lock_screen_test.dart` | Runs through the real router and redirect instead of a mocked router. |
-| ⬜ | `test/unit/db/log-transaction-native.test.ts` | `test/unit/db/log_transaction_native_test.dart` | |
+| ✅ | `test/unit/db/log-transaction-native.test.ts` | `test/data/log_transaction_test.dart` | Legacy's hand-built second connection and BEGIN IMMEDIATE is drift's job; checked as behaviour: foreign keys on, a nested call joins, a failure rolls back |
 | ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
 | ✅ | `test/unit/db/startup.test.ts` | `test/data/db/legacy_boot_test.dart` | |
 | ✅ | `test/unit/db/users-authz.test.ts` | `test/data/users/users_test.dart` | Unmapped role strings can't reach `can()` in Dart: the enum rules them out. |
@@ -383,7 +383,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/unit/hooks/useOnboarding.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/unit/i18n/language-switch.test.tsx` | `test/features/settings/language_screen_test.dart` | Drives the selector UI instead of the hook; also checks the settings mirror |
-| ⬜ | `test/unit/i18n/rtl-direction.test.ts` | `test/unit/i18n/rtl_direction_test.dart` | |
+| ✅ | `test/unit/i18n/rtl-direction.test.ts` | `test/app/rtl_direction_test.dart` | Direction comes from the locale; forceRTL and web `document.dir` have no counterpart |
 | ✅ | `test/unit/lib/widget-navigation.test.ts` | `test/core/widget_navigation_test.dart` | |
 | ✅ | `test/unit/purchases/entitlements.test.ts` | `test/core/platform/purchases_context_test.dart` | |
 | ✅ | `test/unit/purchases/provider.test.tsx` | `test/core/platform/purchases_provider_test.dart` | |
@@ -402,8 +402,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/utils/activity-spend.test.ts` | `test/data/attention/attention_test.dart` | |
 | ✅ | `test/unit/utils/attachment-export.test.ts` | `test/core/utils/attachment_export_test.dart` | The failed-copy cleanup case doesn't apply: the save dialog writes the bytes itself. |
 | ✅ | `test/unit/utils/dashboard-efficiency.test.ts` | `test/data/attention/attention_test.dart` | |
-| ⬜ | `test/unit/utils/format-compact.test.ts` | `test/unit/utils/format_compact_test.dart` | |
-| ⬜ | `test/unit/utils/format-conversion.test.ts` | `test/unit/utils/format_conversion_test.dart` | |
+| ✅ | `test/unit/utils/format-compact.test.ts` | `test/app/format_conversion_test.dart` |  |
+| ✅ | `test/unit/utils/format-conversion.test.ts` | `test/app/format_conversion_test.dart` |  |
 | ✅ | `test/unit/utils/log-validation.test.ts` | `test/data/validation/log_validation_test.dart` | |
 | ✅ | `test/unit/utils/monthly-recap.test.ts` | `test/data/activity/monthly_recap_test.dart` | |
 | ✅ | `test/unit/utils/share-report-pdf.test.ts` | `test/shared/share_report_pdf_test.dart` | |

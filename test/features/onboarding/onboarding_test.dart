@@ -172,6 +172,27 @@ void main() {
     expect(location(tester), '/');
   });
 
+  // legacy-rn/test/unit/components/vehicle-fuel-required.test.tsx
+  testWidgets('an empty fuel type blocks the first vehicle until chosen', (
+    tester,
+  ) async {
+    final db = await freshInstall(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).last))
+        .push('/onboarding/vehicle');
+    await drainIo(tester);
+    await tester.enterText(field('Make'), 'Test make');
+    await tester.enterText(field('Model'), 'Test model');
+    await tapText(tester, 'Save & Go');
+    const required = 'Select a fuel type before saving this vehicle.';
+    expect(text(required), findsOneWidget);
+    expect(await vehicles(tester, db), isEmpty);
+    await tapVisible(tester, find.bySemanticsLabel('Diesel'));
+    await tapVisible(tester, find.bySemanticsLabel('Diesel'));
+    expect(text(required), findsNothing);
+    await tapText(tester, 'Save & Go');
+    expect((await vehicles(tester, db)).single.fuelType, 'Diesel');
+  });
+
   testWidgets('the returning-user welcome finishes into the app', (
     tester,
   ) async {
