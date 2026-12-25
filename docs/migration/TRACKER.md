@@ -16,7 +16,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | ✅ Done. See §2 |
-| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
+| 2 | Data layer | ✅ Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users, the App Lock PIN reset, `startup.ts` and the legacy boot backfills done |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 51 of 53 components done. Left: the open parts of `add-record-sheet` and `record-timeline` |
 | 5 | Screens (slices 5.1–5.7) | 🟨 49 of 53 routes migrated, 4 partial. No route left on a placeholder |
@@ -200,8 +200,8 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/app-lock.ts` | `lib/data/users/app_lock.dart` | 2 | The OS check is passed in, so tests fake it. |
 | ✅ | `src/db/attention.ts` | `lib/data/attention/attention.dart`, `test/data/attention/{attention,reminder_workspace}_test.dart` | 2 | Log route returns a location string instead of `{pathname, params}`. Quirk kept: safety reminders are filtered out before they'd be labelled 'safety' |
 | ✅ | `src/db/checklists.ts` | `lib/data/checklists/checklists.dart` (`ChecklistRepository`), same test | 2 | Run items now loaded in batches |
-| 🟨 | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart | 2 | Schema + open-in-place + seeds done; legacy data backfills (expense/maintenance items, list drivers) still to port |
-| 🟨 | `src/db/drivers.ts` | `lib/data/drivers/drivers.dart` (`DriverRepository`, licence helpers), same test | 2 | Repository done; the list facade / ID-collision rules from plan §5 still to check against lists.ts |
+| ✅ | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart, `lib/data/db/legacy_boot.dart` | 2 | Schema half: `repairSchema`. Data half (`legacy_boot.dart`, every launch, one transaction, legacy order): expense/maintenance item backfill (single-item case only), list seed, list drivers → `drivers`, `vehicle_drivers` links, default owner, checklist and reminder-template seeds gated on their version keys. `test/data/db/legacy_boot_test.dart`. **Deliberate change:** `vehicle_drivers` links only drivers that exist; a stale `vehicles.driver_id` made legacy fail every boot |
+| ✅ | `src/db/drivers.ts` | `lib/data/drivers/drivers.dart` (`DriverRepository`, licence helpers), same test | 2 | The `driver` list facade (read, add, rename, delete, usage, source names) lives in `lib/data/lists/lists.dart`, checked against lists.ts. `ensureDriversSeededFromLists` (keeps a free legacy id) is in `legacy_boot.dart` |
 | ✅ | `src/db/expenses.ts` | `lib/data/logs/expenses.dart` (`ExpenseRepository`), `test/data/logs/expenses_test.dart` | 2 | Legacy SQL and item rules kept. Quirk preserved: `categories` are pushed before `category`, so the first extra category becomes the primary |
 | ✅ | `src/db/fleet.ts` | `lib/data/fleet/fleet.dart` | 2 | `FleetMonthPoint` carries the month as a `DateTime`; the screen formats the label. `fleetUnitLabel` is garage.tsx's `unitLabel` |
 | ✅ | `src/db/fuelLogs.ts` | `lib/data/logs/fuel_logs.dart` (`FuelLogRepository`), `test/data/logs/fuel_logs_test.dart` | 2 | Legacy SQL kept, incl. repair metadata columns and the neighbour queries |
@@ -223,7 +223,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/db/routes.ts` | `lib/data/logs/routes.dart` (`RouteRepository`), `test/data/activity/activity_test.dart` | 2 | Routes don't touch the odometer (legacy) |
 | ✅ | `src/db/safetyChecks.ts` | `lib/data/safety/safety_checks.dart`, `test/data/attention/attention_test.dart` | 2 | |
 | ✅ | `src/db/settings.ts` | `lib/data/settings/app_settings.dart` | 2 | Same keys and text encoding, so legacy-rn reads Flutter writes. `saveSettings` now runs in one transaction |
-| ⬜ | `src/db/startup.ts` | `lib/app/bootstrap.dart` | 2 |  |
+| ✅ | `src/db/startup.ts` | `lib/data/db/legacy_boot.dart` (`runLegacyBootStepsForStartup`), called from `prepareSession` | 2 | One retry for busy/locked; anything else reaches the startup error screen. No explicit close: the error screen owns the app from there |
 | ✅ | `src/db/taskDuplicates.ts` | `lib/data/reminders/task_duplicates.dart` | 2 | NFD via `unorm_dart`, as JS `normalize('NFD')` |
 | ✅ | `src/db/users.ts` | `lib/data/users/users.dart` | 2 | Fails closed, as legacy. `ensureDefaultOwner` runs on every launch from `prepareSession`. An omitted PIN on update is the `_keep` default, standing in for legacy `undefined`. |
 | ✅ | `src/db/vehicles.ts` | `lib/data/vehicles/vehicles.dart` (`VehicleRepository`), `test/data/vehicles/vehicles_test.dart` | 2 | Legacy SQL kept. `undefined` vs `null` in updates is `VehiclePatch` + `Patch(value)`. Odometer is `num` (legacy wrote JS numbers into an INTEGER column) |
@@ -339,7 +339,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/db/report-query-bounds.test.ts` | `test/integration/db/report_query_bounds_test.dart` | |
 | ✅ | `test/integration/db/safety-checks.test.ts` | `test/data/attention/attention_test.dart` (safety checks group) | |
 | ⬜ | `test/integration/db/safety-popup.test.ts` | `test/integration/db/safety_popup_test.dart` | |
-| ⬜ | `test/integration/db/startup-simulation.test.ts` | `test/integration/db/startup_simulation_test.dart` | |
+| ✅ | `test/integration/db/startup-simulation.test.ts` | `test/data/db/legacy_boot_test.dart` | The orphan-driver case now asserts startup succeeds (deliberate change). Malformed-schema and page-capacity cases are covered by `repairSchema` and the startup error screen rather than re-run here |
 | ⬜ | `test/integration/db/unified-tasks.test.ts` | `test/integration/db/unified_tasks_test.dart` | |
 | ⬜ | `test/integration/db/vehicle-scope.test.ts` | `test/integration/db/vehicle_scope_test.dart` | |
 | ⬜ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | |
@@ -371,7 +371,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/widget-unlock.test.tsx` | `test/features/settings/lock_screen_test.dart` | Runs through the real router and redirect instead of a mocked router. |
 | ⬜ | `test/unit/db/log-transaction-native.test.ts` | `test/unit/db/log_transaction_native_test.dart` | |
 | ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
-| ⬜ | `test/unit/db/startup.test.ts` | `test/unit/db/startup_test.dart` | |
+| ✅ | `test/unit/db/startup.test.ts` | `test/data/db/legacy_boot_test.dart` | |
 | ✅ | `test/unit/db/users-authz.test.ts` | `test/data/users/users_test.dart` | Unmapped role strings can't reach `can()` in Dart: the enum rules them out. |
 | ⬜ | `test/unit/hooks/app-alert.test.tsx` | `test/unit/hooks/app_alert_test.dart` | |
 | ⬜ | `test/unit/hooks/dynamic-type.test.tsx` | `test/unit/hooks/dynamic_type_test.dart` | |
@@ -432,7 +432,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | Device-written legacy DB (with WAL) opens in place on Android; 25/25 tables identical | Emulator run + `test/data/legacy_device_snapshot_test.dart` |
 | ✅ | AsyncStorage language and onboarding imported on Android (onboarding value is `'1'`) | same |
 | ✅ | Older install missing columns and indexes is repaired | same |
-| ⬜ | Legacy data backfills ported (expense_items / maintenance_items from parent rows; list-based drivers → `drivers`) | Needed for users jumping from very old RN versions |
+| ✅ | Legacy data backfills ported (expense_items / maintenance_items from parent rows; list-based drivers → `drivers`) | `lib/data/db/legacy_boot.dart`, `test/data/db/legacy_boot_test.dart` |
 | 🟨 | Photo and attachment `file://` URIs resolve after update; iOS container-path rewrite | `lib/data/legacy/legacy_files.dart`, `test/data/legacy_files_test.dart`. ✅ Android photo resolves as stored; ✅ iOS simulator: stale container UUID resolved. ⬜ attachments JSON exercised, screens using the resolver |
 | ✅ | Backup v1 restores in Flutter; a Flutter backup restores in RN | Legacy fixtures restore in Flutter (`legacy_files_test.dart`); Flutter fixtures, plain and encrypted, restore in legacy (`legacy-rn/test/migration-export/flutter-backup-import.test.ts`) |
 | ⬜ | Notification schedules rebuilt on first launch | |

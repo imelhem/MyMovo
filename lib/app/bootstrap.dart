@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/db/legacy_boot.dart';
 import '../data/db/database.dart' hide AppSettings;
 import '../data/db/open_database.dart';
 import '../data/legacy/legacy_kv_store.dart';
 import '../data/settings/app_settings.dart';
-import '../data/users/users.dart';
 import '../data/vehicles/vehicles.dart';
 import 'language.dart';
 import 'onboarding.dart';
@@ -90,8 +90,9 @@ Future<Bootstrapped> prepareSession(
     await repo.save({SettingKey.language: code});
     settings = settings.withPatch({SettingKey.language: code});
   }
-  // Legacy initializeDatabase re-seeds the owner on every launch.
-  await UserRepository(db).ensureDefaultOwner();
+  // Legacy initializeDatabase's data steps (backfills, seeds, the default
+  // owner), on every launch.
+  await runLegacyBootStepsForStartup(db);
   return Bootstrapped(
     db: db,
     prefs: prefs,
