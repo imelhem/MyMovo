@@ -162,9 +162,16 @@ Map<String, int> _rowCounts(File file) {
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
       ),
     );
+    // The Flutter app's own schema stamp (AppDatabase.schemaCheckedKey) is
+    // bookkeeping, not legacy data.
+    String where(String t) => t == 'app_settings'
+        ? " WHERE key != '${AppDatabase.schemaCheckedKey}'"
+        : '';
     return {
       for (final t in tables)
-        t: conn.select('SELECT count(*) AS n FROM "$t"').first['n'] as int,
+        t:
+            conn.select('SELECT count(*) AS n FROM "$t"${where(t)}').first['n']
+                as int,
     };
   } finally {
     conn.close();

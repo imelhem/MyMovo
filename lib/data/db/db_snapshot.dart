@@ -22,6 +22,11 @@ class DatabaseSnapshot {
   /// older than [latest], else null (a fresh install has nothing to lose).
   int? versionNeedingSnapshot(int latest) {
     if (!file.existsSync()) return null;
+    // Fast path on every normal launch: user_version is bytes 60–63 of the
+    // file header (big-endian). A header the WAL has not caught up with can
+    // only read older, which falls through to the full check below.
+    final header = _header();
+    if (header != null && header >= latest) return null;
     final db = sqlite3.open(file.path, mode: OpenMode.readOnly);
     try {
       final hasData = db
@@ -34,6 +39,23 @@ class DatabaseSnapshot {
       return hasData && version < latest ? version : null;
     } finally {
       db.close();
+    }
+  }
+
+  int? _header() {
+    final raf = file.openSync();
+    try {
+      final bytes = raf.readSync(100);
+      if (bytes.length < 100 ||
+          String.fromCharCodes(bytes.sublist(0, 15)) != 'SQLite format 3') {
+        return null;
+      }
+      return (bytes[60] << 24) |
+          (bytes[61] << 16) |
+          (bytes[62] << 8) |
+          bytes[63];
+    } finally {
+      raf.closeSync();
     }
   }
 

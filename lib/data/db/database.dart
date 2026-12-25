@@ -36,12 +36,44 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
-      // Cheap and idempotent: adds any table, column or index the schema
-      // expects but an older install lacks (e.g. the lazily created
-      // reminder_log_links).
-      await repairSchema(this, Migrator(this));
+      await _repairIfSchemaChanged();
     },
   );
+
+  /// app_settings key holding `<PRAGMA schema_version>:<latestSchemaVersion>`
+  /// as of the last [repairSchema] run.
+  static const schemaCheckedKey = 'flutter_schema_checked';
+
+  /// Runs [repairSchema] (adds any table, column or index the schema expects
+  /// but an older install lacks, e.g. the lazily created reminder_log_links)
+  /// only when the schema may have changed since it last ran. SQLite bumps
+  /// `schema_version` on every schema change, whoever makes it (an RN hotfix
+  /// build included), so an unchanged stamp means nothing to repair. This
+  /// saves a full table and column scan on every launch.
+  Future<void> _repairIfSchemaChanged() async {
+    Future<String> stamp() async {
+      final row = await customSelect('PRAGMA schema_version').getSingle();
+      return '${row.data.values.first}:$latestSchemaVersion';
+    }
+
+    String? seen;
+    try {
+      seen =
+          (await customSelect(
+                'SELECT value FROM app_settings WHERE key = ?',
+                variables: [Variable.withString(schemaCheckedKey)],
+              ).getSingleOrNull())?.data['value']
+              as String?;
+    } catch (_) {
+      // No app_settings yet: repair creates it.
+    }
+    if (seen != null && seen == await stamp()) return;
+    await repairSchema(this, Migrator(this));
+    await customStatement(
+      "INSERT OR REPLACE INTO app_settings (key, value, updated_at) VALUES (?, ?, datetime('now'))",
+      [schemaCheckedKey, await stamp()],
+    );
+  }
 
   Future<void> _onCreate(Migrator m) async {
     if (await hasTable('vehicles')) {
