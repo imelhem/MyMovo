@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 38 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 39 of 53 routes migrated, 4 partial (all registered). Left: onboarding, `/ui-stress` |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -47,7 +47,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | ✅ | Language fallback to legacy SQLite `language` setting | `lib/app/language.dart`, `lib/app/bootstrap.dart` (`prepareSession`) | Saved → SQLite row → device → en; the row stays a mirror. **Deliberate change:** legacy treated a *missing* row as 'en' and overrode the device locale on fresh installs; now only a stored row counts |
 | ✅ | App icons and splash (`flutter_launcher_icons`, `flutter_native_splash`) | `flutter_launcher_icons.yaml`, `flutter_native_splash.yaml`, `assets/launcher/` | As legacy app.json: icon `mymovo-icon.png`, adaptive bg `#0E8C7F` with the full-bleed foreground (no inset, identical to the shipped APK), splash `#12161A` + icon. No monochrome icon, as legacy (`android-icon-monochrome.png` is Expo's placeholder). iOS icon upscaled from 512 px: needs a 1024 px source before the first App Store build |
 | 🟨 | Install over production RN build with real data | `integration_test/legacy_upgrade_test.dart`, `test/fixtures/legacy/device_1.0.16/` | ✅ Emulator, production 1.0.16 AAB (see PHASE0_RESULTS.md). ⬜ Real phone |
-| ✅ | Backup v1 decrypt spike with fixtures generated from TS | `lib/data/backup/backup_file.dart`, `test/data/backup_v1_test.dart`, `test/fixtures/backup/` | Host and device (native PBKDF2 2.1 s). On-device legacy backup not made: backups are Pro-only |
+| ✅ | Backup v1 decrypt spike with fixtures generated from TS | Superseded by the full port (`lib/data/backup/`); fixtures in `test/fixtures/backup/`, test `test/data/backup/legacy_files_test.dart` | Host and device (native PBKDF2 2.1 s). On-device legacy backup not made: backups are Pro-only |
 | ⬜ | Garage dashboard perf spike vs RN on a low-end Android device | | **Phase 0 exit criterion.** Only cold start compared so far (~300 ms both, placeholder screen) |
 | ⬜ | Decision: web target dropped or deferred | plan §6 | |
 | ⬜ | Crash reporting chosen and wired (Sentry or Crashlytics) | | Before beta |
@@ -77,7 +77,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/manage-data` | `manage-data.tsx` | push | 5.7 | `lib/features/settings/manage_data_screen.dart`, `test/features/settings/lists_screens_test.dart`. Counts reload on focus. Charging networks and income sources have no translation in any locale, so they show legacy's English fallback (`listCategoryRowLabel`) |
 | ✅ | `/about` | `about.tsx` | push | 5.7 | `lib/features/settings/about_screen.dart`, `test/features/settings/about_privacy_screen_test.dart`. App card, four highlights, policy link, footer; all text through `BrandText` as legacy |
 | 🟨 | `/privacy` | `privacy.tsx` | push | 5.7 | `lib/features/settings/privacy_screen.dart`, same test. Intro, the 14 sections in legacy order, effective date, footer outside the scroll. Open: `AdPrivacyOptions` (phase 6 ads) |
-| ⬜ | `/backup` | `backup.tsx` | push | 5.7 | Registered; placeholder screen |
+| ✅ | `/backup` | `backup.tsx` | push | 5.7 | `lib/features/settings/backup_screen.dart`, `test/features/settings/backup_screen_test.dart`. Export (plain / encrypted), import by picker or from the saved list, mode choice plus two confirmations, share, delete with confirm, Pro gate before export and restore. The folder is legacy's `<filesDir>/backups`, so legacy-made backups are listed. Dates use the app locale (`DateFormat.yMd().add_jms()`) where legacy used the device's `toLocaleString`. Checked on the emulator: layout, Pro gate, a saved row, delete (export/restore are Pro-gated there, as no billing) |
 | ✅ | `/pro` | `pro.tsx` | push | 5.7 | `lib/features/settings/pro_screen.dart`, links through `url_launcher`. A real purchase still needs a Play-enabled device (emulator has no billing). |
 | ✅ | `/list-editor` | `list-editor.tsx` | push | 5.7 | `lib/features/settings/list_editor_screen.dart`, same test. Fixed fuel types, add / rename dialog (`InlineModal`), swipe to delete with confirm, usage counts, expense categories open `/reports?tab=expense&category=`. Title falls back to "List" for the two untranslated categories, as legacy. Checked on the emulator |
 | ✅ | `/users` | `users.tsx` | push | 5.7 | `lib/features/settings/users_screen.dart`. Legacy hides the dialog's name, role and active fields (`display: none`), so only the PIN field is ported; the save still carries them through. Turning the lock on ends the session at once, as legacy. Checked on the Android emulator (dialogs opened and cancelled). |
@@ -292,13 +292,13 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ➖ | `src/services/device-owner-auth.ts` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
 | ⬜ | `src/services/notifications.ts` | `lib/core/services/notifications.dart` | 6 |  |
 | ⬜ | `src/services/refueling-notifications.ts` | `lib/core/services/refueling_notifications.dart` | 6 |  |
-| ⬜ | `src/backup/confirm-restore.ts` | `lib/data/backup/confirm_restore.dart` | 6 |  |
-| ⬜ | `src/backup/crypto.ts` | `lib/data/backup/crypto.dart` | 6 |  |
-| ⬜ | `src/backup/index.ts` | `lib/data/backup/index.dart` | 6 |  |
-| ⬜ | `src/backup/store.ts` | `lib/data/backup/store.dart` | 6 |  |
+| ✅ | `src/backup/confirm-restore.ts` | `lib/data/backup/confirm_restore.dart` | 6 |  |
+| ✅ | `src/backup/crypto.ts` | `lib/data/backup/crypto.dart` | 6 |  |
+| ✅ | `src/backup/index.ts` | `lib/data/backup/backup.dart` | 6 | `BackupService` (export, safety backup, inspect, restore) plus `parseBackupFile`, `validatePayload`, `applyRestore`. An optional table that is present but not a list is an error here (legacy crashed on it) |
+| ✅ | `src/backup/store.ts` | `lib/data/backup/store.dart` | 6 |  |
 | ➖ | `src/backup/store.web.ts` | — | 6 | Web target dropped or deferred (plan §6) |
-| ⬜ | `src/backup/tables.ts` | `lib/data/backup/tables.dart` | 6 |  |
-| ⬜ | `src/backup/types.ts` | `lib/data/backup/types.dart` | 6 |  |
+| ✅ | `src/backup/tables.ts` | `lib/data/backup/tables.dart` | 6 |  |
+| ✅ | `src/backup/types.ts` | `lib/data/backup/types.dart` | 6 |  |
 | ⬜ | `src/ads/config.ts` | `lib/core/platform/ads/config.dart` | 6 |  |
 | ⬜ | `src/ads/context.ts` | `lib/core/platform/ads/context.dart` | 6 |  |
 | ⬜ | `src/ads/dashboard-banner.android.tsx` | `lib/core/platform/ads/dashboard_banner.dart` | 6 |  |
@@ -318,8 +318,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 |---|---|---|---|
 | ✅ | `test/integration/authz/pin-reset.test.ts` | `test/data/users/app_lock_test.dart` | |
 | ✅ | `test/integration/authz/session.test.tsx` | `test/app/session_test.dart` | Plus unknown-role and sign-in cases. |
-| ⬜ | `test/integration/backup/delete-file.test.ts` | `test/integration/backup/delete_file_test.dart` | |
-| ⬜ | `test/integration/backup/restore.test.ts` | `test/integration/backup/restore_test.dart` | |
+| ✅ | `test/integration/backup/delete-file.test.ts` | `test/data/backup/backup_test.dart` | |
+| ✅ | `test/integration/backup/restore.test.ts` | `test/data/backup/backup_test.dart` | Real SQLite in memory, real files in a temp dir |
 | ⬜ | `test/integration/db/activity.test.ts` | `test/integration/db/activity_test.dart` | |
 | ⬜ | `test/integration/db/adblue.test.ts` | `test/integration/db/adblue_test.dart` | |
 | ⬜ | `test/integration/db/attachment-roundtrip.test.ts` | `test/integration/db/attachment_roundtrip_test.dart` | |
@@ -346,15 +346,16 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/integration/notifications/refueling.test.ts` | `test/integration/notifications/refueling_test.dart` | |
 | ⬜ | `test/integration/onboarding/first-run.test.tsx` | `test/integration/onboarding/first_run_test.dart` | |
 | ✅ | `test/migration-export/schema-export.test.ts` | — | Exporter for Flutter fixtures, not a regression test |
-| ✅ | `test/migration-export/backup-export.test.ts` | — | Exporter: v1 backup fixtures for `test/data/backup_v1_test.dart` |
+| ✅ | `test/migration-export/backup-export.test.ts` | — | Exporter: v1 backup fixtures for `test/data/backup/legacy_files_test.dart` |
+| ✅ | `test/migration-export/flutter-backup-import.test.ts` (new) | — | Legacy restores the Flutter-written fixtures from `test/data/backup/flutter_files_test.dart` |
 | ⬜ | `test/unit/ads/banner.test.tsx` | `test/unit/ads/banner_test.dart` | |
 | ⬜ | `test/unit/ads/consent.test.tsx` | `test/unit/ads/consent_test.dart` | |
-| 🟨 | `test/unit/backup/crypto.test.ts` | `test/data/backup_v1_test.dart` | Decrypt + wrong password done; encrypt pending |
+| ✅ | `test/unit/backup/crypto.test.ts` | `test/data/backup/crypto_test.dart` | Base64 helpers are `dart:convert`'s, not re-tested |
 | ➖ | `test/unit/backup/store-web.test.ts` | — | Web target |
 | ⬜ | `test/unit/components/add-record-sheet.test.tsx` | `test/unit/components/add_record_sheet_test.dart` | |
 | ✅ | `test/unit/components/app-lock-pin-reset.test.tsx` | `test/features/settings/users_screen_test.dart` | The web-hiding case is dropped (no web build). |
 | ✅ | `test/unit/components/attachment-field.test.tsx` | `test/shared/attachment_field_test.dart` | The web-only case is dropped (plan §6). |
-| ⬜ | `test/unit/components/backup-actions.test.tsx` | `test/unit/components/backup_actions_test.dart` | |
+| ✅ | `test/unit/components/backup-actions.test.tsx` | `test/features/settings/backup_screen_test.dart` | Plus export, share and pick cases |
 | ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
 | ✅ | `test/unit/components/garage-form-return.test.tsx` | `test/core/garage_selection_test.dart`, `test/features/logs/income_form_screen_test.dart` | The form half drives the real picker and Garage list |
 | ✅ | `test/unit/components/garage-loading.test.tsx` | `test/features/vehicles/garage_list_screen_test.dart` | DB failure simulated by renaming the vehicles table |
@@ -433,7 +434,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | Older install missing columns and indexes is repaired | same |
 | ⬜ | Legacy data backfills ported (expense_items / maintenance_items from parent rows; list-based drivers → `drivers`) | Needed for users jumping from very old RN versions |
 | 🟨 | Photo and attachment `file://` URIs resolve after update; iOS container-path rewrite | `lib/data/legacy/legacy_files.dart`, `test/data/legacy_files_test.dart`. ✅ Android photo resolves as stored; ✅ iOS simulator: stale container UUID resolved. ⬜ attachments JSON exercised, screens using the resolver |
-| 🟨 | Backup v1 restores in Flutter; a Flutter backup restores in RN | ✅ v1 decrypt/read (encrypted + plain). ⬜ restore, Flutter→RN direction |
+| ✅ | Backup v1 restores in Flutter; a Flutter backup restores in RN | Legacy fixtures restore in Flutter (`legacy_files_test.dart`); Flutter fixtures, plain and encrypted, restore in legacy (`legacy-rn/test/migration-export/flutter-backup-import.test.ts`) |
 | ⬜ | Notification schedules rebuilt on first launch | |
 | ⬜ | Pro entitlement survives update | RevenueCat sandbox |
 | ⬜ | UMP consent survives update | UMP debug geography |

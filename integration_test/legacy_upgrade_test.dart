@@ -16,13 +16,14 @@
 // Restore into a debuggable install with:
 //   adb exec-in run-as mymovo.mypp tar -xf - < snap.tar
 // Full procedure: docs/migration/PHASE0_RESULTS.md.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mymovo/app/bootstrap.dart';
-import 'package:mymovo/data/backup/backup_file.dart';
+import 'package:mymovo/data/backup/backup.dart';
 import 'package:mymovo/data/db/database.dart';
 import 'package:mymovo/data/db/legacy_location.dart';
 import 'package:mymovo/data/legacy/legacy_files.dart';
@@ -127,8 +128,7 @@ void main() {
   test('legacy-made backup fixture decrypts natively; PBKDF2 timing', () async {
     report('pbkdf2.impl', Cryptography.instance.runtimeType);
     final sw = Stopwatch()..start();
-    final payload = await BackupEnvelope.parse(fixtureBackup)
-        .payload(password: fixturePassword);
+    final payload = await parseBackupFile(fixtureBackup, fixturePassword);
     report('backup.fixture.decryptMs', sw.elapsedMilliseconds);
     final vehicles = (payload['tables'] as Map)['vehicles'] as List;
     expect((vehicles.single as Map)['name'], fixtureVehicleName);
@@ -147,8 +147,9 @@ void main() {
         : <File>[];
     report('backups.found', files.map((f) => p.basename(f.path)).toList());
     for (final f in files) {
-      final env = BackupEnvelope.parse(await f.readAsString());
-      if (env.encrypted && backupPassword.isEmpty) {
+      final raw = await f.readAsString();
+      if ((jsonDecode(raw) as Map)['encrypted'] == true &&
+          backupPassword.isEmpty) {
         report(
           'backup.${p.basename(f.path)}',
           'encrypted; no BACKUP_PASSWORD given',
@@ -156,14 +157,14 @@ void main() {
         continue;
       }
       final sw = Stopwatch()..start();
-      final payload = await env.payload(password: backupPassword);
+      final payload = await parseBackupFile(raw, backupPassword);
       final counts = {
         for (final e in (payload['tables'] as Map).entries)
           e.key: (e.value as List).length,
       };
       report(
         'backup.${p.basename(f.path)}',
-        'encrypted=${env.encrypted} ms=${sw.elapsedMilliseconds} rows=$counts',
+        'encrypted=${(jsonDecode(raw) as Map)['encrypted']} ms=${sw.elapsedMilliseconds} rows=$counts',
       );
     }
   });

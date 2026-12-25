@@ -2,6 +2,7 @@ import '../features/logs/expense_form_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/about_screen.dart';
 import '../features/settings/app_settings_screen.dart';
+import '../features/settings/backup_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/list_editor_screen.dart';
 import '../features/settings/manage_data_screen.dart';
@@ -68,6 +69,7 @@ final Map<String, ScreenBuilder> migratedScreens = {
     action: state.uri.queryParameters['action'],
   ),
   '/pro': (context, state) => const ProScreen(),
+  '/backup': (context, state) => const BackupScreen(),
   '/lock': (context, state) =>
       LockScreen(widgetReturnTo: state.uri.queryParameters['widgetReturnTo']),
   '/list-editor': (context, state) =>
