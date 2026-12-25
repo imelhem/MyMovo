@@ -16,10 +16,10 @@ The single source of truth for migration progress. The plan and its reasoning ar
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
 | 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
-| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet done; lists, users still to port |
+| 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 34 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 35 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -80,7 +80,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `/backup` | `backup.tsx` | push | 5.7 | Registered; placeholder screen |
 | ⬜ | `/pro` | `pro.tsx` | push | 5.7 | Registered; placeholder screen |
 | ✅ | `/list-editor` | `list-editor.tsx` | push | 5.7 | `lib/features/settings/list_editor_screen.dart`, same test. Fixed fuel types, add / rename dialog (`InlineModal`), swipe to delete with confirm, usage counts, expense categories open `/reports?tab=expense&category=`. Title falls back to "List" for the two untranslated categories, as legacy. Checked on the emulator |
-| ⬜ | `/users` | `users.tsx` | push | 5.7 | Registered; placeholder screen |
+| ✅ | `/users` | `users.tsx` | push | 5.7 | `lib/features/settings/users_screen.dart`. Legacy hides the dialog's name, role and active fields (`display: none`), so only the PIN field is ported; the save still carries them through. Turning the lock on ends the session at once, as legacy. Checked on the Android emulator (dialogs opened and cancelled). |
 | ✅ | `/incomes` | `incomes.tsx` | push | 5.3 | `lib/features/logs/incomes_screen.dart`. A vehicle switch shows the spinner, as legacy. |
 | ⬜ | `/lock` | `lock.tsx` | push | 5.7 | Registered; placeholder screen |
 | ✅ | `/language` | `language.tsx` | push | 5.7 | `lib/features/settings/language_screen.dart`, `test/features/settings/language_screen_test.dart`. Verified on the emulator, including the switch to Arabic (right to left) |
@@ -120,7 +120,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | 🟨 | `src/components/add-record-sheet.tsx` | lib/app/shell.dart (showAddRecordSheet) | 4 | Interim sheet; role checks, descriptions, vehicle context pending |
 | ✅ | `src/components/app-brand-title.tsx` | `lib/shared/widgets/brand_text.dart` (`AppBrandTitle`) | 4 | |
 | ⬜ | `src/components/app-direction.tsx` | `lib/shared/widgets/app_direction.dart` | 4 |  |
-| ⬜ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 |  |
+| ✅ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 | A route dialog (`showGeneralDialog`) so it covers the whole screen from inside a card. Equal-height buttons, as RN's stretching row. No web branch. |
 | ✅ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 | Device access goes through `DeviceMedia` (`deviceMediaProvider`). Camera denial comes from image_picker's error instead of a permission request first, and the Android manifest drops CAMERA (the system camera intent needs none). |
 | ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` is false until purchases land |
 | ✅ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 | `Row`/`Container` bars, shared scale, 6/2px floor; `test/shared/charts/charts_test.dart` (legacy had no test) |
@@ -197,7 +197,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
 | ✅ | `src/db/activity.ts` | `lib/data/activity/activity.dart` (`ActivityRepository`, sealed `TimelineItem`), same test | 2 | Edit/view routes are go_router locations |
-| ⬜ | `src/db/app-lock.ts` | `lib/data/repositories/app_lock.dart` | 2 |  |
+| ✅ | `src/db/app-lock.ts` | `lib/data/users/app_lock.dart` | 2 | The OS check is passed in, so tests fake it. |
 | ✅ | `src/db/attention.ts` | `lib/data/attention/attention.dart`, `test/data/attention/{attention,reminder_workspace}_test.dart` | 2 | Log route returns a location string instead of `{pathname, params}`. Quirk kept: safety reminders are filtered out before they'd be labelled 'safety' |
 | ✅ | `src/db/checklists.ts` | `lib/data/checklists/checklists.dart` (`ChecklistRepository`), same test | 2 | Run items now loaded in batches |
 | 🟨 | `src/db/database.ts` | lib/data/db/database.dart, schema.drift, schema_repair.dart | 2 | Schema + open-in-place + seeds done; legacy data backfills (expense/maintenance items, list drivers) still to port |
@@ -266,7 +266,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
-| 🟨 | `src/context/session.tsx` | `lib/app/session.dart` (`sessionProvider`) | 1 | Loaded before the first frame, so `can()` is synchronous from frame one; fails closed when not loaded. `resetPin` waits for `src/db/app-lock.ts`. |
+| 🟨 | `src/context/session.tsx` | `lib/app/session.dart` (`sessionProvider`) | 1 | Loaded before the first frame, so `can()` is synchronous from frame one; fails closed when not loaded. `resetPin` added. |
 | ✅ | `src/context/settings.tsx` | `lib/app/providers.dart` (`settingsProvider`, `themePreferenceProvider`) | 1 | `update`/`reload` as legacy; palette comes from the theme extension |
 | 🟨 | `src/i18n/formatting.ts` | `lib/app/format.dart` | 1 | Numbers done; `formatCurrency`/`formatDate` with the screens that use them |
 | ✅ | `src/i18n/index.ts` | lib/app/app.dart (localizationsDelegates) | 1 | Fallback to en is gen-l10n default |
@@ -288,7 +288,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
-| ⬜ | `src/services/device-owner-auth.native.ts` | `lib/core/services/device_owner_auth.dart` | 6 |  |
+| ✅ | `src/services/device-owner-auth.native.ts` | `lib/core/services/device_owner_auth.dart` | 6 | `local_auth` 3, passcode fallback on. "No enrolled level" maps to `isDeviceSupported() == false`; `LocalAuthException` codes for missing credentials/hardware map to `unavailable`, the rest to `cancelled`; any other error fails closed. Needs `FlutterFragmentActivity` and AppCompat launch themes (section 11). |
 | ➖ | `src/services/device-owner-auth.ts` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
 | ⬜ | `src/services/notifications.ts` | `lib/core/services/notifications.dart` | 6 |  |
 | ⬜ | `src/services/refueling-notifications.ts` | `lib/core/services/refueling_notifications.dart` | 6 |  |
@@ -316,7 +316,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 
 | Status | Legacy test | Dart counterpart | Notes |
 |---|---|---|---|
-| ⬜ | `test/integration/authz/pin-reset.test.ts` | `test/integration/authz/pin_reset_test.dart` | |
+| ✅ | `test/integration/authz/pin-reset.test.ts` | `test/data/users/app_lock_test.dart` | |
 | ✅ | `test/integration/authz/session.test.tsx` | `test/app/session_test.dart` | Plus unknown-role and sign-in cases. |
 | ⬜ | `test/integration/backup/delete-file.test.ts` | `test/integration/backup/delete_file_test.dart` | |
 | ⬜ | `test/integration/backup/restore.test.ts` | `test/integration/backup/restore_test.dart` | |
@@ -352,7 +352,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | 🟨 | `test/unit/backup/crypto.test.ts` | `test/data/backup_v1_test.dart` | Decrypt + wrong password done; encrypt pending |
 | ➖ | `test/unit/backup/store-web.test.ts` | — | Web target |
 | ⬜ | `test/unit/components/add-record-sheet.test.tsx` | `test/unit/components/add_record_sheet_test.dart` | |
-| ⬜ | `test/unit/components/app-lock-pin-reset.test.tsx` | `test/unit/components/app_lock_pin_reset_test.dart` | |
+| ✅ | `test/unit/components/app-lock-pin-reset.test.tsx` | `test/features/settings/users_screen_test.dart` | The web-hiding case is dropped (no web build). |
 | ✅ | `test/unit/components/attachment-field.test.tsx` | `test/shared/attachment_field_test.dart` | The web-only case is dropped (plan §6). |
 | ⬜ | `test/unit/components/backup-actions.test.tsx` | `test/unit/components/backup_actions_test.dart` | |
 | ⬜ | `test/unit/components/dashboard-checklist.test.tsx` | `test/unit/components/dashboard_checklist_test.dart` | |
@@ -397,7 +397,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/reports/schedules.test.ts` | `test/domain/reports/schedules_test.dart` | |
 | ✅ | `test/unit/reports/service.test.ts` | `test/domain/reports/service_test.dart` | |
 | ✅ | `test/unit/reports/vehicle-comparison.test.ts` | `test/domain/reports/vehicle_comparison_test.dart` | |
-| ⬜ | `test/unit/services/device-owner-auth.test.ts` | `test/unit/services/device_owner_auth_test.dart` | |
+| ✅ | `test/unit/services/device-owner-auth.test.ts` | `test/core/services/device_owner_auth_test.dart` | The web-stub case is dropped (no web build). |
 | ✅ | `test/unit/utils/activity-spend.test.ts` | `test/data/attention/attention_test.dart` | |
 | ✅ | `test/unit/utils/attachment-export.test.ts` | `test/core/utils/attachment_export_test.dart` | The failed-copy cleanup case doesn't apply: the save dialog writes the bytes itself. |
 | ✅ | `test/unit/utils/dashboard-efficiency.test.ts` | `test/data/attention/attention_test.dart` | |
@@ -418,6 +418,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | |
 | ⬜ | iOS scene lifecycle | `app.json` → `./plugins/withIosSceneLifecycle` | **Plugin file is missing from legacy-rn/plugins.** Find out what it did |
 | ⬜ | Notification channel `reminders` (same ID), icon, colour `#208AEF` | `app.json` expo-notifications | |
+| ✅ | Biometric PIN reset: `MainActivity` is a `FlutterFragmentActivity` (same class name and package), pre-v31 launch/normal themes have AppCompat parents (local_auth crashes on Android ≤ 8 otherwise; minSdk 24), iOS `NSFaceIDUsageDescription` | `app.json` expo-local-authentication | Face ID text copied verbatim. `USE_BIOMETRIC` comes from the plugin's manifest. Checked: the app boots on the emulator with the new activity and themes. |
 | ⬜ | Permission strings (photos, camera) | `app.json` expo-image-picker | Copy text verbatim |
 | ⬜ | AdMob app ID in manifest, UMP consent | `src/ads/config.ts` | Same IDs |
 | ⬜ | RevenueCat key and entitlement | `src/purchases/provider.tsx` | Same key; Pro users keep Pro |

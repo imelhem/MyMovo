@@ -1,5 +1,8 @@
 // Port of legacy-rn/src/context/session.tsx: who is using the app and what
 // they may do.
+import '../core/services/device_owner_auth.dart';
+import '../data/users/app_lock.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/database.dart' show AppDatabase;
@@ -115,6 +118,28 @@ class SessionController extends Notifier<SessionState> {
     await _putSetting(_db, _sessionKey, '$userId');
     state = state.copyWith(user: () => found);
     return true;
+  }
+
+  /// Legacy `resetPin`: refreshes the signed-in user when it was theirs.
+  Future<PinResetResult> resetPin(
+    int userId,
+    String pin,
+    String confirmation,
+    String prompt,
+  ) async {
+    final result = await resetOwnerPin(
+      _db,
+      userId,
+      pin,
+      confirmation,
+      prompt,
+      ref.read(deviceOwnerAuthProvider).verify,
+    );
+    if (result == PinResetResult.reset && state.user?.id == userId) {
+      final fresh = await UserRepository(_db).byId(userId);
+      state = state.copyWith(user: () => fresh);
+    }
+    return result;
   }
 
   /// An explicit security action: never falls back to personal mode.

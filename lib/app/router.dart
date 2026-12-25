@@ -5,6 +5,7 @@ import '../features/settings/app_settings_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/list_editor_screen.dart';
 import '../features/settings/manage_data_screen.dart';
+import '../features/settings/users_screen.dart';
 import '../features/settings/privacy_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/maintenance/drivers_screen.dart';
@@ -57,6 +58,7 @@ final Map<String, ScreenBuilder> migratedScreens = {
   '/language': (context, state) => const LanguageScreen(),
   '/about': (context, state) => const AboutScreen(),
   '/manage-data': (context, state) => const ManageDataScreen(),
+  '/users': (context, state) => const UsersScreen(),
   '/list-editor': (context, state) =>
       ListEditorScreen(params: state.uri.queryParameters),
   '/privacy': (context, state) => const PrivacyScreen(),

@@ -37,6 +37,7 @@ class AppFormField extends StatelessWidget {
     this.hint,
     this.error,
     this.mono = false,
+    this.obscureText = false,
     this.bold = false,
     this.editable = true,
     this.keyboardType,
@@ -59,6 +60,9 @@ class AppFormField extends StatelessWidget {
   final String? hint;
   final String? error;
   final bool mono;
+
+  /// Legacy `secureTextEntry`.
+  final bool obscureText;
 
   /// Emphasises the value, e.g. the total on a money form.
   final bool bold;
@@ -126,6 +130,7 @@ class AppFormField extends StatelessWidget {
                       controller: controller,
                       onChanged: onChanged,
                       readOnly: disabled,
+                      obscureText: obscureText,
                       keyboardType: keyboardType,
                       inputFormatters: inputFormatters,
                       maxLines: maxLines,

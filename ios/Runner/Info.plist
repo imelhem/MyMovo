@@ -6,6 +6,8 @@
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>NSFaceIDUsageDescription</key>
+		<string>Allow myMovo to verify your identity when resetting your App Lock PIN.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>Allow myMovo to take a photo for your vehicle.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
