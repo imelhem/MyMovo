@@ -18,7 +18,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 1 | Foundation: project, theme, i18n, router, CI | ✅ Done. See §2 |
 | 2 | Data layer | ✅ Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users, the App Lock PIN reset, `startup.ts` and the legacy boot backfills done |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
-| 4 | Design system and shared widgets | 🟨 51 of 53 components done. Left: the open parts of `add-record-sheet` and `record-timeline` |
+| 4 | Design system and shared widgets | 🟨 52 of 53 components done. Left: `record-timeline`'s in-feed ad slots (with phase 6 ads) |
 | 5 | Screens (slices 5.1–5.7) | 🟨 49 of 53 routes migrated, 4 partial. No route left on a placeholder |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
@@ -117,7 +117,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
-| 🟨 | `src/components/add-record-sheet.tsx` | lib/app/shell.dart (showAddRecordSheet) | 4 | Interim sheet; role checks, descriptions, vehicle context pending |
+| ✅ | `src/components/add-record-sheet.tsx` | `lib/shared/widgets/add_record_sheet.dart` (`showAddRecordSheet`) | 4 | Full port: legacy colours (dark tile colours literal, light from the palette), 1 or 2 columns by width and font scale, stretched rows, `can('create')` gate with the read-only hint, slide-up 240ms with reduced-motion skip. Forms open without vehicle context, as legacy. Checked against a render with the real fonts (the emulator was held by an unsnoozed safety prompt) |
 | ✅ | `src/components/app-brand-title.tsx` | `lib/shared/widgets/brand_text.dart` (`AppBrandTitle`) | 4 | |
 | ✅ | `src/components/app-direction.tsx` | `lib/app/app.dart` (`MaterialApp.locale`) | 4 | No widget needed: the app locale sets `Directionality` for content and navigation together without remounting. `test/app/app_smoke_test.dart` checks Arabic runs right to left |
 | ✅ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 | A route dialog (`showGeneralDialog`) so it covers the whole screen from inside a card. Equal-height buttons, as RN's stretching row. No web branch. |
@@ -352,7 +352,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/ads/consent.test.tsx` | `test/unit/ads/consent_test.dart` | |
 | ✅ | `test/unit/backup/crypto.test.ts` | `test/data/backup/crypto_test.dart` | Base64 helpers are `dart:convert`'s, not re-tested |
 | ➖ | `test/unit/backup/store-web.test.ts` | — | Web target |
-| ⬜ | `test/unit/components/add-record-sheet.test.tsx` | `test/unit/components/add_record_sheet_test.dart` | |
+| ✅ | `test/unit/components/add-record-sheet.test.tsx` | `test/shared/widgets/add_record_sheet_test.dart` | |
 | ✅ | `test/unit/components/app-lock-pin-reset.test.tsx` | `test/features/settings/users_screen_test.dart` | The web-hiding case is dropped (no web build). |
 | ✅ | `test/unit/components/attachment-field.test.tsx` | `test/shared/attachment_field_test.dart` | The web-only case is dropped (plan §6). |
 | ✅ | `test/unit/components/backup-actions.test.tsx` | `test/features/settings/backup_screen_test.dart` | Plus export, share and pick cases |

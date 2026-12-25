@@ -43,7 +43,8 @@ void main() {
     expect(find.text('Add your first Vehicle'), findsOneWidget);
     await tester.tap(find.byIcon(Ionicons.add).last);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.local_gas_station_rounded), findsOneWidget);
+    expect(find.text('Add Operational Record'), findsOneWidget);
+    expect(find.text('Fuel / Charging'), findsOneWidget);
   });
 
   testWidgets('a fresh install opens onboarding', (tester) async {

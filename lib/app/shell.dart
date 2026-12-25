@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../shared/widgets/add_record_sheet.dart';
 import '../shared/widgets/tw.dart';
 import 'ionicons.dart';
 import 'theme.dart';
@@ -161,48 +162,4 @@ class AppShell extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Interim add-record sheet. The full port of
-/// legacy src/components/add-record-sheet.tsx (role checks, descriptions,
-/// vehicle context) is tracked in docs/migration/TRACKER.md.
-Future<void> showAddRecordSheet(BuildContext context) {
-  final l = AppLocalizations.of(context);
-  final items = [
-    ('fuel', l.commonAddRecordMenuFuelLabel, Icons.local_gas_station_rounded),
-    ('expense', l.commonAddRecordMenuExpenseLabel, Icons.receipt_long_rounded),
-    ('service', l.commonAddRecordMenuServiceLabel, Icons.build_rounded),
-    ('reminder', l.commonAddRecordMenuReminderLabel, Icons.alarm_rounded),
-    ('reading', l.commonAddRecordMenuReadingLabel, Icons.speed_rounded),
-    ('route', l.commonAddRecordMenuRouteLabel, Icons.route_rounded),
-    ('checklist', l.commonAddRecordMenuChecklistLabel, Icons.checklist_rounded),
-    ('income', l.commonAddRecordMenuIncomeLabel, Icons.payments_rounded),
-  ];
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              l.commonAddRecordTitle,
-              style: Theme.of(sheet).textTheme.titleMedium,
-            ),
-          ),
-          for (final (kind, label, icon) in items)
-            ListTile(
-              leading: Icon(icon),
-              title: Text(label),
-              onTap: () {
-                Navigator.of(sheet).pop();
-                context.push(addRecordRoutes[kind]!);
-              },
-            ),
-        ],
-      ),
-    ),
-  );
 }
