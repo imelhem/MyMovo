@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/shell.dart' show tabBarClearance;
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/notification_sync.dart';
@@ -214,7 +215,12 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
         ),
         Expanded(
           child: ListView(
-            padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(32)),
+            padding: EdgeInsets.fromLTRB(
+              sp(4),
+              0,
+              sp(4),
+              tabBarClearance(context),
+            ),
             children: [..._dashboard(context, l, p)],
           ),
         ),

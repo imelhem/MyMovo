@@ -20,9 +20,35 @@ const addRecordRoutes = {
   'income': '/income-form',
 };
 
+/// Space a main tab's scrolling list leaves at its end so the last row can
+/// scroll fully clear of the floating tab bar: the bar's height, its offset
+/// from the bottom (the safe area, at least 12), and a gap. Legacy used a
+/// fixed `pb-32`/`pb-16`/120px per screen, which the bar could cover on
+/// devices with a tall home indicator or large text (UX Phase 1,
+/// 2026-12-25).
+double tabBarClearance(BuildContext context) {
+  final media = MediaQuery.of(context);
+  return tabBarHeight(media.textScaler) +
+      _tabBarBottom(media.padding.bottom) +
+      sp(4);
+}
+
+/// The pill's height: the taller of a tab (padding, icon, gap, one label
+/// line) and the + button, plus its 1px border top and bottom.
+double tabBarHeight(TextScaler scaler) {
+  final label = scaler.scale(10) * _labelLineHeight;
+  final tab = sp(2.5) * 2 + 22 + sp(0.5) + label;
+  return (tab > sp(14) ? tab : sp(14)) + 2;
+}
+
+/// FiraSans' natural line height (ascent + descent) per font size.
+const _labelLineHeight = 1.25;
+
+double _tabBarBottom(double bottomInset) => bottomInset > 12 ? bottomInset : 12;
+
 /// Bottom-tab shell: Garage, Reports, [+], Reminders, Settings, as the
 /// legacy floating pill bar (src/components/tab-bar.tsx). Screens draw
-/// under it and leave 128px of bottom padding (legacy `pb-32`).
+/// under it and end their lists with [tabBarClearance] of padding.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -129,7 +155,7 @@ class AppShell extends StatelessWidget {
           PositionedDirectional(
             start: 12,
             end: 12,
-            bottom: bottomInset > 12 ? bottomInset : 12,
+            bottom: _tabBarBottom(bottomInset),
             child: Center(
               child: ConstrainedBox(
                 key: const Key('tab-bar'),

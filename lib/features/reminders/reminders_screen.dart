@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/shell.dart' show tabBarClearance;
 import '../../app/format.dart';
 import '../../app/ionicons.dart';
 import '../../app/notification_sync.dart';
@@ -388,9 +389,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         ref.watch(sessionProvider).can(UserAction.create) &&
         vehicle != null &&
         _filter == _Filter.all;
-    // Inline style: padding 16, paddingBottom 120, gap 12 (pixels).
+    // Inline style: padding 16, gap 12 (pixels); the bottom clears the tab
+    // bar (legacy paddingBottom 120).
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, tabBarClearance(context)),
       children: [
         _header(context, l, p, counts),
         const SizedBox(height: 12),

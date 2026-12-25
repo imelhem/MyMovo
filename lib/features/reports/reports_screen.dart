@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/shell.dart' show tabBarClearance;
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/activity/dashboard.dart';
@@ -397,7 +398,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
           ),
         Expanded(
           child: ListView(
-            padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(32)),
+            padding: EdgeInsets.fromLTRB(
+              sp(4),
+              0,
+              sp(4),
+              tabBarClearance(context),
+            ),
             children: [
               for (final (i, w) in body.indexed)
                 Padding(
