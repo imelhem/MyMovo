@@ -115,7 +115,7 @@ const legacyRoutes = <LegacyRoute>[
   LegacyRoute('/about', 'about.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/privacy', 'privacy.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/backup', 'backup.tsx'),
-  LegacyRoute('/pro', 'pro.tsx'),
+  LegacyRoute('/pro', 'pro.tsx', status: MigrationStatus.inProgress),
   LegacyRoute(
     '/list-editor',
     'list-editor.tsx',

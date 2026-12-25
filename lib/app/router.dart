@@ -7,6 +7,7 @@ import '../features/settings/list_editor_screen.dart';
 import '../features/settings/manage_data_screen.dart';
 import '../features/settings/users_screen.dart';
 import '../features/settings/lock_screen.dart';
+import '../features/settings/pro_screen.dart';
 import '../features/vehicles/widget_entry_screen.dart';
 import '../core/widget_navigation.dart';
 import '../features/settings/privacy_screen.dart';
@@ -66,6 +67,7 @@ final Map<String, ScreenBuilder> migratedScreens = {
     vehicleId: state.uri.queryParameters['vehicleId'],
     action: state.uri.queryParameters['action'],
   ),
+  '/pro': (context, state) => const ProScreen(),
   '/lock': (context, state) =>
       LockScreen(widgetReturnTo: state.uri.queryParameters['widgetReturnTo']),
   '/list-editor': (context, state) =>

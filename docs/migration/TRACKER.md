@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 37 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 38 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -68,7 +68,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/logs` | `(tabs)/logs/index.tsx` | push | 5.2 | `lib/features/logs/log_list_screen.dart` (`LogListScreen`, fuel segment). Swipe deletes with no confirmation, as legacy. The segment switch is `pushReplacement`. |
 | ✅ | `/logs/expenses` | `(tabs)/logs/expenses.tsx` | push | 5.2 | Same `LogListScreen`, expenses segment. |
 | ✅ | `/vehicle/:id` | `vehicle/[id].tsx` | push | 5.1 | `lib/features/vehicles/vehicle_details_screen.dart`, `test/features/vehicles/vehicle_details_screen_test.dart`. Deliberate change: a new photo is copied before the old one is removed (legacy removed first, losing it if the copy failed) |
-| ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit waits for purchases (phase 6): until then `purchasesProvider` reports unsupported, so nothing is gated, as legacy without a store. Not yet checked on a device. |
+| ✅ | `/vehicle-form` | `vehicle-form.tsx` | modal | 5.1 | `lib/features/vehicles/vehicle_form_screen.dart`. The free-tier vehicle limit reads the RevenueCat `purchasesProvider` (Android only, as legacy). The limit itself is not yet checked on a Play-enabled device. |
 | ✅ | `/history` | `history.tsx` | push | 5.2 | `lib/features/logs/history_screen.dart` |
 | ✅ | `/garage` | `garage.tsx` | push | 5.1 | `lib/features/vehicles/garage_list_screen.dart` (the home tab is `garage_screen.dart`), `test/features/vehicles/garage_list_screen_test.dart` |
 | ✅ | `/cars` | `cars.tsx` | push | 5.1 | `lib/features/vehicles/cars_screen.dart` |
@@ -78,7 +78,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/about` | `about.tsx` | push | 5.7 | `lib/features/settings/about_screen.dart`, `test/features/settings/about_privacy_screen_test.dart`. App card, four highlights, policy link, footer; all text through `BrandText` as legacy |
 | 🟨 | `/privacy` | `privacy.tsx` | push | 5.7 | `lib/features/settings/privacy_screen.dart`, same test. Intro, the 14 sections in legacy order, effective date, footer outside the scroll. Open: `AdPrivacyOptions` (phase 6 ads) |
 | ⬜ | `/backup` | `backup.tsx` | push | 5.7 | Registered; placeholder screen |
-| ⬜ | `/pro` | `pro.tsx` | push | 5.7 | Registered; placeholder screen |
+| ✅ | `/pro` | `pro.tsx` | push | 5.7 | `lib/features/settings/pro_screen.dart`, links through `url_launcher`. A real purchase still needs a Play-enabled device (emulator has no billing). |
 | ✅ | `/list-editor` | `list-editor.tsx` | push | 5.7 | `lib/features/settings/list_editor_screen.dart`, same test. Fixed fuel types, add / rename dialog (`InlineModal`), swipe to delete with confirm, usage counts, expense categories open `/reports?tab=expense&category=`. Title falls back to "List" for the two untranslated categories, as legacy. Checked on the emulator |
 | ✅ | `/users` | `users.tsx` | push | 5.7 | `lib/features/settings/users_screen.dart`. Legacy hides the dialog's name, role and active fields (`display: none`), so only the PIN field is ported; the save still carries them through. Turning the lock on ends the session at once, as legacy. Checked on the Android emulator (dialogs opened and cancelled). |
 | ✅ | `/incomes` | `incomes.tsx` | push | 5.3 | `lib/features/logs/incomes_screen.dart`. A vehicle switch shows the spinner, as legacy. |
@@ -122,7 +122,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/components/app-direction.tsx` | `lib/shared/widgets/app_direction.dart` | 4 |  |
 | ✅ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 | A route dialog (`showGeneralDialog`) so it covers the whole screen from inside a card. Equal-height buttons, as RN's stretching row. No web branch. |
 | ✅ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 | Device access goes through `DeviceMedia` (`deviceMediaProvider`). Camera denial comes from image_picker's error instead of a permission request first, and the Android manifest drops CAMERA (the system camera intent needs none). |
-| ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` is false until purchases land |
+| ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` follows `purchasesProvider.hasPro` |
 | ✅ | `src/components/charts/bar-chart.tsx` | `lib/shared/charts/bar_chart.dart` | 4 | `Row`/`Container` bars, shared scale, 6/2px floor; `test/shared/charts/charts_test.dart` (legacy had no test) |
 | ✅ | `src/components/charts/bullet-chart.tsx` | `lib/shared/charts/bullet_chart.dart` | 4 | `CustomPaint` in the legacy 280-wide viewBox (meet scaling); bar and marker animate unless animations are disabled. Text uses the app font, where legacy's unstyled Text fell back to the system font |
 | ✅ | `src/components/charts/donut-chart.tsx` | `lib/shared/charts/donut_chart.dart` | 4 | `CustomPaint` arcs matching the SVG dash segments (2px gaps). Caption keeps legacy's raw fractional total in the int plural string |
@@ -307,8 +307,8 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ⬜ | `src/ads/provider.android.tsx` | `lib/core/platform/ads/provider.dart` | 6 |  |
 | ➖ | `src/ads/provider.tsx` | — | 6 | Platform stub / web variant; merged into the single Dart implementation |
 | ⬜ | `src/ads/sdk.android.ts` | `lib/core/platform/ads/sdk.dart` | 6 |  |
-| 🟨 | `src/purchases/context.ts` | `lib/core/platform/purchases/context.dart` | 6 | `canAddVehicle`, `freeVehicleLimit` and an unsupported `purchasesProvider`. `hasActivePro`, packages, purchase and restore wait for the RevenueCat provider |
-| ⬜ | `src/purchases/provider.tsx` | `lib/core/platform/purchases/provider.dart` | 6 |  |
+| ✅ | `src/purchases/context.ts` | `lib/core/platform/purchases/context.dart` | 6 | SDK types are reduced to `StoreCustomer` (the `pro` entitlement) and `StorePackage`, so screens and tests don't touch the SDK. |
+| ✅ | `src/purchases/provider.tsx` | `lib/core/platform/purchases/provider.dart`, `store.dart` | 6 | `purchases_flutter` behind a `StoreClient` interface. Same key, Android only, refresh on launch/resume/each minute, customer-info listener, cancel returns false. Checked on the emulator (no Play billing there): plans unavailable and the retry error show as legacy; no refresh loop. |
 
 ## 10. Tests
 
@@ -384,8 +384,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/i18n/language-switch.test.tsx` | `test/features/settings/language_screen_test.dart` | Drives the selector UI instead of the hook; also checks the settings mirror |
 | ⬜ | `test/unit/i18n/rtl-direction.test.ts` | `test/unit/i18n/rtl_direction_test.dart` | |
 | ✅ | `test/unit/lib/widget-navigation.test.ts` | `test/core/widget_navigation_test.dart` | |
-| ⬜ | `test/unit/purchases/entitlements.test.ts` | `test/unit/purchases/entitlements_test.dart` | |
-| ⬜ | `test/unit/purchases/provider.test.tsx` | `test/unit/purchases/provider_test.dart` | |
+| ✅ | `test/unit/purchases/entitlements.test.ts` | `test/core/platform/purchases_context_test.dart` | |
+| ✅ | `test/unit/purchases/provider.test.tsx` | `test/core/platform/purchases_provider_test.dart` | |
 | ✅ | `test/unit/reports/expense.test.ts` | `test/domain/reports/expense_test.dart` | |
 | ✅ | `test/unit/reports/general.test.ts` | `test/domain/reports/general_test.dart` | |
 | ✅ | `test/unit/reports/income.test.ts` | `test/domain/reports/income_test.dart` | |
@@ -421,7 +421,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | Biometric PIN reset: `MainActivity` is a `FlutterFragmentActivity` (same class name and package), pre-v31 launch/normal themes have AppCompat parents (local_auth crashes on Android ≤ 8 otherwise; minSdk 24), iOS `NSFaceIDUsageDescription` | `app.json` expo-local-authentication | Face ID text copied verbatim. `USE_BIOMETRIC` comes from the plugin's manifest. Checked: the app boots on the emulator with the new activity and themes. |
 | ⬜ | Permission strings (photos, camera) | `app.json` expo-image-picker | Copy text verbatim |
 | ⬜ | AdMob app ID in manifest, UMP consent | `src/ads/config.ts` | Same IDs |
-| ⬜ | RevenueCat key and entitlement | `src/purchases/provider.tsx` | Same key; Pro users keep Pro |
+| 🟨 | RevenueCat key and entitlement | `src/purchases/provider.tsx` | Same public key and `pro` entitlement in code. Pro users keeping Pro needs a check on a Play-enabled device (row below). |
 
 ## 12. Data continuity checks (plan §4)
 

@@ -11,7 +11,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/session.dart';
 import '../../app/theme.dart';
-import '../../core/platform/purchases/context.dart';
+import '../../core/platform/purchases/provider.dart';
 import '../../core/utils/device_media.dart';
 import '../../data/users/users.dart';
 import '../../l10n/gen/app_localizations.dart';

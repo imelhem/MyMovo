@@ -1,4 +1,6 @@
 // Ports of legacy-rn/src/components/brand-text.tsx and app-brand-title.tsx.
+import '../../core/platform/purchases/provider.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,9 +51,10 @@ class BrandText extends StatelessWidget {
   }
 }
 
-/// Whether the user has Pro. Legacy's purchases context starts false until
-/// RevenueCat answers; the purchases port (phase 6) will drive this.
-final hasProProvider = Provider<bool>((ref) => false);
+/// Whether the user has Pro: false until RevenueCat answers, as legacy.
+final hasProProvider = Provider<bool>(
+  (ref) => ref.watch(purchasesProvider).hasPro,
+);
 
 /// "myMovo - Pro" / "myMovo - Free", kept together in RTL headers.
 class AppBrandTitle extends ConsumerWidget {

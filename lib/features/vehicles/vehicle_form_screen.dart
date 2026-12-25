@@ -11,6 +11,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/js_number.dart';
 import '../../core/platform/purchases/context.dart';
+import '../../core/platform/purchases/provider.dart';
 import '../../core/utils/device_media.dart';
 import '../../core/utils/photo.dart';
 import '../../data/patch.dart';
