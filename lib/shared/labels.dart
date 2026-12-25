@@ -3,6 +3,7 @@
 import '../app/format.dart';
 import '../data/activity/activity.dart';
 import '../data/activity/record_search.dart';
+import '../data/lists/lists.dart';
 import '../l10n/gen/app_localizations.dart';
 
 String recordTypeLabel(AppLocalizations l, ActivityKind kind) => switch (kind) {
@@ -78,3 +79,31 @@ RecordSearchLabels recordSearchLabels(AppLocalizations l, AppFormat f) =>
       convertLiters: f.convertLiters,
       pricePerFillUnit: f.pricePerFillUnit,
     );
+
+/// Legacy `LIST_CATEGORIES` labels, the i18next `defaultValue` for the two
+/// categories no locale translates.
+const _listCategoryFallbacks = {
+  ListCategory.chargingNetwork: 'Charging networks',
+  ListCategory.incomeSource: 'Income sources',
+};
+
+/// Legacy `t('maintenance.manageData.categories.${category}')`, or null
+/// where no locale has the key (the caller supplies legacy's fallback).
+String? listCategoryLabel(AppLocalizations l, ListCategory c) => switch (c) {
+  ListCategory.fuelType => l.maintenanceManageDataCategoriesFuelType,
+  ListCategory.gasStation => l.maintenanceManageDataCategoriesGasStation,
+  ListCategory.serviceType => l.maintenanceManageDataCategoriesServiceType,
+  ListCategory.expenseCategory =>
+    l.maintenanceManageDataCategoriesExpenseCategory,
+  ListCategory.paymentMethod => l.maintenanceManageDataCategoriesPaymentMethod,
+  ListCategory.place => l.maintenanceManageDataCategoriesPlace,
+  ListCategory.driver => l.maintenanceManageDataCategoriesDriver,
+  ListCategory.cargoType => l.maintenanceManageDataCategoriesCargoType,
+  ListCategory.unit => l.maintenanceManageDataCategoriesUnit,
+  ListCategory.reason => l.maintenanceManageDataCategoriesReason,
+  ListCategory.chargingNetwork || ListCategory.incomeSource => null,
+};
+
+/// The Manage data row label: legacy falls back to the English list name.
+String listCategoryRowLabel(AppLocalizations l, ListCategory c) =>
+    listCategoryLabel(l, c) ?? _listCategoryFallbacks[c]!;
