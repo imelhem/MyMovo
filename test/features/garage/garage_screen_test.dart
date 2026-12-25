@@ -123,4 +123,41 @@ void main() {
     await tester.scrollUntilVisible(find.text('Parking'), 300);
     expect(tester.takeException(), isNull);
   });
+
+  group('search', () {
+    Finder labelled(String s) => find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.label == s,
+    );
+
+    testWidgets('filters every record, then closing restores the dashboard', (
+      tester,
+    ) async {
+      await pumpMyMovo(tester, seed: seedVehicle);
+      await tester.tap(labelled('Search records'));
+      await tester.pumpAndSettle();
+      // The dashboard sections give way to the search panel.
+      expect(find.text(r'$65.00'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Showing 4 of 4 records'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'parking');
+      await tester.pumpAndSettle();
+      expect(find.text('Results (1)'), findsOneWidget);
+      expect(find.text('Parking'), findsOneWidget);
+      expect(find.text('Showing 1 of 4 records'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('No matches'), findsOneWidget);
+      expect(find.text('Results (0)'), findsOneWidget);
+
+      await tester.tap(labelled('Close search'));
+      await tester.pumpAndSettle();
+      expect(find.text(r'$65.00'), findsOneWidget);
+      // Reopening starts from a clean query.
+      await tester.tap(labelled('Search records'));
+      await tester.pumpAndSettle();
+      expect(find.text('Showing 4 of 4 records'), findsOneWidget);
+    });
+  });
 }

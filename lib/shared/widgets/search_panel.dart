@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
+import '../../app/mdi_icons.dart';
 import '../../app/theme.dart';
 import '../../data/activity/dashboard.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -416,6 +417,57 @@ class _SearchPanelState extends State<SearchPanel> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The "no matches" art legacy's search screens share: a boom gate in an
+/// amber tile over a short striped post.
+class SearchNoMatchesArt extends StatelessWidget {
+  const SearchNoMatchesArt({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    Widget stripe() => Container(
+      width: sp(1),
+      height: sp(3),
+      color: p.foregroundMuted.withValues(alpha: 0.4),
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: sp(3)),
+      child: Column(
+        spacing: sp(2),
+        children: [
+          Container(
+            padding: EdgeInsets.all(sp(4)),
+            decoration: BoxDecoration(
+              // `bg-amber/10`: the Tailwind class is the brand colour; the
+              // glyph's `palette.amber` is the real amber.
+              color: p.amberClass.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(radius2xl),
+            ),
+            child: Icon(MdiIcons.boomGate, size: 72, color: p.amber),
+          ),
+          Container(
+            width: sp(16),
+            height: sp(8),
+            decoration: BoxDecoration(
+              color: p.backgroundElevated,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(radiusXl),
+              ),
+            ),
+            child: Column(
+              children: [
+                stripe(),
+                SizedBox(height: sp(2)),
+                stripe(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

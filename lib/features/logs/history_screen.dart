@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
-import '../../app/mdi_icons.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
@@ -281,47 +280,7 @@ class _HistoryState extends ConsumerState<HistoryScreen>
       spacing: sp(2),
       children: [
         if (_searchOpen)
-          Padding(
-            padding: EdgeInsets.only(bottom: sp(3)),
-            child: Column(
-              spacing: sp(2),
-              children: [
-                Container(
-                  padding: EdgeInsets.all(sp(4)),
-                  decoration: BoxDecoration(
-                    color: p.amber.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(radius2xl),
-                  ),
-                  child: Icon(MdiIcons.boomGate, size: 72, color: p.amber),
-                ),
-                Container(
-                  width: sp(16),
-                  height: sp(8),
-                  decoration: BoxDecoration(
-                    color: p.backgroundElevated,
-                    borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(radiusXl),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: sp(1),
-                        height: sp(3),
-                        color: p.foregroundMuted.withValues(alpha: 0.4),
-                      ),
-                      SizedBox(height: sp(2)),
-                      Container(
-                        width: sp(1),
-                        height: sp(3),
-                        color: p.foregroundMuted.withValues(alpha: 0.4),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          )
+          const SearchNoMatchesArt()
         else
           Icon(Ionicons.receiptOutline, size: 40, color: p.foregroundMuted),
         Text(

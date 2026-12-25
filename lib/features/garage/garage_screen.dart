@@ -12,13 +12,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../app/session.dart';
 import '../../app/theme.dart';
 import '../../core/dates.dart';
 import '../../data/activity/activity.dart';
 import '../../data/activity/dashboard.dart';
+import '../../data/activity/record_search.dart';
 import '../../data/attention/attention.dart';
 import '../../data/checklists/checklists.dart';
 import '../../data/schedules/schedule_reminders.dart';
+import '../../data/users/users.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/focus_task.dart';
@@ -28,6 +31,7 @@ import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/main_tabs_header.dart';
 import '../../shared/widgets/record_timeline.dart';
 import '../../shared/widgets/safety_check_popup.dart';
+import '../../shared/widgets/search_panel.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
 
@@ -46,6 +50,12 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
   List<Vehicle> _vehicles = const [];
   var _vehiclesLoaded = false;
   int? _selectedId;
+  var _searchOpen = false;
+  var _query = '';
+  String _typeFilter = 'all';
+  var _range = RangeKey.all;
+  var _customStart = oneYearAgoIso();
+  var _customEnd = todayIso();
   List<TimelineItem> _items = const [];
   List<AttentionItem> _attention = const [];
 
@@ -79,7 +89,14 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
     });
     // Legacy SafetyCheckPopup's focus effect (once per app session).
     if (mounted) {
-      unawaited(maybeShowSafetyCheckPrompt(context, ref, vehicleId: id));
+      unawaited(
+        maybeShowSafetyCheckPrompt(
+          context,
+          ref,
+          vehicleId: id,
+          enabled: !_searchOpen,
+        ),
+      );
     }
   }
 
@@ -95,6 +112,17 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
       );
     }
   }
+
+  void _toggleSearch() => setState(() {
+    if (_searchOpen) {
+      _query = '';
+      _typeFilter = 'all';
+      _range = RangeKey.all;
+      _customStart = oneYearAgoIso();
+      _customEnd = todayIso();
+    }
+    _searchOpen = !_searchOpen;
+  });
 
   Future<void> _toggleChecklistItem(int runId, int itemId, bool checked) async {
     await ChecklistRepository(ref.read(databaseProvider))
@@ -169,6 +197,16 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
           vehicles: _vehicles,
           selectedId: _selectedId,
           onSelectVehicle: _selectVehicle,
+          actions: [
+            MainTabsHeaderIcon(
+              icon: _searchOpen ? Ionicons.close : Ionicons.search,
+              label: _searchOpen
+                  ? l.commonSearchCloseSearch
+                  : l.commonSearchSearchRecords,
+              onTap: _toggleSearch,
+              color: _searchOpen ? p.brand : p.foreground,
+            ),
+          ],
         ),
         Expanded(
           child: ListView(
@@ -226,7 +264,24 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
     ];
     final activeRun = pendingRuns.firstOrNull;
 
-    final feed = _items.take(_feedSize).toList();
+    final searching = _query.trim().isNotEmpty;
+    final filtering =
+        searching || _typeFilter != 'all' || _range != RangeKey.all;
+    final bounds = rangeBounds(_range, _customStart.trim(), _customEnd.trim());
+    final typeFiltered = [
+      for (final item in _items)
+        if ((bounds == null ||
+                (item.date.compareTo(bounds.from) >= 0 &&
+                    item.date.compareTo(bounds.to) <= 0)) &&
+            (_typeFilter == 'all' || item.kind.name == _typeFilter))
+          item,
+    ];
+    final labels = recordSearchLabels(l, f);
+    final matched = [
+      for (final item in typeFiltered)
+        if (!searching || matchesTimelineItem(item, _query, labels)) item,
+    ];
+    final feed = _searchOpen ? matched : matched.take(_feedSize).toList();
     final groups = <({String date, List<TimelineItem> items})>[];
     for (final item in feed) {
       if (groups.isNotEmpty && groups.last.date == item.date) {
@@ -256,6 +311,125 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
         : null;
     final lang = ref.watch(languageProvider).languageCode;
 
+    if (_searchOpen) {
+      yield SearchPanel(
+        query: _query,
+        onQuery: (q) => setState(() => _query = q),
+        typeOptions: [
+          (key: 'all', label: l.maintenanceReportsFilterAll(_items.length)),
+          for (final kind in ActivityKind.values)
+            (
+              key: kind.name,
+              label:
+                  '${recordTypeLabel(l, kind)} (${_items.where((i) => i.kind == kind).length})',
+            ),
+        ],
+        typeFilter: _typeFilter,
+        onTypeFilter: (key) => setState(() => _typeFilter = key),
+        range: _range,
+        onRange: (r) => setState(() => _range = r),
+        customStart: _customStart,
+        onCustomStart: (v) => setState(() => _customStart = v),
+        customEnd: _customEnd,
+        onCustomEnd: (v) => setState(() => _customEnd = v),
+        totalText: l.maintenanceReportsShowing(
+          feed.length,
+          typeFiltered.length,
+        ),
+      );
+    } else {
+      yield* _sections(
+        context,
+        l,
+        p,
+        counts: counts,
+        spend: spend,
+        spendTrend: spendTrend,
+        efficiency: efficiency,
+        electric: electric,
+        hybrid: hybrid,
+        plugInHybrid: plugInHybrid,
+        unit: unit,
+        efficiencyTrend: efficiencyTrend,
+        pendingRuns: pendingRuns,
+        activeRun: activeRun,
+      );
+    }
+
+    // Recent activity: records grouped by day.
+    yield SizedBox(height: sp(6));
+    yield _SectionHead(
+      title: filtering
+          ? l.vehiclesDashboardResults(feed.length)
+          : l.vehiclesDashboardRecentActivity,
+      action: _ViewAllLink(
+        label: l.vehiclesDashboardViewAll,
+        onTap: () => context.openLegacy('/history'),
+      ),
+    );
+    if (feed.isEmpty) {
+      yield _NoActivity(
+        searching: _searchOpen,
+        title: _searchOpen
+            ? l.commonSearchNoMatches
+            : l.vehiclesDashboardNoActivity,
+        hint: _searchOpen
+            ? l.maintenanceReportsTryDifferentSearch
+            : l.maintenanceReportsLogFirstRecord,
+      );
+      return;
+    }
+    final canEdit = ref.watch(sessionProvider).can(UserAction.edit);
+    for (final (index, group) in groups.indexed) {
+      final offset = _daysFromToday(group.date);
+      final label = offset == 0
+          ? l.vehiclesDashboardToday
+          : offset == -1
+          ? l.vehiclesDashboardYesterday
+          : _shortDay(group.date, lang);
+      if (index > 0) yield SizedBox(height: sp(4));
+      yield Padding(
+        padding: EdgeInsets.only(bottom: sp(1)),
+        child: Text(
+          label,
+          style: tw(TwSize.px11, TwWeight.semibold, p.foregroundMuted),
+        ),
+      );
+      yield RecordTimeline(
+        items: group.items,
+        recapItems: _items,
+        showMonthlyRecaps:
+            !_searchOpen &&
+            !filtering &&
+            (index == 0 ||
+                groups[index - 1].date.substring(0, 7) !=
+                    group.date.substring(0, 7)),
+        unit: unit,
+        onEdit: (item) => context.openLegacy(item.editLocation),
+        onDelete: _requestDelete,
+        onView: (item) => context.openLegacy(item.viewLocation),
+        onChecklistToggle: canEdit ? _toggleChecklistItem : null,
+      );
+    }
+  }
+
+  Iterable<Widget> _sections(
+    BuildContext context,
+    AppLocalizations l,
+    AppPalette p, {
+    required ({int overdue, int soon, int upcoming}) counts,
+    required num spend,
+    required _Trend? spendTrend,
+    required num? efficiency,
+    required bool electric,
+    required bool hybrid,
+    required bool plugInHybrid,
+    required String? unit,
+    required _Trend? efficiencyTrend,
+    required List<ChecklistRun> pendingRuns,
+    required ChecklistRun? activeRun,
+  }) sync* {
+    final f = ref.watch(appFormatProvider);
     // Smart schedules: what is coming, what is late, what got done.
     yield _SectionHead(
       title: l.maintenanceUnifiedDashboardTitle,
@@ -348,52 +522,6 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
         : _StartChecklistCard(
             onTap: () => context.openLegacy('/checklist-form'),
           );
-
-    // Recent activity: records grouped by day.
-    yield SizedBox(height: sp(6));
-    yield _SectionHead(
-      title: l.vehiclesDashboardRecentActivity,
-      action: _ViewAllLink(
-        label: l.vehiclesDashboardViewAll,
-        onTap: () => context.openLegacy('/history'),
-      ),
-    );
-    if (feed.isEmpty) {
-      yield _NoActivity(
-        title: l.vehiclesDashboardNoActivity,
-        hint: l.maintenanceReportsLogFirstRecord,
-      );
-      return;
-    }
-    for (final (index, group) in groups.indexed) {
-      final offset = _daysFromToday(group.date);
-      final label = offset == 0
-          ? l.vehiclesDashboardToday
-          : offset == -1
-          ? l.vehiclesDashboardYesterday
-          : _shortDay(group.date, lang);
-      if (index > 0) yield SizedBox(height: sp(4));
-      yield Padding(
-        padding: EdgeInsets.only(bottom: sp(1)),
-        child: Text(
-          label,
-          style: tw(TwSize.px11, TwWeight.semibold, p.foregroundMuted),
-        ),
-      );
-      yield RecordTimeline(
-        items: group.items,
-        recapItems: _items,
-        showMonthlyRecaps:
-            index == 0 ||
-            groups[index - 1].date.substring(0, 7) !=
-                group.date.substring(0, 7),
-        unit: unit,
-        onEdit: (item) => context.openLegacy(item.editLocation),
-        onDelete: _requestDelete,
-        onView: (item) => context.openLegacy(item.viewLocation),
-        onChecklistToggle: _toggleChecklistItem,
-      );
-    }
   }
 }
 
@@ -795,10 +923,15 @@ class _StartChecklistCard extends StatelessWidget {
 }
 
 class _NoActivity extends StatelessWidget {
-  const _NoActivity({required this.title, required this.hint});
+  const _NoActivity({
+    required this.title,
+    required this.hint,
+    this.searching = false,
+  });
 
   final String title;
   final String hint;
+  final bool searching;
 
   @override
   Widget build(BuildContext context) {
@@ -813,7 +946,10 @@ class _NoActivity extends StatelessWidget {
       child: Column(
         spacing: sp(2),
         children: [
-          Icon(Ionicons.receiptOutline, size: 36, color: p.foregroundMuted),
+          if (searching)
+            const SearchNoMatchesArt()
+          else
+            Icon(Ionicons.receiptOutline, size: 36, color: p.foregroundMuted),
           Text(
             title,
             textAlign: TextAlign.center,
