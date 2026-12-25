@@ -19,7 +19,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 36 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 37 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -84,7 +84,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/incomes` | `incomes.tsx` | push | 5.3 | `lib/features/logs/incomes_screen.dart`. A vehicle switch shows the spinner, as legacy. |
 | ✅ | `/lock` | `lock.tsx` | push | 5.7 | `lib/features/settings/lock_screen.dart`. Unlock uses `context.go` (legacy `router.replace`). A stored role legacy doesn't know shows no label (legacy showed the raw i18n key). |
 | ✅ | `/language` | `language.tsx` | push | 5.7 | `lib/features/settings/language_screen.dart`, `test/features/settings/language_screen_test.dart`. Verified on the emulator, including the switch to Arabic (right to left) |
-| ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
+| ✅ | `/widget` | `widget.tsx` | push | 5.7 | `lib/features/vehicles/widget_entry_screen.dart`. Legacy `router.replace` left the tabs underneath, so this goes to `/` and pushes the destination (Back and a form's save return to the Garage); the Reminders tab is switched to instead. The read-only alert shows over the destination. Checked on the emulator with deep links (fuel form, Back, unknown car). |
 | ✅ | `/log` | `log.tsx` | push | 5.2 | `lib/features/logs/log_screen.dart`, `test/features/logs/log_screen_test.dart`. Nothing in legacy links here; kept for deep links. Saves straight to the repositories, as legacy did (no log-validation dialog or reminder link) |
 | ✅ | `/log-view` | `log-view.tsx` | push | 5.2 | `lib/features/logs/log_view_screen.dart`: covers every record kind, checklist ticking, attachments and edit. Reloads when a deep link changes `kind`/`id`. Feather font bundled (`lib/app/feather_icons.dart`, `tool/gen_feather_icons.py`). Deliberate change: legacy named IBM Plex fonts it never loaded, so the screen fell back to the system font; here it uses the app's Fira sans and mono at the same sizes |
 | ✅ | `/checklists` | `checklists.tsx` | push | 5.6 | `lib/features/checklists/checklists_screen.dart`. Spinner only before the first load, as legacy; one shared new-item draft. Checked on the Android emulator. |
@@ -366,7 +366,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/vehicle-deletion.test.tsx` | `test/shared/vehicle_deletion_test.dart` | Drives the state directly instead of a harness widget; `test/features/vehicles/cars_screen_test.dart` covers the dialog. |
 | ⬜ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/unit/components/vehicle_fuel_required_test.dart` | |
 | ⬜ | `test/unit/components/vehicle-photo-preview.test.tsx` | `test/unit/components/vehicle_photo_preview_test.dart` | |
-| ⬜ | `test/unit/components/widget-entry.test.tsx` | `test/unit/components/widget_entry_test.dart` | |
+| ✅ | `test/unit/components/widget-entry.test.tsx` | `test/features/vehicles/widget_entry_screen_test.dart` | Checks the real navigation stack instead of a mocked `replace`. |
 | ✅ | `test/unit/components/widget-unlock.test.tsx` | `test/features/settings/lock_screen_test.dart` | Runs through the real router and redirect instead of a mocked router. |
 | ⬜ | `test/unit/db/log-transaction-native.test.ts` | `test/unit/db/log_transaction_native_test.dart` | |
 | ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
@@ -412,7 +412,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | Status | Item | Legacy source | Notes |
 |---|---|---|---|
 | ⬜ | Android home-screen widgets (`.widget.VehicleWidgetProvider`, `.widget.QuickLogWidgetProvider`) | `legacy-rn/native/vehicle-widget/`, `legacy-rn/plugins/with-vehicle-widget.js` | Copy the Kotlin (package `mymovo.mypp.widget`) into `android/app/src/main/kotlin/mymovo/mypp/widget/`. Keep class names. `WidgetRepository.kt` reads `vehico.db` directly, so the DB path must not move |
-| 🟨 | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Destination set and unlock resume done; the `/widget` screen is still open |
+| 🟨 | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Destination set, unlock resume and the `/widget` screen done; the native widgets themselves are the row above |
 | ⬜ | Release signing from `.credentials/android/signing.json` | `legacy-rn/plugins/with-android-play-compliance.js` | |
 | ⬜ | R8 minify + resource shrinking, ProGuard rules for plugins | same | |
 | ⬜ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | |

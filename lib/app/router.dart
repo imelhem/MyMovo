@@ -7,6 +7,7 @@ import '../features/settings/list_editor_screen.dart';
 import '../features/settings/manage_data_screen.dart';
 import '../features/settings/users_screen.dart';
 import '../features/settings/lock_screen.dart';
+import '../features/vehicles/widget_entry_screen.dart';
 import '../core/widget_navigation.dart';
 import '../features/settings/privacy_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -61,6 +62,10 @@ final Map<String, ScreenBuilder> migratedScreens = {
   '/about': (context, state) => const AboutScreen(),
   '/manage-data': (context, state) => const ManageDataScreen(),
   '/users': (context, state) => const UsersScreen(),
+  '/widget': (context, state) => WidgetEntryScreen(
+    vehicleId: state.uri.queryParameters['vehicleId'],
+    action: state.uri.queryParameters['action'],
+  ),
   '/lock': (context, state) =>
       LockScreen(widgetReturnTo: state.uri.queryParameters['widgetReturnTo']),
   '/list-editor': (context, state) =>
