@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// MyMovo palette, ported 1:1 from legacy-rn/src/lib/theme.ts (`DARK`,
-/// `LIGHT`, `chartColors`, `mymovoStatusColor`). The legacy NativeWind
-/// utilities (`bg-card`, `text-foreground-muted`, ...) map to these fields.
+/// MyMovo palette: the "myMovo brand identity" colour board (owner
+/// decision 2026-12-25, UX Phase 1), mapped onto the roles legacy-rn's
+/// theme.ts defined (`DARK`, `LIGHT`, `chartColors`, `mymovoStatusColor`).
+/// The legacy NativeWind utilities (`bg-card`, `text-foreground-muted`,
+/// ...) map to these fields. To go back to the legacy palette, restore
+/// these two constants from git history; nothing else reads raw colours.
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
@@ -40,52 +43,61 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final List<Color> chart;
 
   static const dark = AppPalette(
-    background: Color(0xFF10141A),
-    backgroundElevated: Color(0xFF1C2026),
-    card: Color(0xFF1C2026),
-    border: Color(0xFF31353C),
-    foreground: Color(0xFFDFE2EB),
-    foregroundMuted: Color(0xFF849396),
-    brand: Color(0xFF00E5FF),
-    teal: Color(0xFF00DAF3),
-    danger: Color(0xFFFFB4AB),
+    // Brand dark: background #0A1F1F, cards #14302F.
+    background: Color(0xFF0A1F1F),
+    backgroundElevated: Color(0xFF14302F),
+    card: Color(0xFF14302F),
+    border: Color(0xFF24403F),
+    // Brand text #FFFFFF; muted is the same teal-grey family.
+    foreground: Color(0xFFFFFFFF),
+    foregroundMuted: Color(0xFF9DB8B5),
+    // Accent teal #5CC4BE; a deeper step of it for secondary teal.
+    brand: Color(0xFF5CC4BE),
+    teal: Color(0xFF3FA9A3),
+    // Signal #FF7D5C.
+    danger: Color(0xFFFF7D5C),
+    // The brand has no green; status "live" keeps the legacy green.
     live: Color(0xFF4EDEA3),
-    amber: Color(0xFFFFC681),
-    slate: Color(0xFF849396),
-    onBrand: Color(0xFF10141A),
+    amber: Color(0xFFF7BC62),
+    slate: Color(0xFF7F9A98),
+    onBrand: Color(0xFF0A1F1F),
     chart: [
-      Color(0xFFFFC681),
-      Color(0xFF00DAF3),
-      Color(0xFFFFB4AB),
-      Color(0xFF00E5FF),
-      Color(0xFFA78BFA),
-      Color(0xFF4EDEA3),
-      Color(0xFF849396),
+      Color(0xFFF7BC62), // amber
+      Color(0xFF5CC4BE), // accent teal
+      Color(0xFFFF7D5C), // signal
+      Color(0xFFA78BFA), // violet (not a brand colour; keeps 4+ series apart)
+      Color(0xFFB9E6E2), // pale teal
+      Color(0xFF6AA8FF), // sky (teal-adjacent greens read as the accent)
+      Color(0xFF7F9A98), // slate
     ],
   );
 
   static const light = AppPalette(
-    background: Color(0xFFF3F6F7),
-    backgroundElevated: Color(0xFFE5ECEE),
+    // Brand mist surface #E7F0EF under white #FFFFFF cards.
+    background: Color(0xFFE7F0EF),
+    backgroundElevated: Color(0xFFD9E7E5),
     card: Color(0xFFFFFFFF),
-    border: Color(0xFFD3DFE2),
-    foreground: Color(0xFF182126),
-    foregroundMuted: Color(0xFF475569),
-    brand: Color(0xFF006875),
-    teal: Color(0xFF0FA397),
-    danger: Color(0xFFE5484D),
+    border: Color(0xFFC9DCDA),
+    // Ink #102524.
+    foreground: Color(0xFF102524),
+    foregroundMuted: Color(0xFF4A6361),
+    // Primary teal #127774 and the deeper teal #0B5F5C.
+    brand: Color(0xFF127774),
+    teal: Color(0xFF0B5F5C),
+    // Signal #F0532D.
+    danger: Color(0xFFF0532D),
     live: Color(0xFF1FA35C),
-    amber: Color(0xFFEA580C),
-    slate: Color(0xFF64748B),
+    amber: Color(0xFFF2A93B),
+    slate: Color(0xFF5E7472),
     onBrand: Color(0xFFFFFFFF),
     chart: [
-      Color(0xFFEA580C),
-      Color(0xFF0FA397),
-      Color(0xFFFFB4AB),
-      Color(0xFF006875),
-      Color(0xFF8B5CF6),
-      Color(0xFF4EDEA3),
-      Color(0xFF64748B),
+      Color(0xFFF2A93B), // amber
+      Color(0xFF127774), // primary teal
+      Color(0xFFF0532D), // signal
+      Color(0xFF0B3F3E), // darkest teal
+      Color(0xFF8B5CF6), // violet (not a brand colour; keeps 4+ series apart)
+      Color(0xFF5CC4BE), // light teal
+      Color(0xFF5E7472), // slate
     ],
   );
 
@@ -160,6 +172,13 @@ extension Figures on TextStyle {
     fontFamilyFallback: const [arabicFont],
     fontFeatures: const [FontFeature.tabularFigures()],
   );
+
+  /// Brand large figures: [mono] with the brand's tight tracking
+  /// (-0.03em). For hero numbers; units go after them in a smaller size.
+  TextStyle get figure {
+    final size = fontSize ?? 14;
+    return mono.copyWith(letterSpacing: -0.03 * size);
+  }
 }
 
 ThemeData buildTheme(Brightness brightness) {

@@ -46,7 +46,8 @@ enum TwWeight {
 }
 
 /// A legacy text class. [mono] is `font-mono-*` (FiraCode, tabular digits);
-/// [wider] is `tracking-wider` (0.05em).
+/// [wider] is `tracking-wider` (0.05em). Large mono figures (`text-2xl` and
+/// up, not [wider]) take the brand's tight tracking, [Figures.figure].
 TextStyle tw(
   TwSize size,
   TwWeight weight,
@@ -69,7 +70,8 @@ TextStyle tw(
     decoration: decoration,
     decorationColor: color,
   );
-  return mono ? style.mono : style;
+  if (!mono) return style;
+  return !wider && size.size >= TwSize.x2l.size ? style.figure : style.mono;
 }
 
 /// `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl` (rem based).
