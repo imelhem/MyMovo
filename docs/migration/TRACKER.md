@@ -362,7 +362,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/shared/log_form_test.dart` | |
 | ✅ | `test/unit/components/log-validation.test.tsx` | `test/shared/log_form_test.dart` | |
 | ✅ | `test/unit/components/reminder-card.test.tsx` | `test/shared/widgets/reminder_card_test.dart` | |
-| ⬜ | `test/unit/components/rtl-layout.test.tsx` | `test/unit/components/rtl_layout_test.dart` | |
+| ✅ | `test/unit/components/rtl-layout.test.tsx` | `test/shared/widgets/rtl_layout_test.dart` | Direction flips both ways without remounting; header actions sit at the end in both directions |
 | ✅ | `test/unit/components/search-add-picker.test.tsx` | `test/shared/form_fields_test.dart` | Runs against the real seeded lists instead of mocks. |
 | ✅ | `test/unit/components/vehicle-deletion.test.tsx` | `test/shared/vehicle_deletion_test.dart` | Drives the state directly instead of a harness widget; `test/features/vehicles/cars_screen_test.dart` covers the dialog. |
 | ✅ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/features/vehicles/vehicle_form_screen_test.dart`, `test/features/onboarding/onboarding_test.dart` |  |
@@ -370,7 +370,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/widget-entry.test.tsx` | `test/features/vehicles/widget_entry_screen_test.dart` | Checks the real navigation stack instead of a mocked `replace`. |
 | ✅ | `test/unit/components/widget-unlock.test.tsx` | `test/features/settings/lock_screen_test.dart` | Runs through the real router and redirect instead of a mocked router. |
 | ✅ | `test/unit/db/log-transaction-native.test.ts` | `test/data/log_transaction_test.dart` | Legacy's hand-built second connection and BEGIN IMMEDIATE is drift's job; checked as behaviour: foreign keys on, a nested call joins, a failure rolls back |
-| ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
+| ✅ | `test/unit/db/maintenance-schedules.test.ts` | `test/data/schedules/schedules_test.dart` | All 52 legacy cases, grouped into 18 tests; the table-columns case is in `legacy_schema_parity_test.dart` |
 | ✅ | `test/unit/db/startup.test.ts` | `test/data/db/legacy_boot_test.dart` | |
 | ✅ | `test/unit/db/users-authz.test.ts` | `test/data/users/users_test.dart` | Unmapped role strings can't reach `can()` in Dart: the enum rules them out. |
 | ✅ | `test/unit/hooks/app-alert.test.tsx` | `test/features/settings/backup_screen_test.dart` | Web-only dialog cases; the restore double confirmation they drive is covered there |
