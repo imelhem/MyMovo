@@ -1,5 +1,7 @@
 // Port of legacy-rn/src/utils/photo.ts: photos are copied into the legacy
 // document folders and stored as absolute `file://` URIs, as expo did.
+import '../../data/legacy/legacy_files.dart';
+
 import 'dart:io';
 import 'dart:math';
 
@@ -57,12 +59,20 @@ Future<String> saveAttachmentPhoto(
 
 /// Legacy `removeVehiclePhoto` / `removeAttachmentPhoto`: deletes a local
 /// `file:` URI, ignoring every error.
-void removePhoto(String? uri) {
+///
+/// Deliberate change: with [documentRoot] the URI is resolved as for display
+/// ([LegacyFiles.resolve]), so a photo stored under an old iOS container path
+/// is deleted too instead of being left behind for good.
+void removePhoto(String? uri, [Directory? documentRoot]) {
   if (uri == null || uri.isEmpty) return;
   try {
     final parsed = Uri.parse(uri);
     if (parsed.scheme != 'file') return;
-    final file = File(parsed.toFilePath());
+    final file =
+        (documentRoot == null
+            ? null
+            : LegacyFiles.resolve(uri, documentRoot)) ??
+        File(parsed.toFilePath());
     if (file.existsSync()) file.deleteSync();
   } catch (_) {
     // ignore cleanup errors

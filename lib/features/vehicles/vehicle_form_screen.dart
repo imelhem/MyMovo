@@ -16,6 +16,7 @@ import '../../data/patch.dart';
 import '../../data/safety/safety_checks.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/vehicle_dropdown.dart' show documentRootProvider;
 import '../../shared/labels.dart';
 import '../../shared/widgets/driver_select_field.dart';
 import '../../shared/widgets/form_fields.dart';
@@ -109,7 +110,7 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
     final saved = await pickVehiclePhoto(context, ref, fromCamera: fromCamera);
     if (saved == null || !mounted) return;
     // Remove the replaced photo so it doesn't leak storage.
-    removePhoto(_photoUri);
+    removePhoto(_photoUri, ref.read(documentRootProvider).value);
     setState(() => _photoUri = saved);
   }
 
@@ -240,7 +241,10 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                   uri: _photoUri,
                   onPick: _pickPhoto,
                   onRemove: () {
-                    removePhoto(_photoUri);
+                    removePhoto(
+                      _photoUri,
+                      ref.read(documentRootProvider).value,
+                    );
                     setState(() => _photoUri = null);
                   },
                 ),

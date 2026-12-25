@@ -15,6 +15,7 @@ import '../../data/fleet/fleet.dart';
 import '../../data/users/users.dart' show UserAction;
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/vehicle_dropdown.dart' show documentRootProvider;
 import '../../shared/focus_task.dart';
 import '../../shared/hooks/dynamic_type.dart';
 import '../../shared/hooks/vehicle_deletion.dart';
@@ -43,6 +44,7 @@ class _GarageListState extends ConsumerState<GarageListScreen>
   var _selecting = false;
   late final _deletion = VehicleDeletion(
     db: ref.read(databaseProvider),
+    documentRoot: () => ref.read(documentRootProvider).value,
     onDeleted: () async {
       final (list, next) = await _read();
       if (mounted) {

@@ -55,6 +55,7 @@ class _VehicleDetailsState extends ConsumerState<VehicleDetailsScreen>
   var _isActive = true;
   late final _deletion = VehicleDeletion(
     db: ref.read(databaseProvider),
+    documentRoot: () => ref.read(documentRootProvider).value,
     onDeleted: () async {
       if (mounted) context.pop();
     },
@@ -134,7 +135,7 @@ class _VehicleDetailsState extends ConsumerState<VehicleDetailsScreen>
       final saved = await saveVehiclePhoto(picked.first, root);
       // Legacy removed the old photo before copying the new one; removing it
       // after keeps the old photo if the copy fails.
-      removePhoto(vehicle.photoUri);
+      removePhoto(vehicle.photoUri, root);
       final updated = await VehicleRepository(ref.read(databaseProvider))
           .update(
             _id,

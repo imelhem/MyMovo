@@ -26,6 +26,7 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
   var _vehicles = <Vehicle>[];
   late final _deletion = VehicleDeletion(
     db: ref.read(databaseProvider),
+    documentRoot: () => ref.read(documentRootProvider).value,
     onDeleted: () async {
       final list = await VehicleRepository(ref.read(databaseProvider)).all();
       if (mounted) setState(() => _vehicles = list);

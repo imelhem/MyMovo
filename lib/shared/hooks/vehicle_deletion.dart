@@ -1,5 +1,7 @@
 // Port of legacy-rn/src/hooks/useVehicleDeletion.tsx: deleting a vehicle asks
 // once, and a second time only when it has saved records.
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -11,9 +13,16 @@ import '../widgets/inline_modal.dart';
 import '../widgets/tw.dart';
 
 class VehicleDeletion extends ChangeNotifier {
-  VehicleDeletion({required this.db, required this.onDeleted});
+  VehicleDeletion({
+    required this.db,
+    required this.onDeleted,
+    this.documentRoot,
+  });
 
   final AppDatabase db;
+
+  /// Resolves the photo to delete when its stored path is stale (iOS).
+  final Directory? Function()? documentRoot;
   final Future<void> Function() onDeleted;
 
   Vehicle? _vehicle;
@@ -69,7 +78,7 @@ class VehicleDeletion extends ChangeNotifier {
         deleted = true;
       });
       if (deleted) {
-        removePhoto(vehicle.photoUri);
+        removePhoto(vehicle.photoUri, documentRoot?.call());
         _vehicle = null;
         await onDeleted();
       }
