@@ -50,19 +50,52 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('the packaged SQL is the legacy SQL, byte for byte', () {
+  test('the packaged SQL is legacy\'s plus only the safety-check filter', () {
+    const filter =
+        '    AND id NOT IN (SELECT reminder_id FROM safety_check_plans '
+        'WHERE reminder_id IS NOT NULL)\n';
     for (final file in [
       'vehicle_widget_vehicles.sql',
       'vehicle_widget_reminder.sql',
       'widget_reminders.sql',
     ]) {
       expect(
-        _sql(file),
+        _sql(file).replaceFirst(filter, ''),
         File('legacy-rn/native/vehicle-widget/assets/$file').readAsStringSync(),
         reason: file,
       );
     }
   });
+
+  test(
+    'safety-check reminders stay off the widget, as on the Reminders tab',
+    () async {
+      for (final (title, date) in [
+        ('Tire pressure check', '2000-01-01'),
+        ('Oil top-up', '2099-01-01'),
+      ]) {
+        await db.customStatement(
+          'INSERT INTO reminders(vehicle_id,title,status,due_date) '
+          "VALUES (?,?,'pending',?)",
+          [first, title, date],
+        );
+      }
+      await db.customStatement(
+        'INSERT INTO safety_check_plans (vehicle_id, kind, log_interval, '
+        'day_interval, last_checked_at, log_cursor, reminder_id) VALUES '
+        "(?, 'tires', 10, 30, '2026-01-01', '', 1)",
+        [first],
+      );
+      expect(await next(first, 1000), 'Oil top-up');
+      final rows = await all(_sql('widget_reminders.sql'), [
+        1000,
+        first,
+        1000,
+        first,
+      ]);
+      expect([for (final r in rows) r['title']], ['Oil top-up']);
+    },
+  );
 
   test('lists active cars only, retaining each car id and plate for widget '
       'setup', () async {

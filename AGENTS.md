@@ -3,6 +3,7 @@
 MyMovo is moving from React Native (Expo) to Flutter. The Flutter app lives at the repo root (Flutter 3.50 / Dart 3.14, `material_ui`, Riverpod 3, drift, go_router, gen-l10n). The shipped Expo app lives in `legacy-rn/`.
 
 - **Progress:** `docs/migration/TRACKER.md`. Update the rows you touch in the same change.
+- **Open items that need the owner** (credentials, devices, product decisions): `README.md`, section of that name. Read it before starting release, upgrade-QA, security or translation work, and update it when one is settled.
 - **Plan and reasoning:** `docs/FLUTTER_MIGRATION_PLAN.md`. Read the section your task names.
 - **Behaviour to port:** `docs/SCREENS.md`, `docs/DATA_FUNCTIONS.md`, `docs/UI_FUNCTIONS.md`, and the legacy source itself.
 - **Prior art:** Milleem (`~/Projects/TallyZero`) uses the same stack: drift on-disk migrations, theme extensions, backup format, notifications. Borrow its patterns and snippets.

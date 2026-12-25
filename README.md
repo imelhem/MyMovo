@@ -47,6 +47,28 @@ npm test           # Jest; needs Node 24
 
 See [`legacy-rn/AGENTS.md`](legacy-rn/AGENTS.md).
 
+## Open items that need the owner
+
+The migration code is done (phases 1–6 in the [tracker](docs/migration/TRACKER.md)). What remains cannot be finished from the code alone. Agents: work around these rather than guessing an answer, and tell the owner when a task depends on one.
+
+**Devices, accounts and credentials**
+
+- Release signing: put `.credentials/android/signing.json` and its keystore in place (gitignored). Until then release builds are unsigned.
+- Install the Flutter build over the RN app on a real phone with real data (done only on the emulator so far).
+- Garage dashboard performance against the RN app on a low-end Android phone (phase 0 exit criterion).
+- Pro entitlement and AdMob/UMP consent surviving the update (needs a Play-enabled device and the RevenueCat sandbox).
+- Home-screen widgets placed under the RN app surviving the update, and the full upgrade matrix over RN 1.0.16 (code 23) and the release before it. A real update over the Play-signed RN app needs the Play signing key.
+
+**Decisions**
+
+- Crash reporting: Sentry or Crashlytics, wired before beta.
+- Web target: drop or defer.
+- iOS: it has never shipped, so decide whether the first iOS release is a new app (no data to carry over).
+- PINs are stored in plain text in `users.pin`: hash them on first Flutter launch (a rollback build must still read them), or wait until the rollout completes.
+- Role checks exist only in the UI: decide whether to enforce them in the repositories too.
+- Known data quirks in `docs/DATA_FUNCTIONS.md` (e.g. `deleteDriver` leaves `incomes.driver_id`): preserved for now, fix after the migration.
+- 103 strings legacy never translated (ar 38, es 27, ru 38, listed in `tool/i18n_report.md`) show in English: translate before release.
+
 ## License
 
 See [LICENSE](LICENSE).
