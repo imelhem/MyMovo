@@ -28,12 +28,14 @@ mixin FocusTask<T extends StatefulWidget> on State<T> {
   var _generation = 0;
   var _focused = false;
   GoRouterDelegate? _delegate;
+  var _attached = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final delegate = GoRouter.maybeOf(context)?.routerDelegate;
-    if (delegate != _delegate) {
+    if (!_attached || delegate != _delegate) {
+      _attached = true;
       _delegate?.removeListener(_onRoute);
       _delegate = delegate?..addListener(_onRoute);
       _onRoute();

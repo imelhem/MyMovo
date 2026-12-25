@@ -176,19 +176,19 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 
 | Status | Legacy file | Flutter target | Phase | Notes |
 |---|---|---|---|---|
-| ⬜ | `src/hooks/useAppAlert.tsx` | `lib/shared/hooks/app_alert.dart` | 5 |  |
+| ✅ | `src/hooks/useAppAlert.tsx` | `lib/shared/alert.dart` (`showAlert`, `showAlertButtons`) | 5 | Native `Alert.alert` semantics; the in-app web dialog has no Flutter counterpart (web target not shipped) |
 | ✅ | `src/hooks/useDynamicType.ts` | `lib/shared/hooks/dynamic_type.dart` | 5 | `scaledFontSize` returns the size that renders at the capped value once Flutter's own text scaling applies; `useFontSizeClass` is dropped (unused) |
 | ✅ | `src/hooks/useFocusTask.ts` | `lib/shared/focus_task.dart` (`FocusTask` mixin) | 5 | Same model as legacy: reload when the route is current again, 30 s timeout, stale results dropped by generation. The current route is the top pushed route (`visibleRoutePath`), because go_router's `push` leaves `uri` unchanged. Before that fix, screens did not reload after a form closed. |
-| ⬜ | `src/hooks/useFocusedInputScroll.ts` | `lib/shared/hooks/focused_input_scroll.dart` | 5 |  |
+| ✅ | `src/hooks/useFocusedInputScroll.ts` | — (framework) | 5 | Flutter scrolls a focused field into view itself (`EditableText` + the enclosing `Scrollable`) |
 | ✅ | `src/hooks/useInactiveVehicleGuard.tsx` | `lib/shared/log_form/inactive_vehicle_guard.dart` | 5 | `InactiveVehicleGuard` (ChangeNotifier) plus `InactiveVehicleDialog`. The form calls `watchVehicle` when its vehicle changes. The dialog title falls back to the new `commonError` string (legacy showed the humanized missing key "Error"). |
-| ⬜ | `src/hooks/useKeyboardOverlap.ts` | `lib/shared/hooks/keyboard_overlap.dart` | 5 |  |
+| ✅ | `src/hooks/useKeyboardOverlap.ts` | — (framework) | 5 | `Scaffold.resizeToAvoidBottomInset` and `MediaQuery.viewInsets` cover it |
 | ✅ | `src/hooks/useLogSubmission.tsx` | `lib/shared/log_form/log_submission.dart` | 5 | `LogSubmission` reads the live session at each step; `LogPermissionDeniedView`. |
 | ✅ | `src/hooks/useLogValidation.tsx` | `lib/shared/log_form/log_validator.dart` | 5 | `LogValidator` plus `LogValidationDialog`, drawn inline over the form like RN's `<Modal visible>` (`InlineModal`). The acknowledgement's `draft_json` omits null fields. Missing strings humanize like i18next. |
 | ✅ | `src/hooks/useOnboarding.ts` | `lib/app/onboarding.dart` (`onboardingProvider`) | 5 | Same AsyncStorage key, imported into preferences |
-| ⬜ | `src/hooks/useReducedMotion.ts` | `lib/shared/hooks/reduced_motion.dart` | 5 |  |
+| ✅ | `src/hooks/useReducedMotion.ts` | `MediaQuery.disableAnimationsOf` | 5 | The OS "remove animations" setting, live; used by CheckIcon, onboarding, the safety popup |
 | ⬜ | `src/hooks/useRefuelingNotifications.native.ts` | `lib/shared/hooks/refueling_notifications.dart` | 5 |  |
 | ➖ | `src/hooks/useRefuelingNotifications.ts` | — | 5 | Platform stub / web variant; merged into the single Dart implementation |
-| ⬜ | `src/hooks/useResetStackOnEntry.ts` | `lib/shared/hooks/reset_stack_on_entry.dart` | 5 |  |
+| ✅ | `src/hooks/useResetStackOnEntry.ts` | `openLegacy` → `go` for tab routes | 5 | A tab destination (the maintenance screens) opens with `go`, which replaces the stack, so stale siblings can't build up |
 | ✅ | `src/hooks/useTaskDuplicateCheck.tsx` | `lib/shared/log_form/task_duplicate_check.dart` | 5 | Controller plus `DuplicateCheckDialog`; Open existing does a `pushReplacement` (legacy `router.replace`) |
 | ✅ | `src/hooks/useVehicleDeletion.tsx` | `lib/shared/hooks/vehicle_deletion.dart` | 5 | `VehicleDeletion` (state) and `VehicleDeletionDialog` |
 
@@ -373,13 +373,13 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
 | ✅ | `test/unit/db/startup.test.ts` | `test/data/db/legacy_boot_test.dart` | |
 | ✅ | `test/unit/db/users-authz.test.ts` | `test/data/users/users_test.dart` | Unmapped role strings can't reach `can()` in Dart: the enum rules them out. |
-| ⬜ | `test/unit/hooks/app-alert.test.tsx` | `test/unit/hooks/app_alert_test.dart` | |
-| ⬜ | `test/unit/hooks/dynamic-type.test.tsx` | `test/unit/hooks/dynamic_type_test.dart` | |
-| ⬜ | `test/unit/hooks/focused-input-scroll.test.tsx` | `test/unit/hooks/focused_input_scroll_test.dart` | |
-| ⬜ | `test/unit/hooks/keyboard-overlap.test.tsx` | `test/unit/hooks/keyboard_overlap_test.dart` | |
+| ✅ | `test/unit/hooks/app-alert.test.tsx` | `test/features/settings/backup_screen_test.dart` | Web-only dialog cases; the restore double confirmation they drive is covered there |
+| ✅ | `test/unit/hooks/dynamic-type.test.tsx` | `test/shared/focus_task_test.dart` (clamp case) | The JS `window.matchMedia` crash it guards can't occur in Dart; the cap is tested instead |
+| ✅ | `test/unit/hooks/focused-input-scroll.test.tsx` | — | Framework behaviour (see the hook row) |
+| ✅ | `test/unit/hooks/keyboard-overlap.test.tsx` | — | Framework behaviour (see the hook row) |
 | ✅ | `test/unit/hooks/log-submission.test.tsx` | `test/shared/log_form_test.dart` | Plus a role revoked mid-save rolling the write back. |
 | ⬜ | `test/unit/hooks/refueling-notifications.test.tsx` | `test/unit/hooks/refueling_notifications_test.dart` | |
-| ⬜ | `test/unit/hooks/useFocusTask.test.tsx` | `test/unit/hooks/useFocusTask_test.dart` | |
+| ✅ | `test/unit/hooks/useFocusTask.test.tsx` | `test/shared/focus_task_test.dart` | Porting it found that `FocusTask` never loaded without a router; fixed |
 | ✅ | `test/unit/hooks/useOnboarding-initial-load.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/unit/hooks/useOnboarding.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/unit/i18n/language-switch.test.tsx` | `test/features/settings/language_screen_test.dart` | Drives the selector UI instead of the hook; also checks the settings mirror |
