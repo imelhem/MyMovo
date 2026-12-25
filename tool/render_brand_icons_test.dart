@@ -1,4 +1,4 @@
-// Renders the app icon sources from the brand mark (lib/shared/widgets/
+// Renders the app icon sources from the odometer mark (lib/shared/widgets/
 // brand_art.dart), then run `dart run flutter_launcher_icons`:
 //
 //   flutter test tool/render_brand_icons_test.dart
@@ -22,19 +22,19 @@ Future<void> _write(
 
 void main() {
   test('render the brand icons', () async {
-    // iOS and legacy Android: full-bleed teal, the mark with its frame (the
-    // OS rounds the corners).
+    // iOS and legacy Android: full-bleed teal (the OS rounds the corners)
+    // with the odometer drum.
     await _write('assets/launcher/mymovo-icon.png', 1024, (c, s) {
       c.drawRect(Offset.zero & s, Paint()..color = BrandColors.teal);
-      BrandMarkPainter().paint(c, s);
+      OdometerMarkPainter().paint(c, s);
     });
     // Android adaptive foreground: the visible area is the middle 2/3 of the
     // layer, so the mark is drawn at 2/3 to keep the iOS proportions.
-    void layer(Canvas c, Size s, {Color? dot = BrandColors.signal}) {
+    void layer(Canvas c, Size s, {bool monochrome = false}) {
       final inner = s.width * 2 / 3;
       c.save();
       c.translate((s.width - inner) / 2, (s.width - inner) / 2);
-      BrandMarkPainter(dotColor: dot).paint(c, Size.square(inner));
+      OdometerMarkPainter(monochrome: monochrome).paint(c, Size.square(inner));
       c.restore();
     }
 
@@ -42,19 +42,13 @@ void main() {
     await _write(
       'assets/launcher/mymovo-monochrome.png',
       1024,
-      (c, s) => layer(c, s, dot: null),
+      (c, s) => layer(c, s, monochrome: true),
     );
-    // In-app tile (headers, About, Welcome): rounded teal square, Logo board
-    // radius 38/168.
-    await _write('assets/images/mymovo-icon.png', 512, (c, s) {
-      c.drawRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & s,
-          Radius.circular(s.width * 38 / 168),
-        ),
-        Paint()..color = BrandColors.teal,
-      );
-      BrandMarkPainter().paint(c, s);
-    });
+    // In-app tile (About, Welcome): the board's rounded teal square.
+    await _write(
+      'assets/images/mymovo-icon.png',
+      512,
+      (c, s) => OdometerMarkPainter(tile: true).paint(c, s),
+    );
   });
 }

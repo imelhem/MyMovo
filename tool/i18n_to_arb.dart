@@ -233,6 +233,7 @@ Map<String, Map<String, Object?>> _flutterOnly(String root) {
   final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
   return {
     for (final e in json.entries)
-      if (!e.key.startsWith('_')) e.key: (e.value as Map).cast<String, Object?>(),
+      if (!e.key.startsWith('_'))
+        e.key: (e.value as Map).cast<String, Object?>(),
   };
 }

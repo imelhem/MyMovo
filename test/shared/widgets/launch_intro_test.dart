@@ -69,17 +69,15 @@ void main() {
   });
 
   test('the brand paths read to the geometry of the boards', () {
-    // Frame corners span 22–74 of the 96 viewBox.
-    final frame = BrandMark.frame.getBounds();
-    expect(frame.left, closeTo(19.5, 3));
-    expect(frame.right, closeTo(76.5, 3));
-    // Every point of the gauge arcs is 17 from the hub (48, 52).
-    for (final m in BrandMark.gauge.computeMetrics()) {
-      for (var d = 0.0; d <= m.length; d += 1) {
-        final p = m.getTangentForOffset(d)!.position;
-        expect((p - BrandMark.center).distance, closeTo(17, 0.1));
-      }
-    }
+    // Odometer mark: two rings 39 apart (y 58 and 19), the resting ring
+    // and its dot inside the drum.
+    expect(OdometerMark.pitch, 58 - 19);
+    final ring = Rect.fromCircle(
+      center: OdometerMark.center,
+      radius: OdometerMark.ringRadius + OdometerMark.ringWidth / 2,
+    );
+    expect(OdometerMark.drum.contains(ring.topLeft), isTrue);
+    expect(OdometerMark.drum.contains(ring.bottomRight), isTrue);
     // The car body sits inside the Play Store board's car box.
     final body = StoreScene.body.getBounds();
     expect(StoreScene.carBounds.inflate(1).contains(body.topLeft), isTrue);

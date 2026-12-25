@@ -99,107 +99,104 @@ Path svgPath(String d) {
   return path;
 }
 
-/// The mark, in its 96×96 viewBox (Logo board).
-abstract final class BrandMark {
-  static final frame = svgPath(
-    'M22 35V31a9 9 0 0 1 9-9h4M61 22h4a9 9 0 0 1 9 9v4'
-    'M74 61v4a9 9 0 0 1-9 9h-4M35 74h-4a9 9 0 0 1-9-9v-4',
-  );
-  static final gauge = svgPath(
-    'M33.3 60.5A17 17 0 0 1 52.4 35.6M64.4 47.6A17 17 0 0 1 62.7 60.5',
-  );
-  static const center = Offset(48, 52);
+/// The app mark: "Rolling odometer" (logo direction 3, on the brand
+/// identity's "Other logo directions" board), in its 96×96 viewBox. A white
+/// mileage drum on teal; the ink ring is the digit, rolling over, with the
+/// signal dot at its centre.
+abstract final class OdometerMark {
+  static const drum = Rect.fromLTWH(26, 16, 44, 64);
+  static const drumRadius = Radius.circular(10);
+  static const center = Offset(48, 58);
 
-  /// Where the needle rests: up and right, through the gap in the gauge.
-  static const restAngle = -math.pi / 4;
-  static final needleLength = math.sqrt(16 * 16 + 16 * 16);
+  /// Distance between two digits on the drum (58 − 19 on the board).
+  static const pitch = 39.0;
+  static const ringRadius = 13.0;
+  static const ringWidth = 8.0;
+  static const dotRadius = 4.8;
+
+  /// The seam where the drum's next digit begins.
+  static const seam = Rect.fromLTWH(26, 37.6, 44, 1.6);
+  static const seamColor = Color(0xFFB9CECC);
 }
 
-/// Paints the mark into its box. [frame] and [gauge] (0–1) draw the strokes
-/// on; [needle] is the needle's angle; [dot] (0–1) scales the hub. The
-/// defaults are the finished mark.
-class BrandMarkPainter extends CustomPainter {
-  BrandMarkPainter({
-    this.color = const Color(0xFFFFFFFF),
-    this.dotColor = BrandColors.signal,
-    this.showFrame = true,
-    this.frame = 1,
-    this.gauge = 1,
-    this.needle = BrandMark.restAngle,
+/// Paints the odometer mark into its box. [roll] moves the drum by that many
+/// digits (0 = at rest, as on the board; 1 = a whole digit still to come up
+/// from below). [dot] (0–1) scales the signal dot. With [tile] the teal
+/// rounded square is painted too.
+///
+/// [monochrome] paints the drum alone, in one ink, with the digit cut out
+/// (Android's themed icon).
+class OdometerMarkPainter extends CustomPainter {
+  OdometerMarkPainter({
+    this.roll = 0,
     this.dot = 1,
-    this.strokeWidth = 5,
-    this.compact = false,
+    this.tile = false,
+    this.monochrome = false,
   });
 
-  /// The small-size mark (Logo board, below 48 px): no frame, the gauge
-  /// cropped to viewBox 24 25 50 50, heavier stroke and hub.
-  final bool compact;
-
-  final Color color;
-
-  /// Null draws the hub in [color] alone (one-ink and monochrome versions).
-  final Color? dotColor;
-  final bool showFrame;
-  final double frame;
-  final double gauge;
-  final double needle;
+  final double roll;
   final double dot;
-  final double strokeWidth;
+  final bool tile;
+  final bool monochrome;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    if (compact) {
-      canvas.scale(size.width / 50, size.height / 50);
-      canvas.translate(-24, -25);
-    } else {
-      canvas.scale(size.width / 96, size.height / 96);
+    canvas.scale(size.width / 96, size.height / 96);
+    if (tile) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(0, 0, 96, 96),
+          const Radius.circular(22),
+        ),
+        Paint()..color = BrandColors.teal,
+      );
     }
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = compact ? 5.5 : strokeWidth
-      ..strokeCap = StrokeCap.round;
-    if (showFrame && !compact) {
-      canvas.drawPath(_trim(BrandMark.frame, frame), stroke);
-    }
-    canvas.drawPath(_trim(BrandMark.gauge, gauge), stroke);
-    canvas.drawLine(
-      BrandMark.center,
-      BrandMark.center +
-          Offset(math.cos(needle), math.sin(needle)) * BrandMark.needleLength,
-      stroke,
+    final drum = RRect.fromRectAndRadius(
+      OdometerMark.drum,
+      OdometerMark.drumRadius,
     );
-    if (dot > 0) {
-      final (outer, inner) = compact ? (7.5, 5.0) : (7.0, 4.3);
-      canvas.drawCircle(BrandMark.center, outer * dot, Paint()..color = color);
-      if (dotColor case final c?) {
-        canvas.drawCircle(BrandMark.center, inner * dot, Paint()..color = c);
-      }
+    canvas.saveLayer(OdometerMark.drum.inflate(1), Paint());
+    canvas.drawRRect(drum, Paint()..color = const Color(0xFFFFFFFF));
+    canvas.clipRRect(drum);
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = OdometerMark.ringWidth
+      ..color = monochrome ? const Color(0xFF000000) : BrandColors.ink
+      ..blendMode = monochrome ? BlendMode.clear : BlendMode.srcOver;
+    // The drum repeats every digit, so only the fraction of [roll] matters:
+    // enough rings to cover the window wherever the drum stands.
+    final shift = (roll % 1) * OdometerMark.pitch;
+    for (var k = -2; k <= 2; k++) {
+      canvas.drawCircle(
+        OdometerMark.center + Offset(0, k * OdometerMark.pitch + shift),
+        OdometerMark.ringRadius,
+        ring,
+      );
+    }
+    canvas.drawRect(
+      OdometerMark.seam,
+      Paint()
+        ..color = monochrome ? const Color(0xFF000000) : OdometerMark.seamColor
+        ..blendMode = monochrome ? BlendMode.clear : BlendMode.srcOver,
+    );
+    canvas.restore();
+    if (dot > 0 && !monochrome) {
+      canvas.drawCircle(
+        OdometerMark.center,
+        OdometerMark.dotRadius * dot,
+        Paint()..color = BrandColors.signal,
+      );
     }
     canvas.restore();
   }
 
-  /// The first [t] of every contour of [path], all drawn together.
-  static Path _trim(Path path, double t) {
-    if (t >= 1) return path;
-    final out = Path();
-    if (t <= 0) return out;
-    for (final m in path.computeMetrics()) {
-      out.addPath(m.extractPath(0, m.length * t), Offset.zero);
-    }
-    return out;
-  }
-
   @override
-  bool shouldRepaint(BrandMarkPainter old) =>
-      old.frame != frame ||
-      old.gauge != gauge ||
-      old.needle != needle ||
+  bool shouldRepaint(OdometerMarkPainter old) =>
+      old.roll != roll ||
       old.dot != dot ||
-      old.color != color ||
-      old.showFrame != showFrame ||
-      old.compact != compact;
+      old.tile != tile ||
+      old.monochrome != monochrome;
 }
 
 /// The Play Store board's hills and car, in its 1024×500 coordinates.

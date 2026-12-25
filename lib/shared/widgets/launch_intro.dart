@@ -1,5 +1,5 @@
-// The launch intro: the brand mark draws itself, the needle sweeps up
-// through the gauge, and the Play Store car drives in over the hills, then
+// The launch intro: the odometer mark rolls over a digit and the Play Store
+// car drives in over the hills, then
 // the intro fades into the app. Plays once per cold start, over whatever
 // the first screen is. A tap skips it; reduced motion turns it off.
 import 'dart:math' as math;
@@ -95,17 +95,13 @@ class _IntroScene extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final fade = 1 - _seg(0.82, 1, Curves.easeIn);
     final drive = _seg(0.16, 0.74);
-    // The native splash shows the finished mark, centred, so the intro starts
-    // there: the needle drops back to the bottom of the gauge, then sweeps
-    // up through it to rest, overshooting a little like a real gauge.
-    const low = math.pi * 3 / 4;
-    const rest = BrandMark.restAngle + 2 * math.pi;
-    final drop = _seg(0, 0.16, Curves.easeInCubic);
-    final sweep = _seg(0.18, 0.6, Curves.easeOutBack);
-    final needle = sweep > 0
-        ? low + (rest - low) * sweep
-        : BrandMark.restAngle +
-              (low - 2 * math.pi - BrandMark.restAngle) * drop;
+    // The native splash shows the mark at rest, centred, so the intro
+    // starts there: the drum rolls up two digits and settles with a small
+    // bounce. The dot drops out while it rolls and comes back on top.
+    final roll = 2 * (1 - _seg(0.08, 0.6, Curves.easeOutBack));
+    final dot = t < 0.6
+        ? 1 - _seg(0, 0.08, Curves.easeIn)
+        : _seg(0.58, 0.72, Curves.easeOutBack);
     // Same size as the splash icon (Android 12: a 192 dp icon box).
     final markSize = math.min(192.0, size.shortestSide * 0.5);
     final carWidth = math.min(size.width * 0.62, 340.0);
@@ -149,7 +145,9 @@ class _IntroScene extends StatelessWidget {
               Center(
                 child: SizedBox.square(
                   dimension: markSize,
-                  child: CustomPaint(painter: BrandMarkPainter(needle: needle)),
+                  child: CustomPaint(
+                    painter: OdometerMarkPainter(roll: roll, dot: dot),
+                  ),
                 ),
               ),
               Positioned(
