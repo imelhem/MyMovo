@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../shared/widgets/launch_intro.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,6 +79,7 @@ class _MyMovoAppState extends ConsumerState<MyMovoApp> {
       title: 'MyMovo',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
+      builder: (context, child) => LaunchIntro(child: child!),
       locale: ref.watch(languageProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

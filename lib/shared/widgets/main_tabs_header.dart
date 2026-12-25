@@ -1,4 +1,6 @@
 // Port of legacy-rn/src/components/main-tabs-header.tsx.
+import 'brand_mark.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -47,13 +49,7 @@ class MainTabsHeader extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
             child: Row(
               children: [
-                Image.asset(
-                  'assets/images/mymovo-icon.png',
-                  width: 36,
-                  height: 36,
-                  cacheWidth: (36 * MediaQuery.devicePixelRatioOf(context))
-                      .round(),
-                ),
+                const BrandMarkTile(size: 36),
                 SizedBox(width: sp(3)),
                 Expanded(
                   child: Column(
