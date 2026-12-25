@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -19,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Frozen: the Play listing and the user's data belong to this ID.
         applicationId = "mymovo.mypp"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -33,11 +35,44 @@ android {
         versionName = flutter.versionName
     }
 
+    // Legacy plugins/with-android-play-compliance.js: the upload key comes
+    // from the gitignored .credentials/android/signing.json (keystore path
+    // relative to that file). Without it the release build is left unsigned
+    // rather than signed with a key Play would reject.
+    signingConfigs {
+        val signingFile = rootProject.file("../.credentials/android/signing.json")
+        if (signingFile.exists()) {
+            @Suppress("UNCHECKED_CAST")
+            val data = JsonSlurper().parse(signingFile) as Map<String, Any?>
+            val keystore = File(signingFile.parentFile, data["keystore"] as String)
+            if (keystore.exists()) {
+                create("release") {
+                    storeFile = keystore
+                    storePassword = data["storePassword"] as String
+                    keyAlias = data["alias"] as String
+                    keyPassword = data["keyPassword"] as String
+                }
+            }
+        }
+    }
+
+    // Lint's release pass crashes inside image_picker_android and
+    // webview_flutter_android ("a bug in lint or one of the libraries");
+    // `flutter analyze` and the tests are the gate instead.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+            // R8 and resource shrinking, as legacy's Gradle properties.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

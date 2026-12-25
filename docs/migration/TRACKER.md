@@ -414,13 +414,13 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 |---|---|---|---|
 | ✅ | Android home-screen widgets (`.widget.VehicleWidgetProvider`, `.widget.QuickLogWidgetProvider`) | `legacy-rn/native/vehicle-widget/`, `legacy-rn/plugins/with-vehicle-widget.js` | Kotlin, resources and SQL copied unchanged into `android/app/src/main/{kotlin/mymovo/mypp/widget,res,assets}`; receivers and the configure activity registered as the plugin did; `MainActivity.onStop` refreshes them. Emulator: both appear in the picker, the chooser lists the car from `vehico.db`, the Reminders widget shows its reminders, and a tap opens that car's Reminders tab. Inherited from legacy: the widget lists safety-check reminders, which the Reminders tab hides |
 | ✅ | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Destination set, unlock resume and the `/widget` screen; checked end to end from a placed widget on the emulator |
-| ⬜ | Release signing from `.credentials/android/signing.json` | `legacy-rn/plugins/with-android-play-compliance.js` | |
-| ⬜ | R8 minify + resource shrinking, ProGuard rules for plugins | same | |
-| ⬜ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | |
-| ⬜ | iOS scene lifecycle | `app.json` → `./plugins/withIosSceneLifecycle` | **Plugin file is missing from legacy-rn/plugins.** Find out what it did |
+| ✅ | Release signing from `.credentials/android/signing.json` | `legacy-rn/plugins/with-android-play-compliance.js` | `android/app/build.gradle.kts`: same file and fields (keystore relative to the JSON). Absent → release left unsigned, as legacy. No credentials on this machine yet, so a Play-signed build is still to do |
+| ✅ | R8 minify + resource shrinking, ProGuard rules for plugins | same | `proguard-android-optimize.txt` + `android/app/proguard-rules.pro`: widget classes kept by name; Room's generated databases kept (WorkManager, from play-services-ads, crashed at launch without it). Release lint pass off (crashes inside two plugins). Emulator: the R8 build installs over the debug build, opens the existing data, loads ads and the widget keeps its car |
+| ✅ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | targetSdk 36 enforces edge-to-edge; `styles.xml` has no `statusBarColor`/`navigationBarColor` and `lib/` sets no bar colours |
+| ✅ | iOS scene lifecycle | `app.json` → `./plugins/withIosSceneLifecycle` | The plugin file is missing from legacy, but the Flutter iOS template already uses UIScene (`UIApplicationSceneManifest`, `SceneDelegate`, `FlutterImplicitEngineDelegate`) |
 | ✅ | Notification channel `reminders` (same ID), icon, colour `#127774` | `app.json` expo-notifications | Channel name, importance, vibration and light from legacy `configureNotifications`; small icon `notification_icon` from `mymovo-monochrome.png`; accent `#127774` (app.json; the `#208AEF` noted here before was wrong). Manifest: POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, the plugin's receivers. compileSdk 37 (plugin requirement), targetSdk unchanged |
 | ✅ | Biometric PIN reset: `MainActivity` is a `FlutterFragmentActivity` (same class name and package), pre-v31 launch/normal themes have AppCompat parents (local_auth crashes on Android ≤ 8 otherwise; minSdk 24), iOS `NSFaceIDUsageDescription` | `app.json` expo-local-authentication | Face ID text copied verbatim. `USE_BIOMETRIC` comes from the plugin's manifest. Checked: the app boots on the emulator with the new activity and themes. |
-| ⬜ | Permission strings (photos, camera) | `app.json` expo-image-picker | Copy text verbatim |
+| ✅ | Permission strings (photos, camera) | `app.json` expo-image-picker | Verbatim in `ios/Runner/Info.plist`; Android's image_picker needs no permission |
 | ✅ | AdMob app ID in manifest, UMP consent | `src/ads/config.ts` | Same IDs; `DELAY_APP_MEASUREMENT_INIT` as app.json. iOS Info.plist carries legacy's test `GADApplicationIdentifier` (ads stay Android-only) |
 | 🟨 | RevenueCat key and entitlement | `src/purchases/provider.tsx` | Same public key and `pro` entitlement in code. Pro users keeping Pro needs a check on a Play-enabled device (row below). |
 
@@ -438,7 +438,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | Notification schedules rebuilt on first launch | The update drops expo's alarms. Date reminders are rebuilt on the first Garage load; refueling states whose reminder was still pending are forgotten once (`forgetUndeliveredLegacySchedules`, flag `migration.refueling_schedules_rebuilt`) so they are scheduled again, while delivered ones stay acknowledged |
 | ⬜ | Pro entitlement survives update | RevenueCat sandbox |
 | ⬜ | UMP consent survives update | UMP debug geography |
-| ⬜ | Placed widgets survive update | |
+| 🟨 | Placed widgets survive update | Same provider class names and `mymovo_widget_prefs`. ✅ A placed widget kept its car across a debug → release update of the Flutter app. ⬜ Over the RN build |
 | ⬜ | Snapshot of `vehico.db` taken before the first Flutter migration step | Pattern: Milleem `openLocalDatabase` snapshot/restore |
 | ⬜ | Upgrade matrix: Flutter build over RN 1.0.16 (code 23) and over the previous release, with real-size data | Phase 7 |
 
