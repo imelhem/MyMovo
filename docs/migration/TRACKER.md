@@ -322,7 +322,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/integration/backup/restore.test.ts` | `test/data/backup/backup_test.dart` | Real SQLite in memory, real files in a temp dir |
 | ✅ | `test/integration/db/activity.test.ts` | `test/data/activity/activity_feed_test.dart` |  |
 | ✅ | `test/integration/db/adblue.test.ts` | `test/data/safety/adblue_test.dart` |  |
-| ⬜ | `test/integration/db/attachment-roundtrip.test.ts` | `test/integration/db/attachment_roundtrip_test.dart` | |
+| ✅ | `test/integration/db/attachment-roundtrip.test.ts` | `test/data/attachment_roundtrip_test.dart` | The old-install case drops the columns from a real file DB and reopens it twice through `repairSchema` |
 | ✅ | `test/integration/db/attention.test.ts` | `test/data/attention/attention_test.dart` | |
 | ✅ | `test/integration/db/driver-deletion.test.ts` | `test/data/drivers/driver_deletion_test.dart` |  |
 | ✅ | `test/integration/db/fixed-fuel-types.test.ts` | `test/data/lists/lists_test.dart` | |
