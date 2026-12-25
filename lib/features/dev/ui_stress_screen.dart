@@ -71,7 +71,12 @@ Reminder _with({
 
 const _keep = Object();
 
-typedef UiStressScenario = ({String label, double width, Reminder data, bool log});
+typedef UiStressScenario = ({
+  String label,
+  double width,
+  Reminder data,
+  bool log,
+});
 
 final List<UiStressScenario> uiStressScenarios = [
   (label: 'Typical · 320px · log action', width: 320, data: _base, log: true),

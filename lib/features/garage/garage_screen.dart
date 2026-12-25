@@ -3,6 +3,8 @@
 // Not yet here, tracked in docs/migration/TRACKER.md: the search panel and
 // its header button, the safety-check popup, the dashboard ad banner, the
 // notification resync after load, and role checks (everyone can edit).
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +27,7 @@ import '../../shared/widgets/brand_button.dart';
 import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/main_tabs_header.dart';
 import '../../shared/widgets/record_timeline.dart';
+import '../../shared/widgets/safety_check_popup.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
 
@@ -74,6 +77,10 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
       _items = items;
       _attention = attention;
     });
+    // Legacy SafetyCheckPopup's focus effect (once per app session).
+    if (mounted) {
+      unawaited(maybeShowSafetyCheckPrompt(context, ref, vehicleId: id));
+    }
   }
 
   Future<void> _selectVehicle(int id) async {
