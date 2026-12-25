@@ -1,6 +1,7 @@
 import '../features/logs/expense_form_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/about_screen.dart';
+import '../features/dev/ui_stress_screen.dart';
 import '../features/onboarding/language_screen.dart';
 import '../features/onboarding/vehicle_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
@@ -75,6 +76,7 @@ final Map<String, ScreenBuilder> migratedScreens = {
   ),
   '/pro': (context, state) => const ProScreen(),
   '/backup': (context, state) => const BackupScreen(),
+  '/ui-stress': (context, state) => const UiStressScreen(),
   '/onboarding/welcome': (context, state) => const OnboardingWelcomeScreen(),
   '/onboarding/language': (context, state) => const OnboardingLanguageScreen(),
   '/onboarding/vehicle': (context, state) => const OnboardingVehicleScreen(),

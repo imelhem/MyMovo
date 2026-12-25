@@ -18,8 +18,8 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | 1 | Foundation: project, theme, i18n, router, CI | ✅ Done. See §2 |
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
-| 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 48 of 53 routes migrated, 4 partial (all registered). Left: `/ui-stress` |
+| 4 | Design system and shared widgets | 🟨 50 of 53 components done. Left: `safety-check-popup` (Garage), and the open parts of `add-record-sheet` and `record-timeline` |
+| 5 | Screens (slices 5.1–5.7) | 🟨 49 of 53 routes migrated, 4 partial. No route left on a placeholder |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -91,7 +91,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/checklist-run` | `checklist-run.tsx` | push | 5.6 | `lib/features/checklists/checklist_run_screen.dart`. Legacy keeps `chevron-back` in RTL here; kept. |
 | ✅ | `/insurance` | `insurance.tsx` | push | 5.6 | `lib/features/insurance/insurance_screen.dart`. Long-press menu and confirmations use `showAlertButtons` (`lib/shared/alert.dart`). Checked on the Android emulator: add, list, swipe delete. |
 | ✅ | `/maintenance-schedules` | `maintenance-schedules.tsx` | push | 5.4 | `lib/features/reminders/maintenance_schedules_redirect.dart`: goes to `/maintenance/reminders`, keeping `vehicleId`. |
-| ⬜ | `/ui-stress` | `ui-stress.tsx` | push | 5.7 | Replace with widget catalogue (Phase 4) or drop |
+| ✅ | `/ui-stress` | `ui-stress.tsx` | push | 5.7 | `lib/features/dev/ui_stress_screen.dart`: the same eleven ReminderCard fixtures; release builds go home (legacy `__DEV__`). Adds a safe area (legacy ran under the status bar). Checked on the emulator |
 | ✅ | `/fuel-log-form` | `fuel-log-form.tsx` | modal | 5.2 | `lib/features/logs/fuel_log_form_screen.dart`. Fill-up trio, charging trio, session timer, plug-in hybrid modes. Checked on the Android emulator. |
 | ✅ | `/expense-form` | `expense-form.tsx` | modal | 5.3 | `lib/features/logs/expense_form_screen.dart`, covering create, edit, logging from a reminder, validation and the zero-total check. Content sits in a SafeArea (legacy iOS page sheets inset it). Text inputs are read with JS `Number`/`parseFloat` semantics (`lib/core/js_number.dart`). A non-numeric `?id=` opens a new form (legacy kept `NaN`). Checked on the Android emulator. |
 | ✅ | `/maintenance-form` | `maintenance-form.tsx` | modal | 5.4 | `lib/features/logs/maintenance_form_screen.dart`, with the same shared parts as the expense form. Adds the kind pills, removable type chips, kept parts and labour costs, and reminders from schedules (the `[schedule:N]` tag is stripped) or safety checks (adds `SafetyCheckRepository.backsReminder`). Checked on the Android emulator. |
@@ -119,7 +119,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 |---|---|---|---|---|
 | 🟨 | `src/components/add-record-sheet.tsx` | lib/app/shell.dart (showAddRecordSheet) | 4 | Interim sheet; role checks, descriptions, vehicle context pending |
 | ✅ | `src/components/app-brand-title.tsx` | `lib/shared/widgets/brand_text.dart` (`AppBrandTitle`) | 4 | |
-| ⬜ | `src/components/app-direction.tsx` | `lib/shared/widgets/app_direction.dart` | 4 |  |
+| ✅ | `src/components/app-direction.tsx` | `lib/app/app.dart` (`MaterialApp.locale`) | 4 | No widget needed: the app locale sets `Directionality` for content and navigation together without remounting. `test/app/app_smoke_test.dart` checks Arabic runs right to left |
 | ✅ | `src/components/app-lock-pin-reset.tsx` | `lib/shared/widgets/app_lock_pin_reset.dart` | 4 | A route dialog (`showGeneralDialog`) so it covers the whole screen from inside a card. Equal-height buttons, as RN's stretching row. No web branch. |
 | ✅ | `src/components/attachment-field.tsx` | `lib/shared/widgets/attachment_field.dart` | 4 | Device access goes through `DeviceMedia` (`deviceMediaProvider`). Camera denial comes from image_picker's error instead of a permission request first, and the Android manifest drops CAMERA (the system camera intent needs none). |
 | ✅ | `src/components/brand-text.tsx` | `lib/shared/widgets/brand_text.dart` | 4 | `hasProProvider` follows `purchasesProvider.hasPro` |
@@ -141,13 +141,13 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/load-error.tsx` | `lib/shared/widgets/empty_screen.dart` (`LoadError`) | 4 | |
 | ✅ | `src/components/logs-scaffold.tsx` | `lib/shared/widgets/logs_scaffold.dart` | 4 |  |
 | ✅ | `src/components/main-tabs-header.tsx` | `lib/shared/widgets/main_tabs_header.dart` | 4 | |
-| ⬜ | `src/components/maintenance-due-banner.tsx` | `lib/shared/widgets/maintenance_due_banner.dart` | 4 |  |
+| ✅ | `src/components/maintenance-due-banner.tsx` | — | 4 | Not ported: nothing in legacy renders it |
 | ✅ | `src/components/multi-type-modal.tsx` | `lib/shared/widgets/multi_type_picker.dart` | 4 | A function, `showMultiTypePicker`, that mirrors the parent's selection while open. |
 | ✅ | `src/components/onboarding-feature-step.tsx` | `lib/shared/widgets/onboarding.dart` | 4 | The progress bar fills over the 420 ms entrance (legacy 520 ms) |
 | ✅ | `src/components/onboarding-skip-button.tsx` | `lib/shared/widgets/onboarding.dart` | 4 | Press spring as an `AnimatedScale` |
-| ⬜ | `src/components/radio-pressable.tsx` | `lib/shared/widgets/radio_pressable.dart` | 4 |  |
+| ✅ | `src/components/radio-pressable.tsx` | inline `Semantics(inMutuallyExclusiveGroup, checked)` | 4 | On native it is only the radio role and checked state, which every call site (language selector, app settings, backup) sets. The rest is RN Web keyboard handling |
 | 🟨 | `src/components/record-timeline.tsx` | `lib/shared/widgets/record_timeline.dart` | 4 | Rows, rail, details, actions, monthly recaps; `extraActivityDetailRows` is legacy `ExtraActivityDetails`, shared with the record view. Open: in-feed ad slots (`adPlacement`) |
-| ⬜ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 |  |
+| ✅ | `src/components/reminder-card.tsx` | `lib/shared/widgets/reminder_card.dart` | 4 | Only `/ui-stress` uses it, as in legacy. Badge days use the UTC date, as legacy's `toISOString` |
 | ✅ | `src/components/reminder-detail-board.tsx` | `lib/shared/widgets/reminder_detail_board.dart` | 4 | |
 | ✅ | `src/components/reports/period-selector.tsx` | `lib/features/reports/ui/period_selector.dart` | 4 | Fading bottom sheet via `showGeneralDialog`; custom dates update live inside the sheet |
 | ✅ | `src/components/reports/report-parts.tsx` | `lib/features/reports/ui/report_parts.dart` | 4 | Dynamic `t(`reports.*`)` keys resolve through generated `lib/l10n/report_strings.dart` (`tool/gen_report_strings.py`). Carousel cards sit edge to edge as in legacy, where `style={{gap}}` on the ScrollView never reached them |
@@ -361,7 +361,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/unit/components/garage-loading.test.tsx` | `test/features/vehicles/garage_list_screen_test.dart` | DB failure simulated by renaming the vehicles table |
 | ✅ | `test/unit/components/inactive-vehicle-guard.test.tsx` | `test/shared/log_form_test.dart` | |
 | ✅ | `test/unit/components/log-validation.test.tsx` | `test/shared/log_form_test.dart` | |
-| ⬜ | `test/unit/components/reminder-card.test.tsx` | `test/unit/components/reminder_card_test.dart` | |
+| ✅ | `test/unit/components/reminder-card.test.tsx` | `test/shared/widgets/reminder_card_test.dart` | |
 | ⬜ | `test/unit/components/rtl-layout.test.tsx` | `test/unit/components/rtl_layout_test.dart` | |
 | ✅ | `test/unit/components/search-add-picker.test.tsx` | `test/shared/form_fields_test.dart` | Runs against the real seeded lists instead of mocks. |
 | ✅ | `test/unit/components/vehicle-deletion.test.tsx` | `test/shared/vehicle_deletion_test.dart` | Drives the state directly instead of a harness widget; `test/features/vehicles/cars_screen_test.dart` covers the dialog. |

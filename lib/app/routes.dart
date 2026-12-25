@@ -148,7 +148,11 @@ const legacyRoutes = <LegacyRoute>[
     'maintenance-schedules.tsx',
     status: MigrationStatus.inProgress,
   ),
-  LegacyRoute('/ui-stress', 'ui-stress.tsx'),
+  LegacyRoute(
+    '/ui-stress',
+    'ui-stress.tsx',
+    status: MigrationStatus.inProgress,
+  ),
 
   // Modal forms.
   LegacyRoute(
