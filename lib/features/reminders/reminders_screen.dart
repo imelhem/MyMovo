@@ -13,6 +13,8 @@ import '../../app/format.dart';
 import '../../app/ionicons.dart';
 import '../../app/notification_sync.dart';
 import '../../app/providers.dart';
+import '../../data/users/users.dart';
+import '../../app/session.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/dates.dart';
@@ -265,6 +267,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
           vehicle: _vehicles.where((v) => v.id == item.vehicleId).firstOrNull,
           onDelete: () => _delete(item),
           busy: () => _logging != null,
+          session: ref.read(sessionProvider),
         ),
       ),
     );
@@ -318,7 +321,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
           showVehicleSelector: false,
           selectedId: _selectedId,
           actions: [
-            if (_vehicles.isNotEmpty)
+            if (ref.watch(sessionProvider).can(UserAction.create) &&
+                _vehicles.isNotEmpty)
               _AddButton(
                 label: l.maintenanceUnifiedAdd,
                 onTap: () => context.openLegacy(
@@ -380,7 +384,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
             (_filter == _Filter.repeating) == attentionRepeats(item))
           item,
     ];
-    final showSuggestions = vehicle != null && _filter == _Filter.all;
+    final showSuggestions =
+        ref.watch(sessionProvider).can(UserAction.create) &&
+        vehicle != null &&
+        _filter == _Filter.all;
     // Inline style: padding 16, paddingBottom 120, gap 12 (pixels).
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
@@ -1056,8 +1063,11 @@ class _ReminderDetailPage extends StatefulWidget {
     required this.vehicle,
     required this.onDelete,
     required this.busy,
+    required this.session,
   });
 
+  /// Legacy `can()` gates on Edit, Delete and Log.
+  final SessionState session;
   final AttentionItem item;
   final Vehicle? vehicle;
   final Future<bool> Function() onDelete;
@@ -1140,40 +1150,43 @@ class _ReminderDetailPageState extends State<_ReminderDetailPage> {
                       spacing: box.maxWidth * 0.04,
                       runSpacing: sp(3),
                       children: [
-                        _ActionButton(
-                          width: half,
-                          label: l.commonEdit,
-                          background: p.card,
-                          border: p.border,
-                          foreground: p.foreground,
-                          onTap: () =>
-                              Navigator.of(context).pop(_DetailAction.edit),
-                        ),
-                        _ActionButton(
-                          width: half,
-                          label: l.commonDelete,
-                          border: p.danger,
-                          foreground: p.danger,
-                          onTap: () => setState(() => _confirming = true),
-                        ),
+                        if (widget.session.can(UserAction.edit))
+                          _ActionButton(
+                            width: half,
+                            label: l.commonEdit,
+                            background: p.card,
+                            border: p.border,
+                            foreground: p.foreground,
+                            onTap: () =>
+                                Navigator.of(context).pop(_DetailAction.edit),
+                          ),
+                        if (widget.session.can(UserAction.delete))
+                          _ActionButton(
+                            width: half,
+                            label: l.commonDelete,
+                            border: p.danger,
+                            foreground: p.danger,
+                            onTap: () => setState(() => _confirming = true),
+                          ),
                         Container(
                           width: box.maxWidth,
                           height: 1,
                           color: p.border,
                         ),
-                        _ActionButton(
-                          width: box.maxWidth,
-                          label: logsService
-                              ? l.maintenanceUnifiedLogService
-                              : l.maintenanceUnifiedLogExpense,
-                          background: p.brand,
-                          foreground: p.onBrand,
-                          onTap: _locked
-                              ? null
-                              : () =>
-                                    Navigator.of(context)
-                                        .pop(_DetailAction.log),
-                        ),
+                        if (widget.session.can(UserAction.create))
+                          _ActionButton(
+                            width: box.maxWidth,
+                            label: logsService
+                                ? l.maintenanceUnifiedLogService
+                                : l.maintenanceUnifiedLogExpense,
+                            background: p.brand,
+                            foreground: p.onBrand,
+                            onTap: _locked
+                                ? null
+                                : () =>
+                                      Navigator.of(context)
+                                          .pop(_DetailAction.log),
+                          ),
                       ],
                     );
                   },

@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
+import 'package:mymovo/app/session.dart';
+import 'package:mymovo/data/users/users.dart';
 import 'package:mymovo/app/ionicons.dart';
 import 'package:mymovo/app/theme.dart';
 import 'package:mymovo/core/dates.dart';
@@ -41,14 +44,58 @@ Future<void> seed(AppDatabase db) async {
 Future<AppDatabase> openReminders(
   WidgetTester tester, {
   String language = 'en',
+  List<Override> overrides = const [],
 }) async {
-  final db = await pumpMyMovo(tester, language: language, seed: seed);
+  final db = await pumpMyMovo(
+    tester,
+    language: language,
+    seed: seed,
+    overrides: overrides,
+  );
   await tester.tap(find.byIcon(Ionicons.notifications));
   await settle(tester);
   return db;
 }
 
+class _Viewer extends SessionController {
+  @override
+  SessionState build() => const SessionState(
+    user: AppUser(
+      id: 1,
+      name: 'Vic',
+      role: UserRole.viewer,
+      pin: null,
+      isActive: true,
+      createdAt: '',
+    ),
+    lockEnabled: true,
+    personalMode: false,
+    ready: true,
+  );
+}
+
+Finder labelled(String s) =>
+    find.byWidgetPredicate((w) => w is Semantics && w.properties.label == s);
+
 void main() {
+  testWidgets('a viewer can look but not add, edit, delete or log', (
+    tester,
+  ) async {
+    await openReminders(
+      tester,
+      overrides: [sessionProvider.overrideWith(_Viewer.new)],
+    );
+    expect(find.text('Insurance'), findsOneWidget);
+    expect(labelled('Add'), findsNothing);
+    expect(find.text('SUGGESTED'), findsNothing);
+    await tester.tap(find.text('Insurance'));
+    await tester.pumpAndSettle();
+    expect(find.text('OVERVIEW'), findsOneWidget);
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Delete'), findsNothing);
+    expect(find.text('Log expense'), findsNothing);
+  });
+
   testWidgets('lists reminders and services with legacy colours', (
     tester,
   ) async {
