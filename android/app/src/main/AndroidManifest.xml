@@ -51,6 +51,45 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Home-screen widgets, as legacy plugins/with-vehicle-widget.js. The
+             class names are frozen: placed widgets address them. -->
+        <receiver
+            android:name=".widget.VehicleWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_reminders">
+            <intent-filter>
+                <action android:name="android.intent.action.CONFIGURATION_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info"/>
+        </receiver>
+        <receiver
+            android:name=".widget.QuickLogWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_quick">
+            <intent-filter>
+                <action android:name="android.intent.action.CONFIGURATION_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info"/>
+        </receiver>
+        <activity
+            android:name=".widget.VehicleWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:label="@string/vehicle_widget_choose">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
         <!-- AdMob, as legacy app.json (react-native-google-mobile-ads). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

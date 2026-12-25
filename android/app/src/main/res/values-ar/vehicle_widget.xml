@@ -1,0 +1,17 @@
+<resources>
+  <string name="vehicle_widget_description">سيارتك والتذكير القادم واختصار لتسجيل التعبئة.</string>
+  <string name="vehicle_widget_choose">اختر سيارة هذه الأداة</string>
+  <string name="vehicle_widget_loading">جارٍ تحميل المركبات…</string>
+  <string name="vehicle_widget_no_cars">أضف مركبة نشطة في myMovo ثم أضف الأداة مجدداً.</string>
+  <string name="vehicle_widget_unavailable">بيانات المركبة غير متاحة</string>
+  <string name="vehicle_widget_retry_hint">افتح myMovo أو اضغط تحديث للمحاولة مجدداً.</string>
+  <string name="vehicle_widget_retry">تحديث</string>
+  <string name="vehicle_widget_open">فتح myMovo</string>
+  <string name="vehicle_widget_open_car">فتح السيارة</string>
+  <string name="vehicle_widget_photo">صورة المركبة</string>
+  <string name="vehicle_widget_hours">ساعة</string>
+  <string name="vehicle_widget_none">لا توجد تذكيرات أو صيانة مجدولة</string>
+  <string name="vehicle_widget_missing">اختر مركبة أخرى</string>
+  <string name="vehicle_widget_next">التذكير أو الصيانة القادمة</string>
+  <string name="vehicle_widget_fuel">+ تعبئة</string>
+<string name="widget_reminders">التذكيرات</string><string name="widget_quick">سجل سريع</string><string name="widget_fuel">إضافة تعبئة وقود</string><string name="widget_expense">إضافة مصروف</string><string name="widget_service">إضافة صيانة</string><string name="widget_route">إضافة رحلة</string><string name="widget_income">إضافة دخل</string><string name="widget_checklist">قوائم الفحص</string><string name="widget_reminder">إضافة تذكير</string><string name="widget_days">%1$d أيام</string><string name="widget_remaining">متبقي %1$s</string><string name="widget_overdue">متأخر %1$s</string><string name="widget_today">مستحق اليوم</string></resources>

@@ -1,0 +1,20 @@
+<resources>
+  <string name="vehicle_widget_description">Upcoming reminders and service for your selected vehicle.</string>
+  <string name="vehicle_widget_choose">Choose this widget’s car</string>
+  <string name="vehicle_widget_loading">Loading your vehicles…</string>
+  <string name="vehicle_widget_no_cars">Add an active vehicle in myMovo, then add this widget again.</string>
+  <string name="vehicle_widget_unavailable">Vehicle data unavailable</string>
+  <string name="vehicle_widget_retry_hint">Open myMovo or tap refresh to try again.</string>
+  <string name="vehicle_widget_retry">Refresh</string>
+  <string name="vehicle_widget_open">Open myMovo</string>
+  <string name="vehicle_widget_open_car">Open car</string>
+  <string name="vehicle_widget_photo">Vehicle photo</string>
+  <string name="vehicle_widget_hours">hrs</string>
+  <string name="vehicle_widget_none">No reminders or service scheduled</string>
+  <string name="vehicle_widget_missing">Choose another vehicle</string>
+  <string name="vehicle_widget_next">Next reminder or service</string>
+  <string name="vehicle_widget_fuel">+ Fill-up</string>
+<string name="widget_reminders">Reminders</string><string name="widget_quick">Quick Log</string>
+<string name="widget_fuel">Add fill-up</string><string name="widget_expense">Add expense</string><string name="widget_service">Add service</string><string name="widget_route">Add route</string><string name="widget_income">Add income</string><string name="widget_checklist">Checklists</string><string name="widget_reminder">Add reminder</string>
+<string name="widget_days">%1$d days</string><string name="widget_remaining">%1$s remaining</string><string name="widget_overdue">%1$s overdue</string><string name="widget_today">Due today</string>
+</resources>

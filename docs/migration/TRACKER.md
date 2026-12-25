@@ -342,7 +342,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ✅ | `test/integration/db/startup-simulation.test.ts` | `test/data/db/legacy_boot_test.dart` | The orphan-driver case now asserts startup succeeds (deliberate change). Malformed-schema and page-capacity cases are covered by `repairSchema` and the startup error screen rather than re-run here |
 | ✅ | `test/integration/db/unified-tasks.test.ts` | `test/data/attention/unified_tasks_test.dart` |  |
 | ✅ | `test/integration/db/vehicle-scope.test.ts` | `test/data/logs/vehicle_scope_test.dart` |  |
-| ⬜ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | Runs the native widget's SQL assets: ported with the Android widgets |
+| ✅ | `test/integration/db/widget-queries.test.ts` | `test/integration/db/widget_queries_test.dart` | Runs the packaged SQL (`android/app/src/main/assets/`) against the Flutter schema, and checks it is byte-identical to legacy's |
 | ✅ | `test/integration/notifications/refueling.test.ts` | `test/core/services/notifications_test.dart` | |
 | ✅ | `test/integration/onboarding/first-run.test.tsx` | `test/features/onboarding/onboarding_test.dart` | |
 | ✅ | `test/migration-export/schema-export.test.ts` | — | Exporter for Flutter fixtures, not a regression test |
@@ -412,8 +412,8 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 
 | Status | Item | Legacy source | Notes |
 |---|---|---|---|
-| ⬜ | Android home-screen widgets (`.widget.VehicleWidgetProvider`, `.widget.QuickLogWidgetProvider`) | `legacy-rn/native/vehicle-widget/`, `legacy-rn/plugins/with-vehicle-widget.js` | Copy the Kotlin (package `mymovo.mypp.widget`) into `android/app/src/main/kotlin/mymovo/mypp/widget/`. Keep class names. `WidgetRepository.kt` reads `vehico.db` directly, so the DB path must not move |
-| 🟨 | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Destination set, unlock resume and the `/widget` screen done; the native widgets themselves are the row above |
+| ✅ | Android home-screen widgets (`.widget.VehicleWidgetProvider`, `.widget.QuickLogWidgetProvider`) | `legacy-rn/native/vehicle-widget/`, `legacy-rn/plugins/with-vehicle-widget.js` | Kotlin, resources and SQL copied unchanged into `android/app/src/main/{kotlin/mymovo/mypp/widget,res,assets}`; receivers and the configure activity registered as the plugin did; `MainActivity.onStop` refreshes them. Emulator: both appear in the picker, the chooser lists the car from `vehico.db`, the Reminders widget shows its reminders, and a tap opens that car's Reminders tab. Inherited from legacy: the widget lists safety-check reminders, which the Reminders tab hides |
+| ✅ | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Destination set, unlock resume and the `/widget` screen; checked end to end from a placed widget on the emulator |
 | ⬜ | Release signing from `.credentials/android/signing.json` | `legacy-rn/plugins/with-android-play-compliance.js` | |
 | ⬜ | R8 minify + resource shrinking, ProGuard rules for plugins | same | |
 | ⬜ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | |
