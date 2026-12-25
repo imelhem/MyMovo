@@ -6,6 +6,8 @@ import '../features/settings/language_screen.dart';
 import '../features/settings/list_editor_screen.dart';
 import '../features/settings/manage_data_screen.dart';
 import '../features/settings/users_screen.dart';
+import '../features/settings/lock_screen.dart';
+import '../core/widget_navigation.dart';
 import '../features/settings/privacy_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/maintenance/drivers_screen.dart';
@@ -59,6 +61,8 @@ final Map<String, ScreenBuilder> migratedScreens = {
   '/about': (context, state) => const AboutScreen(),
   '/manage-data': (context, state) => const ManageDataScreen(),
   '/users': (context, state) => const UsersScreen(),
+  '/lock': (context, state) =>
+      LockScreen(widgetReturnTo: state.uri.queryParameters['widgetReturnTo']),
   '/list-editor': (context, state) =>
       ListEditorScreen(params: state.uri.queryParameters),
   '/privacy': (context, state) => const PrivacyScreen(),
@@ -175,13 +179,39 @@ Page<void> _page(LegacyRoute route, BuildContext context, GoRouterState state) {
   };
 }
 
-GoRouter buildRouter({String initialLocation = '/'}) {
+/// The App Lock half of legacy `AppGate` (src/app/_layout.tsx): while
+/// locked, every location except `/lock` goes to `/lock`, carrying a
+/// validated widget destination to resume after unlock. A redirect runs
+/// before any page builds, so a locked screen never mounts (legacy's
+/// render-time guard).
+String? lockRedirect(bool locked, Uri uri) {
+  if (!locked || uri.path == '/lock') return null;
+  final back = uri.path == '/widget'
+      ? widgetReturnPath(
+          uri.queryParameters['vehicleId'],
+          uri.queryParameters['action'],
+        )
+      : null;
+  return Uri(
+    path: '/lock',
+    queryParameters: back == null ? null : {'widgetReturnTo': back},
+  ).toString();
+}
+
+GoRouter buildRouter({
+  String initialLocation = '/',
+  bool Function()? locked,
+  Listenable? refresh,
+}) {
   final tabs = legacyRoutes.where((r) => r.presentation == Presentation.tab);
   final stack = legacyRoutes.where((r) => r.presentation != Presentation.tab);
   return GoRouter(
     initialLocation: initialLocation,
-    // TODO(migration): App Lock and onboarding redirects (legacy AppGate in
-    // src/app/_layout.tsx) once the session and onboarding providers exist.
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        lockRedirect(locked?.call() ?? false, state.uri),
+    // TODO(migration): the onboarding half of legacy AppGate, with the
+    // onboarding screens.
     routes: [
       ShellRoute(
         builder: (context, state, child) =>

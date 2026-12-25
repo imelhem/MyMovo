@@ -123,7 +123,7 @@ const legacyRoutes = <LegacyRoute>[
   ),
   LegacyRoute('/users', 'users.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/incomes', 'incomes.tsx', status: MigrationStatus.inProgress),
-  LegacyRoute('/lock', 'lock.tsx'),
+  LegacyRoute('/lock', 'lock.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/language', 'language.tsx', status: MigrationStatus.inProgress),
   LegacyRoute('/widget', 'widget.tsx'),
   LegacyRoute('/log', 'log.tsx', status: MigrationStatus.inProgress),

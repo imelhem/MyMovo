@@ -1,0 +1,334 @@
+// Port of legacy-rn/src/app/lock.tsx: pick a profile, enter its PIN, and
+// resume where the router's lock redirect came from (a validated widget
+// destination, else home).
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/ionicons.dart';
+import '../../app/providers.dart';
+import '../../app/session.dart';
+import '../../app/theme.dart';
+import '../../core/widget_navigation.dart';
+import '../../data/users/users.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../shared/labels.dart';
+import '../../shared/widgets/app_lock_pin_reset.dart';
+import '../../shared/widgets/brand_text.dart';
+import '../../shared/widgets/tw.dart';
+
+class LockScreen extends ConsumerStatefulWidget {
+  const LockScreen({super.key, this.widgetReturnTo});
+
+  final String? widgetReturnTo;
+
+  @override
+  ConsumerState<LockScreen> createState() => _LockScreenState();
+}
+
+class _LockScreenState extends ConsumerState<LockScreen> {
+  List<AppUser> _users = const [];
+  int? _selectedId;
+  final _pin = TextEditingController();
+  String? _error;
+  int _loads = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final load = ++_loads;
+    final list = await UserRepository(ref.read(databaseProvider)).list();
+    if (!mounted || load != _loads) return;
+    final usable = [
+      for (final u in list)
+        if (u.isActive) u,
+    ];
+    setState(() {
+      _users = usable;
+      _selectedId ??= usable.isEmpty ? null : usable.first.id;
+    });
+  }
+
+  AppUser? get _selected {
+    for (final u in _users) {
+      if (u.id == _selectedId) return u;
+    }
+    return null;
+  }
+
+  Future<void> _unlock() async {
+    final id = _selectedId;
+    if (id == null) return;
+    final l = AppLocalizations.of(context);
+    final ok = await ref
+        .read(sessionProvider.notifier)
+        .signIn(id, _pin.text.trim());
+    if (!mounted) return;
+    _pin.clear();
+    if (!ok) {
+      setState(() => _error = l.maintenanceLockWrongPin);
+      return;
+    }
+    setState(() => _error = null);
+    context.go(validatedWidgetReturnPath(widget.widgetReturnTo) ?? '/');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final session = ref.watch(sessionProvider);
+    ref.listen(sessionProvider.select((s) => s.lockEnabled), (_, enabled) {
+      if (!enabled) context.go('/');
+    });
+    if (!session.lockEnabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !ref.read(sessionProvider).lockEnabled) {
+          context.go('/');
+        }
+      });
+    }
+    if (!session.locked) {
+      return Scaffold(backgroundColor: p.background);
+    }
+    final selected = _selected;
+    final needsPin = selected?.pin != null;
+
+    return Scaffold(
+      backgroundColor: p.background,
+      body: SafeArea(
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.all(24),
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: sp(12), bottom: sp(8)),
+              child: Column(
+                spacing: sp(2),
+                children: [
+                  Container(
+                    width: sp(16),
+                    height: sp(16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: p.brand.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Ionicons.lockClosed, size: 28, color: p.brand),
+                  ),
+                  AppBrandTitle(
+                    style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
+                  ),
+                  BrandText(
+                    l.commonAppSlogan.toUpperCase(),
+                    style: tw(
+                      TwSize.xs,
+                      TwWeight.regular,
+                      p.brand,
+                      mono: true,
+                    ).copyWith(letterSpacing: TwSize.xs.size * 0.1),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(top: sp(2)),
+                    child: BrandText(
+                      l.maintenanceLockSubtitle,
+                      textAlign: TextAlign.center,
+                      style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (final (i, user) in _users.indexed)
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 4 : sp(2)),
+                child: _UserRow(
+                  user: user,
+                  active: user.id == _selectedId,
+                  onTap: () => setState(() {
+                    _selectedId = user.id;
+                    _pin.clear();
+                    _error = null;
+                  }),
+                ),
+              ),
+            if (needsPin)
+              Padding(
+                padding: EdgeInsets.only(top: sp(4) + 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: sp(1.5),
+                  children: [
+                    ExcludeSemantics(
+                      child: BrandText(
+                        l.maintenanceLockPin,
+                        style: tw(TwSize.sm, TwWeight.medium, p.foreground),
+                      ),
+                    ),
+                    _PinInput(
+                      controller: _pin,
+                      label: l.maintenanceLockPin,
+                      onChanged: (_) {
+                        if (_error != null) setState(() => _error = null);
+                      },
+                      onSubmitted: (_) => _unlock(),
+                    ),
+                    if (_error != null)
+                      Semantics(
+                        liveRegion: true,
+                        child: BrandText(
+                          _error!,
+                          style: tw(TwSize.xs, TwWeight.regular, p.danger),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            Padding(
+              padding: EdgeInsets.only(top: sp(6) + 4),
+              child: Pressed(
+                opacity: 0.9,
+                onTap: _unlock,
+                semanticLabel: l.maintenanceLockUnlock,
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: sp(4)),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: p.brand,
+                    borderRadius: BorderRadius.circular(radius2xl),
+                  ),
+                  child: BrandText(
+                    l.maintenanceLockUnlock,
+                    style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
+                  ),
+                ),
+              ),
+            ),
+            if (selected?.role == UserRole.owner)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: AppLockPinReset(
+                  key: ValueKey(selected!.id),
+                  userId: selected.id,
+                  onReset: () {
+                    _pin.clear();
+                    setState(() => _error = null);
+                    _load();
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UserRow extends StatelessWidget {
+  const _UserRow({
+    required this.user,
+    required this.active,
+    required this.onTap,
+  });
+
+  final AppUser user;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: active,
+      child: Pressed(
+        onTap: onTap,
+        semanticLabel: user.name,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
+          decoration: BoxDecoration(
+            color: active ? p.card : p.backgroundElevated,
+            border: Border.all(color: active ? p.brand : p.border),
+            borderRadius: BorderRadius.circular(radius2xl),
+          ),
+          child: Row(
+            spacing: sp(3),
+            children: [
+              Icon(
+                Ionicons.person,
+                size: 20,
+                color: active ? p.brand : p.foregroundMuted,
+              ),
+              Expanded(
+                child: BrandText(
+                  user.name,
+                  style: tw(TwSize.base, TwWeight.medium, p.foreground),
+                ),
+              ),
+              BrandText(
+                userRoleLabel(l, user.role),
+                style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PinInput extends StatelessWidget {
+  const _PinInput({
+    required this.controller,
+    required this.label,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final style = tw(TwSize.lg, TwWeight.regular, p.foreground, mono: true);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
+      decoration: BoxDecoration(
+        color: p.card,
+        border: Border.all(color: p.border),
+        borderRadius: BorderRadius.circular(radius2xl),
+      ),
+      child: Semantics(
+        label: label,
+        textField: true,
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          style: style,
+          cursorColor: p.brand,
+          decoration: InputDecoration.collapsed(
+            hintText: '••••',
+            hintStyle: style.copyWith(color: p.foregroundMuted),
+          ),
+        ),
+      ),
+    );
+  }
+}

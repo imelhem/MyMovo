@@ -20,6 +20,7 @@ Future<AppDatabase> pumpMyMovo(
   String theme = 'light',
   Future<void> Function(AppDatabase db)? seed,
   List<Override> overrides = const [],
+  String initialLocation = '/',
 }) async {
   SharedPreferences.setMockInitialValues({PrefKeys.language: language});
   final prefs = await SharedPreferences.getInstance();
@@ -38,7 +39,7 @@ Future<AppDatabase> pumpMyMovo(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [...ready!.overrides, ...overrides],
-      child: const MyMovoApp(),
+      child: MyMovoApp(initialLocation: initialLocation),
     ),
   );
   await settle(tester);

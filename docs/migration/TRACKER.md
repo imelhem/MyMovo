@@ -15,11 +15,11 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Spike and go/no-go: open real DB in place, decrypt v1 backup, RTL, heavy-screen perf | 🟨 Emulator-verified against the production build: in-place update, DB/photos/settings, backup decrypt ([PHASE0_RESULTS.md](PHASE0_RESULTS.md)). Open: heavy-screen perf, real phone |
-| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: AppGate redirects (needs onboarding/session, Phase 5). See §2 |
+| 1 | Foundation: project, theme, i18n, router, CI | 🟨 Mostly done; open: the onboarding half of AppGate (with the onboarding screens). See §2 |
 | 2 | Data layer | 🟨 Logs, reminders, reminder logging, checklists, drivers, activity, schedules, safety checks, attention, insurance, fleet, lists, users and the App Lock PIN reset done; left: `startup.ts`, legacy backfills, the drivers list facade |
 | 3 | Domain logic and parity harness | 🟨 10 of 26 modules done (record filter, dashboard, formats, dates…); reports maths still to port |
 | 4 | Design system and shared widgets | 🟨 33 of 53 components done; reports charts, onboarding and settings pieces remain |
-| 5 | Screens (slices 5.1–5.7) | 🟨 35 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
+| 5 | Screens (slices 5.1–5.7) | 🟨 36 of 53 routes migrated, 4 partial (all registered). Left: settings screens, onboarding |
 | 6 | Platform integrations | ⬜ |
 | 7 | Upgrade-path QA | ⬜ |
 | 8 | Release | ⬜ |
@@ -42,7 +42,7 @@ The single source of truth for migration progress. The plan and its reasoning ar
 | ✅ | Router: all 53 legacy routes registered, tab shell, modal presentation | `lib/app/routes.dart`, `router.dart`, `shell.dart` | Placeholders until migrated |
 | ✅ | Startup error screen instead of crash loop | `lib/app/app.dart` | |
 | ✅ | CI: Flutter analyze/test + generated-code check; legacy Jest job kept | `.github/workflows/ci.yml` | |
-| ⬜ | App Lock and onboarding redirects (legacy `AppGate`) | `lib/app/router.dart` | Needs session + onboarding providers |
+| 🟨 | App Lock and onboarding redirects (legacy `AppGate`) | `lib/app/router.dart` | App Lock done: `lockRedirect` sends every location but `/lock` to `/lock` (with a validated `widgetReturnTo` from `/widget`), re-run on session changes through `refreshListenable`. A redirect runs before any page builds, so a locked screen never mounts, as legacy's render-time guard. Checked on the emulator: turning the lock on, a deep link while locked, Back, and a cold start all stay on `/lock`. Onboarding redirect still open. |
 | ✅ | Settings provider (theme preference, units, formats) from `app_settings` | `lib/app/providers.dart` (`settingsProvider`), `lib/data/settings/app_settings.dart` | Loaded before the first frame, as legacy. Tests: `test/data/app_settings_test.dart`, `test/app/language_test.dart` |
 | ✅ | Language fallback to legacy SQLite `language` setting | `lib/app/language.dart`, `lib/app/bootstrap.dart` (`prepareSession`) | Saved → SQLite row → device → en; the row stays a mirror. **Deliberate change:** legacy treated a *missing* row as 'en' and overrode the device locale on fresh installs; now only a stored row counts |
 | ✅ | App icons and splash (`flutter_launcher_icons`, `flutter_native_splash`) | `flutter_launcher_icons.yaml`, `flutter_native_splash.yaml`, `assets/launcher/` | As legacy app.json: icon `mymovo-icon.png`, adaptive bg `#0E8C7F` with the full-bleed foreground (no inset, identical to the shipped APK), splash `#12161A` + icon. No monochrome icon, as legacy (`android-icon-monochrome.png` is Expo's placeholder). iOS icon upscaled from 512 px: needs a 1024 px source before the first App Store build |
@@ -82,7 +82,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `/list-editor` | `list-editor.tsx` | push | 5.7 | `lib/features/settings/list_editor_screen.dart`, same test. Fixed fuel types, add / rename dialog (`InlineModal`), swipe to delete with confirm, usage counts, expense categories open `/reports?tab=expense&category=`. Title falls back to "List" for the two untranslated categories, as legacy. Checked on the emulator |
 | ✅ | `/users` | `users.tsx` | push | 5.7 | `lib/features/settings/users_screen.dart`. Legacy hides the dialog's name, role and active fields (`display: none`), so only the PIN field is ported; the save still carries them through. Turning the lock on ends the session at once, as legacy. Checked on the Android emulator (dialogs opened and cancelled). |
 | ✅ | `/incomes` | `incomes.tsx` | push | 5.3 | `lib/features/logs/incomes_screen.dart`. A vehicle switch shows the spinner, as legacy. |
-| ⬜ | `/lock` | `lock.tsx` | push | 5.7 | Registered; placeholder screen |
+| ✅ | `/lock` | `lock.tsx` | push | 5.7 | `lib/features/settings/lock_screen.dart`. Unlock uses `context.go` (legacy `router.replace`). A stored role legacy doesn't know shows no label (legacy showed the raw i18n key). |
 | ✅ | `/language` | `language.tsx` | push | 5.7 | `lib/features/settings/language_screen.dart`, `test/features/settings/language_screen_test.dart`. Verified on the emulator, including the switch to Arabic (right to left) |
 | ⬜ | `/widget` | `widget.tsx` | push | 5.7 | Registered; placeholder screen |
 | ✅ | `/log` | `log.tsx` | push | 5.2 | `lib/features/logs/log_screen.dart`, `test/features/logs/log_screen_test.dart`. Nothing in legacy links here; kept for deep links. Saves straight to the repositories, as legacy did (no log-validation dialog or reminder link) |
@@ -282,7 +282,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ➖ | `src/lib/svg.ts` | — | 1 | react-native-svg re-export; Flutter uses CustomPainter/flutter_svg |
 | ➖ | `src/lib/svg.web.ts` | — | 1 | web variant |
 | ✅ | `src/lib/theme.ts` | `lib/app/theme.dart` | 1 | Palette, chart colours, status colours, theme preference |
-| ⬜ | `src/lib/widget-navigation.ts` | `lib/core/widget_navigation.dart` | 1 |  |
+| ✅ | `src/lib/widget-navigation.ts` | `lib/core/widget_navigation.dart` | 1 |  |
 
 ## 9. Platform services (`src/services`, `src/backup`, `src/ads`, `src/purchases`)
 
@@ -367,7 +367,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/components/vehicle-fuel-required.test.tsx` | `test/unit/components/vehicle_fuel_required_test.dart` | |
 | ⬜ | `test/unit/components/vehicle-photo-preview.test.tsx` | `test/unit/components/vehicle_photo_preview_test.dart` | |
 | ⬜ | `test/unit/components/widget-entry.test.tsx` | `test/unit/components/widget_entry_test.dart` | |
-| ⬜ | `test/unit/components/widget-unlock.test.tsx` | `test/unit/components/widget_unlock_test.dart` | |
+| ✅ | `test/unit/components/widget-unlock.test.tsx` | `test/features/settings/lock_screen_test.dart` | Runs through the real router and redirect instead of a mocked router. |
 | ⬜ | `test/unit/db/log-transaction-native.test.ts` | `test/unit/db/log_transaction_native_test.dart` | |
 | ⬜ | `test/unit/db/maintenance-schedules.test.ts` | `test/unit/db/maintenance_schedules_test.dart` | |
 | ⬜ | `test/unit/db/startup.test.ts` | `test/unit/db/startup_test.dart` | |
@@ -383,7 +383,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | ⬜ | `test/unit/hooks/useOnboarding.test.tsx` | `test/unit/hooks/useOnboarding_test.dart` | |
 | ✅ | `test/unit/i18n/language-switch.test.tsx` | `test/features/settings/language_screen_test.dart` | Drives the selector UI instead of the hook; also checks the settings mirror |
 | ⬜ | `test/unit/i18n/rtl-direction.test.ts` | `test/unit/i18n/rtl_direction_test.dart` | |
-| ⬜ | `test/unit/lib/widget-navigation.test.ts` | `test/unit/lib/widget_navigation_test.dart` | |
+| ✅ | `test/unit/lib/widget-navigation.test.ts` | `test/core/widget_navigation_test.dart` | |
 | ⬜ | `test/unit/purchases/entitlements.test.ts` | `test/unit/purchases/entitlements_test.dart` | |
 | ⬜ | `test/unit/purchases/provider.test.tsx` | `test/unit/purchases/provider_test.dart` | |
 | ✅ | `test/unit/reports/expense.test.ts` | `test/domain/reports/expense_test.dart` | |
@@ -412,7 +412,7 @@ Every legacy test needs a Dart counterpart or a reason it was dropped (plan §7)
 | Status | Item | Legacy source | Notes |
 |---|---|---|---|
 | ⬜ | Android home-screen widgets (`.widget.VehicleWidgetProvider`, `.widget.QuickLogWidgetProvider`) | `legacy-rn/native/vehicle-widget/`, `legacy-rn/plugins/with-vehicle-widget.js` | Copy the Kotlin (package `mymovo.mypp.widget`) into `android/app/src/main/kotlin/mymovo/mypp/widget/`. Keep class names. `WidgetRepository.kt` reads `vehico.db` directly, so the DB path must not move |
-| ⬜ | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Port with its test |
+| 🟨 | Widget deep links (closed destination set) | `src/lib/widget-navigation.ts` | Destination set and unlock resume done; the `/widget` screen is still open |
 | ⬜ | Release signing from `.credentials/android/signing.json` | `legacy-rn/plugins/with-android-play-compliance.js` | |
 | ⬜ | R8 minify + resource shrinking, ProGuard rules for plugins | same | |
 | ⬜ | Edge-to-edge system bars (no deprecated status/nav bar colour items) | same | |

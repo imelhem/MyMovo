@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'providers.dart';
 import 'router.dart';
+import 'session.dart';
 import 'theme.dart';
 
 class MyMovoApp extends ConsumerStatefulWidget {
@@ -17,18 +18,26 @@ class MyMovoApp extends ConsumerStatefulWidget {
 }
 
 class _MyMovoAppState extends ConsumerState<MyMovoApp> {
+  /// Drives the router's App Lock redirect.
+  late final _locked = ValueNotifier(_isLocked(ref.read(sessionProvider)));
   late final GoRouter _router = buildRouter(
     initialLocation: widget.initialLocation,
+    locked: () => _locked.value,
+    refresh: _locked,
   );
+
+  static bool _isLocked(SessionState s) => s.ready && s.locked;
 
   @override
   void dispose() {
     _router.dispose();
+    _locked.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(sessionProvider, (_, next) => _locked.value = _isLocked(next));
     return MaterialApp.router(
       title: 'MyMovo',
       debugShowCheckedModeBanner: false,

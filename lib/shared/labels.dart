@@ -4,6 +4,7 @@ import '../app/format.dart';
 import '../data/activity/activity.dart';
 import '../data/activity/record_search.dart';
 import '../data/lists/lists.dart';
+import '../data/users/users.dart';
 import '../l10n/gen/app_localizations.dart';
 
 String recordTypeLabel(AppLocalizations l, ActivityKind kind) => switch (kind) {
@@ -107,3 +108,13 @@ String? listCategoryLabel(AppLocalizations l, ListCategory c) => switch (c) {
 /// The Manage data row label: legacy falls back to the English list name.
 String listCategoryRowLabel(AppLocalizations l, ListCategory c) =>
     listCategoryLabel(l, c) ?? _listCategoryFallbacks[c]!;
+
+/// Legacy `maintenance.users.role.${role}`. An unrecognised stored role
+/// (null) has no label; legacy showed the raw i18next key.
+String userRoleLabel(AppLocalizations l, UserRole? role) => switch (role) {
+  UserRole.owner => l.maintenanceUsersRoleOwner,
+  UserRole.manager => l.maintenanceUsersRoleManager,
+  UserRole.driver => l.maintenanceUsersRoleDriver,
+  UserRole.viewer => l.maintenanceUsersRoleViewer,
+  null => '',
+};
