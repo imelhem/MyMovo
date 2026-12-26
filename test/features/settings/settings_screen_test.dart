@@ -50,7 +50,7 @@ void main() {
     await pumpMyMovo(tester);
     await openSettings(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.text('GENERAL'), findsOneWidget);
+    expect(find.text('General'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('myMovo Pro'.toUpperCase()), findsNothing);
     await tester.scrollUntilVisible(

@@ -94,44 +94,37 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                     SettingsRow(
                       icon: Ionicons.languageOutline,
                       label: l.settingsLanguageLabel,
-                      sublabel: languageNames[language],
+                      value: languageNames[language],
                       onTap: () => open('/language'),
                     ),
                     if (user != null)
                       Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: sp(2),
-                          vertical: sp(3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 16,
                         ),
                         child: Row(
                           spacing: sp(3),
                           children: [
-                            _iconTile(p, Ionicons.personCircleOutline),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    user.name,
-                                    style: tw(
-                                      TwSize.base,
-                                      TwWeight.medium,
-                                      p.foreground,
-                                    ),
-                                  ),
-                                  Text(
-                                    user.role == null
-                                        ? ''
-                                        : userRoleLabel(l, user.role!),
-                                    style: tw(
-                                      TwSize.sm,
-                                      TwWeight.regular,
-                                      p.foregroundMuted,
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                user.name,
+                                style: tw(
+                                  TwSize.base,
+                                  TwWeight.regular,
+                                  p.foreground,
+                                ).copyWith(fontSize: 16),
                               ),
                             ),
+                            if (user.role != null)
+                              Text(
+                                userRoleLabel(l, user.role!),
+                                style: tw(
+                                  TwSize.base,
+                                  TwWeight.regular,
+                                  p.foregroundMuted,
+                                ).copyWith(fontSize: 15),
+                              ),
                           ],
                         ),
                       ),
@@ -231,9 +224,8 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                     SettingsRow(
                       icon: Ionicons.shareSocialOutline,
                       label: l.settingsRowsShareApp,
-                      sublabel: _shareNotice.isNotEmpty
-                          ? _shareNotice
-                          : l.settingsRowsShareAppHint,
+                      sublabel: l.settingsRowsShareAppHint,
+                      note: _shareNotice.isNotEmpty ? _shareNotice : null,
                       onTap: () => _share(l),
                     ),
                     SettingsRow(
@@ -263,16 +255,6 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
   }
 }
 
-Widget _iconTile(AppPalette p, IconData icon) => Container(
-  width: sp(10),
-  height: sp(10),
-  decoration: BoxDecoration(
-    color: p.backgroundElevated,
-    borderRadius: BorderRadius.circular(radiusXl),
-  ),
-  child: Icon(icon, size: 20, color: p.brand),
-);
-
 /// Legacy `Section`: an uppercase caption over a card of rows.
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
@@ -296,26 +278,36 @@ class SettingsSection extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              title.toUpperCase(),
+              title,
               style: tw(
-                TwSize.xs,
-                TwWeight.medium,
+                TwSize.sm,
+                TwWeight.semibold,
                 p.foregroundMuted,
-                wider: true,
-              ).copyWith(fontSize: scaledFontSize(context, 11, max: 13)),
+              ).copyWith(fontSize: scaledFontSize(context, 15, max: 18)),
             ),
           ),
         ),
+        // App UI design: borderless card, rows split by hairlines.
         Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(2)),
+          clipBehavior: Clip.antiAlias,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius3xl),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+            children: [
+              for (final (i, child) in children.indexed) ...[
+                if (i > 0)
+                  Container(
+                    height: 1,
+                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                    color: p.background,
+                  ),
+                child,
+              ],
+            ],
           ),
         ),
       ],
@@ -331,11 +323,22 @@ class SettingsRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.sublabel,
+    this.value,
+    this.note,
   });
 
+  /// Kept for callers; the App UI rows show no icon.
   final IconData icon;
   final String label;
+
+  /// What the row leads to; read to screen readers, not shown.
   final String? sublabel;
+
+  /// The current setting, at the row's end ("English").
+  final String? value;
+
+  /// A visible line under the label, for a notice such as a failed share.
+  final String? note;
   final VoidCallback onTap;
 
   @override
@@ -344,15 +347,15 @@ class SettingsRow extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       button: true,
+      hint: sublabel,
       child: Pressed(
         opacity: 0.7,
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: sp(2), vertical: sp(3)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           child: Row(
             spacing: sp(3),
             children: [
-              _iconTile(p, icon),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,22 +364,29 @@ class SettingsRow extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontSize: scaledFontSize(context, 16, max: 20),
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: p.foreground,
                       ),
                     ),
-                    if ((sublabel ?? '').isNotEmpty)
+                    if ((note ?? '').isNotEmpty)
                       Text(
-                        sublabel!,
+                        note!,
                         style: TextStyle(
                           fontSize: scaledFontSize(context, 13, max: 16),
-                          fontWeight: FontWeight.w400,
                           color: p.foregroundMuted,
                         ),
                       ),
                   ],
                 ),
               ),
+              if ((value ?? '').isNotEmpty)
+                Text(
+                  value!,
+                  style: TextStyle(
+                    fontSize: scaledFontSize(context, 15, max: 18),
+                    color: p.foregroundMuted,
+                  ),
+                ),
               Icon(
                 rtl ? Ionicons.chevronBack : Ionicons.chevronForward,
                 size: 18,
