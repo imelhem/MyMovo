@@ -19,6 +19,7 @@ import '../../shared/alert.dart';
 import '../../shared/log_form/form_chrome.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/widgets/attachment_field.dart';
+import '../../shared/widgets/card_segments.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
@@ -243,8 +244,10 @@ class _InsuranceFormState extends ConsumerState<InsuranceFormScreen> {
       title: _editingId != null ? l.insuranceFormEdit : l.insuranceFormNew,
       overlays: [InactiveVehicleDialog(guard: _guard)],
       children: [
-        LabeledGroup(
+        // App UI design: the vehicle pill carries no caption.
+        Semantics(
           label: l.insuranceFormVehicle,
+          container: true,
           child: _vehicles.isNotEmpty && _vehicleId != null
               ? VehicleDropdown(
                   vehicles: _vehicles,
@@ -335,52 +338,52 @@ class _InsuranceFormState extends ConsumerState<InsuranceFormScreen> {
                 onChanged: (v) => setState(() => _startDate = v),
                 error: _errors.startDate,
               ),
+              DateField(
+                label: l.insuranceFormEndDate,
+                value: _endDate,
+                onChanged: (v) => setState(() => _endDate = v),
+                error: _errors.endDate,
+              ),
             ],
             [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: sp(1),
-                children: [
-                  DateField(
-                    label: l.insuranceFormEndDate,
-                    value: _endDate,
-                    onChanged: (v) => setState(() => _endDate = v),
-                    error: _errors.endDate,
-                    hint: _endDate.isEmpty
-                        ? l.insuranceFormEndDateOptional
-                        : null,
-                  ),
-                  if (_endDate.isNotEmpty)
-                    Pressed(
-                      opacity: 0.7,
-                      semanticLabel: l.insuranceFormClearEndDate,
-                      onTap: () => setState(() => _endDate = ''),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.insuranceFormEndDateOptional,
+                        style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                      ),
+                    ),
+                    if (_endDate.isNotEmpty)
+                      Pressed(
+                        opacity: 0.7,
+                        semanticLabel: l.insuranceFormClearEndDate,
+                        onTap: () => setState(() => _endDate = ''),
                         child: ExcludeSemantics(
                           child: Text(
                             l.insuranceFormClearEndDate,
-                            style: tw(TwSize.xs, TwWeight.medium, p.brand),
+                            style: tw(TwSize.sm, TwWeight.medium, p.brand),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           ],
         ),
         LabeledGroup(
           label: l.insuranceFormStatus,
-          child: PillWrap(
-            children: [
+          child: CardSegments(
+            options: [
               for (final option in PolicyStatus.values)
-                ChoicePill(
-                  label: policyStatusLabel(l, option),
-                  active: option == _status,
-                  onTap: () => setState(() => _status = option),
-                ),
+                (option, policyStatusLabel(l, option)),
             ],
+            selected: _status,
+            onSelect: (option) => setState(() => _status = option),
           ),
         ),
         AppFormField(

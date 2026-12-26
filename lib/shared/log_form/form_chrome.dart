@@ -243,8 +243,8 @@ class AddVehicleButton extends StatelessWidget {
   }
 }
 
-/// A radio pill (`rounded-full border px-3 py-1.5`), brand-filled when
-/// [active].
+/// A radio chip, brand-filled when [active] (App UI design: borderless,
+/// 44 high).
 class ChoicePill extends StatelessWidget {
   const ChoicePill({
     super.key,
@@ -267,19 +267,22 @@ class ChoicePill extends StatelessWidget {
         semanticLabel: label,
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: active ? p.brand : p.card,
-            border: Border.all(color: active ? p.brand : p.border),
             borderRadius: BorderRadius.circular(999),
           ),
-          child: ExcludeSemantics(
-            child: Text(
-              label,
-              style: tw(
-                TwSize.sm,
-                active ? TwWeight.semibold : TwWeight.regular,
-                active ? p.onBrand : p.foreground,
+          child: Center(
+            widthFactor: 1,
+            child: ExcludeSemantics(
+              child: Text(
+                label,
+                style: tw(
+                  TwSize.base,
+                  active ? TwWeight.semibold : TwWeight.medium,
+                  active ? p.onBrand : p.foreground,
+                ).copyWith(fontSize: 15),
               ),
             ),
           ),
@@ -289,7 +292,7 @@ class ChoicePill extends StatelessWidget {
   }
 }
 
-/// A `gap-1.5` group: a `text-sm font-medium` caption above [child].
+/// A caption above [child] (App UI design: small, muted).
 class LabeledGroup extends StatelessWidget {
   const LabeledGroup({
     super.key,
@@ -308,7 +311,7 @@ class LabeledGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(1.5),
       children: [
-        Text(label, style: tw(TwSize.sm, TwWeight.medium, p.foreground)),
+        Text(label, style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted)),
         child,
         if (error != null)
           Text(error!, style: tw(TwSize.xs, TwWeight.regular, p.danger)),
@@ -324,5 +327,5 @@ class PillWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Wrap(spacing: sp(2), runSpacing: sp(2), children: children);
+      Wrap(spacing: 8, runSpacing: 8, children: children);
 }
