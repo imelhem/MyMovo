@@ -55,12 +55,6 @@ String _fullValue(AppFormat f, MetricKind kind, double value, String? unit) {
   };
 }
 
-TextStyle _caption(AppPalette p) => tw(
-  TwSize.xs,
-  TwWeight.medium,
-  p.foregroundMuted,
-).copyWith(letterSpacing: TwSize.xs.size * 0.025);
-
 class StatTile extends ConsumerWidget {
   const StatTile({
     super.key,
@@ -114,22 +108,26 @@ class StatTile extends ConsumerWidget {
         },
         child: Container(
           width: width,
-          constraints: BoxConstraints(minHeight: sp(11)),
-          padding: EdgeInsets.all(sp(4)),
+          constraints: const BoxConstraints(minHeight: 104),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: p.card,
             border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                label.toUpperCase(),
+                label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: _caption(p),
+                style: tw(
+                  TwSize.base,
+                  TwWeight.regular,
+                  p.foregroundMuted,
+                ).copyWith(fontSize: 14),
               ),
               if (multi)
                 Padding(
@@ -181,10 +179,10 @@ class StatTile extends ConsumerWidget {
                       maxLines: 1,
                       style: tw(
                         TwSize.x2l,
-                        TwWeight.semibold,
+                        TwWeight.medium,
                         tone,
                         mono: true,
-                      ),
+                      ).copyWith(fontSize: 26),
                     ),
                   ),
                 ),
@@ -218,20 +216,120 @@ class KpiRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final cardWidth = kpiCardWidth(width);
-    final tiles = [
+    // App UI design: the tab's lead figure as its headline, the rest as a
+    // grid of cards, two a row on a phone (legacy scrolled one row sideways).
+    // Only figures with something to show (legacy's carousel hid the blank
+    // ones off screen); the lead is the first sum of money that has one.
+    final shown = [
       for (final w in widgets)
-        StatTile(key: ValueKey(w.key), widget: w, tab: tab, width: cardWidth),
+        if (_hasValue(w)) w,
     ];
-    if (width >= gridMinWidth) {
-      return Wrap(spacing: cardGap, runSpacing: cardGap, children: tiles);
-    }
-    // Legacy's `style={{ gap }}` on the ScrollView never reached the cards,
-    // so they sit edge to edge, with pr-4 after the last.
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsetsDirectional.only(end: sp(4)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: tiles),
+    final lead =
+        shown.where((w) => w.kind == MetricKind.money).firstOrNull ??
+        shown.firstOrNull;
+    final rest = [
+      for (final w in shown)
+        if (!identical(w, lead)) w,
+    ];
+    final perRow = width >= gridMinWidth ? cardsPerRow(width) : 2;
+    final cardWidth =
+        ((width - screenPadding - cardGap * (perRow - 1)) / perRow)
+            .floorToDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: sp(4),
+      children: [
+        if (lead != null) ReportHeadline(widget: lead, tab: tab),
+        if (rest.isNotEmpty)
+          Wrap(
+            spacing: cardGap,
+            runSpacing: cardGap,
+            children: [
+              for (final w in rest)
+                StatTile(
+                  key: ValueKey(w.key),
+                  widget: w,
+                  tab: tab,
+                  width: cardWidth,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+bool _hasValue(ReportWidget w) {
+  bool ok(double? v) => v != null && v.isFinite;
+  final units = w.byUnit;
+  if (units != null && units.length > 1) return units.any((r) => ok(r.value));
+  return ok(w.value);
+}
+
+/// App UI design: a report tab opens on its lead figure in large type, with
+/// what it measures beneath.
+class ReportHeadline extends ConsumerWidget {
+  const ReportHeadline({super.key, required this.widget, required this.tab});
+
+  final ReportWidget widget;
+  final String tab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(appFormatProvider);
+    final label = reportString(l, 'reports.widgets.$tab.${widget.key}');
+    final breakdown = widget.byUnit;
+    final multi = breakdown != null && breakdown.length > 1;
+    final unit = !multi && breakdown != null && breakdown.isNotEmpty
+        ? unitSuffix(breakdown.first.unit)
+        : null;
+    final String value = multi
+        ? [
+            for (final r in breakdown)
+              compactValue(
+                f,
+                widget.kind,
+                r.value ?? double.nan,
+                unitSuffix(r.unit),
+              ),
+          ].join(' · ')
+        : _fullValue(f, widget.kind, widget.value ?? double.nan, unit);
+    return Semantics(
+      key: const Key('report-headline'),
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: tw(
+                TwSize.x2l,
+                TwWeight.semibold,
+                widget.kind == MetricKind.money && (widget.value ?? 0) < 0
+                    ? p.danger
+                    : p.foreground,
+                mono: true,
+              ).copyWith(fontSize: 34, height: 40 / 34),
+            ),
+          ),
+          Text(
+            label,
+            style: tw(
+              TwSize.base,
+              TwWeight.regular,
+              p.foregroundMuted,
+            ).copyWith(fontSize: 15),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -270,7 +368,8 @@ class ChartCard extends StatelessWidget {
                 data: first.points,
                 color: colors[0],
                 compareData: second?.points,
-                compareColor: colors[3],
+                compareColor: p.amberFill,
+                highlight: chart.key.startsWith('monthly') ? p.amberFill : null,
               ),
               if (second != null)
                 Padding(
@@ -290,7 +389,7 @@ class ChartCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: identical(s, first)
                                     ? colors[0]
-                                    : colors[3],
+                                    : p.amberFill,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -344,17 +443,24 @@ class ChartCard extends StatelessWidget {
     final bar = chart;
     final scrolls = bar is BarChartSpec && bar.key.startsWith('vehicle');
     return Container(
-      padding: EdgeInsets.all(sp(4)),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: p.card,
         border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius3xl),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: sp(4),
         children: [
-          Text(title, style: tw(TwSize.base, TwWeight.semibold, p.foreground)),
+          Text(
+            title,
+            style: tw(
+              TwSize.base,
+              TwWeight.semibold,
+              p.foreground,
+            ).copyWith(fontSize: 17),
+          ),
           if (body != null && scrolls)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

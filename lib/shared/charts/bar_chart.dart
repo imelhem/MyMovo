@@ -19,6 +19,7 @@ class BarChart extends ConsumerWidget {
     this.color,
     this.compareData,
     this.compareColor,
+    this.highlight,
   });
 
   final List<BarChartPoint> data;
@@ -28,6 +29,9 @@ class BarChart extends ConsumerWidget {
   /// buckets).
   final List<BarChartPoint>? compareData;
   final Color? compareColor;
+
+  /// App UI design: the tallest bar of a single series in this colour.
+  final Color? highlight;
 
   static double barHeight(double value, double max) {
     final h = value / max * _height;
@@ -47,6 +51,12 @@ class BarChart extends ConsumerWidget {
     for (final d in [...data, ...?compare]) {
       if (d.value > max) max = d.value;
     }
+    final peak = highlight == null || paired
+        ? -1
+        : data.indexed.fold<(int, double)>((
+            -1,
+            0,
+          ), (best, e) => e.$2.value > best.$2 ? (e.$1, e.$2.value) : best).$1;
     final valueStyle = tw(
       TwSize.px10,
       TwWeight.regular,
@@ -75,44 +85,55 @@ class BarChart extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: sp(1.5),
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: sp(0.5),
-                  children: [
-                    // Flexible: a narrow column wraps the figure, as RN does.
-                    Flexible(
-                      child: Text(
-                        d.value > 0 ? f.compact(d.value) : '',
-                        textAlign: TextAlign.center,
-                        style: valueStyle,
-                      ),
-                    ),
-                    if (paired && i < compare.length && compare[i].value > 0)
-                      Flexible(
-                        child: Text(
-                          f.compact(compare[i].value),
-                          textAlign: TextAlign.center,
-                          style: valueStyle,
-                        ),
-                      ),
-                  ],
-                ),
                 if (paired)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     spacing: sp(0.5),
                     children: [
-                      Expanded(child: bar(d.value, barColor)),
-                      Expanded(
-                        child: i < compare.length
-                            ? bar(compare[i].value, secondColor)
-                            : const SizedBox.shrink(),
-                      ),
+                      for (final (value, fill) in [
+                        (d.value, barColor),
+                        (
+                          i < compare.length ? compare[i].value : 0.0,
+                          secondColor,
+                        ),
+                      ])
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: sp(1),
+                            children: [
+                              // Each figure over its own bar, so the two
+                              // never run together.
+                              Text(
+                                value > 0 ? f.compact(value) : '',
+                                maxLines: 1,
+                                overflow: TextOverflow.fade,
+                                softWrap: false,
+                                textAlign: TextAlign.center,
+                                style: valueStyle,
+                              ),
+                              if (identical(fill, barColor) ||
+                                  i < compare.length)
+                                bar(value, fill)
+                              else
+                                const SizedBox.shrink(),
+                            ],
+                          ),
+                        ),
                     ],
                   )
-                else
-                  bar(d.value, barColor, expand: false),
+                else ...[
+                  Text(
+                    d.value > 0 ? f.compact(d.value) : '',
+                    textAlign: TextAlign.center,
+                    style: valueStyle,
+                  ),
+                  bar(
+                    d.value,
+                    i == peak ? highlight! : barColor,
+                    expand: false,
+                  ),
+                ],
                 Text(
                   d.label,
                   style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),

@@ -75,6 +75,21 @@ void main() {
     expect(find.byType(KpiRow), findsOneWidget);
   });
 
+  testWidgets('a tab opens on its lead sum; blank figures stay hidden', (
+    tester,
+  ) async {
+    await openReports(tester, '/reports?tab=expense');
+    final headline = find.byKey(const Key('report-headline'));
+    expect(headline, findsOne);
+    expect(
+      find.descendant(of: headline, matching: find.text(r'$10.00')),
+      findsOne,
+    );
+    for (final tile in tester.widgetList<StatTile>(find.byType(StatTile))) {
+      expect(tile.widget.value, isNotNull, reason: tile.widget.key);
+    }
+  });
+
   testWidgets('a category deep link narrows the expense donut', (tester) async {
     await openReports(tester, '/reports?tab=expense&category=Tolls');
     final donut = find.byWidgetPredicate(
