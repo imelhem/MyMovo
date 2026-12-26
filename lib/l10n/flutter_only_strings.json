@@ -6,5 +6,68 @@
     "ar": "خطأ",
     "es": "Error",
     "ru": "Ошибка"
+  },
+  "settingsColorThemeTitle": {
+    "description": "Pro screen and App settings: the colour theme picker's title.",
+    "en": "Colour theme",
+    "ar": "ألوان التطبيق",
+    "es": "Tema de color",
+    "ru": "Цветовая тема"
+  },
+  "settingsColorThemeClassic": {
+    "description": "Colour theme option: the original app colours.",
+    "en": "Classic",
+    "ar": "كلاسيكي",
+    "es": "Clásico",
+    "ru": "Классическая"
+  },
+  "settingsColorThemeHint": {
+    "description": "Under the colour theme picker.",
+    "en": "Pick the colours the app uses. Light and dark follow the Theme setting.",
+    "ar": "اختر ألوان التطبيق. الوضعان الفاتح والداكن يتبعان إعداد المظهر.",
+    "es": "Elige los colores de la app. Claro y oscuro siguen el ajuste de Tema.",
+    "ru": "Выберите цвета приложения. Светлый и тёмный режимы следуют настройке темы."
+  },
+  "settingsColorThemeLocked": {
+    "description": "Shown on the colour theme picker without Pro.",
+    "en": "Colour themes come with Pro.",
+    "ar": "ألوان التطبيق متاحة مع Pro.",
+    "es": "Los temas de color vienen con Pro.",
+    "ru": "Цветовые темы доступны в Pro."
+  },
+  "settingsColorThemeTeal": {
+    "description": "Colour theme option: teal, the brand's own colours.",
+    "en": "Teal",
+    "ar": "أزرق مخضر",
+    "es": "Verde azulado",
+    "ru": "Бирюзовая"
+  },
+  "settingsColorThemeRoadBlue": {
+    "description": "Colour theme option: the blue of road signs, with sign yellow.",
+    "en": "Road-sign blue",
+    "ar": "أزرق اللافتات",
+    "es": "Azul señal",
+    "ru": "Дорожный синий"
+  },
+  "settingsColorThemeAsphalt": {
+    "description": "Colour theme option: asphalt grey with lane-marking yellow.",
+    "en": "Asphalt",
+    "ar": "أسفلت",
+    "es": "Asfalto",
+    "ru": "Асфальт"
+  },
+  "settingsColorThemeRacing": {
+    "description": "Colour theme option: British racing green with gold.",
+    "en": "Racing green",
+    "ar": "أخضر السباق",
+    "es": "Verde carreras",
+    "ru": "Гоночный зелёный"
+  },
+  "settingsColorThemePlum": {
+    "description": "Colour theme option: plum with apricot.",
+    "en": "Plum",
+    "ar": "برقوقي",
+    "es": "Ciruela",
+    "ru": "Сливовая"
   }
 }

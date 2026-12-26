@@ -1,5 +1,7 @@
 // Port of legacy-rn/src/app/app-settings.tsx: formats, units and reminder
 // preferences. Every change is saved the moment it is made.
+import 'color_theme_picker.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -137,6 +139,13 @@ class _AppSettingsState extends ConsumerState<AppSettingsScreen> {
                         ],
                         value: s.theme,
                         onChanged: (v) => _set(SettingKey.theme, v),
+                      ),
+                      _PickerRow(
+                        key: const Key('color-theme-row'),
+                        label: l.settingsColorThemeTitle,
+                        value:
+                            '${colorThemeName(l, ref.watch(effectiveColorThemeProvider))} · Pro',
+                        onTap: () => context.push('/pro'),
                       ),
                       _PickerRow(
                         label: l.settingsLanguageLabel,
@@ -826,6 +835,7 @@ class _Badge extends StatelessWidget {
 
 class _PickerRow extends StatelessWidget {
   const _PickerRow({
+    super.key,
     required this.label,
     required this.value,
     required this.onTap,

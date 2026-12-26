@@ -6115,4 +6115,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonError => 'خطأ';
+
+  @override
+  String get settingsColorThemeTitle => 'ألوان التطبيق';
+
+  @override
+  String get settingsColorThemeClassic => 'كلاسيكي';
+
+  @override
+  String get settingsColorThemeHint =>
+      'اختر ألوان التطبيق. الوضعان الفاتح والداكن يتبعان إعداد المظهر.';
+
+  @override
+  String get settingsColorThemeLocked => 'ألوان التطبيق متاحة مع Pro.';
+
+  @override
+  String get settingsColorThemeTeal => 'أزرق مخضر';
+
+  @override
+  String get settingsColorThemeRoadBlue => 'أزرق اللافتات';
+
+  @override
+  String get settingsColorThemeAsphalt => 'أسفلت';
+
+  @override
+  String get settingsColorThemeRacing => 'أخضر السباق';
+
+  @override
+  String get settingsColorThemePlum => 'برقوقي';
 }

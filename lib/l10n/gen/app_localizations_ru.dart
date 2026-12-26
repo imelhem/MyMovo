@@ -6156,4 +6156,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonError => 'Ошибка';
+
+  @override
+  String get settingsColorThemeTitle => 'Цветовая тема';
+
+  @override
+  String get settingsColorThemeClassic => 'Классическая';
+
+  @override
+  String get settingsColorThemeHint =>
+      'Выберите цвета приложения. Светлый и тёмный режимы следуют настройке темы.';
+
+  @override
+  String get settingsColorThemeLocked => 'Цветовые темы доступны в Pro.';
+
+  @override
+  String get settingsColorThemeTeal => 'Бирюзовая';
+
+  @override
+  String get settingsColorThemeRoadBlue => 'Дорожный синий';
+
+  @override
+  String get settingsColorThemeAsphalt => 'Асфальт';
+
+  @override
+  String get settingsColorThemeRacing => 'Гоночный зелёный';
+
+  @override
+  String get settingsColorThemePlum => 'Сливовая';
 }

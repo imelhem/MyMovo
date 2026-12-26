@@ -1,5 +1,7 @@
 import 'format.dart';
 
+import '../core/platform/purchases/provider.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,6 +99,34 @@ final languageProvider = NotifierProvider<LanguageController, Locale>(
 final themePreferenceProvider = Provider<ThemePreference>(
   (ref) => ThemePreference.parse(ref.watch(settingsProvider).theme),
 );
+
+/// The chosen colour theme, as stored. See [effectiveColorThemeProvider].
+class ColorThemeController extends Notifier<AppColorTheme> {
+  static const key = 'ui.color_theme';
+
+  @override
+  AppColorTheme build() =>
+      AppColorTheme.parse(ref.watch(preferencesProvider).getString(key));
+
+  Future<void> set(AppColorTheme theme) async {
+    await ref.read(preferencesProvider).setString(key, theme.name);
+    state = theme;
+  }
+}
+
+final colorThemeProvider =
+    NotifierProvider<ColorThemeController, AppColorTheme>(
+      ColorThemeController.new,
+    );
+
+/// The colour theme the app paints with. Themes are a Pro feature: without
+/// Pro (where purchases are supported) it falls back to classic, and the
+/// choice is kept for when Pro comes back.
+final effectiveColorThemeProvider = Provider<AppColorTheme>((ref) {
+  final purchases = ref.watch(purchasesProvider);
+  final unlocked = !purchases.supported || purchases.hasPro;
+  return unlocked ? ref.watch(colorThemeProvider) : AppColorTheme.classic;
+});
 
 /// Formatting with the current settings and language.
 final appFormatProvider = Provider<AppFormat>(

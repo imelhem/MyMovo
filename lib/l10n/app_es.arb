@@ -1694,5 +1694,14 @@
   "vehiclesTypeTruck": "Camión",
   "vehiclesVehicleFallback": "Vehículo",
   "vehiclesWidgetUnavailable": "Este vehículo ya no está disponible. Elige otro en los ajustes del widget.",
-  "commonError": "Error"
+  "commonError": "Error",
+  "settingsColorThemeTitle": "Tema de color",
+  "settingsColorThemeClassic": "Clásico",
+  "settingsColorThemeHint": "Elige los colores de la app. Claro y oscuro siguen el ajuste de Tema.",
+  "settingsColorThemeLocked": "Los temas de color vienen con Pro.",
+  "settingsColorThemeTeal": "Verde azulado",
+  "settingsColorThemeRoadBlue": "Azul señal",
+  "settingsColorThemeAsphalt": "Asfalto",
+  "settingsColorThemeRacing": "Verde carreras",
+  "settingsColorThemePlum": "Ciruela"
 }

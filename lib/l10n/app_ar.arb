@@ -1683,5 +1683,14 @@
   "vehiclesTypeTruck": "شاحنة",
   "vehiclesVehicleFallback": "مركبة",
   "vehiclesWidgetUnavailable": "هذه المركبة لم تعد متاحة. اختر مركبة أخرى في إعدادات الأداة.",
-  "commonError": "خطأ"
+  "commonError": "خطأ",
+  "settingsColorThemeTitle": "ألوان التطبيق",
+  "settingsColorThemeClassic": "كلاسيكي",
+  "settingsColorThemeHint": "اختر ألوان التطبيق. الوضعان الفاتح والداكن يتبعان إعداد المظهر.",
+  "settingsColorThemeLocked": "ألوان التطبيق متاحة مع Pro.",
+  "settingsColorThemeTeal": "أزرق مخضر",
+  "settingsColorThemeRoadBlue": "أزرق اللافتات",
+  "settingsColorThemeAsphalt": "أسفلت",
+  "settingsColorThemeRacing": "أخضر السباق",
+  "settingsColorThemePlum": "برقوقي"
 }

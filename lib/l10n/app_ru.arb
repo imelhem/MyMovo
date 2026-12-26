@@ -1683,5 +1683,14 @@
   "vehiclesTypeTruck": "Грузовик",
   "vehiclesVehicleFallback": "Автомобиль",
   "vehiclesWidgetUnavailable": "Этот автомобиль больше недоступен. Выберите другой в настройках виджета.",
-  "commonError": "Ошибка"
+  "commonError": "Ошибка",
+  "settingsColorThemeTitle": "Цветовая тема",
+  "settingsColorThemeClassic": "Классическая",
+  "settingsColorThemeHint": "Выберите цвета приложения. Светлый и тёмный режимы следуют настройке темы.",
+  "settingsColorThemeLocked": "Цветовые темы доступны в Pro.",
+  "settingsColorThemeTeal": "Бирюзовая",
+  "settingsColorThemeRoadBlue": "Дорожный синий",
+  "settingsColorThemeAsphalt": "Асфальт",
+  "settingsColorThemeRacing": "Гоночный зелёный",
+  "settingsColorThemePlum": "Сливовая"
 }

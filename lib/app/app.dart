@@ -87,8 +87,14 @@ class _MyMovoAppState extends ConsumerState<MyMovoApp> {
         // material_ui (Flutter 3.50) doesn't add these by itself.
         ...GlobalMaterialLocalizations.delegates,
       ],
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: buildTheme(
+        Brightness.light,
+        ref.watch(effectiveColorThemeProvider),
+      ),
+      darkTheme: buildTheme(
+        Brightness.dark,
+        ref.watch(effectiveColorThemeProvider),
+      ),
       themeMode: ref.watch(themePreferenceProvider).mode,
     );
   }

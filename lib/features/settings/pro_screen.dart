@@ -1,5 +1,7 @@
 // Port of legacy-rn/src/app/pro.tsx: the myMovo Pro paywall, restore and the
 // store links.
+import 'color_theme_picker.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -187,6 +189,9 @@ class _ProScreenState extends ConsumerState<ProScreen> {
             style: tw(TwSize.base, TwWeight.regular, p.foreground),
           ),
         ),
+      // With Pro the themes come right after the status; without, the plans
+      // do and the themes close the list.
+      if (purchases.hasPro || !purchases.supported) const ColorThemePicker(),
       BrandText(
         l.settingsProRenewal,
         style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
@@ -199,6 +204,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
         ),
       _link(l.settingsProManage, () => unawaited(open(proManageUrl))),
       _link(l.settingsProPrivacy, () => unawaited(open(proPrivacyUrl))),
+      if (!purchases.hasPro && purchases.supported) const ColorThemePicker(),
     ];
 
     return Scaffold(

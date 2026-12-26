@@ -10437,6 +10437,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get commonError;
+
+  /// Pro screen and App settings: the colour theme picker's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour theme'**
+  String get settingsColorThemeTitle;
+
+  /// Colour theme option: the original app colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get settingsColorThemeClassic;
+
+  /// Under the colour theme picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the colours the app uses. Light and dark follow the Theme setting.'**
+  String get settingsColorThemeHint;
+
+  /// Shown on the colour theme picker without Pro.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour themes come with Pro.'**
+  String get settingsColorThemeLocked;
+
+  /// Colour theme option: teal, the brand's own colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get settingsColorThemeTeal;
+
+  /// Colour theme option: the blue of road signs, with sign yellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Road-sign blue'**
+  String get settingsColorThemeRoadBlue;
+
+  /// Colour theme option: asphalt grey with lane-marking yellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Asphalt'**
+  String get settingsColorThemeAsphalt;
+
+  /// Colour theme option: British racing green with gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Racing green'**
+  String get settingsColorThemeRacing;
+
+  /// Colour theme option: plum with apricot.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get settingsColorThemePlum;
 }
 
 class _AppLocalizationsDelegate

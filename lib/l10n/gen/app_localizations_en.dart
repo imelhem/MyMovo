@@ -6086,4 +6086,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonError => 'Error';
+
+  @override
+  String get settingsColorThemeTitle => 'Colour theme';
+
+  @override
+  String get settingsColorThemeClassic => 'Classic';
+
+  @override
+  String get settingsColorThemeHint =>
+      'Pick the colours the app uses. Light and dark follow the Theme setting.';
+
+  @override
+  String get settingsColorThemeLocked => 'Colour themes come with Pro.';
+
+  @override
+  String get settingsColorThemeTeal => 'Teal';
+
+  @override
+  String get settingsColorThemeRoadBlue => 'Road-sign blue';
+
+  @override
+  String get settingsColorThemeAsphalt => 'Asphalt';
+
+  @override
+  String get settingsColorThemeRacing => 'Racing green';
+
+  @override
+  String get settingsColorThemePlum => 'Plum';
 }
