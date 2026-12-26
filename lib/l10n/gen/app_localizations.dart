@@ -10551,6 +10551,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete digit'**
   String get odometerPadDeleteDigit;
+
+  /// Maintenance list headline: what the services of the last 12 months cost. {amount} is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in 12 months'**
+  String maintenanceTotalYear(String amount);
 }
 
 class _AppLocalizationsDelegate

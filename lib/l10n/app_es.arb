@@ -1713,5 +1713,6 @@
   "reportsAnswerProfit": "Ganaste {amount} más de lo que gastaste.",
   "reportsAnswerEven": "Ingresos y costes están igualados.",
   "odometerPadSince": "{distance} desde la última lectura",
-  "odometerPadDeleteDigit": "Borrar dígito"
+  "odometerPadDeleteDigit": "Borrar dígito",
+  "maintenanceTotalYear": "{amount} en 12 meses"
 }

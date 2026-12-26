@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/dates.dart';
+import '../../app/format.dart';
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -162,12 +164,29 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen>
         ],
       );
     }
+    // App UI design: what the last 12 months of services cost, on top.
+    final now = DateTime.now();
+    final since = isoDate(DateTime(now.year - 1, now.month, now.day));
+    final year = _records
+        .where((r) => r.date.compareTo(since) > 0)
+        .fold<num>(0, (sum, r) => sum + r.totalCost);
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-      itemCount: _records.length,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+      itemCount: _records.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, i) {
-        final record = _records[i];
+        if (i == 0) {
+          return Text(
+            l.maintenanceTotalYear(ref.read(appFormatProvider).money(year)),
+            key: const Key('maintenance-year'),
+            style: tw(
+              TwSize.base,
+              TwWeight.medium,
+              p.foregroundMuted,
+            ).copyWith(fontSize: 15),
+          );
+        }
+        final record = _records[i - 1];
         return SwipeableRow(
           key: ValueKey(record.id),
           onDelete: () => _delete(record),
@@ -207,109 +226,97 @@ class ServiceRecordCard extends ConsumerWidget {
       p.foregroundMuted,
       mono: true,
     );
+    final kind = record.type == MaintenanceKind.other
+        ? null
+        : record.type == MaintenanceKind.preventive
+        ? l.maintenanceServiceFormKindPreventive
+        : l.maintenanceServiceFormKindCorrective;
+    final when = [
+      record.date,
+      if (record.odometer != null) f.km(record.odometer!, unit?.name),
+    ].join(' · ');
+    // App UI design: what and its cost, then when, then the note and kind.
     return Semantics(
       button: true,
       child: Pressed(
         opacity: 0.8,
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.all(sp(4)),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
                 children: [
-                  Flexible(
+                  Expanded(
                     child: Text(
                       name.isEmpty ? record.serviceType : name,
-                      style: tw(TwSize.base, TwWeight.semibold, p.foreground),
+                      style: tw(
+                        TwSize.base,
+                        TwWeight.semibold,
+                        p.foreground,
+                      ).copyWith(fontSize: 17),
                     ),
                   ),
-                  Text(record.date, style: muted),
+                  Text(
+                    f.money(record.totalCost),
+                    style: tw(
+                      TwSize.base,
+                      TwWeight.medium,
+                      p.foreground,
+                      mono: true,
+                    ).copyWith(fontSize: 17),
+                  ),
                 ],
               ),
-              if ((record.description ?? '').isNotEmpty)
+              Text(ltrIsolate(when), style: muted),
+              if ((record.description ?? '').isNotEmpty || kind != null)
                 Padding(
-                  padding: EdgeInsets.only(top: sp(1)),
-                  child: Text(
-                    record.description!,
-                    style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          record.description ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tw(
+                            TwSize.sm,
+                            TwWeight.regular,
+                            p.foregroundMuted,
+                          ),
+                        ),
+                      ),
+                      if (kind != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: p.backgroundElevated,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            kind,
+                            style: tw(
+                              TwSize.xs,
+                              TwWeight.medium,
+                              p.foregroundMuted,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              Padding(
-                padding: EdgeInsets.only(top: sp(2)),
-                child: Wrap(
-                  spacing: sp(4),
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      f.money(record.totalCost),
-                      style: tw(
-                        TwSize.sm,
-                        TwWeight.semibold,
-                        p.brand,
-                        mono: true,
-                      ),
-                    ),
-                    if (record.type != MaintenanceKind.other)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: sp(2),
-                          vertical: sp(0.5),
-                        ),
-                        decoration: BoxDecoration(
-                          color: p.backgroundElevated,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: sp(1),
-                          children: [
-                            Icon(
-                              record.type == MaintenanceKind.preventive
-                                  ? Ionicons.shieldCheckmarkOutline
-                                  : Ionicons.buildOutline,
-                              size: 12,
-                              color: p.foregroundMuted,
-                            ),
-                            Text(
-                              record.type == MaintenanceKind.preventive
-                                  ? l.maintenanceServiceFormKindPreventive
-                                  : l.maintenanceServiceFormKindCorrective,
-                              style: tw(
-                                TwSize.xs,
-                                TwWeight.regular,
-                                p.foregroundMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (record.odometer != null)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: sp(1),
-                        children: [
-                          Icon(
-                            Ionicons.speedometer,
-                            size: 14,
-                            color: p.foregroundMuted,
-                          ),
-                          Text(
-                            f.km(record.odometer!, unit?.name),
-                            style: muted,
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),

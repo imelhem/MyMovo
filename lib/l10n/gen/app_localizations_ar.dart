@@ -6185,4 +6185,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get odometerPadDeleteDigit => 'حذف رقم';
+
+  @override
+  String maintenanceTotalYear(String amount) {
+    return '$amount خلال 12 شهرًا';
+  }
 }

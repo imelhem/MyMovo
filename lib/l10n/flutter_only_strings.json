@@ -169,5 +169,17 @@
     "ar": "حذف رقم",
     "es": "Borrar dígito",
     "ru": "Удалить цифру"
+  },
+  "maintenanceTotalYear": {
+    "description": "Maintenance list headline: what the services of the last 12 months cost. {amount} is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    },
+    "en": "{amount} in 12 months",
+    "ar": "{amount} خلال 12 شهرًا",
+    "es": "{amount} en 12 meses",
+    "ru": "{amount} за 12 месяцев"
   }
 }

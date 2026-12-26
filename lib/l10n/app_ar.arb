@@ -1702,5 +1702,6 @@
   "reportsAnswerProfit": "كسبت {amount} أكثر مما أنفقت.",
   "reportsAnswerEven": "الدخل والتكاليف متساويان.",
   "odometerPadSince": "{distance} منذ آخر قراءة",
-  "odometerPadDeleteDigit": "حذف رقم"
+  "odometerPadDeleteDigit": "حذف رقم",
+  "maintenanceTotalYear": "{amount} خلال 12 شهرًا"
 }

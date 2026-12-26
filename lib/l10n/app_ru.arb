@@ -1702,5 +1702,6 @@
   "reportsAnswerProfit": "Вы заработали на {amount} больше, чем потратили.",
   "reportsAnswerEven": "Доходы и расходы равны.",
   "odometerPadSince": "{distance} с последнего показания",
-  "odometerPadDeleteDigit": "Удалить цифру"
+  "odometerPadDeleteDigit": "Удалить цифру",
+  "maintenanceTotalYear": "{amount} за 12 месяцев"
 }

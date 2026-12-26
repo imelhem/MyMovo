@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Key;
 import 'package:mymovo/data/db/database.dart' show AppDatabase;
 import 'package:mymovo/data/logs/maintenance.dart';
 import 'package:mymovo/features/logs/maintenance_form_screen.dart';
@@ -33,17 +34,12 @@ void main() {
     expect(find.byType(MaintenanceScreen), findsOneWidget);
     expect(find.text('Maintenance'), findsOneWidget);
     expect(find.text('Oil change + 1 other'), findsOneWidget);
-    expect(find.text('2026-12-03'), findsOneWidget);
+    // App UI design: date and odometer on one line.
+    expect(find.text('\u20662026-12-03 · 1,200 km\u2069'), findsOneWidget);
+    expect(find.byKey(const Key('maintenance-year')), findsOne);
     expect(find.text('Synthetic 5W-30'), findsOneWidget);
     expect(find.text(r'$60.00'), findsOneWidget);
     expect(find.text('Preventive'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(ServiceRecordCard),
-        matching: find.text('1,200 km'),
-      ),
-      findsOneWidget,
-    );
 
     await tester.tap(find.text('Oil change + 1 other'));
     await drainIo(tester);

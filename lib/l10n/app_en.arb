@@ -8040,5 +8040,14 @@
   "odometerPadDeleteDigit": "Delete digit",
   "@odometerPadDeleteDigit": {
     "description": "Odometer pad: the key that removes the last digit (screen reader label)."
+  },
+  "maintenanceTotalYear": "{amount} in 12 months",
+  "@maintenanceTotalYear": {
+    "description": "Maintenance list headline: what the services of the last 12 months cost. {amount} is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

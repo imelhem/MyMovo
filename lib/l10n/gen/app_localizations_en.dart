@@ -6156,4 +6156,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odometerPadDeleteDigit => 'Delete digit';
+
+  @override
+  String maintenanceTotalYear(String amount) {
+    return '$amount in 12 months';
+  }
 }
