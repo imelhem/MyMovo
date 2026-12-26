@@ -259,19 +259,27 @@ class _InsuranceFormState extends ConsumerState<InsuranceFormScreen> {
                 )
               : AddVehicleButton(label: l.insuranceFormAddVehicle),
         ),
-        AppFormField(
-          label: l.insuranceFormProvider,
-          controller: _provider,
-          placeholder: l.insuranceFormProviderPlaceholder,
-          textCapitalization: TextCapitalization.words,
-          error: _errors.provider,
-        ),
-        AppFormField(
-          label: l.insuranceFormPolicyNumber,
-          controller: _policyNumber,
-          placeholder: l.insuranceFormPolicyNumberPlaceholder,
-          textCapitalization: TextCapitalization.characters,
-          mono: true,
+        FieldGroup(
+          rows: [
+            [
+              AppFormField(
+                label: l.insuranceFormProvider,
+                controller: _provider,
+                placeholder: l.insuranceFormProviderPlaceholder,
+                textCapitalization: TextCapitalization.words,
+                error: _errors.provider,
+              ),
+            ],
+            [
+              AppFormField(
+                label: l.insuranceFormPolicyNumber,
+                controller: _policyNumber,
+                placeholder: l.insuranceFormPolicyNumberPlaceholder,
+                textCapitalization: TextCapitalization.characters,
+                mono: true,
+              ),
+            ],
+          ],
         ),
         LabeledGroup(
           label: l.insuranceFormPolicyType,
@@ -286,20 +294,20 @@ class _InsuranceFormState extends ConsumerState<InsuranceFormScreen> {
             ],
           ),
         ),
-        AppFormField(
-          label: l.insuranceFormPremium,
-          controller: _premium,
-          placeholder: l.insuranceFormPremiumPlaceholder,
-          keyboardType: decimal,
-          error: _errors.premium,
-          mono: true,
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: sp(3),
-          children: [
-            Expanded(
-              child: AppFormField(
+        FieldGroup(
+          rows: [
+            [
+              AppFormField(
+                label: l.insuranceFormPremium,
+                controller: _premium,
+                placeholder: l.insuranceFormPremiumPlaceholder,
+                keyboardType: decimal,
+                error: _errors.premium,
+                mono: true,
+              ),
+            ],
+            [
+              AppFormField(
                 label: l.insuranceFormDeductible,
                 controller: _deductible,
                 placeholder: '0',
@@ -307,9 +315,7 @@ class _InsuranceFormState extends ConsumerState<InsuranceFormScreen> {
                 error: _errors.deductible,
                 mono: true,
               ),
-            ),
-            Expanded(
-              child: AppFormField(
+              AppFormField(
                 label: l.insuranceFormCoverageAmount,
                 controller: _coverage,
                 placeholder: '0',
@@ -317,41 +323,51 @@ class _InsuranceFormState extends ConsumerState<InsuranceFormScreen> {
                 error: _errors.coverageAmount,
                 mono: true,
               ),
-            ),
+            ],
           ],
         ),
-        DateField(
-          label: l.insuranceFormStartDate,
-          value: _startDate,
-          onChanged: (v) => setState(() => _startDate = v),
-          error: _errors.startDate,
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: sp(1),
-          children: [
-            DateField(
-              label: l.insuranceFormEndDate,
-              value: _endDate,
-              onChanged: (v) => setState(() => _endDate = v),
-              error: _errors.endDate,
-              hint: _endDate.isEmpty ? l.insuranceFormEndDateOptional : null,
-            ),
-            if (_endDate.isNotEmpty)
-              Pressed(
-                opacity: 0.7,
-                semanticLabel: l.insuranceFormClearEndDate,
-                onTap: () => setState(() => _endDate = ''),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: sp(1)),
-                  child: ExcludeSemantics(
-                    child: Text(
-                      l.insuranceFormClearEndDate,
-                      style: tw(TwSize.xs, TwWeight.medium, p.brand),
-                    ),
-                  ),
-                ),
+        FieldGroup(
+          rows: [
+            [
+              DateField(
+                label: l.insuranceFormStartDate,
+                value: _startDate,
+                onChanged: (v) => setState(() => _startDate = v),
+                error: _errors.startDate,
               ),
+            ],
+            [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: sp(1),
+                children: [
+                  DateField(
+                    label: l.insuranceFormEndDate,
+                    value: _endDate,
+                    onChanged: (v) => setState(() => _endDate = v),
+                    error: _errors.endDate,
+                    hint: _endDate.isEmpty
+                        ? l.insuranceFormEndDateOptional
+                        : null,
+                  ),
+                  if (_endDate.isNotEmpty)
+                    Pressed(
+                      opacity: 0.7,
+                      semanticLabel: l.insuranceFormClearEndDate,
+                      onTap: () => setState(() => _endDate = ''),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        child: ExcludeSemantics(
+                          child: Text(
+                            l.insuranceFormClearEndDate,
+                            style: tw(TwSize.xs, TwWeight.medium, p.brand),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
         LabeledGroup(
