@@ -6167,4 +6167,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonAddRecordMore => 'سجلات أخرى';
+
+  @override
+  String reportsAnswerLoss(String amount) {
+    return 'أنفقت $amount أكثر مما كسبت.';
+  }
+
+  @override
+  String reportsAnswerProfit(String amount) {
+    return 'كسبت $amount أكثر مما أنفقت.';
+  }
+
+  @override
+  String get reportsAnswerEven => 'الدخل والتكاليف متساويان.';
 }

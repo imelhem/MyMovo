@@ -10527,6 +10527,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More records'**
   String get commonAddRecordMore;
+
+  /// Reports, General tab: the answer card when costs exceed income. {amount} is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'You spent {amount} more than you earned.'**
+  String reportsAnswerLoss(String amount);
+
+  /// Reports, General tab: the answer card when income exceeds costs. {amount} is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'You earned {amount} more than you spent.'**
+  String reportsAnswerProfit(String amount);
+
+  /// Reports, General tab: the answer card when income equals costs.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and costs are even.'**
+  String get reportsAnswerEven;
 }
 
 class _AppLocalizationsDelegate

@@ -1709,5 +1709,8 @@
   "statusDueSoonCount": "{count} próximos",
   "statusOnTrackCount": "{count} al día",
   "settingsRowsFormats": "Formatos y unidades",
-  "commonAddRecordMore": "Más registros"
+  "commonAddRecordMore": "Más registros",
+  "reportsAnswerLoss": "Gastaste {amount} más de lo que ganaste.",
+  "reportsAnswerProfit": "Ganaste {amount} más de lo que gastaste.",
+  "reportsAnswerEven": "Ingresos y costes están igualados."
 }

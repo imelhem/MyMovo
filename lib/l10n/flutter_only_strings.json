@@ -126,5 +126,36 @@
     "ar": "سجلات أخرى",
     "es": "Más registros",
     "ru": "Другие записи"
+  },
+  "reportsAnswerLoss": {
+    "description": "Reports, General tab: the answer card when costs exceed income. {amount} is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    },
+    "en": "You spent {amount} more than you earned.",
+    "ar": "أنفقت {amount} أكثر مما كسبت.",
+    "es": "Gastaste {amount} más de lo que ganaste.",
+    "ru": "Вы потратили на {amount} больше, чем заработали."
+  },
+  "reportsAnswerProfit": {
+    "description": "Reports, General tab: the answer card when income exceeds costs. {amount} is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    },
+    "en": "You earned {amount} more than you spent.",
+    "ar": "كسبت {amount} أكثر مما أنفقت.",
+    "es": "Ganaste {amount} más de lo que gastaste.",
+    "ru": "Вы заработали на {amount} больше, чем потратили."
+  },
+  "reportsAnswerEven": {
+    "description": "Reports, General tab: the answer card when income equals costs.",
+    "en": "Income and costs are even.",
+    "ar": "الدخل والتكاليف متساويان.",
+    "es": "Ingresos y costes están igualados.",
+    "ru": "Доходы и расходы равны."
   }
 }

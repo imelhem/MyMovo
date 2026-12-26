@@ -1698,5 +1698,8 @@
   "statusDueSoonCount": "{count} قريبًا",
   "statusOnTrackCount": "{count} في الموعد",
   "settingsRowsFormats": "التنسيقات والوحدات",
-  "commonAddRecordMore": "سجلات أخرى"
+  "commonAddRecordMore": "سجلات أخرى",
+  "reportsAnswerLoss": "أنفقت {amount} أكثر مما كسبت.",
+  "reportsAnswerProfit": "كسبت {amount} أكثر مما أنفقت.",
+  "reportsAnswerEven": "الدخل والتكاليف متساويان."
 }

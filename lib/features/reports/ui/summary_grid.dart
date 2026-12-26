@@ -75,6 +75,14 @@ class SummaryGrid extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: sp(4),
           children: [
+            // App UI design: the answer first, in words, then the charts.
+            if (i != 0 || c != 0)
+              AnswerCard(
+                earnedLabel: label('incomeTotal'),
+                spentLabel: label('costTotal'),
+                earned: i,
+                spent: c,
+              ),
             Wrap(
               spacing: sp(3),
               runSpacing: sp(3),
@@ -335,6 +343,105 @@ class SummaryCard extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "You spent $127.73 more than you earned.", over two bars: earned (brand)
+/// and spent (ink), each against the larger of the two.
+class AnswerCard extends ConsumerWidget {
+  const AnswerCard({
+    super.key,
+    required this.earnedLabel,
+    required this.spentLabel,
+    required this.earned,
+    required this.spent,
+  });
+
+  final String earnedLabel;
+  final String spentLabel;
+  final num earned;
+  final num spent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(appFormatProvider);
+    final gap = earned - spent;
+    final answer = gap < 0
+        ? l.reportsAnswerLoss(f.money(-gap))
+        : gap > 0
+        ? l.reportsAnswerProfit(f.money(gap))
+        : l.reportsAnswerEven;
+    final top = earned.abs() > spent.abs() ? earned.abs() : spent.abs();
+    Widget bar(String label, num value, Color color) => Row(
+      spacing: sp(2.5),
+      children: [
+        SizedBox(
+          width: 72,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+          ),
+        ),
+        Expanded(
+          child: Container(
+            height: 14,
+            alignment: AlignmentDirectional.centerStart,
+            decoration: BoxDecoration(
+              color: p.backgroundElevated,
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: FractionallySizedBox(
+              widthFactor: top == 0 ? 0 : (value.abs() / top).clamp(0.0, 1.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(7),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 88,
+          child: Text(
+            f.money(value),
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            style: tw(TwSize.sm, TwWeight.regular, p.foreground, mono: true),
+          ),
+        ),
+      ],
+    );
+    return Container(
+      key: const Key('report-answer'),
+      padding: EdgeInsets.all(sp(4.5)),
+      decoration: BoxDecoration(
+        color: p.card,
+        border: Border.all(color: p.border),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: sp(3.5),
+        children: [
+          Text(
+            answer,
+            style: TextStyle(
+              fontSize: 20,
+              height: 26 / 20,
+              fontWeight: FontWeight.w700,
+              color: p.foreground,
+            ),
+          ),
+          bar(earnedLabel, earned, p.brand),
+          bar(spentLabel, spent, p.foreground),
+        ],
       ),
     );
   }

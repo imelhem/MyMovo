@@ -6209,4 +6209,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get commonAddRecordMore => 'Más registros';
+
+  @override
+  String reportsAnswerLoss(String amount) {
+    return 'Gastaste $amount más de lo que ganaste.';
+  }
+
+  @override
+  String reportsAnswerProfit(String amount) {
+    return 'Ganaste $amount más de lo que gastaste.';
+  }
+
+  @override
+  String get reportsAnswerEven => 'Ingresos y costes están igualados.';
 }

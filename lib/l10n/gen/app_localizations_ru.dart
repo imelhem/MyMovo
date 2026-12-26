@@ -6208,4 +6208,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonAddRecordMore => 'Другие записи';
+
+  @override
+  String reportsAnswerLoss(String amount) {
+    return 'Вы потратили на $amount больше, чем заработали.';
+  }
+
+  @override
+  String reportsAnswerProfit(String amount) {
+    return 'Вы заработали на $amount больше, чем потратили.';
+  }
+
+  @override
+  String get reportsAnswerEven => 'Доходы и расходы равны.';
 }
