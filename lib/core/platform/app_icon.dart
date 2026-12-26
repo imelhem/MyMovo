@@ -1,5 +1,7 @@
-// The home screen icon follows the colour theme (iOS alternate icons; see
-// ios/Runner/AppDelegate.swift). Elsewhere it does nothing.
+// The home screen icon follows the colour theme: iOS alternate icons
+// (ios/Runner/AppDelegate.swift) and Android launcher aliases
+// (MainActivity.kt; applied when the app goes to the background). Elsewhere
+// it does nothing.
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
@@ -19,10 +21,18 @@ class PlatformAppIcon implements AppIconSwitcher {
 
   @override
   Future<bool> apply(AppColorTheme theme) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return false;
+    if (kIsWeb) return false;
+    final Object? name = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => theme.iosIconName,
+      TargetPlatform.android => theme.androidAlias,
+      _ => null,
+    };
+    if (defaultTargetPlatform != TargetPlatform.iOS &&
+        defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
     try {
-      return await _channel.invokeMethod<bool>('set', theme.iosIconName) ??
-          false;
+      return await _channel.invokeMethod<bool>('set', name) ?? false;
     } on Object {
       // No channel (tests, old build) or the OS refused: keep the icon.
       return false;

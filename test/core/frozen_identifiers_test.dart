@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mymovo/app/theme.dart';
 import 'package:mymovo/app/bootstrap.dart';
 import 'package:mymovo/data/db/legacy_location.dart';
 import 'package:mymovo/data/legacy/legacy_kv_store.dart';
@@ -43,6 +44,26 @@ void main() {
       'PRODUCT_BUNDLE_IDENTIFIER = mymovo.mypp;',
     );
     expect(LegacyKv.iosBundleId, 'mymovo.mypp');
+  });
+
+  test('Android launcher aliases: one per colour theme, Teal enabled', () {
+    final manifest = read('android/app/src/main/AndroidManifest.xml');
+    final kotlin = read(
+      'android/app/src/main/kotlin/mymovo/mypp/MainActivity.kt',
+    );
+    for (final theme in AppColorTheme.values) {
+      expect(manifest, contains('android:name="${theme.androidAlias}"'));
+      expect(kotlin, contains('"${theme.androidAlias}"'));
+    }
+    final enabled = RegExp(r'<activity-alias\s[^>]*android:enabled="true"')
+        .allMatches(manifest);
+    expect(enabled.length, 1);
+    expect(enabled.single.group(0), contains('.IconTeal'));
+    // MainActivity itself is no longer a launcher entry (two icons else).
+    final main = RegExp(
+      r'<activity\s+android:name="\.MainActivity"[\s\S]*?</activity>',
+    ).firstMatch(manifest)!.group(0)!;
+    expect(main, isNot(contains('category.LAUNCHER')));
   });
 
   test('deep-link scheme', () {

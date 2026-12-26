@@ -505,6 +505,14 @@ enum AppColorTheme {
       ? const Color(0xFF0B3F3E)
       : Color.lerp(light.hero, const Color(0xFF000000), 0.45)!;
 
+  /// The Android launcher alias for this theme (AndroidManifest.xml
+  /// `activity-alias`), and the stem of its icon resources. The names ship
+  /// in the manifest: keep them.
+  String get androidAlias =>
+      '.Icon${name[0].toUpperCase()}${name.substring(1)}';
+  String get androidIconStem =>
+      name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
+
   /// The iOS alternate icon for this theme; Teal is the main icon (null).
   String? get iosIconName => this == AppColorTheme.teal
       ? null
