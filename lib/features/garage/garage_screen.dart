@@ -33,6 +33,7 @@ import '../../shared/widgets/brand_button.dart';
 import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/main_tabs_header.dart';
 import '../../shared/widgets/record_timeline.dart';
+import '../../shared/widgets/reminder_status_line.dart';
 import '../../shared/widgets/safety_check_popup.dart';
 import '../../shared/widgets/search_panel.dart';
 import '../../shared/widgets/tw.dart';
@@ -201,6 +202,8 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
           vehicles: _vehicles,
           selectedId: _selectedId,
           onSelectVehicle: _selectVehicle,
+          // The vehicle picker is the odometer card below.
+          showVehicleSelector: false,
           actions: [
             MainTabsHeaderIcon(
               icon: _searchOpen ? Ionicons.close : Ionicons.search,
@@ -314,6 +317,15 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
           )
         : null;
     final lang = ref.watch(languageProvider).languageCode;
+
+    // App UI design: the vehicle and its odometer lead the Garage.
+    yield VehicleDropdown(
+      hero: true,
+      vehicles: _vehicles,
+      selectedId: _selectedId,
+      onSelect: (id, _) => _selectVehicle(id),
+    );
+    yield SizedBox(height: sp(3.5));
 
     if (_searchOpen) {
       yield SearchPanel(
@@ -440,41 +452,17 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
     required ChecklistRun? activeRun,
   }) sync* {
     final f = ref.watch(appFormatProvider);
-    // Smart schedules: what is coming, what is late, what got done.
-    yield _SectionHead(
-      title: l.maintenanceUnifiedDashboardTitle,
+    // Reminders (App UI design): one status line in place of three
+    // counters, most of which read 0.
+    yield ReminderStatusLine(
+      overdue: counts.overdue,
+      soon: counts.soon,
+      onTrack: counts.upcoming,
       action: _ViewAllLink(
         label: l.vehiclesDashboardViewAll,
         onTap: () => context.openLegacy('/maintenance/reminders'),
       ),
     );
-    yield Padding(
-      padding: EdgeInsets.only(bottom: sp(3)),
-      child: Text(
-        l.maintenanceUnifiedScopeHint,
-        style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
-      ),
-    );
-    yield _StatRow([
-      _StatCard(
-        label: l.schedulesDashboardDueSoon,
-        value: '${counts.soon}',
-        valueColor: p.amber,
-        note: l.schedulesStatusDueSoon,
-      ),
-      _StatCard(
-        label: l.schedulesDashboardOverdue,
-        value: '${counts.overdue}',
-        valueColor: p.danger,
-        note: l.schedulesStatusOverdue,
-      ),
-      _StatCard(
-        label: l.maintenanceUnifiedUpcoming,
-        value: '${counts.upcoming}',
-        valueColor: p.live,
-        note: l.schedulesStatusNormal,
-      ),
-    ]);
 
     // This month: spend and efficiency with trends, plus the reports entry.
     yield SizedBox(height: sp(6));
@@ -489,9 +477,10 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
       _StatCard(
         label: l.vehiclesDashboardSpend,
         value: f.money(spend),
-        valueColor: p.amber,
+        valueColor: p.onAmberFill,
         note: l.vehiclesDashboardThisMonth,
         trend: spendTrend,
+        fill: p.amberFill,
       ),
       _StatCard(
         label: hybrid
@@ -669,6 +658,7 @@ class _StatCard extends StatelessWidget {
     required this.valueColor,
     required this.note,
     this.trend,
+    this.fill,
   });
 
   final String label;
@@ -677,16 +667,24 @@ class _StatCard extends StatelessWidget {
   final String note;
   final _Trend? trend;
 
+  /// A filled tile (the month's spend on the accent): its text takes
+  /// [valueColor] throughout, since muted grey and trend colours would not
+  /// read on the fill.
+  final Color? fill;
+
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final base = context.palette;
+    final filled = fill != null;
     final t = trend;
+    final muted = filled ? valueColor : base.foregroundMuted;
+    final p = base;
     return Container(
-      padding: EdgeInsets.all(sp(3.5)),
+      padding: EdgeInsets.all(sp(4)),
       decoration: BoxDecoration(
-        color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
+        color: fill ?? p.card,
+        border: filled ? null : Border.all(color: p.border),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,14 +693,14 @@ class _StatCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: tw(TwSize.xs, TwWeight.medium, p.foregroundMuted),
+            style: tw(TwSize.sm, TwWeight.medium, muted),
           ),
           SizedBox(height: sp(1.5)),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: tw(TwSize.xl, TwWeight.semibold, valueColor, mono: true),
+            style: tw(TwSize.x2l, TwWeight.semibold, valueColor, mono: true),
           ),
           SizedBox(height: sp(2)),
           if (t != null)
@@ -711,12 +709,16 @@ class _StatCard extends StatelessWidget {
                 Icon(
                   t.up ? Ionicons.arrowUp : Ionicons.arrowDown,
                   size: 12,
-                  color: t.color,
+                  color: filled ? valueColor : t.color,
                 ),
                 SizedBox(width: sp(1)),
                 Text(
                   '${jsRound(t.percent).abs()}%',
-                  style: tw(TwSize.xs, TwWeight.semibold, t.color),
+                  style: tw(
+                    TwSize.xs,
+                    TwWeight.semibold,
+                    filled ? valueColor : t.color,
+                  ),
                 ),
                 SizedBox(width: sp(1)),
                 Expanded(
@@ -724,7 +726,7 @@ class _StatCard extends StatelessWidget {
                     t.context,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tw(TwSize.px11, TwWeight.regular, p.foregroundMuted),
+                    style: tw(TwSize.xs, TwWeight.regular, muted),
                   ),
                 ),
               ],
@@ -734,7 +736,7 @@ class _StatCard extends StatelessWidget {
               note,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: tw(TwSize.px11, TwWeight.regular, p.foregroundMuted),
+              style: tw(TwSize.xs, TwWeight.regular, muted),
             ),
         ],
       ),

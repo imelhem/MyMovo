@@ -1703,5 +1703,9 @@
   "settingsColorThemeRoadBlue": "Azul señal",
   "settingsColorThemeAsphalt": "Asfalto",
   "settingsColorThemeRacing": "Verde carreras",
-  "settingsColorThemePlum": "Ciruela"
+  "settingsColorThemePlum": "Ciruela",
+  "statusNothingDue": "Nada pendiente",
+  "statusOverdueCount": "{count} vencidos",
+  "statusDueSoonCount": "{count} próximos",
+  "statusOnTrackCount": "{count} al día"
 }

@@ -73,12 +73,14 @@ void main() {
     tester,
   ) async {
     await pumpMyMovo(tester, seed: seedVehicle);
-    expect(find.text('Work truck'), findsOneWidget);
-    // Due soon counts the insurance reminder (3 days out).
-    expect(find.text('1'), findsWidgets);
-    // Spend this month: fuel 60 + parking 5, in palette.amber (JS colour).
+    // The odometer card leads, with the vehicle as its chip.
+    expect(find.byKey(const Key('odometer-card')), findsOneWidget);
+    expect(find.textContaining('Work truck'), findsOneWidget);
+    // Due soon counts the insurance reminder (3 days out): one status line.
+    expect(find.textContaining('1 due soon'), findsOneWidget);
+    // Spend this month: fuel 60 + parking 5, on the accent-filled tile.
     expect(find.text(r'$65.00'), findsOneWidget);
-    expect(textColor(tester, r'$65.00'), AppPalette.light.amber);
+    expect(textColor(tester, r'$65.00'), AppPalette.light.onAmberFill);
     // "View all" links are text-brand.
     expect(textColor(tester, 'View all'), AppPalette.light.brand);
     // The pending checklist run shows its progress.
@@ -91,7 +93,7 @@ void main() {
 
   testWidgets('dark theme uses the legacy dark palette', (tester) async {
     await pumpMyMovo(tester, theme: 'dark', seed: seedVehicle);
-    expect(textColor(tester, r'$65.00'), AppPalette.dark.amber);
+    expect(textColor(tester, r'$65.00'), AppPalette.dark.onAmberFill);
     expect(textColor(tester, 'View all'), AppPalette.dark.brand);
   });
 
@@ -118,7 +120,9 @@ void main() {
   testWidgets('Arabic lays out right to left without overflow', (tester) async {
     await pumpMyMovo(tester, language: 'ar', seed: seedVehicle);
     expect(tester.takeException(), isNull);
-    final dir = Directionality.of(tester.element(find.text('Work truck')));
+    final dir = Directionality.of(
+      tester.element(find.textContaining('Work truck')),
+    );
     expect(dir, TextDirection.rtl);
     await tester.scrollUntilVisible(find.text('Parking'), 300);
     expect(tester.takeException(), isNull);

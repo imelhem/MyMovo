@@ -69,5 +69,48 @@
     "ar": "برقوقي",
     "es": "Ciruela",
     "ru": "Сливовая"
+  },
+  "statusNothingDue": {
+    "description": "Garage and Reminders status line when nothing is overdue or due soon.",
+    "en": "Nothing due",
+    "ar": "لا شيء مستحق",
+    "es": "Nada pendiente",
+    "ru": "Ничего не к сроку"
+  },
+  "statusOverdueCount": {
+    "description": "Status line part: how many reminders are overdue.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "en": "{count} overdue",
+    "ar": "{count} متأخر",
+    "es": "{count} vencidos",
+    "ru": "{count} просрочено"
+  },
+  "statusDueSoonCount": {
+    "description": "Status line part: how many reminders are due soon.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "en": "{count} due soon",
+    "ar": "{count} قريبًا",
+    "es": "{count} próximos",
+    "ru": "{count} скоро"
+  },
+  "statusOnTrackCount": {
+    "description": "Status line part: how many reminders are on track.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "en": "{count} on track",
+    "ar": "{count} في الموعد",
+    "es": "{count} al día",
+    "ru": "{count} в срок"
   }
 }

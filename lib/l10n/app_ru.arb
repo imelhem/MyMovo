@@ -1692,5 +1692,9 @@
   "settingsColorThemeRoadBlue": "Дорожный синий",
   "settingsColorThemeAsphalt": "Асфальт",
   "settingsColorThemeRacing": "Гоночный зелёный",
-  "settingsColorThemePlum": "Сливовая"
+  "settingsColorThemePlum": "Сливовая",
+  "statusNothingDue": "Ничего не к сроку",
+  "statusOverdueCount": "{count} просрочено",
+  "statusDueSoonCount": "{count} скоро",
+  "statusOnTrackCount": "{count} в срок"
 }

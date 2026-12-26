@@ -228,10 +228,15 @@ class VehicleDropdown extends StatelessWidget {
     required this.vehicles,
     required this.selectedId,
     required this.onSelect,
+    this.hero = false,
   });
 
   final List<Vehicle> vehicles;
   final int? selectedId;
+
+  /// The Garage's odometer card (App UI design): the vehicle as a chip on
+  /// the theme's hero colour, over the odometer in large figures.
+  final bool hero;
 
   /// A pick from the list, or from the Garage, which also hands back the
   /// vehicle ([returned]) since it may be one the caller has not loaded.
@@ -242,6 +247,14 @@ class VehicleDropdown extends StatelessWidget {
     final p = context.palette;
     final l = AppLocalizations.of(context);
     final selected = vehicles.where((v) => v.id == selectedId).firstOrNull;
+    if (hero) {
+      return Pressed(
+        semanticLabel: l.vehiclesDropdownSelectVehicle,
+        opacity: 0.9,
+        onTap: () => _open(context),
+        child: _OdometerCard(vehicle: selected),
+      );
+    }
     return Pressed(
       semanticLabel: l.vehiclesDropdownSelectVehicle,
       onTap: () => _open(context),
@@ -278,6 +291,99 @@ class VehicleDropdown extends StatelessWidget {
       },
     ),
   );
+}
+
+class _OdometerCard extends ConsumerWidget {
+  const _OdometerCard({required this.vehicle});
+
+  final Vehicle? vehicle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final fmt = ref.watch(appFormatProvider);
+    final v = vehicle;
+    const onHero = Color(0xFFFFFFFF);
+    final chip = [
+      v?.displayName ?? l.vehiclesDropdownSelectVehicle,
+      if (v != null) [v.make, v.model].where((s) => s.isNotEmpty).join(' '),
+    ].where((s) => s.isNotEmpty).join(' · ');
+    return Container(
+      key: const Key('odometer-card'),
+      padding: EdgeInsets.fromLTRB(sp(5), sp(4.5), sp(5), sp(5)),
+      decoration: BoxDecoration(
+        color: p.hero,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: sp(3),
+        children: [
+          Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: EdgeInsets.symmetric(horizontal: sp(3.5)),
+            decoration: BoxDecoration(
+              color: p.heroChip,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: sp(2),
+              children: [
+                Flexible(
+                  child: Text(
+                    chip,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tw(TwSize.base, TwWeight.medium, onHero),
+                  ),
+                ),
+                const Icon(Ionicons.chevronDown, size: 14, color: onHero),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: sp(1),
+            children: [
+              Text(
+                l.vehiclesDashboardOdometer,
+                style: tw(TwSize.base, TwWeight.regular, onHero),
+              ),
+              // Figures stay left to right in Arabic too.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: v == null
+                            ? '—'
+                            : fmt.number(v.odometer, maxFraction: 1),
+                      ),
+                      TextSpan(
+                        text:
+                            ' ${fmt.odometerUnitSuffix(v?.odometerUnit.name)}',
+                        style: const TextStyle(fontSize: 20, letterSpacing: 0),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  style: tw(
+                    TwSize.base,
+                    TwWeight.medium,
+                    p.heroFigure,
+                    mono: true,
+                  ).copyWith(fontSize: 46, height: 1, letterSpacing: -1.4),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Picker extends StatefulWidget {

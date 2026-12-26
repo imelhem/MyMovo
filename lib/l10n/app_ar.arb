@@ -1692,5 +1692,9 @@
   "settingsColorThemeRoadBlue": "أزرق اللافتات",
   "settingsColorThemeAsphalt": "أسفلت",
   "settingsColorThemeRacing": "أخضر السباق",
-  "settingsColorThemePlum": "برقوقي"
+  "settingsColorThemePlum": "برقوقي",
+  "statusNothingDue": "لا شيء مستحق",
+  "statusOverdueCount": "{count} متأخر",
+  "statusDueSoonCount": "{count} قريبًا",
+  "statusOnTrackCount": "{count} في الموعد"
 }

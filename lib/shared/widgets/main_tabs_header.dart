@@ -45,27 +45,28 @@ class MainTabsHeader extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // App UI design: one line, the small mark on the Garage only, the
+          // screen's name large. The Pro status lives on Settings.
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
+            padding: EdgeInsets.fromLTRB(sp(4), sp(3), sp(4), sp(3)),
             child: Row(
               children: [
-                const BrandMarkTile(size: 36),
-                SizedBox(width: sp(3)),
+                if (title == null) ...[
+                  BrandMarkTile(size: 40, semanticLabel: l.commonTabsGarage),
+                  SizedBox(width: sp(3)),
+                ],
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppBrandTitle(
-                        style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                  child: Semantics(
+                    header: true,
+                    child: BrandText(
+                      title ?? l.vehiclesGarage,
+                      style: TextStyle(
+                        fontSize: 28,
+                        height: 32 / 28,
+                        fontWeight: FontWeight.w700,
+                        color: p.foreground,
                       ),
-                      Semantics(
-                        header: true,
-                        child: BrandText(
-                          title ?? l.vehiclesGarage,
-                          style: tw(TwSize.xl, TwWeight.semibold, p.foreground),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 for (final a in actions) ...[SizedBox(width: sp(3)), a],

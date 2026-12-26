@@ -7970,5 +7970,36 @@
   "settingsColorThemePlum": "Plum",
   "@settingsColorThemePlum": {
     "description": "Colour theme option: plum with apricot."
+  },
+  "statusNothingDue": "Nothing due",
+  "@statusNothingDue": {
+    "description": "Garage and Reminders status line when nothing is overdue or due soon."
+  },
+  "statusOverdueCount": "{count} overdue",
+  "@statusOverdueCount": {
+    "description": "Status line part: how many reminders are overdue.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusDueSoonCount": "{count} due soon",
+  "@statusDueSoonCount": {
+    "description": "Status line part: how many reminders are due soon.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusOnTrackCount": "{count} on track",
+  "@statusOnTrackCount": {
+    "description": "Status line part: how many reminders are on track.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -6143,4 +6143,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsColorThemePlum => 'برقوقي';
+
+  @override
+  String get statusNothingDue => 'لا شيء مستحق';
+
+  @override
+  String statusOverdueCount(int count) {
+    return '$count متأخر';
+  }
+
+  @override
+  String statusDueSoonCount(int count) {
+    return '$count قريبًا';
+  }
+
+  @override
+  String statusOnTrackCount(int count) {
+    return '$count في الموعد';
+  }
 }

@@ -10491,6 +10491,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plum'**
   String get settingsColorThemePlum;
+
+  /// Garage and Reminders status line when nothing is overdue or due soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due'**
+  String get statusNothingDue;
+
+  /// Status line part: how many reminders are overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String statusOverdueCount(int count);
+
+  /// Status line part: how many reminders are due soon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} due soon'**
+  String statusDueSoonCount(int count);
+
+  /// Status line part: how many reminders are on track.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on track'**
+  String statusOnTrackCount(int count);
 }
 
 class _AppLocalizationsDelegate

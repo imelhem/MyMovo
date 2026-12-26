@@ -32,8 +32,8 @@ void main() {
       tester,
       prefs: {PrefKeys.language: 'en', PrefKeys.onboardingCompleted: '1'},
     );
-    // Legacy tab labels: common.tabs.garage is the brand name.
-    expect(find.text('myMovo'), findsWidgets);
+    // The first tab is "Garage" (App UI design; legacy showed the brand).
+    expect(find.text('Garage'), findsWidgets);
     expect(find.text('Reports'), findsWidgets);
     expect(find.text('Settings'), findsWidgets);
     // The bar must stay a bar: it once filled the screen and hid every page.

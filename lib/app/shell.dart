@@ -20,8 +20,9 @@ const addRecordRoutes = {
   'income': '/income-form',
 };
 
-/// Bottom-tab shell: Garage, Reports, [+], Reminders, Settings, as the
-/// legacy floating pill bar (src/components/tab-bar.tsx). Screens draw
+/// Bottom-tab shell: Garage, Reports, [+], Reminders, Settings: a floating
+/// rounded bar with the add button inline (App UI design; legacy
+/// src/components/tab-bar.tsx was a pill with a raised button). Screens draw
 /// under it and leave 128px of bottom padding (legacy `pb-32`).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
@@ -36,7 +37,7 @@ class AppShell extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final tabs = [
-      (l.commonTabsGarage, Ionicons.carSport, '/', location == '/'),
+      (l.vehiclesGarage, Ionicons.carSport, '/', location == '/'),
       (
         l.commonTabsReports,
         Ionicons.barChart,
@@ -97,26 +98,16 @@ class AppShell extends StatelessWidget {
       child: Pressed(
         semanticLabel: l.commonAddLog,
         onTap: () => showAddRecordSheet(context),
-        // h-14 w-14 with -mt-6 inside a centred py-2.5 slot: RN lays it
-        // out 10.5px (half the negative margin) above the slot's centre.
-        child: Transform.translate(
-          offset: Offset(0, -sp(3)),
-          child: Center(
-            child: Container(
-              width: sp(14),
-              height: sp(14),
-              decoration: BoxDecoration(
-                color: p.brand,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: p.brand.withValues(alpha: dark ? 0.35 : 0.14),
-                    blurRadius: dark ? 10 : 6,
-                  ),
-                ],
-              ),
-              child: Icon(Ionicons.add, size: 30, color: p.onBrand),
+        // App UI design: a rounded square inside the bar, not raised.
+        child: Center(
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: p.brand,
+              borderRadius: BorderRadius.circular(20),
             ),
+            child: Icon(Ionicons.add, size: 28, color: p.onBrand),
           ),
         ),
       ),
@@ -137,18 +128,23 @@ class AppShell extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: p.card,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(26),
                     border: Border.all(color: p.border),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: Color(0x4D000000),
-                        blurRadius: 16,
-                        offset: Offset(0, 8),
+                        color: dark
+                            ? const Color(0x59000000)
+                            : const Color(0x1F102524),
+                        blurRadius: 24,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: sp(2)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: sp(2),
+                      vertical: sp(2),
+                    ),
                     child: Row(
                       spacing: sp(2),
                       children: [tab(0), tab(1), addButton, tab(2), tab(3)],

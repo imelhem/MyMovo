@@ -6185,4 +6185,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsColorThemePlum => 'Ciruela';
+
+  @override
+  String get statusNothingDue => 'Nada pendiente';
+
+  @override
+  String statusOverdueCount(int count) {
+    return '$count vencidos';
+  }
+
+  @override
+  String statusDueSoonCount(int count) {
+    return '$count próximos';
+  }
+
+  @override
+  String statusOnTrackCount(int count) {
+    return '$count al día';
+  }
 }

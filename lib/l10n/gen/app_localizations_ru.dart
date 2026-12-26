@@ -6184,4 +6184,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsColorThemePlum => 'Сливовая';
+
+  @override
+  String get statusNothingDue => 'Ничего не к сроку';
+
+  @override
+  String statusOverdueCount(int count) {
+    return '$count просрочено';
+  }
+
+  @override
+  String statusDueSoonCount(int count) {
+    return '$count скоро';
+  }
+
+  @override
+  String statusOnTrackCount(int count) {
+    return '$count в срок';
+  }
 }
