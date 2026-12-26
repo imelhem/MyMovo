@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../data/activity/dashboard.dart';
 import '../../data/logs/expenses.dart';
 import '../../data/logs/fuel_logs.dart';
 import '../../data/vehicles/vehicles.dart';
@@ -109,6 +110,8 @@ class _LogListState extends ConsumerState<LogListScreen>
         .firstOrNull
         ?.odometerUnit;
     final count = _fuel ? _fuelLogs.length : _expenses.length;
+    final hero = _fuel ? _fuelUse(p, l, unit) : null;
+    final lead = hero == null ? 0 : 1;
     return LogsScaffold(
       segment: widget.segment,
       onSegmentChanged: (value) {
@@ -123,36 +126,122 @@ class _LogListState extends ConsumerState<LogListScreen>
       onVehicleSelect: _selectVehicle,
       child: !_loaded
           ? Center(child: CircularProgressIndicator(color: p.brand))
+          // App UI design: the records are rows of one card, split by
+          // hairlines (the page shows through a 1px gap).
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-              itemCount: count == 0 ? 1 : count,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemCount: lead + (count == 0 ? 1 : count),
+              separatorBuilder: (_, i) => SizedBox(height: i < lead ? 16 : 1),
               itemBuilder: (context, i) {
+                if (i < lead) return hero!;
+                i -= lead;
                 if (count == 0) return _empty(p, l);
-                if (_fuel) {
-                  final log = _fuelLogs[i];
-                  return SwipeableRow(
-                    key: ValueKey(log.id),
-                    onDelete: () => _delete(log.id),
-                    child: FuelLogCard(
-                      log: log,
-                      unit: unit,
-                      onTap: () => _openForm(log.id),
-                    ),
-                  );
-                }
-                final expense = _expenses[i];
-                return SwipeableRow(
-                  key: ValueKey(expense.id),
-                  onDelete: () => _delete(expense.id),
-                  child: ExpenseCard(
-                    expense: expense,
-                    onTap: () => _openForm(expense.id),
-                  ),
-                );
+                return _row(p, i, count, _item(i, unit));
               },
             ),
     );
+  }
+
+  /// App UI design: the latest fuel use, on the hero fill, above the list.
+  Widget? _fuelUse(AppPalette p, AppLocalizations l, OdometerUnit? unit) {
+    final summary = dashboardEfficiency([
+      for (final log in _fuelLogs)
+        if (log.chargingKwh == null && log.fuelType != 'Electric') log,
+    ], unit: unit?.name ?? 'km');
+    final value = summary.latest?.value;
+    if (value == null) return null;
+    final text = ref.read(appFormatProvider).efficiency(value);
+    if (text == '—') return null;
+    final space = text.indexOf(' ');
+    final number = space < 0 ? text : text.substring(0, space);
+    final suffix = space < 0 ? '' : text.substring(space + 1);
+    return Container(
+      key: const Key('fuel-use'),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: p.hero,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Semantics(
+        label: '${l.maintenanceCardEfficiency}: $text',
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Text(
+                l.maintenanceCardEfficiency,
+                style: tw(
+                  TwSize.base,
+                  TwWeight.regular,
+                  p.heroFigure,
+                ).copyWith(fontSize: 15),
+              ),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  spacing: 6,
+                  children: [
+                    Text(
+                      number,
+                      style: tw(
+                        TwSize.base,
+                        TwWeight.medium,
+                        p.heroFigure,
+                        mono: true,
+                      ).copyWith(fontSize: 40, height: 44 / 40),
+                    ),
+                    Text(
+                      suffix,
+                      style: tw(TwSize.base, TwWeight.regular, p.heroFigure),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(AppPalette p, int i, int count, Widget child) {
+    const r = Radius.circular(20);
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(
+        top: i == 0 ? r : Radius.zero,
+        bottom: i == count - 1 ? r : Radius.zero,
+      ),
+      child: ColoredBox(color: p.card, child: child),
+    );
+  }
+
+  Widget _item(int i, OdometerUnit? unit) {
+    {
+      if (_fuel) {
+        final log = _fuelLogs[i];
+        return SwipeableRow(
+          key: ValueKey(log.id),
+          onDelete: () => _delete(log.id),
+          child: FuelLogCard(
+            log: log,
+            unit: unit,
+            onTap: () => _openForm(log.id),
+          ),
+        );
+      }
+      final expense = _expenses[i];
+      return SwipeableRow(
+        key: ValueKey(expense.id),
+        onDelete: () => _delete(expense.id),
+        child: ExpenseCard(
+          expense: expense,
+          onTap: () => _openForm(expense.id),
+        ),
+      );
+    }
   }
 
   Widget _empty(AppPalette p, AppLocalizations l) => Padding(

@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/logs/expenses.dart';
@@ -26,62 +25,51 @@ class ExpenseCard extends ConsumerWidget {
       expense.title,
       expense.description,
     ].whereType<String>().where((s) => s.isNotEmpty).firstOrNull;
+    final title = typeName.isNotEmpty ? typeName : expense.category;
+    final when = [
+      expense.date,
+      if (expense.time case final t? when t.isNotEmpty) t,
+    ].join(', ');
+    final sub = [when, note ?? l.maintenanceCardNoDescription].join(' · ');
+    // App UI design: a row of the list card. What it was for and what it cost;
+    // when, and the note, beneath.
     return Pressed(
       opacity: 0.8,
+      semanticLabel: '$title, ${f.money(expense.amount)}, $sub',
       onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(sp(4)),
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(radius2xl),
-        ),
-        child: Row(
-          spacing: sp(3),
-          children: [
-            Container(
-              width: sp(11),
-              height: sp(11),
-              decoration: BoxDecoration(
-                // `bg-amber/15`: the Tailwind amber class is the brand colour.
-                color: p.brand.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Ionicons.receipt, size: 20, color: p.brand),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: sp(0.5),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
+            children: [
+              Row(
+                spacing: sp(3),
                 children: [
-                  Text(
-                    typeName.isNotEmpty ? typeName : expense.category,
-                    style: tw(TwSize.base, TwWeight.semibold, p.foreground),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: tw(TwSize.base, TwWeight.medium, p.foreground),
+                    ),
                   ),
                   Text(
-                    note ?? l.maintenanceCardNoDescription,
-                    style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
-                  ),
-                  Text(
-                    [
-                      expense.date,
-                      if (expense.time case final t? when t.isNotEmpty) t,
-                    ].join(' · '),
+                    f.money(expense.amount),
                     style: tw(
-                      TwSize.xs,
-                      TwWeight.regular,
-                      p.foregroundMuted,
+                      TwSize.lg,
+                      TwWeight.medium,
+                      p.foreground,
                       mono: true,
                     ),
                   ),
                 ],
               ),
-            ),
-            Text(
-              f.money(expense.amount),
-              style: tw(TwSize.lg, TwWeight.semibold, p.foreground, mono: true),
-            ),
-          ],
+              Text(
+                sub,
+                style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+              ),
+            ],
+          ),
         ),
       ),
     );
