@@ -31,6 +31,7 @@ import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_submission.dart';
 import '../../shared/log_form/log_validator.dart';
 import '../../shared/widgets/attachment_field.dart';
+import '../../shared/widgets/card_segments.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/list_select_field.dart';
 import '../../shared/widgets/tw.dart';
@@ -1165,28 +1166,31 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
     final liveAvgKw = kwhValue != null && kwhValue > 0 && _timerElapsed > 30
         ? kwhValue / (_timerElapsed / 3600)
         : null;
+    // App UI design: the session timer is a dark hero card.
     Widget timerButton(
       String label,
       VoidCallback onTap, {
       bool solid = false,
-    }) => Pressed(
-      opacity: 0.8,
-      semanticLabel: label,
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
-        decoration: BoxDecoration(
-          color: solid ? p.brand : p.background,
-          border: solid ? null : Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(9999),
-        ),
-        child: ExcludeSemantics(
-          child: Text(
-            label,
-            style: tw(
-              TwSize.sm,
-              TwWeight.semibold,
-              solid ? p.onBrand : p.foreground,
+    }) => Expanded(
+      child: Pressed(
+        opacity: 0.8,
+        semanticLabel: label,
+        onTap: onTap,
+        child: Container(
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: solid ? p.amberFill : const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: ExcludeSemantics(
+            child: Text(
+              label,
+              style: tw(
+                TwSize.base,
+                TwWeight.semibold,
+                solid ? p.onAmberFill : p.hero,
+              ),
             ),
           ),
         ),
@@ -1198,7 +1202,71 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
       ChargingType.rapid: l.maintenanceFuelFormChargingRapid,
       ChargingType.ultraRapid: l.maintenanceFuelFormChargingUltra,
     };
+    const white = Color(0xFFFFFFFF);
     return [
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: p.hero,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                Icon(Ionicons.flashOutline, size: 26, color: p.amberFill),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.maintenanceFuelFormSessionTimer,
+                        style: tw(TwSize.sm, TwWeight.medium, white),
+                      ),
+                      Text(
+                        formatChargeTimer(_timerElapsed),
+                        style: tw(
+                          TwSize.x3l,
+                          TwWeight.semibold,
+                          white,
+                          mono: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (liveAvgKw != null)
+              Text(
+                l.maintenanceFuelFormLiveAvgPower(_fmt1(liveAvgKw)),
+                style: tw(TwSize.sm, TwWeight.regular, white),
+              ),
+            Row(
+              spacing: 10,
+              children: [
+                if (_timerRunning)
+                  timerButton(
+                    l.maintenanceFuelFormStopTimer,
+                    _stopTimer,
+                    solid: true,
+                  )
+                else
+                  timerButton(
+                    l.maintenanceFuelFormStartTimer,
+                    _startTimer,
+                    solid: true,
+                  ),
+                if (_timerElapsed > 0 && !_timerRunning)
+                  timerButton(l.maintenanceFuelFormResetTimer, _resetTimer),
+              ],
+            ),
+          ],
+        ),
+      ),
       LabeledGroup(
         label: l.maintenanceFuelFormChargingType,
         child: PillWrap(
@@ -1217,229 +1285,148 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
       ),
       LabeledGroup(
         label: l.maintenanceFuelFormChargingLocation,
-        child: PillWrap(
+        child: CardSegments<ChargingLocation?>(
+          options: [
+            (ChargingLocation.home, l.maintenanceFuelFormLocationHome),
+            (ChargingLocation.public, l.maintenanceFuelFormLocationPublic),
+          ],
+          selected: _chargingLocation,
+          onSelect: (key) => setState(() {
+            final picked = key == _chargingLocation ? null : key;
+            _chargingLocation = picked;
+            if (picked == ChargingLocation.home &&
+                _chargingStation.trim().isEmpty) {
+              _chargingStation = l.maintenanceFuelFormHomeStationDefault;
+            }
+          }),
+        ),
+      ),
+      FieldGroup(
+        rows: [
+          [
+            AppFormField(
+              label: l.maintenanceFuelFormEnergyCharged,
+              controller: _chargingKwh,
+              onChanged: (t) => _applyChargeChange(_ChargeField.kwh, t),
+              placeholder: '45.5',
+              keyboardType: decimal,
+              error: _errors.chargingKwh,
+              mono: true,
+            ),
+            AppFormField(
+              label: l.maintenanceFuelFormChargingSpeed,
+              controller: _chargingSpeedKw,
+              onChanged: (t) => _applyChargeChange(_ChargeField.speed, t),
+              placeholder: 'e.g. 50',
+              keyboardType: decimal,
+              error: _errors.chargingSpeedKw,
+              hint: l.maintenanceFuelFormSpeedHint,
+              mono: true,
+            ),
+          ],
+          [
+            AppFormField(
+              label: l.maintenanceFuelFormDurationMin,
+              controller: _chargingDurationMin,
+              onChanged: (t) => _applyChargeChange(_ChargeField.duration, t),
+              placeholder: 'e.g. 30',
+              keyboardType: TextInputType.number,
+              error: _errors.chargingDurationMin,
+              hint: l.maintenanceFuelFormDurationHint,
+              mono: true,
+            ),
+            AppFormField(
+              label: l.maintenanceFuelFormCostPerKwh,
+              controller: _chargingCostPerKwh,
+              onChanged: (t) => _applyChargeChange(_ChargeField.costPerKwh, t),
+              placeholder: '0.45',
+              keyboardType: decimal,
+              error: _errors.chargingCostPerKwh,
+              mono: true,
+            ),
+          ],
+        ],
+      ),
+      Container(
+        padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
+        decoration: BoxDecoration(
+          color: p.backgroundElevated,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          spacing: sp(3),
           children: [
-            for (final (key, label) in [
-              (ChargingLocation.home, l.maintenanceFuelFormLocationHome),
-              (ChargingLocation.public, l.maintenanceFuelFormLocationPublic),
-            ])
-              ChoicePill(
-                label: label,
-                active: key == _chargingLocation,
-                onTap: () => setState(() {
-                  final picked = key == _chargingLocation ? null : key;
-                  _chargingLocation = picked;
-                  if (picked == ChargingLocation.home &&
-                      _chargingStation.trim().isEmpty) {
-                    _chargingStation = l.maintenanceFuelFormHomeStationDefault;
-                  }
-                }),
+            Icon(Ionicons.flashOutline, size: 18, color: p.foreground),
+            Expanded(
+              child: Text(
+                l.maintenanceFuelFormChargingAutoHint,
+                style: tw(TwSize.sm, TwWeight.regular, p.foreground),
               ),
+            ),
           ],
         ),
       ),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: sp(3),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: sp(2),
-            children: [
-              Expanded(
-                child: AppFormField(
-                  label: l.maintenanceFuelFormEnergyCharged,
-                  controller: _chargingKwh,
-                  onChanged: (t) => _applyChargeChange(_ChargeField.kwh, t),
-                  placeholder: '45.5',
-                  keyboardType: decimal,
-                  error: _errors.chargingKwh,
-                  mono: true,
-                ),
-              ),
-              Expanded(
-                child: AppFormField(
-                  label: l.maintenanceFuelFormCostPerKwh,
-                  controller: _chargingCostPerKwh,
-                  onChanged: (t) =>
-                      _applyChargeChange(_ChargeField.costPerKwh, t),
-                  placeholder: '0.45',
-                  keyboardType: decimal,
-                  error: _errors.chargingCostPerKwh,
-                  mono: true,
-                ),
-              ),
-              Expanded(
-                child: AppFormField(
-                  label: totalLabel,
-                  controller: _totalCost,
-                  onChanged: _applyChargeCost,
-                  placeholder: '12.50',
-                  keyboardType: decimal,
-                  error: _errors.cost,
-                  bold: true,
-                  mono: true,
-                ),
-              ),
-            ],
-          ),
-          Text(l.maintenanceFuelFormChargingAutoHint, style: muted),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: sp(3),
-            children: [
-              Expanded(
-                child: AppFormField(
-                  label: l.maintenanceFuelFormChargingSpeed,
-                  controller: _chargingSpeedKw,
-                  onChanged: (t) => _applyChargeChange(_ChargeField.speed, t),
-                  placeholder: 'e.g. 50',
-                  keyboardType: decimal,
-                  error: _errors.chargingSpeedKw,
-                  hint: l.maintenanceFuelFormSpeedHint,
-                  mono: true,
-                ),
-              ),
-              Expanded(
-                child: AppFormField(
-                  label: l.maintenanceFuelFormDurationMin,
-                  controller: _chargingDurationMin,
-                  onChanged: (t) =>
-                      _applyChargeChange(_ChargeField.duration, t),
-                  placeholder: 'e.g. 30',
-                  keyboardType: TextInputType.number,
-                  error: _errors.chargingDurationMin,
-                  hint: l.maintenanceFuelFormDurationHint,
-                  mono: true,
-                ),
-              ),
-            ],
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-            decoration: BoxDecoration(
-              color: p.background,
-              border: Border.all(color: p.border),
-              borderRadius: BorderRadius.circular(radiusXl),
+      AppFormField(
+        label: totalLabel,
+        controller: _totalCost,
+        onChanged: _applyChargeCost,
+        placeholder: '12.50',
+        keyboardType: decimal,
+        error: _errors.cost,
+        accent: true,
+        mono: true,
+        hint: efficiency != null
+            ? l.maintenanceFuelFormEfficiencyPreview(
+                _fmt2(efficiency),
+                efficiencyUnit,
+              )
+            : l.maintenanceFuelFormEfficiencyPreviewHint,
+      ),
+      FieldGroup(
+        rows: [
+          [
+            ListSelectField(
+              label: l.maintenanceFuelFormChargingStation,
+              category: ListCategory.place,
+              valueId: _idByName(_stationItems, _chargingStation),
+              onChanged: (_, item) => setState(() {
+                _chargingStation = item?.name ?? '';
+                _stationItems = _withItem(_stationItems, item);
+              }),
+              onAdd: (item) {
+                setState(() => _chargingStation = item.name);
+                _reloadItems(ListCategory.place);
+              },
+              placeholder: l.maintenanceFuelFormChargingStationPlaceholder,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: sp(2),
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l.maintenanceFuelFormSessionTimer,
-                          style: tw(TwSize.sm, TwWeight.medium, p.foreground),
-                        ),
-                        Text(
-                          formatChargeTimer(_timerElapsed),
-                          style: tw(
-                            TwSize.x2l,
-                            TwWeight.regular,
-                            p.brand,
-                            mono: true,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      spacing: sp(2),
-                      children: [
-                        if (_timerRunning)
-                          timerButton(
-                            l.maintenanceFuelFormStopTimer,
-                            _stopTimer,
-                            solid: true,
-                          )
-                        else
-                          timerButton(
-                            l.maintenanceFuelFormStartTimer,
-                            _startTimer,
-                          ),
-                        if (_timerElapsed > 0 && !_timerRunning)
-                          timerButton(
-                            l.maintenanceFuelFormResetTimer,
-                            _resetTimer,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                if (liveAvgKw != null)
-                  Text(
-                    l.maintenanceFuelFormLiveAvgPower(_fmt1(liveAvgKw)),
-                    style: muted,
-                  ),
-              ],
+          ],
+          [
+            ListSelectField(
+              label: l.maintenanceFuelFormChargingNetwork,
+              category: ListCategory.chargingNetwork,
+              valueId: _idByName(_networkItems, _chargingNetwork),
+              onChanged: (_, item) => setState(() {
+                _chargingNetwork = item?.name ?? '';
+                _networkItems = _withItem(_networkItems, item);
+              }),
+              onAdd: (item) {
+                setState(() => _chargingNetwork = item.name);
+                _reloadItems(ListCategory.chargingNetwork);
+              },
+              placeholder: l.maintenanceFuelFormChargingNetworkPlaceholder,
             ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-            decoration: BoxDecoration(
-              color: p.background,
-              border: Border.all(color: p.border),
-              borderRadius: BorderRadius.circular(radius2xl),
+          ],
+          [
+            AppFormField(
+              label: l.maintenanceFuelFormBatteryCapacity,
+              controller: _batteryCapacity,
+              placeholder: 'e.g. 58',
+              keyboardType: decimal,
+              error: _errors.batteryCapacity,
+              hint: l.maintenanceFuelFormBatteryCapacityHint,
+              mono: true,
             ),
-            child: Row(
-              spacing: sp(2),
-              children: [
-                Icon(Ionicons.flashOutline, size: 16, color: p.brand),
-                Expanded(
-                  child: Text(
-                    efficiency != null
-                        ? l.maintenanceFuelFormEfficiencyPreview(
-                            _fmt2(efficiency),
-                            efficiencyUnit,
-                          )
-                        : l.maintenanceFuelFormEfficiencyPreviewHint,
-                    style: muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ListSelectField(
-            label: l.maintenanceFuelFormChargingStation,
-            category: ListCategory.place,
-            valueId: _idByName(_stationItems, _chargingStation),
-            onChanged: (_, item) => setState(() {
-              _chargingStation = item?.name ?? '';
-              _stationItems = _withItem(_stationItems, item);
-            }),
-            onAdd: (item) {
-              setState(() => _chargingStation = item.name);
-              _reloadItems(ListCategory.place);
-            },
-            placeholder: l.maintenanceFuelFormChargingStationPlaceholder,
-          ),
-          ListSelectField(
-            label: l.maintenanceFuelFormChargingNetwork,
-            category: ListCategory.chargingNetwork,
-            valueId: _idByName(_networkItems, _chargingNetwork),
-            onChanged: (_, item) => setState(() {
-              _chargingNetwork = item?.name ?? '';
-              _networkItems = _withItem(_networkItems, item);
-            }),
-            onAdd: (item) {
-              setState(() => _chargingNetwork = item.name);
-              _reloadItems(ListCategory.chargingNetwork);
-            },
-            placeholder: l.maintenanceFuelFormChargingNetworkPlaceholder,
-          ),
-          AppFormField(
-            label: l.maintenanceFuelFormBatteryCapacity,
-            controller: _batteryCapacity,
-            placeholder: 'e.g. 58',
-            keyboardType: decimal,
-            error: _errors.batteryCapacity,
-            hint: l.maintenanceFuelFormBatteryCapacityHint,
-            mono: true,
-          ),
+          ],
         ],
       ),
     ];
