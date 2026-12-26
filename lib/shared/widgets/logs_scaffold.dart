@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../data/vehicles/vehicles.dart';
-import 'fab.dart';
+import '../../l10n/gen/app_localizations.dart';
+import 'screen_header.dart';
 import 'segment_control.dart';
 import 'tw.dart';
 import 'vehicle_selector.dart';
@@ -40,8 +41,30 @@ class LogsScaffold extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // App UI design: title and "+ Add" on top, the segment below.
                 Padding(
-                  padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(2)),
+                  padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(3)),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            AppLocalizations.of(context).commonTabsLogs,
+                            style: tw(
+                              TwSize.base,
+                              TwWeight.bold,
+                              p.foreground,
+                            ).copyWith(fontSize: 26, height: 30 / 26),
+                          ),
+                        ),
+                      ),
+                      HeaderAddButton(onTap: onAdd),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(2)),
                   child: SegmentControl(
                     value: segment,
                     onChanged: onSegmentChanged,
@@ -55,7 +78,6 @@ class LogsScaffold extends StatelessWidget {
                 Expanded(child: child),
               ],
             ),
-            Fab(onTap: onAdd),
           ],
         ),
       ),

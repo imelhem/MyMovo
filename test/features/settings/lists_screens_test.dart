@@ -64,7 +64,9 @@ void main() {
     expect(find.text('Add entry'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '  Shell  ');
     await tester.pump();
-    await tester.tap(find.text('Add'));
+    await tester.tap(
+      find.text('Add').last,
+    ); // the editor's save, not the header
     await drainIo(tester);
     expect(await names(tester, ListCategory.gasStation), contains('Shell'));
     expect(find.text('Shell'), findsOneWidget);
@@ -95,7 +97,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '   ');
     await tester.pump();
-    await tester.tap(find.text('Add'));
+    await tester.tap(
+      find.text('Add').last,
+    ); // the editor's save, not the header
     await drainIo(tester);
     expect(find.text('Add entry'), findsOneWidget);
     expect(await names(tester, ListCategory.place), before);

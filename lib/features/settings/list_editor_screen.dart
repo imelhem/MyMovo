@@ -19,7 +19,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/alert.dart';
 import '../../shared/focus_task.dart';
 import '../../shared/labels.dart';
-import '../../shared/widgets/fab.dart';
+import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/inline_modal.dart';
 import '../../shared/widgets/swipeable_row.dart';
 import '../../shared/widgets/tw.dart';
@@ -179,6 +179,8 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
                           ),
                         ),
                       ),
+                      if (!_fixed)
+                        HeaderAddButton(onTap: () => _openEditor(null)),
                       Pressed(
                         opacity: 0.7,
                         semanticLabel: l.commonClose,
@@ -217,7 +219,6 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
                 ),
               ],
             ),
-            if (!_fixed) Fab(onTap: () => _openEditor(null)),
             InlineModal(
               visible: _editOpen,
               onRequestClose: () => setState(() => _editOpen = false),

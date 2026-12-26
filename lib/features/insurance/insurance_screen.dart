@@ -20,7 +20,6 @@ import '../../shared/alert.dart';
 import '../../shared/focus_task.dart';
 import '../../shared/widgets/app_footer.dart';
 import '../../shared/widgets/empty_screen.dart';
-import '../../shared/widgets/fab.dart';
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/swipeable_row.dart';
 import '../../shared/widgets/tw.dart';
@@ -269,15 +268,16 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
                     selectedId: _scopeId,
                     onSelectVehicle: _selectVehicle,
                     backTo: '/settings',
-                    actions: [_allVehiclesChip(p, l)],
+                    actions: [
+                      _allVehiclesChip(p, l),
+                      if (canCreate) HeaderAddButton(onTap: _openForm),
+                    ],
                   ),
                 ),
                 Expanded(child: _body(p, l)),
                 const AppFooter(),
               ],
             ),
-            if (canCreate)
-              Fab(onTap: _openForm, icon: Ionicons.shieldCheckmarkOutline),
           ],
         ),
       ),

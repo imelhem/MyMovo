@@ -11,7 +11,7 @@ import '../hooks/dynamic_type.dart';
 import 'tw.dart';
 import 'vehicle_dropdown.dart';
 
-/// A 44pt round icon button (`h-11 w-11 rounded-full bg-background-elevated`).
+/// A 44pt icon button; App UI design: a rounded square on the card fill.
 class HeaderIconButton extends StatelessWidget {
   const HeaderIconButton({
     super.key,
@@ -43,14 +43,59 @@ class HeaderIconButton extends StatelessWidget {
           width: sp(11),
           height: sp(11),
           decoration: BoxDecoration(
-            color: p.backgroundElevated,
-            shape: BoxShape.circle,
+            color: p.card,
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(
             icon,
             size: size,
             color: color ?? (selected ? p.brand : p.foreground),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// App UI design: the header's "+ Add" button, on the brand fill; it takes
+/// the place of the legacy floating button.
+class HeaderAddButton extends StatelessWidget {
+  const HeaderAddButton({super.key, required this.onTap, this.label});
+
+  final VoidCallback onTap;
+
+  /// Defaults to "Add".
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final text = label ?? AppLocalizations.of(context).commonAdd;
+    return Pressed(
+      opacity: 0.85,
+      semanticLabel: text,
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: p.brand,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Icon(Ionicons.add, size: 20, color: p.onBrand),
+            Text(
+              text,
+              style: tw(
+                TwSize.base,
+                TwWeight.medium,
+                p.onBrand,
+              ).copyWith(fontSize: 15),
+            ),
+          ],
         ),
       ),
     );
@@ -150,7 +195,7 @@ class ScreenHeader extends StatelessWidget {
                               TwSize.px11,
                               TwWeight.bold,
                               p.foreground,
-                            ).copyWith(fontSize: scaled(24, 28)),
+                            ).copyWith(fontSize: scaled(26, 30)),
                           ),
                         ),
                         if (subtitle != null && subtitle!.isNotEmpty)
@@ -162,7 +207,7 @@ class ScreenHeader extends StatelessWidget {
                               TwSize.px11,
                               TwWeight.regular,
                               p.foregroundMuted,
-                            ).copyWith(fontSize: scaled(12, 15)),
+                            ).copyWith(fontSize: scaled(15, 18)),
                           ),
                       ],
                     ),

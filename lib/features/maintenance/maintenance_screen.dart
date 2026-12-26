@@ -19,7 +19,6 @@ import '../../shared/alert.dart';
 import '../../shared/focus_task.dart';
 import '../../shared/labels.dart';
 import '../../shared/widgets/empty_screen.dart';
-import '../../shared/widgets/fab.dart';
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/swipeable_row.dart';
 import '../../shared/widgets/tw.dart';
@@ -116,6 +115,7 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen>
                         label: l.maintenanceDriversTitle,
                         onTap: () => context.push('/maintenance/drivers'),
                       ),
+                      HeaderAddButton(onTap: _openForm),
                     ],
                   ),
                 ),
@@ -128,7 +128,6 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen>
                 ),
               ],
             ),
-            Fab(onTap: _openForm),
           ],
         ),
       ),
