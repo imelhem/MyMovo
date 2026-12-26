@@ -87,8 +87,8 @@ void main() {
     await tapVisible(tester, find.bySemanticsLabel('Corrective'));
     await pickType(tester, 'Brake pads');
     await pickType(tester, 'Labour');
-    // Each selected type shows a removable chip.
-    expect(find.bySemanticsLabel('Remove: Brake pads'), findsOneWidget);
+    // App UI design: each chosen type gets a cost row with a remove button.
+    expect(find.bySemanticsLabel('Remove Brake pads'), findsOneWidget);
     await tester.enterText(field('Brake pads'), '60');
     await tester.enterText(field('Labour'), '40');
     await tester.enterText(field('Discount'), '10');
@@ -112,7 +112,7 @@ void main() {
     expect(find.text(r'$90.00'), findsOneWidget);
   });
 
-  testWidgets('requires a service type; a chip removes its type', (
+  testWidgets('requires a service type; removing a cost row drops its type', (
     tester,
   ) async {
     final db = await openForm(tester, '/maintenance-form');
@@ -121,7 +121,7 @@ void main() {
 
     await pickType(tester, 'Wipers');
     expect(field('Wipers'), findsOneWidget);
-    await tapVisible(tester, find.bySemanticsLabel('Remove: Wipers'));
+    await tapVisible(tester, find.bySemanticsLabel('Remove Wipers'));
     expect(field('Wipers'), findsNothing);
     await tapVisible(tester, find.text('Add service'));
     expect(find.text('Select at least one service type.'), findsOneWidget);

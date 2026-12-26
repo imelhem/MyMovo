@@ -1,4 +1,5 @@
 // Port of legacy-rn/src/app/maintenance-form.tsx.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,7 @@ import '../../data/validation/log_validation.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/log_form/form_chrome.dart';
+import '../../shared/log_form/type_cost_fields.dart';
 import '../../shared/alert.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_submission.dart';
@@ -88,6 +90,17 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
   var _kind = MaintenanceKind.preventive;
   var _selected = <String>[];
   var _extraTypes = <String>[];
+
+  /// The service types offered as chips (App UI design).
+  var _typeNames = <String>[];
+  final _shownTypes = <String, String>{};
+
+  Future<void> _loadTypeNames() async {
+    final items = await ListRepository(_db).items(ListCategory.serviceType);
+    if (!mounted) return;
+    setState(() => _typeNames = [for (final i in items) i.name]);
+  }
+
   final _costs = <String, TextEditingController>{};
   final _discount = TextEditingController();
   int? _locationId;
@@ -115,6 +128,7 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
       c.addListener(_rebuild);
     }
     _load();
+    unawaited(_loadTypeNames());
   }
 
   void _rebuild() {
@@ -516,13 +530,11 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
   );
 
   Widget _fields(AppPalette p, AppLocalizations l, AppFormat f) {
-    final selectedCount = _selected.length;
     final paymentValueId = _paymentItems
         .where((i) => i.name.toLowerCase() == _paymentName.trim().toLowerCase())
         .firstOrNull
         ?.id;
     final danger = tw(TwSize.xs, TwWeight.regular, p.danger);
-    final label = tw(TwSize.sm, TwWeight.medium, p.foreground);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(4),
@@ -548,20 +560,24 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
             ref.read(settingsRepositoryProvider).setLastVehicleId(id);
           },
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: sp(1.5),
-          children: [
-            Text(l.maintenanceServiceFormNature, style: label),
-            Wrap(
-              spacing: sp(2),
-              runSpacing: sp(2),
+        // App UI design: the kind as a segmented control.
+        Semantics(
+          label: l.maintenanceServiceFormNature,
+          container: true,
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: p.backgroundElevated,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              spacing: 4,
               children: [
                 for (final option in MaintenanceKind.values)
-                  _kindPill(p, option, _kindLabel(l, option)),
+                  Expanded(child: _kindPill(p, option, _kindLabel(l, option))),
               ],
             ),
-          ],
+          ),
         ),
         FieldGroup(
           rows: [
@@ -607,171 +623,37 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
             ],
           ],
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: sp(1.5),
-          children: [
-            Text(
-              selectedCount > 0
-                  ? l.maintenanceServiceFormServiceType(selectedCount)
-                  : l.maintenanceServiceFormServiceTypeLabel,
-              style: label,
-            ),
-            Pressed(
-              opacity: 1,
-              semanticLabel: l.maintenanceServiceFormSelectServiceTypes,
-              onTap: _openTypes,
-              child: Container(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  sp(4),
-                  sp(2.5),
-                  sp(2.5),
-                  sp(2.5),
-                ),
-                decoration: BoxDecoration(
-                  color: p.card,
-                  border: Border.all(
-                    color: _errors.serviceTypes != null ? p.danger : p.border,
-                  ),
-                  borderRadius: BorderRadius.circular(radiusXl),
-                ),
-                child: ExcludeSemantics(
-                  child: Row(
-                    spacing: sp(3),
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l.maintenanceServiceFormSelectServiceTypes,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tw(
-                            TwSize.base,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: sp(9),
-                        height: sp(9),
-                        decoration: BoxDecoration(
-                          color: p.brand,
-                          borderRadius: BorderRadius.circular(radiusLg),
-                        ),
-                        child: Icon(
-                          Ionicons.searchOutline,
-                          size: 19,
-                          color: p.onBrand,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (selectedCount > 0)
-              Padding(
-                padding: EdgeInsets.only(top: sp(2)),
-                child: Wrap(
-                  spacing: sp(2),
-                  runSpacing: sp(2),
-                  children: [
-                    for (final name in _selected) _typeChip(p, l, name),
-                  ],
-                ),
-              ),
-            if (_errors.serviceTypes != null)
-              Text(_errors.serviceTypes!, style: danger),
-          ],
-        ),
-        if (selectedCount > 0)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: sp(1.5),
-            children: [
-              Text(l.maintenanceServiceFormCostPerType, style: label),
-              for (final name in _selected)
-                Row(
-                  key: ValueKey('cost-${name.toLowerCase()}'),
-                  spacing: sp(2),
-                  children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tw(TwSize.sm, TwWeight.regular, p.foreground),
-                      ),
-                    ),
-                    Container(
-                      width: sp(28),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: sp(4),
-                        vertical: sp(3),
-                      ),
-                      decoration: BoxDecoration(
-                        color: p.card,
-                        border: Border.all(color: p.border),
-                        borderRadius: BorderRadius.circular(radius2xl),
-                      ),
-                      child: Semantics(
-                        label: name,
-                        textField: true,
-                        child: TextField(
-                          controller: _costField(name),
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          cursorColor: p.brand,
-                          style: tw(
-                            TwSize.base,
-                            TwWeight.regular,
-                            p.foreground,
-                            mono: true,
-                          ),
-                          decoration: InputDecoration.collapsed(
-                            hintText: '0.00',
-                            hintStyle: tw(
-                              TwSize.base,
-                              TwWeight.regular,
-                              p.foregroundMuted,
-                              mono: true,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Pressed(
-                      opacity: 0.7,
-                      semanticLabel: l.maintenanceServiceFormRemoveType(name),
-                      onTap: () => _toggleType(name),
-                      child: Container(
-                        width: sp(10),
-                        height: sp(10),
-                        decoration: BoxDecoration(
-                          color: p.backgroundElevated,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Ionicons.close,
-                          size: 18,
-                          color: p.foregroundMuted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              if (_errors.costs != null) Text(_errors.costs!, style: danger),
-            ],
+        // App UI design: the work as chips, then each type's cost and the
+        // discount in one card.
+        TypeChipsSection(
+          title: l.serviceFormWorkDone,
+          names: typeChipNames(
+            listed: _typeNames,
+            extras: _extraTypes,
+            selected: _selected,
+            shown: _shownTypes,
           ),
-        AppFormField(
-          label: l.maintenanceServiceFormDiscount,
-          controller: _discount,
-          placeholder: l.maintenanceExpenseFormDiscountPlaceholder,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          error: _errors.discount,
-          mono: true,
+          isSelected: (n) => _has(_selected, n),
+          onToggle: _toggleType,
+          onMore: _openTypes,
+          moreSemanticLabel: l.maintenanceServiceFormSelectServiceTypes,
+          error: _errors.serviceTypes,
         ),
+        TypeCostsCard(
+          selected: _selected,
+          controllerFor: _costField,
+          removeLabel: l.maintenanceServiceFormRemoveType,
+          onRemove: _toggleType,
+          discount: AppFormField(
+            label: l.maintenanceServiceFormDiscount,
+            controller: _discount,
+            placeholder: l.maintenanceExpenseFormDiscountPlaceholder,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            error: _errors.discount,
+            mono: true,
+          ),
+        ),
+        if (_errors.costs != null) Text(_errors.costs!, style: danger),
         FormTotalCard(
           label: l.maintenanceServiceFormTotal,
           value: f.money(_total),
@@ -870,51 +752,28 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
         semanticLabel: text,
         onTap: () => setState(() => _kind = option),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
+          height: 40,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: active ? p.brand : p.card,
-            border: Border.all(color: active ? p.brand : p.border),
-            borderRadius: BorderRadius.circular(999),
+            color: active ? p.card : const Color(0x00000000),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: ExcludeSemantics(
             child: Text(
               text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: tw(
-                TwSize.sm,
-                active ? TwWeight.semibold : TwWeight.regular,
-                active ? p.onBrand : p.foreground,
-              ),
+                TwSize.base,
+                active ? TwWeight.semibold : TwWeight.medium,
+                p.foreground,
+              ).copyWith(fontSize: 15),
             ),
           ),
         ),
       ),
     );
   }
-
-  Widget _typeChip(AppPalette p, AppLocalizations l, String name) => Pressed(
-    opacity: 1,
-    semanticLabel: '${l.commonRemove}: $name',
-    onTap: () => _toggleType(name),
-    child: Container(
-      constraints: BoxConstraints(minHeight: sp(11)),
-      padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(2)),
-      decoration: BoxDecoration(
-        color: p.card,
-        border: Border.all(color: p.brand),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: ExcludeSemantics(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: sp(2),
-          children: [
-            Text(name, style: tw(TwSize.sm, TwWeight.medium, p.brand)),
-            Icon(Ionicons.close, size: 18, color: p.brand),
-          ],
-        ),
-      ),
-    ),
-  );
 
   void _openTypes() => showMultiTypePicker(
     context,

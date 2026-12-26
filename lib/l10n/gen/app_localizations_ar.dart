@@ -6224,4 +6224,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get expenseFormNewType => '+ نوع جديد';
+
+  @override
+  String get serviceFormWorkDone => 'الأعمال المنجزة';
 }

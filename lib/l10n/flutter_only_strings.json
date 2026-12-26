@@ -238,5 +238,12 @@
     "ar": "+ نوع جديد",
     "es": "+ Nuevo tipo",
     "ru": "+ Новый тип"
+  },
+  "serviceFormWorkDone": {
+    "description": "Service form: heading over the service type chips.",
+    "en": "Work done",
+    "ar": "الأعمال المنجزة",
+    "es": "Trabajo realizado",
+    "ru": "Выполненные работы"
   }
 }

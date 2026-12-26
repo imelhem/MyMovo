@@ -22,6 +22,7 @@ import '../../data/validation/log_validation.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/log_form/form_chrome.dart';
+import '../../shared/log_form/type_cost_fields.dart';
 import '../../shared/alert.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_submission.dart';
@@ -93,7 +94,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
   var _typeNames = <String>[];
 
   /// Every type shown so far, so an unticked chip stays in place.
-  var _shownTypes = <String, String>{};
+  final _shownTypes = <String, String>{};
   var _description = '';
   final _costs = <String, TextEditingController>{};
   final _discount = TextEditingController();
@@ -190,21 +191,13 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
     }
   }
 
-  /// The chips: list types, extras and the chosen, then any shown before
-  /// (an unticked chip stays), with Other last.
-  List<String> _chipNames() {
-    final names = <String, String>{
-      for (final n in [..._typeNames, ..._extraTypes, ..._selected])
-        n.toLowerCase(): n,
-    };
-    for (final e in _shownTypes.entries) {
-      names.putIfAbsent(e.key, () => e.value);
-    }
-    names.remove('other');
-    names['other'] = _shownTypes['other'] ?? 'Other';
-    _shownTypes = names;
-    return names.values.toList();
-  }
+  List<String> _chipNames() => typeChipNames(
+    listed: _typeNames,
+    extras: _extraTypes,
+    selected: _selected,
+    shown: _shownTypes,
+    last: 'Other',
+  );
 
   Future<void> _loadTypeNames() async {
     final items = await ListRepository(_db).items(ListCategory.expenseCategory);
@@ -616,134 +609,28 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
         ),
         // App UI design: the types as chips under a question, then each
         // chosen type's cost and the discount in one card.
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l.expenseFormWhatFor,
-                style: tw(
-                  TwSize.lg,
-                  TwWeight.bold,
-                  p.foreground,
-                ).copyWith(fontSize: 20),
-              ),
-            ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final name in _chipNames())
-                  _TypeChip(
-                    label: name,
-                    selected: _has(_selected, name),
-                    onTap: () => _toggleCategory(name),
-                  ),
-                _TypeChip(
-                  label: l.expenseFormNewType,
-                  semanticLabel: l.maintenanceExpenseFormSelectExpenseTypes,
-                  selected: false,
-                  onTap: _openTypes,
-                ),
-              ],
-            ),
-            if (_errors.categories != null)
-              Text(_errors.categories!, style: danger),
-          ],
+        TypeChipsSection(
+          title: l.expenseFormWhatFor,
+          names: _chipNames(),
+          isSelected: (n) => _has(_selected, n),
+          onToggle: _toggleCategory,
+          onMore: _openTypes,
+          moreSemanticLabel: l.maintenanceExpenseFormSelectExpenseTypes,
+          error: _errors.categories,
         ),
-        FieldGroup(
-          rows: [
-            for (final name in _selected)
-              [
-                Padding(
-                  key: ValueKey('cost-${name.toLowerCase()}'),
-                  padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 10, 10),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tw(
-                            TwSize.base,
-                            TwWeight.regular,
-                            p.foreground,
-                          ).copyWith(fontSize: 17),
-                        ),
-                      ),
-                      Container(
-                        width: 112,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: p.backgroundElevated,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Semantics(
-                          label: name,
-                          textField: true,
-                          child: TextField(
-                            controller: _costField(name),
-                            textAlign: TextAlign.end,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            cursorColor: p.brand,
-                            style: tw(
-                              TwSize.base,
-                              TwWeight.regular,
-                              p.foreground,
-                              mono: true,
-                            ),
-                            decoration: InputDecoration.collapsed(
-                              hintText: '0.00',
-                              hintStyle: tw(
-                                TwSize.base,
-                                TwWeight.regular,
-                                p.foregroundMuted,
-                                mono: true,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Pressed(
-                        opacity: 0.7,
-                        semanticLabel: l.maintenanceExpenseFormRemoveType(name),
-                        onTap: () => _toggleCategory(name),
-                        child: SizedBox(
-                          width: 36,
-                          height: 36,
-                          child: Icon(
-                            Ionicons.close,
-                            size: 20,
-                            color: p.foregroundMuted,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            [
-              AppFormField(
-                label: l.maintenanceExpenseFormDiscount,
-                controller: _discount,
-                placeholder: l.maintenanceExpenseFormDiscountPlaceholder,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                error: _errors.discount,
-                mono: true,
-              ),
-            ],
-          ],
+        TypeCostsCard(
+          selected: _selected,
+          controllerFor: _costField,
+          removeLabel: l.maintenanceExpenseFormRemoveType,
+          onRemove: _toggleCategory,
+          discount: AppFormField(
+            label: l.maintenanceExpenseFormDiscount,
+            controller: _discount,
+            placeholder: l.maintenanceExpenseFormDiscountPlaceholder,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            error: _errors.discount,
+            mono: true,
+          ),
         ),
         if (_errors.costs != null) Text(_errors.costs!, style: danger),
         FormTotalCard(
@@ -834,53 +721,4 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
     onAdded: _addedType,
     extraNames: ['Other', ..._extraTypes],
   );
-}
-
-/// App UI design: an expense type chip; filled when chosen.
-class _TypeChip extends StatelessWidget {
-  const _TypeChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.semanticLabel,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final String? semanticLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: semanticLabel ?? label,
-      excludeSemantics: true,
-      child: Pressed(
-        opacity: 0.8,
-        onTap: onTap,
-        child: Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: selected ? p.brand : p.card,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Center(
-            widthFactor: 1,
-            child: Text(
-              label,
-              style: tw(
-                TwSize.base,
-                selected ? TwWeight.semibold : TwWeight.medium,
-                selected ? p.onBrand : p.foreground,
-              ).copyWith(fontSize: 15),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

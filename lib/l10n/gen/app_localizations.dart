@@ -10593,6 +10593,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+ New type'**
   String get expenseFormNewType;
+
+  /// Service form: heading over the service type chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Work done'**
+  String get serviceFormWorkDone;
 }
 
 class _AppLocalizationsDelegate

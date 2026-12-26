@@ -1720,5 +1720,6 @@
   "garageRecordCount": "{count, plural, one{{count} registro} other{{count} registros}}",
   "garageFuelUse": "Consumo",
   "expenseFormWhatFor": "¿Para qué fue?",
-  "expenseFormNewType": "+ Nuevo tipo"
+  "expenseFormNewType": "+ Nuevo tipo",
+  "serviceFormWorkDone": "Trabajo realizado"
 }

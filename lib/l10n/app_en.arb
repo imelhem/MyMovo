@@ -8088,5 +8088,9 @@
   "expenseFormNewType": "+ New type",
   "@expenseFormNewType": {
     "description": "Expense form: chip that opens the type picker to search or add a type."
+  },
+  "serviceFormWorkDone": "Work done",
+  "@serviceFormWorkDone": {
+    "description": "Service form: heading over the service type chips."
   }
 }

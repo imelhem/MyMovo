@@ -6262,4 +6262,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get expenseFormNewType => '+ Nuevo tipo';
+
+  @override
+  String get serviceFormWorkDone => 'Trabajo realizado';
 }

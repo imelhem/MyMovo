@@ -6263,4 +6263,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get expenseFormNewType => '+ Новый тип';
+
+  @override
+  String get serviceFormWorkDone => 'Выполненные работы';
 }
