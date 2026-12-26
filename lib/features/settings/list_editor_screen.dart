@@ -24,6 +24,7 @@ import '../../shared/widgets/inline_modal.dart';
 import '../../shared/widgets/swipeable_row.dart';
 import '../../shared/widgets/tw.dart';
 import 'list_icons.dart';
+import '../../app/router.dart';
 
 class ListEditorScreen extends ConsumerStatefulWidget {
   const ListEditorScreen({super.key, required this.params});
@@ -184,7 +185,7 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
                       Pressed(
                         opacity: 0.7,
                         semanticLabel: l.commonClose,
-                        onTap: () => context.pop(),
+                        onTap: () => context.popOrHome(),
                         child: Container(
                           width: sp(10),
                           height: sp(10),

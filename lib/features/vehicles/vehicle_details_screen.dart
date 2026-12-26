@@ -57,7 +57,7 @@ class _VehicleDetailsState extends ConsumerState<VehicleDetailsScreen>
     db: ref.read(databaseProvider),
     documentRoot: () => ref.read(documentRootProvider).value,
     onDeleted: () async {
-      if (mounted) context.pop();
+      if (mounted) context.popOrHome();
     },
   );
 
@@ -98,7 +98,7 @@ class _VehicleDetailsState extends ConsumerState<VehicleDetailsScreen>
     if (widget.source == 'widget' || !context.canPop()) {
       context.go('/');
     } else {
-      context.pop();
+      context.popOrHome();
     }
   }
 

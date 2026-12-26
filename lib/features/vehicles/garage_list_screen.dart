@@ -103,7 +103,7 @@ class _GarageListState extends ConsumerState<GarageListScreen>
       await ref.read(settingsRepositoryProvider).setLastVehicleId(vehicle.id);
       if (!mounted) return;
       if (resolveGarageSelection(widget.pickerId, vehicle)) {
-        context.pop();
+        context.popOrHome();
       } else {
         context.go('/');
       }

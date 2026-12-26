@@ -1,7 +1,6 @@
 // Port of legacy-rn/src/app/maintenance-schedule-form.tsx: create or edit a
 // recurring maintenance plan. A template only prefills the fields.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/format.dart';
@@ -322,7 +321,7 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
       // Reminders are generated from schedules: reconcile on every write.
       await syncScheduleReminders(_db, vehicleId: vehicleId);
       await ref.read(settingsRepositoryProvider).setLastVehicleId(vehicleId);
-      if (mounted) context.pop();
+      if (mounted) context.popOrHome();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -540,7 +539,7 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
         Pressed(
           opacity: 0.7,
           semanticLabel: l.commonClose,
-          onTap: () => context.pop(),
+          onTap: () => context.popOrHome(),
           child: Container(
             width: sp(10),
             height: sp(10),

@@ -1,5 +1,4 @@
 // Port of legacy-rn/src/hooks/useLogSubmission.tsx.
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/session.dart';
@@ -9,6 +8,7 @@ import '../../data/log_save.dart';
 import '../../data/users/users.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../widgets/tw.dart';
+import '../../app/router.dart';
 
 /// One form's save lifecycle: a synchronous double-submit lock and a
 /// permission check that reads the live session at every step.
@@ -83,7 +83,7 @@ class LogPermissionDeniedView extends StatelessWidget {
                 ),
               ),
               Pressed(
-                onTap: () => context.pop(),
+                onTap: () => context.popOrHome(),
                 child: Container(
                   padding: EdgeInsets.all(sp(4)),
                   decoration: BoxDecoration(

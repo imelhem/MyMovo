@@ -188,7 +188,10 @@ Widget _screenFor(
 }
 
 Page<void> _page(LegacyRoute route, BuildContext context, GoRouterState state) {
-  final child = _screenFor(route, context, state);
+  final screen = _screenFor(route, context, state);
+  final child = route.presentation == Presentation.tab
+      ? screen
+      : _AloneBackGuard(child: screen);
   return switch (route.presentation) {
     Presentation.tab => NoTransitionPage(key: state.pageKey, child: child),
     Presentation.modal => MaterialPage(
@@ -256,6 +259,10 @@ GoRouter buildRouter({
 }
 
 extension LegacyNavigation on BuildContext {
+  /// Closes this screen; one opened straight from a link (widget,
+  /// notification) has nothing under it, so it goes to the Garage instead.
+  void popOrHome() => canPop() ? pop() : go('/');
+
   /// Legacy `router.push(path)`: a tab destination switches tabs; anything
   /// else is pushed.
   void openLegacy(String location) {
@@ -264,5 +271,26 @@ extension LegacyNavigation on BuildContext {
       (r) => r.path == path && r.presentation == Presentation.tab,
     );
     tab ? go(location) : push(location);
+  }
+}
+
+/// A screen opened straight from a link (widget, notification) is alone on
+/// the stack; Back takes it to the Garage rather than out of the app.
+class _AloneBackGuard extends StatelessWidget {
+  const _AloneBackGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final alone = !GoRouter.of(context).canPop();
+    if (!alone) return child;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/');
+      },
+      child: child,
+    );
   }
 }

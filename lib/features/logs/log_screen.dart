@@ -23,6 +23,7 @@ import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/segment_control.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_selector.dart';
+import '../../app/router.dart';
 
 const quickLogCategories = [
   'Fuel',
@@ -339,7 +340,7 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
           updatedAt: DateTime.now().toUtc().toIso8601String(),
         ),
       );
-      if (mounted) context.pop();
+      if (mounted) context.popOrHome();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -391,7 +392,7 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
           odometer: odometerValue,
         ),
       );
-      if (mounted) context.pop();
+      if (mounted) context.popOrHome();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -423,7 +424,7 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                   Pressed(
                     opacity: 0.7,
                     semanticLabel: l.commonBack,
-                    onTap: () => context.pop(),
+                    onTap: () => context.popOrHome(),
                     child: Container(
                       width: sp(10),
                       height: sp(10),

@@ -8,6 +8,7 @@ import '../../app/ionicons.dart';
 import '../../app/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'tw.dart';
+import '../../app/router.dart';
 
 /// Owns the entrance animation of an onboarding screen.
 mixin OnboardingEntrance<T extends StatefulWidget>
@@ -332,7 +333,7 @@ class _OnboardingFeatureStepScreenState
     final index = onboardingSteps.indexOf(step);
     final hasBack = step.step > 1;
     final isLast = index == total - 1;
-    void back() => context.pop();
+    void back() => context.popOrHome();
     void next() => context.push(
       isLast ? '/onboarding/vehicle' : onboardingSteps[index + 1].path,
     );

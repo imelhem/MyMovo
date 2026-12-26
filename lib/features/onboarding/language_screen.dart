@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/language_selector.dart';
 import '../../shared/widgets/onboarding.dart';
 import '../../shared/widgets/tw.dart';
+import '../../app/router.dart';
 
 class OnboardingLanguageScreen extends ConsumerStatefulWidget {
   const OnboardingLanguageScreen({super.key});
@@ -23,7 +24,7 @@ class _OnboardingLanguageScreenState
     with SingleTickerProviderStateMixin, OnboardingEntrance {
   void _back() {
     if (context.canPop()) {
-      context.pop();
+      context.popOrHome();
     } else {
       context.go('/onboarding/welcome');
     }

@@ -1,6 +1,5 @@
 // Port of legacy-rn/src/hooks/useInactiveVehicleGuard.tsx: checks the
 // stored vehicle status on selection and again before creating any log.
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
@@ -12,6 +11,7 @@ import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../widgets/inline_modal.dart';
 import '../widgets/tw.dart';
+import '../../app/router.dart';
 
 class InactiveVehicleGuard extends ChangeNotifier {
   /// [adding] is false when editing: historical logs stay editable for an
@@ -130,7 +130,7 @@ class InactiveVehicleDialog extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: guard,
     builder: (context, _) {
-      final close = onClose ?? () => context.pop();
+      final close = onClose ?? () => context.popOrHome();
       return InlineModal(
         visible: guard.visible,
         barrier: const Color(0x80000000),

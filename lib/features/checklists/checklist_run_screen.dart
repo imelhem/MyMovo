@@ -12,6 +12,7 @@ import '../../data/checklists/checklists.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/attachment_field.dart';
 import '../../shared/widgets/tw.dart';
+import '../../app/router.dart';
 
 class ChecklistRunScreen extends ConsumerStatefulWidget {
   const ChecklistRunScreen({super.key, this.runParam});
@@ -75,8 +76,9 @@ class _ChecklistRunState extends ConsumerState<ChecklistRunScreen> {
                   Pressed(
                     opacity: 0.7,
                     semanticLabel: l.commonBack,
-                    onTap: () =>
-                        context.canPop() ? context.pop() : context.go('/'),
+                    onTap: () => context.canPop()
+                        ? context.popOrHome()
+                        : context.go('/'),
                     child: Container(
                       width: sp(10),
                       height: sp(10),

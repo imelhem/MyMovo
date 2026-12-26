@@ -23,6 +23,7 @@ import '../../shared/widgets/onboarding.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_form_parts.dart';
 import '../../shared/widgets/vehicle_fuel_type_field.dart';
+import '../../app/router.dart';
 
 class OnboardingVehicleScreen extends ConsumerStatefulWidget {
   const OnboardingVehicleScreen({super.key});
@@ -288,7 +289,7 @@ class _OnboardingVehicleScreenState
                         onTap: _saving
                             ? null
                             : () => context.canPop()
-                                  ? context.pop()
+                                  ? context.popOrHome()
                                   : context.go('/onboarding/language'),
                       ),
                     ),

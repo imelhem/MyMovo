@@ -81,7 +81,7 @@ class _FleetState extends ConsumerState<FleetScreen>
                     opacity: 0.7,
                     semanticLabel: l.commonBack,
                     onTap: () => context.canPop()
-                        ? context.pop()
+                        ? context.popOrHome()
                         : context.go('/settings'),
                     child: Padding(
                       // hitSlop 8

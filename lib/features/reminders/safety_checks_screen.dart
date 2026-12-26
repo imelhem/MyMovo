@@ -1,7 +1,6 @@
 // Port of legacy-rn/src/app/safety-checks.tsx: one vehicle's safety check
 // plans, synced on every focus.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
@@ -16,6 +15,7 @@ import '../../shared/focus_task.dart';
 import '../../shared/widgets/safety_checks_panel.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
+import '../../app/router.dart';
 
 class SafetyChecksScreen extends ConsumerStatefulWidget {
   const SafetyChecksScreen({super.key, this.vehicleParam});
@@ -104,7 +104,7 @@ class _SafetyChecksState extends ConsumerState<SafetyChecksScreen>
                   Pressed(
                     opacity: 0.7,
                     semanticLabel: l.commonClose,
-                    onTap: () => context.pop(),
+                    onTap: () => context.popOrHome(),
                     child: Container(
                       width: sp(11),
                       height: sp(11),

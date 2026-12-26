@@ -856,7 +856,7 @@ class _LogViewState extends ConsumerState<LogViewScreen>
 
   // Legacy `router.back()`; a cold deep link has nothing beneath, so it
   // goes home instead of throwing.
-  void _back() => context.canPop() ? context.pop() : context.go('/');
+  void _back() => context.canPop() ? context.popOrHome() : context.go('/');
 
   void _openEdit() {
     final location = switch (_kind) {

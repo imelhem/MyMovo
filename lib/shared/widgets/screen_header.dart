@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../hooks/dynamic_type.dart';
 import 'tw.dart';
 import 'vehicle_dropdown.dart';
+import '../../app/router.dart';
 
 /// A 44pt icon button; App UI design: a rounded square on the card fill.
 class HeaderIconButton extends StatelessWidget {
@@ -144,7 +145,7 @@ class ScreenHeader extends StatelessWidget {
 
   void _back(BuildContext context) {
     if (context.canPop()) {
-      context.pop();
+      context.popOrHome();
     } else {
       context.go(backTo ?? '/settings');
     }

@@ -1,6 +1,5 @@
 // Port of legacy-rn/src/app/cars.tsx: every vehicle, with edit and delete.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
@@ -78,7 +77,7 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
                         22,
                         p.foreground,
                         l.commonClose,
-                        () => context.pop(),
+                        () => context.popOrHome(),
                       ),
                     ],
                   ),

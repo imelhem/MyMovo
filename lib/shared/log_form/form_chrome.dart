@@ -1,7 +1,6 @@
 // The frame every legacy form screen repeats: a title row with a round close
 // button (`px-4 pb-2 pt-4`), a scrolling `gap-4 p-4` column with 32px of
 // bottom padding, and full-screen overlays (dialogs) on top.
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
@@ -51,7 +50,7 @@ class FormScreen extends StatelessWidget {
                       Pressed(
                         opacity: 0.7,
                         semanticLabel: l.commonClose,
-                        onTap: closeEnabled ? () => context.pop() : null,
+                        onTap: closeEnabled ? () => context.popOrHome() : null,
                         child: Container(
                           width: 44,
                           height: 44,

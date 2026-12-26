@@ -2,7 +2,6 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/format.dart';
@@ -33,6 +32,7 @@ import '../../shared/widgets/list_select_field.dart';
 import '../../shared/widgets/multi_type_picker.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
+import '../../app/router.dart';
 
 class _Errors {
   String? save, date, time, odometer, serviceTypes, costs, discount;
@@ -431,7 +431,7 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
           );
         }
       });
-      if (_submission.isCurrent() && mounted) context.pop();
+      if (_submission.isCurrent() && mounted) context.popOrHome();
     } catch (error) {
       debugPrint('Service log save failed: $error');
       if (mounted) {
@@ -503,7 +503,7 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
         Pressed(
           opacity: 0.7,
           semanticLabel: l.commonClose,
-          onTap: _submission.saving ? null : () => context.pop(),
+          onTap: _submission.saving ? null : () => context.popOrHome(),
           child: Container(
             width: 44,
             height: 44,

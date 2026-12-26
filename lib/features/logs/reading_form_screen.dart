@@ -2,7 +2,6 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/format.dart';
@@ -24,6 +23,7 @@ import '../../shared/widgets/attachment_field.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/list_select_field.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
+import '../../app/router.dart';
 
 class _Errors {
   String? date, time, odometer;
@@ -221,7 +221,7 @@ class _ReadingFormState extends ConsumerState<ReadingFormScreen> {
       } else {
         await readings.create(input);
       }
-      if (mounted) context.pop();
+      if (mounted) context.popOrHome();
     } finally {
       if (mounted) setState(() => _saving = false);
     }

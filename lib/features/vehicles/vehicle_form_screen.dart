@@ -23,6 +23,7 @@ import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_form_parts.dart';
 import '../../shared/widgets/vehicle_fuel_type_field.dart';
+import '../../app/router.dart';
 
 class _Errors {
   String? fuelType, make, model, year, odometer;
@@ -205,7 +206,7 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
           }
         }
       }
-      if (mounted) context.pop();
+      if (mounted) context.popOrHome();
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -337,7 +338,7 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                         p,
                         l.commonCancel,
                         solid: false,
-                        onTap: _saving ? null : () => context.pop(),
+                        onTap: _saving ? null : () => context.popOrHome(),
                       ),
                     ),
                     Expanded(
