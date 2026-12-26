@@ -524,13 +524,14 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
     T selected,
     void Function(T) onSelect,
   ) => Container(
-    padding: EdgeInsets.all(sp(1)),
+    // App UI design: a segmented control; the chosen option is a card.
+    padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: p.backgroundElevated,
-      borderRadius: BorderRadius.circular(radiusXl),
+      borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
-      spacing: sp(1),
+      spacing: 4,
       children: [
         for (final (key, label) in options)
           Expanded(
@@ -541,20 +542,25 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
                 semanticLabel: label,
                 onTap: () => onSelect(key),
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: sp(2)),
+                  constraints: const BoxConstraints(minHeight: 40),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: key == selected ? p.brand : null,
-                    borderRadius: BorderRadius.circular(radiusLg),
+                    color: key == selected ? p.card : null,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: ExcludeSemantics(
                     child: Text(
                       label,
                       textAlign: TextAlign.center,
                       style: tw(
-                        TwSize.sm,
-                        key == selected ? TwWeight.semibold : TwWeight.regular,
-                        key == selected ? p.onBrand : p.foregroundMuted,
-                      ),
+                        TwSize.base,
+                        key == selected ? TwWeight.semibold : TwWeight.medium,
+                        p.foreground,
+                      ).copyWith(fontSize: 15),
                     ),
                   ),
                 ),
@@ -569,7 +575,7 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: sp(1.5),
     children: [
-      Text(label, style: tw(TwSize.sm, TwWeight.medium, p.foreground)),
+      Text(label, style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted)),
       child,
     ],
   );
@@ -601,10 +607,11 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
             }
           },
         ),
-        _labelled(
-          p,
-          l.maintenanceReminderFormReminderType,
-          _tabs(
+        // App UI design: the kind switch carries no visible label.
+        Semantics(
+          label: l.maintenanceReminderFormReminderType,
+          container: true,
+          child: _tabs(
             p,
             [
               (ReminderKind.maintenance, l.maintenanceReminderFormMaintenance),
@@ -700,14 +707,13 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
           ),
         ),
         if (_templates.isNotEmpty) _templateSection(p, l),
-        if (_recurring) ...[
-          if (_dueMode == DueMode.date)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: sp(3),
-              children: [
-                Expanded(
-                  child: AppFormField(
+        // App UI design: the repeat fields in one card.
+        if (_recurring)
+          FieldGroup(
+            rows: [
+              if (_dueMode == DueMode.date)
+                [
+                  AppFormField(
                     label: l.maintenanceReminderFormEvery,
                     controller: _interval,
                     placeholder: l.maintenanceReminderFormEveryPlaceholder,
@@ -715,36 +721,51 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
                     error: _errors.interval,
                     mono: true,
                   ),
-                ),
-                Expanded(
-                  child: _labelled(
-                    p,
-                    l.maintenanceReminderFormPeriod,
-                    _periodPicker(p, l),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: sp(1.5),
+                      children: [
+                        Text(
+                          l.maintenanceReminderFormPeriod,
+                          style: tw(
+                            TwSize.xs,
+                            TwWeight.regular,
+                            p.foregroundMuted,
+                          ),
+                        ),
+                        _periodPicker(p, l),
+                      ],
+                    ),
                   ),
+                ]
+              else
+                [
+                  AppFormField(
+                    label: l.maintenanceReminderFormRepeatEvery(
+                      f.odometerUnitSuffix(unit),
+                    ),
+                    controller: _interval,
+                    placeholder:
+                        l.maintenanceReminderFormRepeatEveryPlaceholder,
+                    keyboardType: TextInputType.number,
+                    error: _errors.interval,
+                    mono: true,
+                  ),
+                ],
+              [
+                AppFormField(
+                  label: l.maintenanceReminderFormRepeatTimes,
+                  controller: _repeatCount,
+                  placeholder: l.maintenanceReminderFormRepeatTimesPlaceholder,
+                  keyboardType: TextInputType.number,
+                  error: _errors.repeatCount,
+                  mono: true,
                 ),
               ],
-            )
-          else
-            AppFormField(
-              label: l.maintenanceReminderFormRepeatEvery(
-                f.odometerUnitSuffix(unit),
-              ),
-              controller: _interval,
-              placeholder: l.maintenanceReminderFormRepeatEveryPlaceholder,
-              keyboardType: TextInputType.number,
-              error: _errors.interval,
-              mono: true,
-            ),
-          AppFormField(
-            label: l.maintenanceReminderFormRepeatTimes,
-            controller: _repeatCount,
-            placeholder: l.maintenanceReminderFormRepeatTimesPlaceholder,
-            keyboardType: TextInputType.number,
-            error: _errors.repeatCount,
-            mono: true,
+            ],
           ),
-        ],
         AppFormField(
           label: l.maintenanceReminderFormNotes,
           controller: _notes,
@@ -757,7 +778,6 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
           padding: EdgeInsets.all(sp(3)),
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
             borderRadius: BorderRadius.circular(radius2xl),
           ),
           child: Text(
@@ -789,14 +809,13 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
   }
 
   Widget _periodPicker(AppPalette p, AppLocalizations l) => Container(
-    padding: EdgeInsets.all(sp(1)),
+    padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
-      color: p.card,
-      border: Border.all(color: p.border),
-      borderRadius: BorderRadius.circular(radius2xl),
+      color: p.backgroundElevated,
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
-      spacing: sp(1),
+      spacing: 3,
       children: [
         for (final (key, _) in _periodUnits)
           Expanded(
@@ -811,8 +830,8 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
                   alignment: Alignment.center,
                   padding: EdgeInsets.symmetric(vertical: sp(2.5)),
                   decoration: BoxDecoration(
-                    color: key == _periodUnit ? p.brand : null,
-                    borderRadius: BorderRadius.circular(radiusXl),
+                    color: key == _periodUnit ? p.card : null,
+                    borderRadius: BorderRadius.circular(9),
                   ),
                   child: ExcludeSemantics(
                     child: Text(
@@ -823,8 +842,8 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
                         TwSize.xs,
                         key == _periodUnit
                             ? TwWeight.semibold
-                            : TwWeight.regular,
-                        key == _periodUnit ? p.onBrand : p.foregroundMuted,
+                            : TwWeight.medium,
+                        p.foreground,
                       ),
                     ),
                   ),
@@ -880,7 +899,7 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
           children: [
             Text(
               l.maintenanceReminderFormTemplate,
-              style: tw(TwSize.sm, TwWeight.medium, p.foreground),
+              style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted),
             ),
             Pressed(
               opacity: 0.7,
