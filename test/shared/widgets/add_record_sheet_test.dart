@@ -83,10 +83,16 @@ void main() {
         await tester.ensureVisible(card);
         await tester.pumpAndSettle();
         expect(tester.getSize(card).width, greaterThan(0));
+        // App UI design: fill-up and expense are filled cards; the rest
+        // sit on the background.
         final material = tester.widget<Material>(
           find.descendant(of: card, matching: find.byType(Material)).first,
         );
-        expect(material.color, p.background);
+        expect(material.color, switch (label) {
+          'Fuel / Charging' => p.hero,
+          'Expense Log' => p.amberFill,
+          _ => p.background,
+        });
         await tester.tap(card);
         await tester.pumpAndSettle();
         expect(opened.last, route);
@@ -119,7 +125,12 @@ void main() {
     await pumpSheet(tester);
     for (final close in <Future<void> Function()>[
       () => tester.tap(labelled('Close menu')),
-      () => tester.tap(find.text('Dismiss')),
+      () async {
+        // The sheet scrolls on a short screen; Dismiss closes the list.
+        await tester.ensureVisible(find.text('Dismiss'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Dismiss'));
+      },
       // The overlay, above the sheet.
       () => tester.tapAt(const Offset(10, 10)),
     ]) {
@@ -131,7 +142,7 @@ void main() {
     }
   });
 
-  testWidgets('tile colours follow the legacy light palette', (tester) async {
+  testWidgets('tile colours follow the palette', (tester) async {
     await pumpSheet(tester);
     await open(tester);
     final p = AppPalette.light;
@@ -141,7 +152,9 @@ void main() {
         )
         .color!;
     expect(iconColor('Service / Maintenance'), p.danger);
-    expect(iconColor('Expense Log'), p.amber);
+    expect(iconColor('Reminder'), p.amber);
+    // The expense card is filled: its icon takes the ink on the fill.
+    expect(iconColor('Expense Log'), p.onAmberFill);
     expect(iconColor('Income Record'), p.live);
     expect(iconColor('Route / Trip'), p.brand);
   });

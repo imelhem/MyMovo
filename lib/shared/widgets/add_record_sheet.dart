@@ -106,89 +106,116 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
     final height = media.size.height;
     final maxHeight = height - media.padding.top - 12;
 
+    // App UI design: fill-ups and expenses are most of what people log, so
+    // they are two large cards; the other six sit in a compact grid.
     final sheet = LayoutBuilder(
       builder: (context, box) {
-        final gridWidth = box.maxWidth - 36;
-        final columns = gridWidth < 300 || media.textScaler.scale(1) > 1.3
-            ? 1
-            : 2;
-        final tileWidth = (gridWidth - 12 * (columns - 1)) / columns;
+        final width = box.maxWidth - 40;
+        final large = media.textScaler.scale(1) > 1.3;
+        final columns = width < 300 || large ? 2 : 3;
+        Widget open(_Option o, Widget Function(VoidCallback? onTap) build) =>
+            build(
+              mayCreate ? () => widget.onOpen(addRecordRoutes[o.key]!) : null,
+            );
+        final big = _options.take(2).toList();
+        final small = _options.skip(2).toList();
         return Container(
-          height: math.min(840, maxHeight),
+          constraints: BoxConstraints(maxHeight: maxHeight),
           padding: EdgeInsets.fromLTRB(
-            18,
+            20,
             12,
-            18,
-            math.max(media.padding.bottom, 16),
+            20,
+            math.max(media.padding.bottom, 20),
           ),
           decoration: BoxDecoration(
-            color: dark ? const Color(0xFF262A31) : p.card,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            color: p.card,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             boxShadow: const [
               BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.35),
+                color: Color.fromRGBO(0, 0, 0, 0.25),
                 blurRadius: 24,
                 offset: Offset(0, -8),
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 22),
-                  decoration: BoxDecoration(
-                    color: p.border,
-                    borderRadius: BorderRadius.circular(4),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 5,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: p.border,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
                   ),
                 ),
-              ),
-              _header(l, p, dark, mayCreate),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  // RN flex-wrap rows stretch their items to the row's
-                  // height (align-items: stretch).
-                  child: Column(
+                _header(l, p, dark, mayCreate),
+                // Side by side the cards share the taller one's height.
+                IntrinsicHeight(
+                  child: Flex(
+                    direction: large ? Axis.vertical : Axis.horizontal,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12,
                     children: [
-                      for (var r = 0; r < _options.length; r += columns)
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 12,
-                            children: [
-                              for (final option
-                                  in _options.skip(r).take(columns))
-                                _Tile(
-                                  option: option,
-                                  width: tileWidth,
-                                  color: dark
-                                      ? option.dark
-                                      : _lightColor(p, option.key),
-                                  background: dark
-                                      ? const Color(0xFF0A0E14)
-                                      : p.background,
-                                  border: dark
-                                      ? const Color(0xFF151B23)
-                                      : p.border,
-                                  enabled: mayCreate,
-                                  onTap: () => widget.onOpen(
-                                    addRecordRoutes[option.key]!,
-                                  ),
-                                ),
-                            ],
+                      for (final (i, o) in big.indexed)
+                        _wrap(
+                          large,
+                          open(
+                            o,
+                            (onTap) => _BigCard(
+                              option: o,
+                              fill: i == 0 ? p.hero : p.amberFill,
+                              ink: i == 0
+                                  ? const Color(0xFFFFFFFF)
+                                  : p.onAmberFill,
+                              onTap: onTap,
+                            ),
                           ),
                         ),
                     ],
                   ),
                 ),
-              ),
-              _footer(l, p),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 20, 2, 10),
+                  child: Text(
+                    l.commonAddRecordMore,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: p.foregroundMuted,
+                    ),
+                  ),
+                ),
+                GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  // Not the screen's safe-area padding.
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: large ? 1.4 : width / columns / 92,
+                  children: [
+                    for (final o in small)
+                      open(
+                        o,
+                        (onTap) => _Tile(
+                          option: o,
+                          color: _lightColor(p, o.key, dark),
+                          background: p.background,
+                          onTap: onTap,
+                        ),
+                      ),
+                  ],
+                ),
+                _footer(l, p),
+              ],
+            ),
           ),
         );
       },
@@ -227,12 +254,22 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
     );
   }
 
-  static Color _lightColor(AppPalette p, String key) => switch (key) {
-    'service' => p.danger,
-    'expense' || 'reminder' => p.amber,
-    'reading' || 'checklist' || 'income' => p.live,
-    _ => p.brand,
-  };
+  static Widget _wrap(bool vertical, Widget child) =>
+      vertical ? child : Expanded(child: child);
+
+  /// Icon colours: legacy light hues from the palette; dark keeps the
+  /// legacy dark hues on the Classic theme and the palette's elsewhere.
+  static Color _lightColor(AppPalette p, String key, bool dark) {
+    if (dark && identical(p, AppPalette.dark)) {
+      return _options.firstWhere((o) => o.key == key).dark;
+    }
+    return switch (key) {
+      'service' => p.danger,
+      'expense' || 'reminder' => p.amber,
+      'reading' || 'checklist' || 'income' => p.live,
+      _ => p.brand,
+    };
+  }
 
   Widget _header(AppLocalizations l, AppPalette p, bool dark, bool mayCreate) =>
       Padding(
@@ -240,7 +277,6 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
         child: Row(
           spacing: 10,
           children: [
-            Icon(Ionicons.addCircleOutline, size: 25, color: p.brand),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,14 +286,22 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
                     header: true,
                     child: Text(
                       l.commonAddRecordMenuTitle,
-                      style: _sans(22, 28, p.foreground),
+                      style: _sans(
+                        26,
+                        30,
+                        p.foreground,
+                      ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   Text(
                     mayCreate
                         ? l.commonAddRecordSubtitle
                         : l.maintenanceUsersReadOnlyHint,
-                    style: _code(11, 17, p.foregroundMuted),
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 20 / 15,
+                      color: p.foregroundMuted,
+                    ),
                   ),
                 ],
               ),
@@ -269,12 +313,12 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
               child: GestureDetector(
                 onTap: widget.onClose,
                 child: Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: dark ? const Color(0xFF1C2026) : p.background,
-                    borderRadius: BorderRadius.circular(24),
+                    color: p.background,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     Ionicons.close,
@@ -289,29 +333,19 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
       );
 
   Widget _footer(AppLocalizations l, AppPalette p) => Padding(
-    padding: const EdgeInsets.only(top: 12),
+    padding: const EdgeInsets.only(top: 16),
     child: Row(
       spacing: 8,
       children: [
+        Icon(Ionicons.phonePortraitOutline, size: 16, color: p.foregroundMuted),
         Expanded(
-          child: Row(
-            spacing: 5,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: p.live,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              Flexible(
-                child: Text(
-                  l.commonAddRecordLocalNote,
-                  style: _code(10, 15, p.foregroundMuted),
-                ),
-              ),
-            ],
+          child: Text(
+            l.commonAddRecordLocalNote,
+            style: TextStyle(
+              fontSize: 14,
+              height: 19 / 14,
+              color: p.foregroundMuted,
+            ),
           ),
         ),
         Semantics(
@@ -325,7 +359,11 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
               alignment: Alignment.center,
               child: Text(
                 l.commonAddRecordDismiss,
-                style: _code(10, 15, p.foregroundMuted),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: p.brand,
+                ),
               ),
             ),
           ),
@@ -345,109 +383,60 @@ TextStyle _sans(double size, double line, Color color) => TextStyle(
   color: color,
 );
 
-/// FiraCode_400Regular.
-TextStyle _code(double size, double line, Color color) => TextStyle(
-  fontFamily: monoFont,
-  fontFamilyFallback: const [arabicFont],
-  fontSize: size,
-  height: line / size,
-  color: color,
-);
-
+/// One of the six less frequent record types: icon over label.
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.option,
-    required this.width,
     required this.color,
     required this.background,
-    required this.border,
-    required this.enabled,
     required this.onTap,
   });
 
   final _Option option;
-  final double width;
   final Color color;
   final Color background;
-  final Color border;
-  final bool enabled;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final p = context.palette;
-    final (label, category, description) = _texts(l, option.key);
-    final tint = color.withAlpha(0x26);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(15),
-      side: BorderSide(color: border),
-    );
+    final (label, _, _) = _texts(l, option.key);
     return Semantics(
       button: true,
-      enabled: enabled,
+      enabled: onTap != null,
       label: label,
       excludeSemantics: true,
       child: Opacity(
-        opacity: enabled ? 1 : 0.5,
-        child: SizedBox(
-          width: width,
-          child: Material(
-            color: background,
-            shape: shape,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: enabled ? onTap : null,
-              splashColor: tint,
-              highlightColor: Colors.transparent,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 142),
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 1),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        spacing: 4,
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: tint,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(option.icon, size: 21, color: color),
-                          ),
-                          Flexible(
-                            child: Text(
-                              category.toUpperCase(),
-                              textAlign: TextAlign.end,
-                              style: _sans(
-                                10,
-                                12,
-                                color,
-                              ).copyWith(height: null, letterSpacing: 0.7),
-                            ),
-                          ),
-                        ],
-                      ),
+        opacity: onTap != null ? 1 : 0.5,
+        child: Material(
+          color: background,
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            splashColor: color.withAlpha(0x26),
+            highlightColor: Colors.transparent,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  Icon(option.icon, size: 24, color: color),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 18 / 14,
+                      fontWeight: FontWeight.w500,
+                      color: p.foreground,
                     ),
-                    Text(label, style: _sans(16, 21, p.foreground)),
-                    Text(
-                      description,
-                      style: _code(
-                        11,
-                        16,
-                        p.foregroundMuted,
-                      ).copyWith(letterSpacing: 0.2),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -499,4 +488,68 @@ class _Tile extends StatelessWidget {
           l.commonAddRecordMenuIncomeDescription,
         ),
       };
+}
+
+/// Fill-up or expense: a large filled card with icon, label and hint.
+class _BigCard extends StatelessWidget {
+  const _BigCard({
+    required this.option,
+    required this.fill,
+    required this.ink,
+    required this.onTap,
+  });
+
+  final _Option option;
+  final Color fill;
+  final Color ink;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final (label, _, description) = _Tile._texts(l, option.key);
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: onTap != null ? 1 : 0.5,
+        child: Material(
+          color: fill,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            highlightColor: Colors.transparent,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
+                children: [
+                  Icon(option.icon, size: 28, color: ink),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 18,
+                      height: 22 / 18,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                  Text(
+                    description,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, height: 19 / 14, color: ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -10521,6 +10521,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Formats and units'**
   String get settingsRowsFormats;
+
+  /// Add sheet: heading over the compact grid of the less frequent record types.
+  ///
+  /// In en, this message translates to:
+  /// **'More records'**
+  String get commonAddRecordMore;
 }
 
 class _AppLocalizationsDelegate

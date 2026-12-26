@@ -1708,5 +1708,6 @@
   "statusOverdueCount": "{count} vencidos",
   "statusDueSoonCount": "{count} próximos",
   "statusOnTrackCount": "{count} al día",
-  "settingsRowsFormats": "Formatos y unidades"
+  "settingsRowsFormats": "Formatos y unidades",
+  "commonAddRecordMore": "Más registros"
 }

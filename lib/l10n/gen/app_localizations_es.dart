@@ -6206,4 +6206,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsRowsFormats => 'Formatos y unidades';
+
+  @override
+  String get commonAddRecordMore => 'Más registros';
 }

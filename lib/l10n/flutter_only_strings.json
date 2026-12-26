@@ -119,5 +119,12 @@
     "ar": "التنسيقات والوحدات",
     "es": "Formatos y unidades",
     "ru": "Форматы и единицы"
+  },
+  "commonAddRecordMore": {
+    "description": "Add sheet: heading over the compact grid of the less frequent record types.",
+    "en": "More records",
+    "ar": "سجلات أخرى",
+    "es": "Más registros",
+    "ru": "Другие записи"
   }
 }

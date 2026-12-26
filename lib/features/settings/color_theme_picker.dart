@@ -52,6 +52,7 @@ class ColorThemePicker extends ConsumerWidget {
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: sp(3),
             crossAxisSpacing: sp(3),

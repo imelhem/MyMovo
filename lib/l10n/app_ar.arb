@@ -1697,5 +1697,6 @@
   "statusOverdueCount": "{count} متأخر",
   "statusDueSoonCount": "{count} قريبًا",
   "statusOnTrackCount": "{count} في الموعد",
-  "settingsRowsFormats": "التنسيقات والوحدات"
+  "settingsRowsFormats": "التنسيقات والوحدات",
+  "commonAddRecordMore": "سجلات أخرى"
 }

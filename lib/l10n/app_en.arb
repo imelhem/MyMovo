@@ -8005,5 +8005,9 @@
   "settingsRowsFormats": "Formats and units",
   "@settingsRowsFormats": {
     "description": "Settings tab: the row that opens formats, units, theme and reminder settings (App UI design renamed it from \"Settings\", which repeated the tab's title)."
+  },
+  "commonAddRecordMore": "More records",
+  "@commonAddRecordMore": {
+    "description": "Add sheet: heading over the compact grid of the less frequent record types."
   }
 }

@@ -6164,4 +6164,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsRowsFormats => 'التنسيقات والوحدات';
+
+  @override
+  String get commonAddRecordMore => 'سجلات أخرى';
 }

@@ -1697,5 +1697,6 @@
   "statusOverdueCount": "{count} просрочено",
   "statusDueSoonCount": "{count} скоро",
   "statusOnTrackCount": "{count} в срок",
-  "settingsRowsFormats": "Форматы и единицы"
+  "settingsRowsFormats": "Форматы и единицы",
+  "commonAddRecordMore": "Другие записи"
 }

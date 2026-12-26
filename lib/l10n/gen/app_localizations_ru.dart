@@ -6205,4 +6205,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsRowsFormats => 'Форматы и единицы';
+
+  @override
+  String get commonAddRecordMore => 'Другие записи';
 }
