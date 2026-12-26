@@ -6265,4 +6265,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serviceFormWorkDone => 'Trabajo realizado';
+
+  @override
+  String get readingFormQuestion => '¿Qué marca el cuentakilómetros?';
+
+  @override
+  String get readingFormQuestionHours => '¿Qué marca el horómetro?';
+
+  @override
+  String readingFormMoreThanLast(String distance) {
+    return '$distance más que la última vez';
+  }
 }

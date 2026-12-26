@@ -1710,5 +1710,8 @@
   "garageFuelUse": "Расход топлива",
   "expenseFormWhatFor": "На что потрачено?",
   "expenseFormNewType": "+ Новый тип",
-  "serviceFormWorkDone": "Выполненные работы"
+  "serviceFormWorkDone": "Выполненные работы",
+  "readingFormQuestion": "Что показывает одометр?",
+  "readingFormQuestionHours": "Что показывает счётчик моточасов?",
+  "readingFormMoreThanLast": "На {distance} больше, чем в прошлый раз"
 }

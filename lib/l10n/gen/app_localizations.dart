@@ -10599,6 +10599,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work done'**
   String get serviceFormWorkDone;
+
+  /// Reading form: heading over the odometer drums.
+  ///
+  /// In en, this message translates to:
+  /// **'What does the odometer say?'**
+  String get readingFormQuestion;
+
+  /// Reading form: heading over the hour-meter drums.
+  ///
+  /// In en, this message translates to:
+  /// **'What does the hour meter say?'**
+  String get readingFormQuestionHours;
+
+  /// Reading form: how far the new reading is past the last one, e.g. '1 km more than last time'.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} more than last time'**
+  String readingFormMoreThanLast(String distance);
 }
 
 class _AppLocalizationsDelegate

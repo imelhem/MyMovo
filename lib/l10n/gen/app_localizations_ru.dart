@@ -6266,4 +6266,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get serviceFormWorkDone => 'Выполненные работы';
+
+  @override
+  String get readingFormQuestion => 'Что показывает одометр?';
+
+  @override
+  String get readingFormQuestionHours => 'Что показывает счётчик моточасов?';
+
+  @override
+  String readingFormMoreThanLast(String distance) {
+    return 'На $distance больше, чем в прошлый раз';
+  }
 }

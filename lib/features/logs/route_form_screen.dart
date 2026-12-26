@@ -430,11 +430,6 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
     final incomeValue = parseRouteNum(_income.text) ?? 0;
     final driverPayValue = parseRouteNum(_driverPay.text) ?? 0;
     const decimal = TextInputType.numberWithOptions(decimal: true);
-    Widget trio(List<Widget> fields) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: sp(3),
-      children: [for (final w in fields) Expanded(child: w)],
-    );
 
     return FormScreen(
       title: _editingId != null
@@ -628,124 +623,160 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
             ],
           ),
         ] else ...[
-          ListSelectField(
-            label: l.maintenanceRouteFormCargoType,
-            category: ListCategory.cargoType,
-            valueId: _idByName(_cargoItems, _cargoType),
-            onChanged: (_, item) => setState(() {
-              _cargoType = item?.name ?? '';
-              if (item != null && !_cargoItems.any((e) => e.id == item.id)) {
-                _cargoItems = [..._cargoItems, item];
-              }
-            }),
-            placeholder: l.maintenanceRouteFormSelectCargo,
-            error: _errors.cargoType,
+          // App UI design: the freight details in grouped cards.
+          FieldGroup(
+            rows: [
+              [
+                ListSelectField(
+                  label: l.maintenanceRouteFormCargoType,
+                  category: ListCategory.cargoType,
+                  valueId: _idByName(_cargoItems, _cargoType),
+                  onChanged: (_, item) => setState(() {
+                    _cargoType = item?.name ?? '';
+                    if (item != null &&
+                        !_cargoItems.any((e) => e.id == item.id)) {
+                      _cargoItems = [..._cargoItems, item];
+                    }
+                  }),
+                  placeholder: l.maintenanceRouteFormSelectCargo,
+                  error: _errors.cargoType,
+                ),
+              ],
+              [
+                AppFormField(
+                  label: l.maintenanceRouteFormContractor,
+                  controller: _contractor,
+                  placeholder: l.maintenanceRouteFormContractorPlaceholder,
+                  textCapitalization: TextCapitalization.words,
+                ),
+              ],
+              [
+                ListSelectField(
+                  label: l.maintenanceRouteFormUnit,
+                  category: ListCategory.unit,
+                  valueId: _idByName(_unitItems, _unit),
+                  onChanged: (_, item) => setState(() {
+                    _unit = item?.name ?? '';
+                    if (item != null &&
+                        !_unitItems.any((e) => e.id == item.id)) {
+                      _unitItems = [..._unitItems, item];
+                    }
+                  }),
+                  placeholder: l.maintenanceRouteFormSelectUnit,
+                ),
+              ],
+            ],
           ),
-          AppFormField(
-            label: l.maintenanceRouteFormContractor,
-            controller: _contractor,
-            placeholder: l.maintenanceRouteFormContractorPlaceholder,
-            textCapitalization: TextCapitalization.words,
+          FieldGroup(
+            rows: [
+              [
+                AppFormField(
+                  label: l.maintenanceRouteFormAmount,
+                  controller: _amount,
+                  placeholder: 'e.g. 12',
+                  keyboardType: decimal,
+                  mono: true,
+                ),
+                AppFormField(
+                  label: l.maintenanceRouteFormWeight,
+                  controller: _weight,
+                  placeholder: 'e.g. 1500',
+                  keyboardType: decimal,
+                  mono: true,
+                ),
+                AppFormField(
+                  label: l.maintenanceRouteFormVolume,
+                  controller: _volume,
+                  placeholder: 'e.g. 8',
+                  keyboardType: decimal,
+                  mono: true,
+                ),
+              ],
+            ],
           ),
-          ListSelectField(
-            label: l.maintenanceRouteFormUnit,
-            category: ListCategory.unit,
-            valueId: _idByName(_unitItems, _unit),
-            onChanged: (_, item) => setState(() {
-              _unit = item?.name ?? '';
-              if (item != null && !_unitItems.any((e) => e.id == item.id)) {
-                _unitItems = [..._unitItems, item];
-              }
-            }),
-            placeholder: l.maintenanceRouteFormSelectUnit,
-          ),
-          trio([
-            AppFormField(
-              label: l.maintenanceRouteFormAmount,
-              controller: _amount,
-              placeholder: 'e.g. 12',
-              keyboardType: decimal,
-              mono: true,
-            ),
-            AppFormField(
-              label: l.maintenanceRouteFormWeight,
-              controller: _weight,
-              placeholder: 'e.g. 1500',
-              keyboardType: decimal,
-              mono: true,
-            ),
-            AppFormField(
-              label: l.maintenanceRouteFormVolume,
-              controller: _volume,
-              placeholder: 'e.g. 8',
-              keyboardType: decimal,
-              mono: true,
-            ),
-          ]),
-          AppFormField(
-            label: l.maintenanceRouteFormFreightValue,
-            controller: _freightValue,
-            placeholder: l.maintenanceRouteFormFreightPlaceholder,
-            keyboardType: decimal,
-            error: _errors.freightValue,
-            mono: true,
-          ),
-          AppFormField(
-            label: l.maintenanceRouteFormInstallments,
-            controller: _installments,
-            placeholder: 'e.g. 3',
-            keyboardType: TextInputType.number,
-            error: _errors.installments,
-            mono: true,
+          FieldGroup(
+            rows: [
+              [
+                AppFormField(
+                  label: l.maintenanceRouteFormFreightValue,
+                  controller: _freightValue,
+                  placeholder: l.maintenanceRouteFormFreightPlaceholder,
+                  keyboardType: decimal,
+                  error: _errors.freightValue,
+                  mono: true,
+                ),
+              ],
+              [
+                AppFormField(
+                  label: l.maintenanceRouteFormInstallments,
+                  controller: _installments,
+                  placeholder: 'e.g. 3',
+                  keyboardType: TextInputType.number,
+                  error: _errors.installments,
+                  mono: true,
+                ),
+              ],
+            ],
           ),
         ],
-        ListSelectField(
-          label: l.maintenanceRouteFormDriver,
-          category: ListCategory.driver,
-          valueId: _driverId,
-          onChanged: (id, _) => setState(() => _driverId = id),
-          placeholder: l.maintenanceRouteFormSelectDriver,
-        ),
-        trio([
-          AppFormField(
-            label: l.maintenanceRouteFormTripIncome,
-            controller: _income,
-            placeholder: 'e.g. 850',
-            keyboardType: decimal,
-            mono: true,
-          ),
-          AppFormField(
-            label: l.maintenanceRouteFormDriverReimbursement,
-            controller: _driverPay,
-            placeholder: 'e.g. 300',
-            keyboardType: decimal,
-            hint: incomeValue > 0 || driverPayValue > 0
-                ? l.maintenanceRouteFormTripNet(
-                    f.money(incomeValue - driverPayValue),
-                  )
-                : null,
-            mono: true,
-          ),
-        ]),
-        ListSelectField(
-          label: l.maintenanceRouteFormReason,
-          category: ListCategory.reason,
-          valueId: _idByName(_reasonItems, _reason),
-          onChanged: (_, item) => setState(() {
-            _reason = item?.name ?? '';
-            if (item != null && !_reasonItems.any((e) => e.id == item.id)) {
-              _reasonItems = [..._reasonItems, item];
-            }
-          }),
-          placeholder: l.maintenanceRouteFormSelectReason,
-        ),
-        AppFormField(
-          label: l.maintenanceRouteFormNote,
-          controller: _notes,
-          placeholder: l.maintenanceRouteFormNotePlaceholder,
-          textCapitalization: TextCapitalization.sentences,
-          maxLines: null,
-          minLines: 3,
+        FieldGroup(
+          rows: [
+            [
+              ListSelectField(
+                label: l.maintenanceRouteFormDriver,
+                category: ListCategory.driver,
+                valueId: _driverId,
+                onChanged: (id, _) => setState(() => _driverId = id),
+                placeholder: l.maintenanceRouteFormSelectDriver,
+              ),
+            ],
+            [
+              AppFormField(
+                label: l.maintenanceRouteFormTripIncome,
+                controller: _income,
+                placeholder: 'e.g. 850',
+                keyboardType: decimal,
+                mono: true,
+              ),
+              AppFormField(
+                label: l.maintenanceRouteFormDriverReimbursement,
+                controller: _driverPay,
+                placeholder: 'e.g. 300',
+                keyboardType: decimal,
+                hint: incomeValue > 0 || driverPayValue > 0
+                    ? l.maintenanceRouteFormTripNet(
+                        f.money(incomeValue - driverPayValue),
+                      )
+                    : null,
+                mono: true,
+              ),
+            ],
+            [
+              ListSelectField(
+                label: l.maintenanceRouteFormReason,
+                category: ListCategory.reason,
+                valueId: _idByName(_reasonItems, _reason),
+                onChanged: (_, item) => setState(() {
+                  _reason = item?.name ?? '';
+                  if (item != null &&
+                      !_reasonItems.any((e) => e.id == item.id)) {
+                    _reasonItems = [..._reasonItems, item];
+                  }
+                }),
+                placeholder: l.maintenanceRouteFormSelectReason,
+              ),
+            ],
+            [
+              AppFormField(
+                label: l.maintenanceRouteFormNote,
+                controller: _notes,
+                placeholder: l.maintenanceRouteFormNotePlaceholder,
+                textCapitalization: TextCapitalization.sentences,
+                maxLines: null,
+                minLines: 3,
+              ),
+            ],
+          ],
         ),
         AttachmentField(
           value: _attachments,

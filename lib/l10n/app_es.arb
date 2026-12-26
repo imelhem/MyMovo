@@ -1721,5 +1721,8 @@
   "garageFuelUse": "Consumo",
   "expenseFormWhatFor": "¿Para qué fue?",
   "expenseFormNewType": "+ Nuevo tipo",
-  "serviceFormWorkDone": "Trabajo realizado"
+  "serviceFormWorkDone": "Trabajo realizado",
+  "readingFormQuestion": "¿Qué marca el cuentakilómetros?",
+  "readingFormQuestionHours": "¿Qué marca el horómetro?",
+  "readingFormMoreThanLast": "{distance} más que la última vez"
 }

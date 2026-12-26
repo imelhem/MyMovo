@@ -415,10 +415,19 @@ class OdometerDrumField extends StatefulWidget {
     this.last,
     this.formatDistance,
     this.decimal = false,
+    this.title,
+    this.moreThanLast,
   });
 
   final String label;
   final TextEditingController controller;
+
+  /// A question shown large over centred drums, in place of the small label.
+  final String? title;
+
+  /// With [last], adds −/+ steppers and a line saying how far past the last
+  /// reading the value is (built from the formatted distance).
+  final String Function(String distance)? moreThanLast;
 
   /// Offers a decimal point on the pad (hour meters).
   final bool decimal;
@@ -465,6 +474,31 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
 
   void _changed() => setState(() {});
 
+  void _step(int by) {
+    final now = num.tryParse(widget.controller.text.trim()) ?? widget.last ?? 0;
+    final next = now + by;
+    if (next < 0) return;
+    widget.controller.text = next is double && next == next.roundToDouble()
+        ? next.round().toString()
+        : next.toString();
+  }
+
+  Widget _stepButton(AppPalette p, IconData icon, String label, int by) =>
+      Pressed(
+        opacity: 0.7,
+        semanticLabel: label,
+        onTap: () => _step(by),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: p.backgroundElevated,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(icon, size: 22, color: p.foreground),
+        ),
+      );
+
   Future<void> _openPad() async {
     final typed = await showModalBottomSheet<String>(
       context: context,
@@ -491,6 +525,12 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
     final faded = text.isEmpty;
     final hasError = widget.error != null && widget.error!.isNotEmpty;
     final digits = shown.characters.toList();
+    final l = AppLocalizations.of(context);
+    final stepper = widget.moreThanLast != null && widget.last != null;
+    final value = num.tryParse(text);
+    final delta = value != null && widget.last != null
+        ? value - widget.last!
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(1.5),
@@ -513,10 +553,23 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
             spacing: 10,
             children: [
               ExcludeSemantics(
-                child: Text(
-                  widget.label,
-                  style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
-                ),
+                child: widget.title != null
+                    ? Text(
+                        widget.title!,
+                        style: tw(
+                          TwSize.xl,
+                          TwWeight.bold,
+                          p.foreground,
+                        ).copyWith(fontSize: 22),
+                      )
+                    : Text(
+                        widget.label,
+                        style: tw(
+                          TwSize.sm,
+                          TwWeight.regular,
+                          p.foregroundMuted,
+                        ),
+                      ),
               ),
               Stack(
                 children: [
@@ -524,7 +577,9 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
                     child: Directionality(
                       textDirection: TextDirection.ltr,
                       child: Align(
-                        alignment: AlignmentDirectional.centerStart,
+                        alignment: widget.title != null
+                            ? Alignment.center
+                            : AlignmentDirectional.centerStart,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Row(
@@ -587,7 +642,36 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
                   ),
                 ],
               ),
-              if (widget.hint != null && widget.hint!.isNotEmpty)
+              if (stepper)
+                Row(
+                  spacing: 10,
+                  children: [
+                    _stepButton(
+                      p,
+                      Ionicons.remove,
+                      l.commonListSelectDecrease(widget.label),
+                      -1,
+                    ),
+                    Expanded(
+                      child: Text(
+                        delta != null && delta > 0
+                            ? widget.moreThanLast!(
+                                widget.formatDistance?.call(delta) ?? '$delta',
+                              )
+                            : widget.hint ?? '',
+                        textAlign: TextAlign.center,
+                        style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                      ),
+                    ),
+                    _stepButton(
+                      p,
+                      Ionicons.add,
+                      l.commonListSelectIncrease(widget.label),
+                      1,
+                    ),
+                  ],
+                )
+              else if (widget.hint != null && widget.hint!.isNotEmpty)
                 Text(
                   widget.hint!,
                   style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),

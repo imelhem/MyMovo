@@ -6194,4 +6194,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serviceFormWorkDone => 'Work done';
+
+  @override
+  String get readingFormQuestion => 'What does the odometer say?';
+
+  @override
+  String get readingFormQuestionHours => 'What does the hour meter say?';
+
+  @override
+  String readingFormMoreThanLast(String distance) {
+    return '$distance more than last time';
+  }
 }

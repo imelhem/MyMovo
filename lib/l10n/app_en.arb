@@ -8092,5 +8092,22 @@
   "serviceFormWorkDone": "Work done",
   "@serviceFormWorkDone": {
     "description": "Service form: heading over the service type chips."
+  },
+  "readingFormQuestion": "What does the odometer say?",
+  "@readingFormQuestion": {
+    "description": "Reading form: heading over the odometer drums."
+  },
+  "readingFormQuestionHours": "What does the hour meter say?",
+  "@readingFormQuestionHours": {
+    "description": "Reading form: heading over the hour-meter drums."
+  },
+  "readingFormMoreThanLast": "{distance} more than last time",
+  "@readingFormMoreThanLast": {
+    "description": "Reading form: how far the new reading is past the last one, e.g. '1 km more than last time'.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -14,11 +14,19 @@ void main() {
   ) async {
     final db = await openFormAt(tester, '/reading-form');
     expect(find.byType(ReadingFormScreen), findsOneWidget);
+    // App UI design: the stepper line says how far past the last reading.
+    expect(find.text('1 km more than last time'), findsOneWidget);
+    expect(fieldText(tester, 'Odometer (km)'), '1001');
+    await tapVisible(tester, find.bySemanticsLabel('Increase Odometer (km)'));
+    expect(fieldText(tester, 'Odometer (km)'), '1002');
+    expect(find.text('2 km more than last time'), findsOneWidget);
+    await tapVisible(tester, find.bySemanticsLabel('Decrease Odometer (km)'));
+    await tapVisible(tester, find.bySemanticsLabel('Decrease Odometer (km)'));
+    // At the last reading the line falls back to the legacy hint.
     expect(
       find.text('Last recorded: 1,000 km (must be greater)'),
       findsOneWidget,
     );
-    expect(fieldText(tester, 'Odometer (km)'), '1001');
     await tester.enterText(field('Odometer (km)'), '1250.5');
     await pickListItem(tester, 'Driver', 'Sam');
     await tester.enterText(field('Note'), ' After the trip ');

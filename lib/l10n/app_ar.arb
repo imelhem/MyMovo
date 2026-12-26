@@ -1710,5 +1710,8 @@
   "garageFuelUse": "استهلاك الوقود",
   "expenseFormWhatFor": "لأي غرض كان؟",
   "expenseFormNewType": "+ نوع جديد",
-  "serviceFormWorkDone": "الأعمال المنجزة"
+  "serviceFormWorkDone": "الأعمال المنجزة",
+  "readingFormQuestion": "ماذا يقرأ عداد المسافات؟",
+  "readingFormQuestionHours": "ماذا يقرأ عداد الساعات؟",
+  "readingFormMoreThanLast": "{distance} أكثر من المرة السابقة"
 }

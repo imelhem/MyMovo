@@ -267,6 +267,10 @@ class _ReadingFormState extends ConsumerState<ReadingFormScreen> {
           error: _errors.odometer,
           last: _lastReading,
           formatDistance: (d) => f.km(d, _odometerUnit?.name),
+          title: _odometerUnit == OdometerUnit.hours
+              ? l.readingFormQuestionHours
+              : l.readingFormQuestion,
+          moreThanLast: l.readingFormMoreThanLast,
           hint: _lastReading != null
               ? l.maintenanceReadingFormLastRecorded(
                   f.km(_lastReading!, _odometerUnit?.name),

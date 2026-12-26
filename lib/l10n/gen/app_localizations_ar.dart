@@ -6227,4 +6227,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get serviceFormWorkDone => 'الأعمال المنجزة';
+
+  @override
+  String get readingFormQuestion => 'ماذا يقرأ عداد المسافات؟';
+
+  @override
+  String get readingFormQuestionHours => 'ماذا يقرأ عداد الساعات؟';
+
+  @override
+  String readingFormMoreThanLast(String distance) {
+    return '$distance أكثر من المرة السابقة';
+  }
 }

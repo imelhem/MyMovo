@@ -245,5 +245,31 @@
     "ar": "الأعمال المنجزة",
     "es": "Trabajo realizado",
     "ru": "Выполненные работы"
+  },
+  "readingFormQuestion": {
+    "description": "Reading form: heading over the odometer drums.",
+    "en": "What does the odometer say?",
+    "ar": "ماذا يقرأ عداد المسافات؟",
+    "es": "¿Qué marca el cuentakilómetros?",
+    "ru": "Что показывает одометр?"
+  },
+  "readingFormQuestionHours": {
+    "description": "Reading form: heading over the hour-meter drums.",
+    "en": "What does the hour meter say?",
+    "ar": "ماذا يقرأ عداد الساعات؟",
+    "es": "¿Qué marca el horómetro?",
+    "ru": "Что показывает счётчик моточасов?"
+  },
+  "readingFormMoreThanLast": {
+    "description": "Reading form: how far the new reading is past the last one, e.g. '1 km more than last time'.",
+    "en": "{distance} more than last time",
+    "ar": "{distance} أكثر من المرة السابقة",
+    "es": "{distance} más que la última vez",
+    "ru": "На {distance} больше, чем в прошлый раз",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
   }
 }
