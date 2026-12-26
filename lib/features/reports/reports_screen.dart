@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/ionicons.dart';
 import '../../app/theme.dart';
 import '../../data/activity/dashboard.dart';
 import '../../data/vehicles/vehicles.dart';
@@ -363,27 +364,35 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
           selectedId: scope.vehicleId ?? _vehicles.firstOrNull?.id,
           onSelectVehicle: (id) => _setParam('vehicle', '$id'),
           showVehicleSelector: false,
+          actions: [
+            MainTabsHeaderIcon(
+              icon: Ionicons.shareOutline,
+              label: l.reportsHeaderShare,
+              onTap: () => unawaited(_share()),
+            ),
+          ],
         ),
         VehicleSelectorHeader(
           vehicles: _vehicles,
           scope: scope,
           onScope: (s) =>
               _setParam('vehicle', s.isAll ? 'all' : '${s.vehicleId}'),
-          onShare: () => unawaited(_share()),
-        ),
-        ReportsTabBar(value: tab, onChange: (t) => _setParam('tab', t.name)),
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: sp(3)),
-          child: PeriodSelector(
-            range: _range,
-            onRange: (r) => _setFilter(() => _range = r),
-            customStart: _customStart,
-            onCustomStart: (v) => _setFilter(() => _customStart = v),
-            customEnd: _customEnd,
-            onCustomEnd: (v) => _setFilter(() => _customEnd = v),
-            entryCount: _dataset == null ? 0 : countEntries(_dataset!),
+          // App UI design: the dates as a pill beside the vehicle.
+          trailing: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PeriodSelector(
+              range: _range,
+              onRange: (r) => _setFilter(() => _range = r),
+              customStart: _customStart,
+              onCustomStart: (v) => _setFilter(() => _customStart = v),
+              customEnd: _customEnd,
+              onCustomEnd: (v) => _setFilter(() => _customEnd = v),
+              entryCount: _dataset == null ? 0 : countEntries(_dataset!),
+            ),
           ),
         ),
+        ReportsTabBar(value: tab, onChange: (t) => _setParam('tab', t.name)),
+        SizedBox(height: sp(3)),
         if (_pdf != null)
           Padding(
             padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(2)),

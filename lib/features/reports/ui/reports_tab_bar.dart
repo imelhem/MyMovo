@@ -152,13 +152,6 @@ class _ReportsTabBarState extends State<ReportsTabBar>
     final l = AppLocalizations.of(context);
     return Stack(
       children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: _indicatorHeight,
-          child: ColoredBox(color: p.border),
-        ),
         Semantics(
           container: true,
           onIncrease: () => _step(1),
@@ -180,16 +173,18 @@ class _ReportsTabBarState extends State<ReportsTabBar>
                         _pill(p, l, tab, tab == widget.value),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  // The brand segment of the rule, in content coordinates,
-                  // so it moves with the strip.
+                  // App UI design: no rule under the pills; the indicator
+                  // keeps tracking the active pill, drawn invisibly.
                   SizedBox(
-                    height: _indicatorHeight,
+                    height: 0,
                     child: AnimatedBuilder(
                       animation: _move,
                       builder: (context, _) => CustomPaint(
                         key: const Key('reports-category-indicator'),
-                        painter: ReportsIndicatorPainter(_current, p.brand),
+                        painter: ReportsIndicatorPainter(
+                          _current,
+                          const Color(0x00000000),
+                        ),
                       ),
                     ),
                   ),
@@ -214,11 +209,11 @@ class _ReportsTabBarState extends State<ReportsTabBar>
         opacity: 0.7,
         onTap: () => widget.onChange(tab),
         child: Container(
-          constraints: BoxConstraints(minHeight: sp(11)),
+          height: 40,
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(horizontal: sp(4)),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: selected ? p.brand : p.card,
+            color: selected ? p.brand : p.backgroundElevated,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
@@ -226,8 +221,16 @@ class _ReportsTabBarState extends State<ReportsTabBar>
             key: _labelKeys[tab],
             maxLines: 1,
             style: selected
-                ? tw(TwSize.px13, TwWeight.bold, p.onBrand)
-                : tw(TwSize.px13, TwWeight.medium, p.foregroundMuted),
+                ? tw(
+                    TwSize.base,
+                    TwWeight.semibold,
+                    p.onBrand,
+                  ).copyWith(fontSize: 15)
+                : tw(
+                    TwSize.base,
+                    TwWeight.medium,
+                    p.foreground,
+                  ).copyWith(fontSize: 15),
           ),
         ),
       ),

@@ -53,7 +53,7 @@ void main() {
     await openReports(tester, '/reports');
     expect(find.byType(ReportsScreen), findsOneWidget);
     expect(selected(tester, 'General'), isTrue);
-    expect(find.text('2 entries'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('2 entries')), findsOneWidget);
     expect(find.byType(SummaryGrid), findsOneWidget);
   });
 

@@ -63,43 +63,25 @@ class _KpiFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final card = Container(
-      padding: EdgeInsets.all(sp(4)),
+      padding: const EdgeInsets.all(18),
+      // App UI design: borderless, a plain sentence-case title.
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: sp(2),
         children: [
-          Row(
-            spacing: sp(2),
-            children: [
-              Container(
-                width: sp(7),
-                height: sp(7),
-                decoration: BoxDecoration(
-                  // `${tint}1F`: 12% alpha.
-                  color: tint.withValues(alpha: 0x1F / 255),
-                  borderRadius: BorderRadius.circular(radiusLg),
-                ),
-                child: Icon(icon, size: 15, color: tint),
-              ),
-              Expanded(
-                child: Text(
-                  label.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tw(TwSize.xs, TwWeight.medium, p.foregroundMuted)
-                      .copyWith(
-                        fontSize: scaledFontSize(context, 12, max: 15),
-                        letterSpacing:
-                            0.025 * scaledFontSize(context, 12, max: 15),
-                      ),
-                ),
-              ),
-            ],
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tw(
+              TwSize.base,
+              TwWeight.semibold,
+              p.foreground,
+            ).copyWith(fontSize: scaledFontSize(context, 15, max: 18)),
           ),
           ...children,
         ],

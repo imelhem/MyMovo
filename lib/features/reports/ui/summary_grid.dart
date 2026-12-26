@@ -16,13 +16,6 @@ import '../../../shared/widgets/kpi_card.dart';
 import '../../../shared/widgets/tw.dart';
 import 'tile_metrics.dart';
 
-const _icons = {
-  'balance': Ionicons.walletOutline,
-  'incomeTotal': Ionicons.trendingUp,
-  'costTotal': Ionicons.trendingDown,
-  'distanceTotal': Ionicons.speedometerOutline,
-};
-
 ReportWidget? _pick(List<ReportWidget> widgets, String key) =>
     widgets.where((w) => w.key == key).firstOrNull;
 
@@ -214,11 +207,6 @@ class SummaryCard extends ConsumerWidget {
     final tone = w?.kind == MetricKind.money && (w?.value ?? 0) < 0
         ? p.danger
         : p.foreground;
-    final caption = tw(
-      TwSize.xs,
-      TwWeight.medium,
-      p.foregroundMuted,
-    ).copyWith(letterSpacing: TwSize.xs.size * 0.025);
 
     return Semantics(
       button: true,
@@ -235,43 +223,26 @@ class SummaryCard extends ConsumerWidget {
         child: Container(
           width: width,
           constraints: BoxConstraints(minHeight: sp(11)),
-          padding: EdgeInsets.all(sp(4)),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: sp(2),
             children: [
-              Row(
-                spacing: sp(2),
-                children: [
-                  Container(
-                    width: sp(7),
-                    height: sp(7),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: p.backgroundElevated,
-                      borderRadius: BorderRadius.circular(radiusLg),
-                    ),
-                    child: Icon(
-                      _icons[w?.key ?? 'balance'] ?? Ionicons.statsChartOutline,
-                      size: 14,
-                      color: p.brand,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      label.toUpperCase(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: caption,
-                    ),
-                  ),
-                ],
+              // App UI design: a plain sentence-case title, no icon tile.
+              Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tw(
+                  TwSize.base,
+                  TwWeight.semibold,
+                  p.foreground,
+                ).copyWith(fontSize: 15),
               ),
               if (shown != null)
                 FittedBox(
@@ -423,8 +394,7 @@ class AnswerCard extends ConsumerWidget {
       padding: EdgeInsets.all(sp(4.5)),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

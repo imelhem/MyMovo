@@ -1,6 +1,7 @@
 // Port of legacy-rn/src/components/reports/period-selector.tsx: one summary
 // card (entry count and the resolved period) that opens the eight period
 // presets, with custom dates, in a fading bottom sheet.
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/ionicons.dart';
@@ -53,59 +54,50 @@ class PeriodSelector extends StatelessWidget {
     final current = periodPresets.contains(range)
         ? rangeLabel(l, range)
         : l.commonTimeRangeCustomRange;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: sp(4)),
-      child: Semantics(
-        button: true,
-        label: l.reportsPeriodChange,
-        hint: l.reportsPeriodCurrent(current),
-        excludeSemantics: false,
-        child: Pressed(
-          opacity: 0.7,
-          onTap: () => _open(context),
-          child: Container(
-            constraints: BoxConstraints(minHeight: sp(11)),
-            padding: EdgeInsets.symmetric(horizontal: sp(4)),
-            decoration: BoxDecoration(
-              color: p.card,
-              border: Border.all(color: p.border),
-              borderRadius: BorderRadius.circular(radius2xl),
-            ),
-            child: Row(
-              spacing: sp(3),
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l.reportsPeriodEntries(entryCount),
-                        style: tw(TwSize.base, TwWeight.semibold, p.foreground),
-                      ),
-                      Text(
-                        bounds == null
-                            ? l.reportsPeriodAllTime
-                            : '(${bounds.from} – ${bounds.to})',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tw(
-                          TwSize.xs,
-                          TwWeight.regular,
-                          p.foregroundMuted,
-                          mono: true,
-                        ),
-                      ),
-                    ],
-                  ),
+    // App UI design: a compact pill with the dates, beside the vehicle.
+    final lang = Localizations.localeOf(context).languageCode;
+    String day(String iso, {bool year = false}) {
+      final d = DateTime.tryParse('${iso}T00:00:00');
+      if (d == null) return iso;
+      return (year ? DateFormat.yMMMd(lang) : DateFormat.MMMd(lang)).format(d);
+    }
+
+    final dates = bounds == null
+        ? l.reportsPeriodAllTime
+        : '${day(bounds.from)} – ${day(bounds.to, year: true)}';
+    return Semantics(
+      button: true,
+      label: '${l.reportsPeriodChange}, ${l.reportsPeriodEntries(entryCount)}',
+      hint: l.reportsPeriodCurrent(current),
+      excludeSemantics: true,
+      child: Pressed(
+        opacity: 0.7,
+        onTap: () => _open(context),
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(Ionicons.calendarOutline, size: 16, color: p.foreground),
+              Flexible(
+                child: Text(
+                  dates,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tw(
+                    TwSize.base,
+                    TwWeight.semibold,
+                    p.foreground,
+                  ).copyWith(fontSize: 15),
                 ),
-                Icon(
-                  Ionicons.calendarOutline,
-                  size: 20,
-                  color: p.foregroundMuted,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
