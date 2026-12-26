@@ -22,12 +22,16 @@ class VehicleSelectorHeader extends StatelessWidget {
     required this.scope,
     required this.onScope,
     this.onShare,
+    this.trailing,
   });
 
   final List<Vehicle> vehicles;
   final VehicleScope scope;
   final ValueChanged<VehicleScope> onScope;
   final VoidCallback? onShare;
+
+  /// Beside the pill, e.g. the reminders' "1 overdue · 4 on track".
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -41,48 +45,54 @@ class VehicleSelectorHeader extends StatelessWidget {
       child: Row(
         spacing: sp(3),
         children: [
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: l.vehiclesDropdownSelectVehicle,
-              hint: l.reportsHeaderChangeVehicle,
-              child: Pressed(
-                onTap: () => _open(context),
-                child: Container(
-                  constraints: BoxConstraints(minHeight: sp(11)),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: sp(3),
-                    vertical: sp(2),
-                  ),
-                  decoration: BoxDecoration(
-                    color: p.card,
-                    border: Border.all(color: p.border),
-                    borderRadius: BorderRadius.circular(radius2xl),
-                  ),
-                  child: VehicleSelectorContent(
-                    vehicle: selected,
-                    title: selected == null
-                        ? l.reportsFiltersAllVehicles
-                        : null,
-                    subtitle: selected == null
-                        ? l.reportsHeaderAllVehiclesSubtitle(vehicles.length)
-                        : null,
-                  ),
+          // App UI design: the vehicle as a compact pill.
+          Semantics(
+            button: true,
+            label: l.vehiclesDropdownSelectVehicle,
+            hint: l.reportsHeaderChangeVehicle,
+            child: Pressed(
+              onTap: () => _open(context),
+              child: Container(
+                height: 40,
+                padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
+                decoration: BoxDecoration(
+                  color: p.card,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 200),
+                      child: Text(
+                        selected?.displayName ?? l.reportsFiltersAllVehicles,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tw(
+                          TwSize.base,
+                          TwWeight.semibold,
+                          p.foreground,
+                        ).copyWith(fontSize: 15),
+                      ),
+                    ),
+                    Icon(Ionicons.chevronDown, size: 16, color: p.foreground),
+                  ],
                 ),
               ),
             ),
           ),
+          Expanded(child: trailing ?? const SizedBox.shrink()),
           if (onShare != null)
             Pressed(
               semanticLabel: l.reportsHeaderShare,
               onTap: onShare,
               child: Container(
-                width: sp(11),
-                height: sp(11),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: p.card,
-                  border: Border.all(color: p.border),
-                  borderRadius: BorderRadius.circular(radius2xl),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   Ionicons.shareOutline,

@@ -30,6 +30,7 @@ import '../../shared/widgets/brand_button.dart';
 import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/main_tabs_header.dart';
 import '../../shared/widgets/reminder_status_line.dart';
+import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/reminder_detail_board.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_selector_header.dart';
@@ -322,8 +323,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
           actions: [
             if (ref.watch(sessionProvider).can(UserAction.create) &&
                 _vehicles.isNotEmpty)
-              _AddButton(
-                label: l.maintenanceUnifiedAdd,
+              HeaderAddButton(
+                semanticLabel: l.maintenanceUnifiedAdd,
                 onTap: () => context.openLegacy(
                   _selectedId != null && !_allVehicles
                       ? '/reminder-form?vehicleId=$_selectedId'
@@ -340,6 +341,25 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                   _selectedId ?? _vehicles.firstOrNull?.id ?? 0,
                 ),
           onScope: _setScope,
+          // App UI design: the status beside the vehicle pill.
+          trailing: loading || failed
+              ? null
+              : Builder(
+                  builder: (_) {
+                    final c = attentionCounts(_items);
+                    return Text(
+                      reminderStatusText(
+                        l,
+                        overdue: c.overdue,
+                        soon: c.soon,
+                        onTrack: c.upcoming,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                    );
+                  },
+                ),
         ),
         Expanded(
           child: loading
@@ -429,13 +449,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: sp(4),
         children: [
-          // App UI design: one status line in place of four tiles, then
-          // the filter as a segmented control.
-          ReminderStatusLine(
-            overdue: counts.overdue,
-            soon: counts.soon,
-            onTrack: counts.upcoming,
-          ),
+          // App UI design: the status sits beside the vehicle pill; the
+          // filter is a segmented control.
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
@@ -514,13 +529,15 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: sp(3),
         children: [
-          Text(
-            l.maintenanceSuggestedTitle.toUpperCase(),
-            style: tw(
-              TwSize.sm,
-              TwWeight.semibold,
-              p.foregroundMuted,
-              wider: true,
+          Semantics(
+            header: true,
+            child: Text(
+              l.maintenanceSuggestedTitle,
+              style: tw(
+                TwSize.lg,
+                TwWeight.bold,
+                p.foreground,
+              ).copyWith(fontSize: 20),
             ),
           ),
           Text(
@@ -539,40 +556,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                 ),
               ),
         ],
-      ),
-    );
-  }
-}
-
-class _AddButton extends StatelessWidget {
-  const _AddButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Pressed(
-      semanticLabel: label,
-      onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: sp(11)),
-        padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-        decoration: BoxDecoration(
-          color: p.brand,
-          borderRadius: BorderRadius.circular(radiusXl),
-        ),
-        child: ExcludeSemantics(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: sp(2),
-            children: [
-              Icon(Ionicons.add, size: 20, color: p.onBrand),
-              Text(label, style: tw(TwSize.base, TwWeight.semibold, p.onBrand)),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -603,7 +586,6 @@ class _AccentCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: p.card,
-          border: Border.all(color: p.border),
           borderRadius: BorderRadius.circular(radius),
         ),
         child: Stack(
@@ -928,29 +910,16 @@ class _SuggestionRow extends StatelessWidget {
     final p = context.palette;
     final l = AppLocalizations.of(context);
     final service = suggestion.type == _SuggestionType.service;
+    // App UI design: a borderless row, no icon.
     return Container(
-      padding: EdgeInsets.all(sp(4)),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         spacing: sp(3),
         children: [
-          Container(
-            width: sp(11),
-            height: sp(11),
-            decoration: BoxDecoration(
-              color: p.backgroundElevated,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              suggestion.icon,
-              size: 23,
-              color: service ? p.brand : p.amber,
-            ),
-          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

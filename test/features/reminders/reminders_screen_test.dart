@@ -172,7 +172,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('All vehicles').last);
     await settle(tester);
-    expect(find.text('1 vehicle in the fleet'), findsOneWidget);
+    // App UI design: the pill names the scope.
+    expect(find.text('All vehicles'), findsOneWidget);
     expect(find.text('Insurance'), findsOneWidget);
   });
 
