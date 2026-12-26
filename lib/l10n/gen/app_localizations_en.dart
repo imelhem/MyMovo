@@ -6137,9 +6137,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRowsFormats => 'Formats and units';
 
   @override
-  String get commonAddRecordMore => 'More records';
-
-  @override
   String reportsAnswerLoss(String amount) {
     return 'You spent $amount more than you earned.';
   }

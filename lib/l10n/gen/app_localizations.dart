@@ -10522,12 +10522,6 @@ abstract class AppLocalizations {
   /// **'Formats and units'**
   String get settingsRowsFormats;
 
-  /// Add sheet: heading over the compact grid of the less frequent record types.
-  ///
-  /// In en, this message translates to:
-  /// **'More records'**
-  String get commonAddRecordMore;
-
   /// Reports, General tab: the answer card when costs exceed income. {amount} is formatted money.
   ///
   /// In en, this message translates to:

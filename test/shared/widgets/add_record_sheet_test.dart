@@ -119,18 +119,10 @@ void main() {
     expect(opened, isEmpty);
   });
 
-  testWidgets('the close button, Dismiss and the overlay all close it', (
-    tester,
-  ) async {
+  testWidgets('the close button and the overlay both close it', (tester) async {
     await pumpSheet(tester);
     for (final close in <Future<void> Function()>[
       () => tester.tap(labelled('Close menu')),
-      () async {
-        // The sheet scrolls on a short screen; Dismiss closes the list.
-        await tester.ensureVisible(find.text('Dismiss'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Dismiss'));
-      },
       // The overlay, above the sheet.
       () => tester.tapAt(const Offset(10, 10)),
     ]) {

@@ -1698,7 +1698,6 @@
   "statusDueSoonCount": "{count} скоро",
   "statusOnTrackCount": "{count} в срок",
   "settingsRowsFormats": "Форматы и единицы",
-  "commonAddRecordMore": "Другие записи",
   "reportsAnswerLoss": "Вы потратили на {amount} больше, чем заработали.",
   "reportsAnswerProfit": "Вы заработали на {amount} больше, чем потратили.",
   "reportsAnswerEven": "Доходы и расходы равны."

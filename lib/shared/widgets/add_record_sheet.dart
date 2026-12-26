@@ -107,7 +107,8 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
     final maxHeight = height - media.padding.top - 12;
 
     // App UI design: fill-ups and expenses are most of what people log, so
-    // they are two large cards; the other six sit in a compact grid.
+    // they are two large cards at the bottom, nearest the thumb; the other
+    // six sit in a compact grid above them.
     final sheet = LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth - 40;
@@ -155,6 +156,29 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
                   ),
                 ),
                 _header(l, p, dark, mayCreate),
+                GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  // Not the screen's safe-area padding.
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: large ? 1.4 : width / columns / 84,
+                  children: [
+                    for (final o in small)
+                      open(
+                        o,
+                        (onTap) => _Tile(
+                          option: o,
+                          color: _lightColor(p, o.key, dark),
+                          background: p.background,
+                          onTap: onTap,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 // Side by side the cards share the taller one's height.
                 IntrinsicHeight(
                   child: Flex(
@@ -180,40 +204,6 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 20, 2, 10),
-                  child: Text(
-                    l.commonAddRecordMore,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: p.foregroundMuted,
-                    ),
-                  ),
-                ),
-                GridView.count(
-                  crossAxisCount: columns,
-                  shrinkWrap: true,
-                  // Not the screen's safe-area padding.
-                  padding: EdgeInsets.zero,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: large ? 1.4 : width / columns / 92,
-                  children: [
-                    for (final o in small)
-                      open(
-                        o,
-                        (onTap) => _Tile(
-                          option: o,
-                          color: _lightColor(p, o.key, dark),
-                          background: p.background,
-                          onTap: onTap,
-                        ),
-                      ),
-                  ],
-                ),
-                _footer(l, p),
               ],
             ),
           ),
@@ -331,46 +321,6 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
           ],
         ),
       );
-
-  Widget _footer(AppLocalizations l, AppPalette p) => Padding(
-    padding: const EdgeInsets.only(top: 16),
-    child: Row(
-      spacing: 8,
-      children: [
-        Icon(Ionicons.phonePortraitOutline, size: 16, color: p.foregroundMuted),
-        Expanded(
-          child: Text(
-            l.commonAddRecordLocalNote,
-            style: TextStyle(
-              fontSize: 14,
-              height: 19 / 14,
-              color: p.foregroundMuted,
-            ),
-          ),
-        ),
-        Semantics(
-          button: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onClose,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              alignment: Alignment.center,
-              child: Text(
-                l.commonAddRecordDismiss,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: p.brand,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// FiraSans_600SemiBold.
@@ -418,10 +368,10 @@ class _Tile extends StatelessWidget {
             splashColor: color.withAlpha(0x26),
             highlightColor: Colors.transparent,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 8,
+                spacing: 6,
                 children: [
                   Icon(option.icon, size: 24, color: color),
                   Text(

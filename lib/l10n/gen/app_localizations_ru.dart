@@ -6207,9 +6207,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsRowsFormats => 'Форматы и единицы';
 
   @override
-  String get commonAddRecordMore => 'Другие записи';
-
-  @override
   String reportsAnswerLoss(String amount) {
     return 'Вы потратили на $amount больше, чем заработали.';
   }

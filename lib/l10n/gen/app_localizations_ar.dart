@@ -6166,9 +6166,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRowsFormats => 'التنسيقات والوحدات';
 
   @override
-  String get commonAddRecordMore => 'سجلات أخرى';
-
-  @override
   String reportsAnswerLoss(String amount) {
     return 'أنفقت $amount أكثر مما كسبت.';
   }
