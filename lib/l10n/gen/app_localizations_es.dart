@@ -6219,4 +6219,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportsAnswerEven => 'Ingresos y costes están igualados.';
+
+  @override
+  String odometerPadSince(String distance) {
+    return '$distance desde la última lectura';
+  }
+
+  @override
+  String get odometerPadDeleteDigit => 'Borrar dígito';
 }

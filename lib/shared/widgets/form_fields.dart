@@ -53,6 +53,7 @@ class AppFormField extends StatelessWidget {
     this.semanticLabel,
     this.trailing,
     this.accent = false,
+    this.odometerPad = false,
   });
 
   final String label;
@@ -84,6 +85,31 @@ class AppFormField extends StatelessWidget {
   /// App UI design: the figure a form adds up to (a fill-up's total) sits on
   /// the accent fill, larger.
   final bool accent;
+
+  /// Typed on [OdometerPad], the PIN-style keypad sheet, not the system
+  /// keyboard (hardware keys and accessibility input still reach the field).
+  final bool odometerPad;
+
+  Future<void> _openPad(BuildContext context) async {
+    final field = controller;
+    if (field == null) return;
+    final typed = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => OdometerPad(
+        title: label,
+        initial: field.text.trim(),
+        subtitle: hint,
+        decimal: keyboardType?.decimal ?? false,
+      ),
+    );
+    if (!context.mounted) return;
+    FocusScope.of(context).unfocus();
+    if (typed == null) return;
+    field.text = typed;
+    onChanged?.call(typed);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +191,12 @@ class AppFormField extends StatelessWidget {
                           onChanged: onChanged,
                           readOnly: disabled,
                           obscureText: obscureText,
-                          keyboardType: keyboardType,
+                          keyboardType: odometerPad && !disabled
+                              ? TextInputType.none
+                              : keyboardType,
+                          onTap: odometerPad && !disabled
+                              ? () => _openPad(context)
+                              : null,
                           inputFormatters: inputFormatters,
                           maxLines: maxLines,
                           minLines: minLines,
@@ -367,8 +398,10 @@ class _FieldGroupScope extends InheritedWidget {
 }
 
 /// App UI design: the odometer as the brand's rolling drums, the last one in
-/// the brand orange. Typing goes to a hidden field over the drums (number
-/// keyboard); an empty field shows [placeholder]'s digits faded.
+/// the brand orange. A tap opens [OdometerPad], a PIN-style keypad sheet (the
+/// lock screen's keys); the hidden field under the drums keeps hardware
+/// keyboards and accessibility input working. An empty field shows
+/// [placeholder]'s digits faded.
 class OdometerDrumField extends StatefulWidget {
   const OdometerDrumField({
     super.key,
@@ -378,10 +411,18 @@ class OdometerDrumField extends StatefulWidget {
     this.placeholder,
     this.hint,
     this.error,
+    this.last,
+    this.formatDistance,
   });
 
   final String label;
   final TextEditingController controller;
+
+  /// The last recorded reading, for the pad's "since the last reading" line.
+  final num? last;
+
+  /// Formats a distance with its unit ("531 km").
+  final String Function(num)? formatDistance;
   final String? unit;
   final String? placeholder;
   final String? hint;
@@ -419,6 +460,23 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
 
   void _changed() => setState(() {});
 
+  Future<void> _openPad() async {
+    final typed = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => OdometerPad(
+        title: widget.label,
+        initial: widget.controller.text.trim(),
+        subtitle: widget.hint,
+        last: widget.last,
+        formatDistance: widget.formatDistance,
+      ),
+    );
+    _focus.unfocus();
+    if (typed != null) widget.controller.text = typed;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -427,36 +485,6 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
     final faded = text.isEmpty;
     final hasError = widget.error != null && widget.error!.isNotEmpty;
     final digits = shown.characters.toList();
-    Widget drum(String ch, bool last) {
-      final face = last ? const Color(0xFFF0532D) : Colors.white;
-      final band = last ? const Color(0xFFDC4723) : const Color(0xFFE4ECEB);
-      return Container(
-        width: 31,
-        height: 50,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [band, band, face, face, band, band],
-            stops: const [0, 0.1, 0.1, 0.9, 0.9, 1],
-          ),
-        ),
-        child: Text(
-          ch,
-          style: tw(
-            TwSize.base,
-            TwWeight.medium,
-            (last ? Colors.white : const Color(0xFF102524)).withValues(
-              alpha: faded ? 0.45 : 1,
-            ),
-            mono: true,
-          ).copyWith(fontSize: 30, height: 1),
-        ),
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(1.5),
@@ -504,13 +532,9 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
                                   color: p.heroChip,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: 3,
-                                  children: [
-                                    for (final (i, ch) in digits.indexed)
-                                      drum(ch, i == digits.length - 1),
-                                  ],
+                                child: OdometerDrums(
+                                  digits: digits,
+                                  faded: faded,
                                 ),
                               ),
                               if (widget.unit != null)
@@ -539,7 +563,8 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
                       child: TextField(
                         controller: widget.controller,
                         focusNode: _focus,
-                        keyboardType: TextInputType.number,
+                        keyboardType: TextInputType.none,
+                        onTap: _openPad,
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                         ],
@@ -1114,6 +1139,324 @@ class _Stepper extends StatelessWidget {
             Ionicons.chevronDown,
             l.commonListSelectDecrease(label),
             value <= 0 ? max : value - 1,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The brand's rolling drums for [digits]; the last one in the brand orange.
+class OdometerDrums extends StatelessWidget {
+  const OdometerDrums({
+    super.key,
+    required this.digits,
+    this.faded = false,
+    this.large = false,
+  });
+
+  final List<String> digits;
+  final bool faded;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget drum(String ch, bool last) {
+      final face = last ? const Color(0xFFF0532D) : Colors.white;
+      final band = last ? const Color(0xFFDC4723) : const Color(0xFFE4ECEB);
+      return Container(
+        width: large ? 45 : 31,
+        height: large ? 72 : 50,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [band, band, face, face, band, band],
+            stops: large
+                ? const [0, 0.07, 0.07, 0.93, 0.93, 1]
+                : const [0, 0.1, 0.1, 0.9, 0.9, 1],
+          ),
+        ),
+        child: Text(
+          ch,
+          style: tw(
+            TwSize.base,
+            TwWeight.medium,
+            (last ? Colors.white : const Color(0xFF102524)).withValues(
+              alpha: faded ? 0.45 : 1,
+            ),
+            mono: true,
+          ).copyWith(fontSize: large ? 44 : 30, height: 1),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        for (final (i, ch) in digits.indexed) drum(ch, i == digits.length - 1),
+      ],
+    );
+  }
+}
+
+/// App UI design (AppOdometerPad): a brand-coloured sheet with large drums,
+/// the distance since the last reading, and the lock screen's keypad. Pops
+/// the typed digits on Done, null on close.
+class OdometerPad extends StatefulWidget {
+  const OdometerPad({
+    super.key,
+    required this.title,
+    required this.initial,
+    this.subtitle,
+    this.last,
+    this.formatDistance,
+    this.decimal = false,
+  });
+
+  final String title;
+
+  /// The reading already in the field: shown faded, and replaced (not
+  /// extended) by the first key pressed.
+  final String initial;
+
+  /// Offers a decimal point (hour meters, readings).
+  final bool decimal;
+  final String? subtitle;
+  final num? last;
+  final String Function(num)? formatDistance;
+
+  @override
+  State<OdometerPad> createState() => _OdometerPadState();
+}
+
+class _OdometerPadState extends State<OdometerPad> {
+  late final String _initial = widget.initial.replaceAll(
+    RegExp(widget.decimal ? '[^0-9.]' : '[^0-9]'),
+    '',
+  );
+
+  /// What has been typed; empty until the first key, which starts a new
+  /// reading rather than extending the old one.
+  String _value = '';
+
+  void _press(String digit) {
+    if (_value.length >= 9) return;
+    if (digit == '.' && (!widget.decimal || _value.contains('.'))) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (digit == '.' && _value.isEmpty) {
+        _value = '0.';
+      } else {
+        _value = _value == '0' && digit != '.' ? digit : _value + digit;
+      }
+    });
+  }
+
+  void _delete() {
+    if (_value.isEmpty) return;
+    HapticFeedback.selectionClick();
+    setState(() => _value = _value.substring(0, _value.length - 1));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final ink = p.onBrand;
+    final typed = num.tryParse(_value);
+    final last = widget.last;
+    final shown = _value.isNotEmpty
+        ? _value
+        : _initial.isNotEmpty
+        ? _initial
+        : (last?.round().toString() ?? '0');
+    final since = typed != null && last != null && widget.formatDistance != null
+        ? typed - last
+        : null;
+    Widget key(String digit) => Pressed(
+      opacity: 0.8,
+      semanticLabel: digit,
+      onTap: () => _press(digit),
+      child: Container(
+        height: 60,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: ExcludeSemantics(
+          child: Text(
+            digit,
+            style: tw(
+              TwSize.base,
+              TwWeight.medium,
+              const Color(0xFF102524),
+              mono: true,
+            ).copyWith(fontSize: 26),
+          ),
+        ),
+      ),
+    );
+    return Container(
+      key: const Key('odometer-pad'),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        24,
+        20,
+        28 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: BoxDecoration(
+        color: p.hero,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        widget.title,
+                        style: TextStyle(
+                          fontSize: 26,
+                          height: 30 / 26,
+                          fontWeight: FontWeight.w700,
+                          color: ink,
+                        ),
+                      ),
+                    ),
+                    if (widget.subtitle != null)
+                      Text(
+                        widget.subtitle!,
+                        style: tw(
+                          TwSize.base,
+                          TwWeight.regular,
+                          ink,
+                        ).copyWith(fontSize: 15),
+                      ),
+                  ],
+                ),
+              ),
+              Pressed(
+                opacity: 0.7,
+                semanticLabel: l.commonClose,
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: p.heroChip,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(Ionicons.close, size: 22, color: ink),
+                ),
+              ),
+            ],
+          ),
+          Semantics(
+            liveRegion: true,
+            label: _value.isEmpty ? widget.title : _value,
+            child: ExcludeSemantics(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: p.heroChip,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: OdometerDrums(
+                        digits: shown.characters.toList(),
+                        faded: _value.isEmpty,
+                        large: true,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (since != null && since > 0)
+            Text(
+              l.odometerPadSince(widget.formatDistance!(since)),
+              textAlign: TextAlign.center,
+              style: tw(TwSize.base, TwWeight.medium, ink),
+            ),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: 60,
+              children: [
+                for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
+                  key(d),
+                if (widget.decimal) key('.') else const SizedBox.shrink(),
+                key('0'),
+                Pressed(
+                  opacity: 0.7,
+                  semanticLabel: l.odometerPadDeleteDigit,
+                  onTap: _delete,
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        l.commonDelete,
+                        style: tw(
+                          TwSize.base,
+                          TwWeight.medium,
+                          ink,
+                        ).copyWith(fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Pressed(
+            opacity: 0.9,
+            semanticLabel: l.commonDone,
+            // Done with nothing typed keeps the reading as it was.
+            onTap: () =>
+                Navigator.of(context).pop(_value.isEmpty ? _initial : _value),
+            child: Container(
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: p.amberFill,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: ExcludeSemantics(
+                child: Text(
+                  l.commonDone,
+                  style: tw(
+                    TwSize.base,
+                    TwWeight.medium,
+                    p.onAmberFill,
+                  ).copyWith(fontSize: 17),
+                ),
+              ),
+            ),
           ),
         ],
       ),

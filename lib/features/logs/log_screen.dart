@@ -655,6 +655,7 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                 ),
               ),
       AppFormField(
+        odometerPad: true,
         label: l.maintenanceFuelFormOdometerWithUnit(
           f.odometerUnitSuffix(vehicle?.odometerUnit.name),
         ),
@@ -830,6 +831,7 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
         error: _errors['expenseDiscount'],
       ),
       AppFormField(
+        odometerPad: true,
         label: l.maintenanceQuickLogOdometer,
         controller: _expenseOdometer,
         placeholder: l.maintenanceExpenseFormOdometerPlaceholder,

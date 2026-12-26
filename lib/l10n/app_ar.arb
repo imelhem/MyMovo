@@ -1700,5 +1700,7 @@
   "settingsRowsFormats": "التنسيقات والوحدات",
   "reportsAnswerLoss": "أنفقت {amount} أكثر مما كسبت.",
   "reportsAnswerProfit": "كسبت {amount} أكثر مما أنفقت.",
-  "reportsAnswerEven": "الدخل والتكاليف متساويان."
+  "reportsAnswerEven": "الدخل والتكاليف متساويان.",
+  "odometerPadSince": "{distance} منذ آخر قراءة",
+  "odometerPadDeleteDigit": "حذف رقم"
 }

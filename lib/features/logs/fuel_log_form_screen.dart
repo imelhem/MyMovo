@@ -986,6 +986,8 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
           controller: _odometer,
           unit: f.odometerUnitSuffix(unitName),
           placeholder: _lastOdometer?.round().toString() ?? '45000',
+          last: _lastOdometer,
+          formatDistance: (d) => f.km(d, unitName),
           error: _errors.odometer,
           hint: _lastOdometer != null
               ? l.maintenanceFuelFormLastRecorded(

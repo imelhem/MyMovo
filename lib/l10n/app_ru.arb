@@ -1700,5 +1700,7 @@
   "settingsRowsFormats": "Форматы и единицы",
   "reportsAnswerLoss": "Вы потратили на {amount} больше, чем заработали.",
   "reportsAnswerProfit": "Вы заработали на {amount} больше, чем потратили.",
-  "reportsAnswerEven": "Доходы и расходы равны."
+  "reportsAnswerEven": "Доходы и расходы равны.",
+  "odometerPadSince": "{distance} с последнего показания",
+  "odometerPadDeleteDigit": "Удалить цифру"
 }

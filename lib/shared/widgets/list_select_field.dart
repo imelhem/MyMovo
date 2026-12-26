@@ -155,10 +155,9 @@ class _ListSelectFieldState extends ConsumerState<ListSelectField> {
               sp(2.5),
               sp(2.5),
             ),
-            decoration: inputSurface(
-              p,
-              error: error != null && error.isNotEmpty,
-            ),
+            decoration: FieldGroup.contains(context)
+                ? null
+                : inputSurface(p, error: error != null && error.isNotEmpty),
             child: ExcludeSemantics(
               child: Row(
                 spacing: sp(3),

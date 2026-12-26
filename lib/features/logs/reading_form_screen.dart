@@ -272,6 +272,7 @@ class _ReadingFormState extends ConsumerState<ReadingFormScreen> {
           ),
         ),
         AppFormField(
+          odometerPad: true,
           label: usageMeterLabelWithUnit(l, f, _odometerUnit?.name),
           controller: _odometer,
           placeholder: l.maintenanceReadingFormOdometerPlaceholder,

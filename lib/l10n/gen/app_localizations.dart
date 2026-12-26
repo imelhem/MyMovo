@@ -10539,6 +10539,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income and costs are even.'**
   String get reportsAnswerEven;
+
+  /// Odometer pad: distance between the typed reading and the last one. {distance} is formatted, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} since the last reading'**
+  String odometerPadSince(String distance);
+
+  /// Odometer pad: the key that removes the last digit (screen reader label).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get odometerPadDeleteDigit;
 }
 
 class _AppLocalizationsDelegate

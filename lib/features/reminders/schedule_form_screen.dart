@@ -18,6 +18,7 @@ import '../../data/schedules/schedule_reminders.dart';
 import '../../data/schedules/schedules.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/log_form/form_chrome.dart';
 import '../../shared/alert.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/task_duplicate_check.dart';
@@ -616,25 +617,13 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
     ),
   );
 
-  Widget _saveButton(AppPalette p, AppLocalizations l) => Pressed(
-    opacity: 0.9,
+  Widget _saveButton(AppPalette p, AppLocalizations l) => FormPrimaryButton(
+    label: _saving
+        ? l.schedulesFormSaving
+        : _editingId != null
+        ? l.schedulesFormSaveChanges
+        : l.schedulesFormAddSchedule,
     onTap: _saving ? null : _save,
-    child: Container(
-      alignment: Alignment.center,
-      padding: EdgeInsets.symmetric(vertical: sp(4)),
-      decoration: BoxDecoration(
-        color: p.brand,
-        borderRadius: BorderRadius.circular(radius2xl),
-      ),
-      child: Text(
-        _saving
-            ? l.schedulesFormSaving
-            : _editingId != null
-            ? l.schedulesFormSaveChanges
-            : l.schedulesFormAddSchedule,
-        style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
-      ),
-    ),
   );
 
   Widget _logServiceButton(AppPalette p, AppLocalizations l) => Pressed(

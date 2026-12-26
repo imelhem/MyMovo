@@ -6148,4 +6148,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsAnswerEven => 'Income and costs are even.';
+
+  @override
+  String odometerPadSince(String distance) {
+    return '$distance since the last reading';
+  }
+
+  @override
+  String get odometerPadDeleteDigit => 'Delete digit';
 }

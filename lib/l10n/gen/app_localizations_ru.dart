@@ -6218,4 +6218,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reportsAnswerEven => 'Доходы и расходы равны.';
+
+  @override
+  String odometerPadSince(String distance) {
+    return '$distance с последнего показания';
+  }
+
+  @override
+  String get odometerPadDeleteDigit => 'Удалить цифру';
 }

@@ -232,6 +232,7 @@ class _OnboardingVehicleScreenState
                       mono: true,
                     ),
                     AppFormField(
+                      odometerPad: true,
                       // Legacy passes the raw unit key, `hrs` for hours.
                       label: l.commonOnboardingVehicleOdometer(
                         _odometerUnit == OdometerUnit.hours

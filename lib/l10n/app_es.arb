@@ -1711,5 +1711,7 @@
   "settingsRowsFormats": "Formatos y unidades",
   "reportsAnswerLoss": "Gastaste {amount} más de lo que ganaste.",
   "reportsAnswerProfit": "Ganaste {amount} más de lo que gastaste.",
-  "reportsAnswerEven": "Ingresos y costes están igualados."
+  "reportsAnswerEven": "Ingresos y costes están igualados.",
+  "odometerPadSince": "{distance} desde la última lectura",
+  "odometerPadDeleteDigit": "Borrar dígito"
 }

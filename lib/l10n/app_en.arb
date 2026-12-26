@@ -8027,5 +8027,18 @@
   "reportsAnswerEven": "Income and costs are even.",
   "@reportsAnswerEven": {
     "description": "Reports, General tab: the answer card when income equals costs."
+  },
+  "odometerPadSince": "{distance} since the last reading",
+  "@odometerPadSince": {
+    "description": "Odometer pad: distance between the typed reading and the last one. {distance} is formatted, with its unit.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerPadDeleteDigit": "Delete digit",
+  "@odometerPadDeleteDigit": {
+    "description": "Odometer pad: the key that removes the last digit (screen reader label)."
   }
 }

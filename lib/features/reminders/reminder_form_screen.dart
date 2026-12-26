@@ -649,27 +649,19 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
           ),
         ),
         if (_dueMode != DueMode.odometer)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: sp(3),
-            children: [
-              Expanded(
-                child: DateField(
-                  label: l.commonDateTimeDueDate,
-                  value: _dueDate,
-                  onChanged: (v) => setState(() => _dueDate = v),
-                  error: _errors.date,
-                ),
-              ),
-              Expanded(
-                child: TimeField(
-                  label: l.commonDateTimeTime,
-                  value: _dueTime,
-                  onChanged: (v) => setState(() => _dueTime = v),
-                  error: _errors.time,
-                ),
-              ),
-            ],
+          DateTimeRow(
+            date: DateField(
+              label: l.commonDateTimeDueDate,
+              value: _dueDate,
+              onChanged: (v) => setState(() => _dueDate = v),
+              error: _errors.date,
+            ),
+            time: TimeField(
+              label: l.commonDateTimeTime,
+              value: _dueTime,
+              onChanged: (v) => setState(() => _dueTime = v),
+              error: _errors.time,
+            ),
           ),
         if (_dueMode != DueMode.date)
           AppFormField(
@@ -776,25 +768,13 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
           onChanged: (v) => setState(() => _attachments = v),
           onBusyChanged: (busy) => setState(() => _attachmentBusy = busy),
         ),
-        Pressed(
-          opacity: 0.9,
+        FormPrimaryButton(
+          label: _saving
+              ? l.maintenanceReminderFormSaving
+              : _editingId != null
+              ? l.maintenanceReminderFormSaveChanges
+              : l.maintenanceReminderFormCreate,
           onTap: _saving || _attachmentBusy ? null : _save,
-          child: Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(vertical: sp(4)),
-            decoration: BoxDecoration(
-              color: p.brand,
-              borderRadius: BorderRadius.circular(radius2xl),
-            ),
-            child: Text(
-              _saving
-                  ? l.maintenanceReminderFormSaving
-                  : _editingId != null
-                  ? l.maintenanceReminderFormSaveChanges
-                  : l.maintenanceReminderFormCreate,
-              style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
-            ),
-          ),
         ),
       ],
     );

@@ -549,40 +549,40 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
           placeholder: l.maintenanceExpenseFormTitlePlaceholder,
           textCapitalization: TextCapitalization.sentences,
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: sp(3),
-          children: [
-            Expanded(
-              child: DateField(
+        // App UI design: date, time and odometer share one card.
+        FieldGroup(
+          rows: [
+            [
+              DateField(
                 label: l.maintenanceExpenseFormDate,
                 value: _date,
                 onChanged: (v) => setState(() => _date = v),
                 error: _errors.date,
               ),
-            ),
-            Expanded(
-              child: TimeField(
+              TimeField(
                 label: l.maintenanceExpenseFormTime,
                 value: _time,
                 onChanged: (v) => setState(() => _time = v),
                 error: _errors.time,
               ),
-            ),
+            ],
+            [
+              AppFormField(
+                odometerPad: true,
+                label: l.maintenanceExpenseFormOdometer,
+                controller: _odometer,
+                placeholder: l.maintenanceExpenseFormOdometerPlaceholder,
+                keyboardType: TextInputType.number,
+                error: _errors.odometer,
+                hint: _lastReading != null
+                    ? l.maintenanceExpenseFormLastRecorded(
+                        f.km(_lastReading!, _odometerUnit?.name),
+                      )
+                    : null,
+                mono: true,
+              ),
+            ],
           ],
-        ),
-        AppFormField(
-          label: l.maintenanceExpenseFormOdometer,
-          controller: _odometer,
-          placeholder: l.maintenanceExpenseFormOdometerPlaceholder,
-          keyboardType: TextInputType.number,
-          error: _errors.odometer,
-          hint: _lastReading != null
-              ? l.maintenanceExpenseFormLastRecorded(
-                  f.km(_lastReading!, _odometerUnit?.name),
-                )
-              : null,
-          mono: true,
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -742,54 +742,74 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
           error: _errors.discount,
           mono: true,
         ),
+        // App UI design: the total on the accent fill.
         Container(
-          padding: EdgeInsets.all(sp(4)),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: p.brand.withValues(alpha: 0.1),
-            border: Border.all(color: p.brand.withValues(alpha: 0.4)),
-            borderRadius: BorderRadius.circular(radius2xl),
+            color: p.amberFill,
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 l.maintenanceExpenseFormTotal,
-                style: tw(TwSize.sm, TwWeight.medium, p.foregroundMuted),
+                style: tw(
+                  TwSize.base,
+                  TwWeight.regular,
+                  p.onAmberFill,
+                ).copyWith(fontSize: 16),
               ),
               Text(
                 f.money(_total),
                 key: const Key('expense-total'),
-                style: tw(TwSize.x2l, TwWeight.bold, p.brand, mono: true),
+                style: tw(
+                  TwSize.base,
+                  TwWeight.medium,
+                  p.onAmberFill,
+                  mono: true,
+                ).copyWith(fontSize: 30, height: 36 / 30),
               ),
             ],
           ),
         ),
         if (_errors.total != null) Text(_errors.total!, style: danger),
-        ListSelectField(
-          label: l.maintenanceExpenseFormLocation,
-          category: ListCategory.place,
-          valueId: _locationId,
-          onChanged: (id, _) => setState(() => _locationId = id),
-          placeholder: l.maintenanceExpenseFormSelectLocation,
-        ),
-        ListSelectField(
-          label: l.maintenanceExpenseFormDriver,
-          category: ListCategory.driver,
-          valueId: _driverId,
-          onChanged: (id, _) => setState(() => _driverId = id),
-          placeholder: l.maintenanceExpenseFormSelectDriver,
-        ),
-        ListSelectField(
-          label: l.maintenanceExpenseFormPayment,
-          category: ListCategory.paymentMethod,
-          valueId: paymentValueId,
-          onChanged: (_, item) => setState(() {
-            _paymentMethod = item?.name ?? '';
-            if (item != null && !_paymentItems.any((e) => e.id == item.id)) {
-              _paymentItems = [..._paymentItems, item];
-            }
-          }),
-          placeholder: l.maintenanceExpenseFormSelectPayment,
+        FieldGroup(
+          rows: [
+            [
+              ListSelectField(
+                label: l.maintenanceExpenseFormLocation,
+                category: ListCategory.place,
+                valueId: _locationId,
+                onChanged: (id, _) => setState(() => _locationId = id),
+                placeholder: l.maintenanceExpenseFormSelectLocation,
+              ),
+            ],
+            [
+              ListSelectField(
+                label: l.maintenanceExpenseFormDriver,
+                category: ListCategory.driver,
+                valueId: _driverId,
+                onChanged: (id, _) => setState(() => _driverId = id),
+                placeholder: l.maintenanceExpenseFormSelectDriver,
+              ),
+            ],
+            [
+              ListSelectField(
+                label: l.maintenanceExpenseFormPayment,
+                category: ListCategory.paymentMethod,
+                valueId: paymentValueId,
+                onChanged: (_, item) => setState(() {
+                  _paymentMethod = item?.name ?? '';
+                  if (item != null &&
+                      !_paymentItems.any((e) => e.id == item.id)) {
+                    _paymentItems = [..._paymentItems, item];
+                  }
+                }),
+                placeholder: l.maintenanceExpenseFormSelectPayment,
+              ),
+            ],
+          ],
         ),
         AppFormField(
           label: l.maintenanceExpenseFormNotes,
@@ -812,27 +832,15 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
           onChanged: (v) => setState(() => _attachments = v),
           onBusyChanged: (busy) => setState(() => _attachmentBusy = busy),
         ),
-        Pressed(
-          opacity: 0.9,
+        FormPrimaryButton(
+          label: _submission.saving
+              ? l.maintenanceExpenseFormSaving
+              : _editingId != null
+              ? l.maintenanceExpenseFormSaveChanges
+              : l.maintenanceExpenseFormAddExpense,
           onTap: _submission.saving || _vehicleLoading || _attachmentBusy
               ? null
               : _save,
-          child: Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(vertical: sp(4)),
-            decoration: BoxDecoration(
-              color: p.brand,
-              borderRadius: BorderRadius.circular(radius2xl),
-            ),
-            child: Text(
-              _submission.saving
-                  ? l.maintenanceExpenseFormSaving
-                  : _editingId != null
-                  ? l.maintenanceExpenseFormSaveChanges
-                  : l.maintenanceExpenseFormAddExpense,
-              style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
-            ),
-          ),
         ),
       ],
     );

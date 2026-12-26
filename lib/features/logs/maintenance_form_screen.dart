@@ -569,29 +569,22 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
           placeholder: l.maintenanceServiceFormTitlePlaceholder,
           textCapitalization: TextCapitalization.sentences,
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: sp(3),
-          children: [
-            Expanded(
-              child: DateField(
-                label: l.commonDateTimeDate,
-                value: _date,
-                onChanged: (v) => setState(() => _date = v),
-                error: _errors.date,
-              ),
-            ),
-            Expanded(
-              child: TimeField(
-                label: l.commonDateTimeTime,
-                value: _time,
-                onChanged: (v) => setState(() => _time = v),
-                error: _errors.time,
-              ),
-            ),
-          ],
+        DateTimeRow(
+          date: DateField(
+            label: l.commonDateTimeDate,
+            value: _date,
+            onChanged: (v) => setState(() => _date = v),
+            error: _errors.date,
+          ),
+          time: TimeField(
+            label: l.commonDateTimeTime,
+            value: _time,
+            onChanged: (v) => setState(() => _time = v),
+            error: _errors.time,
+          ),
         ),
         AppFormField(
+          odometerPad: true,
           label: l.maintenanceServiceFormOdometer(
             f.odometerUnitSuffix(_odometerUnit?.name),
           ),
@@ -845,27 +838,15 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
           onChanged: (v) => setState(() => _attachments = v),
           onBusyChanged: (busy) => setState(() => _attachmentBusy = busy),
         ),
-        Pressed(
-          opacity: 0.9,
+        FormPrimaryButton(
+          label: _submission.saving
+              ? l.maintenanceServiceFormSaving
+              : _editingId != null
+              ? l.maintenanceServiceFormSaveChanges
+              : l.maintenanceServiceFormAddService,
           onTap: _submission.saving || _vehicleLoading || _attachmentBusy
               ? null
               : _save,
-          child: Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(vertical: sp(4)),
-            decoration: BoxDecoration(
-              color: p.brand,
-              borderRadius: BorderRadius.circular(radius2xl),
-            ),
-            child: Text(
-              _submission.saving
-                  ? l.maintenanceServiceFormSaving
-                  : _editingId != null
-                  ? l.maintenanceServiceFormSaveChanges
-                  : l.maintenanceServiceFormAddService,
-              style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
-            ),
-          ),
         ),
       ],
     );

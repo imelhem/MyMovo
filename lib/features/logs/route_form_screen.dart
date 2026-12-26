@@ -535,6 +535,7 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
           ),
         ),
         AppFormField(
+          odometerPad: true,
           label: l.maintenanceRouteFormStartOdometer,
           controller: _startOdometer,
           placeholder: 'e.g. 45000',
@@ -568,6 +569,7 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
           ),
         ),
         AppFormField(
+          odometerPad: true,
           label: l.maintenanceRouteFormEndOdometer,
           controller: _endOdometer,
           placeholder: 'e.g. 45230',

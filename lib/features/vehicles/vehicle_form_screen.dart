@@ -285,6 +285,7 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                   mono: true,
                 ),
                 AppFormField(
+                  odometerPad: true,
                   label: l.vehiclesFormOdometer(
                     f.odometerUnitSuffix(_odometerUnit.name),
                   ),

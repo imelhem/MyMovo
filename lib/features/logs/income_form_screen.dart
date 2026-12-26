@@ -413,6 +413,7 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
           ),
         ),
         AppFormField(
+          odometerPad: true,
           label: l.maintenanceIncomeOdometerWithUnit(switch (unit) {
             OdometerUnit.mi => 'mi',
             OdometerUnit.hours => 'hrs',

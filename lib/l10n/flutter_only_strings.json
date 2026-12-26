@@ -150,5 +150,24 @@
     "ar": "الدخل والتكاليف متساويان.",
     "es": "Ingresos y costes están igualados.",
     "ru": "Доходы и расходы равны."
+  },
+  "odometerPadSince": {
+    "description": "Odometer pad: distance between the typed reading and the last one. {distance} is formatted, with its unit.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    },
+    "en": "{distance} since the last reading",
+    "ar": "{distance} منذ آخر قراءة",
+    "es": "{distance} desde la última lectura",
+    "ru": "{distance} с последнего показания"
+  },
+  "odometerPadDeleteDigit": {
+    "description": "Odometer pad: the key that removes the last digit (screen reader label).",
+    "en": "Delete digit",
+    "ar": "حذف رقم",
+    "es": "Borrar dígito",
+    "ru": "Удалить цифру"
   }
 }
