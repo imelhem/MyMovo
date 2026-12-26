@@ -27,7 +27,7 @@ void main() {
       'policy', (tester) async {
     await open(tester, '/about');
     expect(find.byType(AboutScreen), findsOneWidget);
-    expect(find.text(l.commonAppSlogan.toUpperCase()), findsOneWidget);
+    expect(find.text(l.commonAppSlogan), findsOneWidget);
     expect(find.textContaining('Version'), findsWidgets);
     for (final title in [
       l.aboutHighlightsLocalTitle,

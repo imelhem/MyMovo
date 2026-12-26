@@ -49,8 +49,7 @@ class AboutScreen extends ConsumerWidget {
     final muted = tw(TwSize.sm, TwWeight.regular, p.foregroundMuted);
     final card = BoxDecoration(
       color: p.card,
-      border: Border.all(color: p.border),
-      borderRadius: BorderRadius.circular(radius3xl),
+      borderRadius: BorderRadius.circular(24),
     );
 
     Widget iconTile(IconData icon) => Container(
@@ -87,8 +86,8 @@ class AboutScreen extends ConsumerWidget {
                       spacing: sp(2),
                       children: [
                         Container(
-                          width: sp(16),
-                          height: sp(16),
+                          width: 80,
+                          height: 80,
                           clipBehavior: Clip.antiAlias,
                           decoration: BoxDecoration(
                             color: p.backgroundElevated,
@@ -96,8 +95,8 @@ class AboutScreen extends ConsumerWidget {
                           ),
                           child: Image.asset(
                             'assets/images/mymovo-icon.png',
-                            width: 64,
-                            height: 64,
+                            width: 80,
+                            height: 80,
                           ),
                         ),
                         AppBrandTitle(
@@ -106,14 +105,13 @@ class AboutScreen extends ConsumerWidget {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: sp(4)),
                           child: BrandText(
-                            l.commonAppSlogan.toUpperCase(),
+                            l.commonAppSlogan,
                             textAlign: TextAlign.center,
                             style: tw(
-                              TwSize.xs,
-                              TwWeight.medium,
-                              p.foregroundMuted,
-                              wider: true,
-                            ),
+                              TwSize.base,
+                              TwWeight.semibold,
+                              p.brand,
+                            ).copyWith(fontSize: 17),
                           ),
                         ),
                         Padding(
@@ -124,22 +122,14 @@ class AboutScreen extends ConsumerWidget {
                             style: muted,
                           ),
                         ),
-                        Container(
-                          margin: EdgeInsets.only(top: sp(1)),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: sp(3),
-                            vertical: sp(1),
-                          ),
-                          decoration: BoxDecoration(
-                            color: p.backgroundElevated,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
+                        Padding(
+                          padding: EdgeInsets.only(top: sp(1)),
                           child: BrandText(
                             l.settingsRowsVersion(version),
                             style: tw(
-                              TwSize.xs,
+                              TwSize.sm,
                               TwWeight.regular,
-                              p.foregroundMuted,
+                              p.foreground,
                               mono: true,
                             ),
                           ),
@@ -153,13 +143,12 @@ class AboutScreen extends ConsumerWidget {
                     child: Semantics(
                       header: true,
                       child: BrandText(
-                        l.aboutSectionsPrivacy.toUpperCase(),
+                        l.aboutSectionsPrivacy,
                         style: tw(
-                          TwSize.xs,
-                          TwWeight.medium,
-                          p.foregroundMuted,
-                          wider: true,
-                        ),
+                          TwSize.lg,
+                          TwWeight.bold,
+                          p.foreground,
+                        ).copyWith(fontSize: 20),
                       ),
                     ),
                   ),

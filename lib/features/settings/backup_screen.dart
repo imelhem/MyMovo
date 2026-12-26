@@ -22,6 +22,7 @@ import '../../shared/alert.dart';
 import '../../shared/focus_task.dart';
 import '../../shared/hooks/dynamic_type.dart';
 import '../../shared/widgets/brand_text.dart';
+import '../../shared/widgets/card_segments.dart';
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/tw.dart';
 
@@ -290,17 +291,36 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
       );
     }
 
+    // App UI design: borderless cards, section headings, rows with hairlines.
+    Widget heading(String title) => Padding(
+      padding: EdgeInsets.only(top: sp(2)),
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: tw(
+            TwSize.lg,
+            TwWeight.bold,
+            p.foreground,
+          ).copyWith(fontSize: 20),
+        ),
+      ),
+    );
+
     Widget card({required List<Widget> children}) => Container(
-      padding: EdgeInsets.all(sp(4)),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: sp(3),
-        children: children,
+        children: [
+          for (final (n, child) in children.indexed) ...[
+            if (n > 0) Container(height: 1, color: p.border),
+            child,
+          ],
+        ],
       ),
     );
 
@@ -311,114 +331,52 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
       FocusNode? focusNode,
       ValueChanged<String>? onChanged,
       String? hint,
+      String? note,
     }) => Semantics(
       label: label,
       hint: hint,
       textField: true,
-      child: Container(
-        padding: EdgeInsets.all(sp(3)),
-        decoration: BoxDecoration(
-          color: p.background,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(radiusXl),
-        ),
-        child: TextField(
-          controller: _password,
-          focusNode: focusNode,
-          readOnly: !editable,
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          onChanged: onChanged,
-          cursorColor: p.brand,
-          style: text(body, TwWeight.regular, p.foreground),
-          decoration: InputDecoration.collapsed(
-            hintText: placeholder,
-            hintStyle: text(body, TwWeight.regular, p.foregroundMuted),
-          ),
-        ),
-      ),
-    );
-
-    Widget radio({
-      required bool checked,
-      required String title,
-      required String hint,
-      required VoidCallback onTap,
-    }) => Semantics(
-      checked: checked,
-      inMutuallyExclusiveGroup: true,
-      child: Pressed(
-        onTap: onTap,
-        opacity: 0.8,
-        button: false,
-        child: Padding(
-          padding: EdgeInsets.all(sp(2)),
-          child: Row(
-            spacing: sp(3),
-            children: [
-              Icon(
-                checked ? Ionicons.radioButtonOn : Ionicons.radioButtonOff,
-                size: 20,
-                color: checked ? p.brand : p.foregroundMuted,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(sp(4), sp(3), sp(4), sp(3)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
+          children: [
+            ExcludeSemantics(
+              child: Text(
+                label,
+                style: text(caption, TwWeight.regular, p.foregroundMuted),
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: text(body, TwWeight.medium, p.foreground),
-                    ),
-                    Text(
-                      hint,
-                      style: text(caption, TwWeight.regular, p.foregroundMuted),
-                    ),
-                  ],
-                ),
+            ),
+            TextField(
+              controller: _password,
+              focusNode: focusNode,
+              readOnly: !editable,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: onChanged,
+              cursorColor: p.brand,
+              style: text(body, TwWeight.regular, p.foreground),
+              decoration: InputDecoration.collapsed(
+                hintText: placeholder,
+                hintStyle: text(body, TwWeight.regular, p.foregroundMuted),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    Widget wideButton({
-      required String label,
-      required String text_,
-      required IconData icon,
-      required Color iconColor,
-      required Color textColor,
-      required BoxDecoration decoration,
-      required VoidCallback onTap,
-      required double activeOpacity,
-    }) => Opacity(
-      opacity: _busy ? 0.5 : 1,
-      child: Pressed(
-        onTap: _busy ? null : onTap,
-        opacity: activeOpacity,
-        semanticLabel: label,
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: sp(4)),
-          decoration: decoration,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: sp(2),
-            children: [
-              Icon(icon, size: 20, color: iconColor),
-              ExcludeSemantics(
+            ),
+            if (note != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  text_,
-                  style: text(body, TwWeight.semibold, textColor),
+                  note,
+                  style: text(caption, TwWeight.regular, p.foreground),
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );
 
-    Widget roundButton(
+    Widget iconButton(
       String label,
       IconData icon,
       Color color,
@@ -428,15 +386,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
       child: Pressed(
         onTap: _busy ? null : onTap,
         semanticLabel: label,
-        child: Container(
-          width: sp(12),
-          height: sp(12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: p.backgroundElevated,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, size: 18, color: color),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Icon(icon, size: 21, color: color),
         ),
       ),
     );
@@ -451,50 +404,33 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
           children: [
             Padding(
               padding: EdgeInsets.symmetric(horizontal: sp(4)),
-              child: ScreenHeader(
-                title: l.backupTitle,
-                subtitle: l.backupSubtitle,
-                backTo: '/settings',
-              ),
+              child: ScreenHeader(title: l.backupTitle, backTo: '/settings'),
             ),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(sp(4), sp(1), sp(4), sp(24)),
                 children: [
+                  heading(l.backupExportTitle),
+                  SizedBox(height: sp(3)),
+                  CardSegments(
+                    semanticLabel: l.backupExportTitle,
+                    options: [
+                      (false, l.backupExportPlain),
+                      (true, l.backupExportEncrypted),
+                    ],
+                    selected: _encrypted,
+                    onSelect: (v) => setState(() => _encrypted = v),
+                  ),
+                  SizedBox(height: sp(3)),
                   card(
                     children: [
-                      Text(
-                        l.backupExportTitle,
-                        style: text(body, TwWeight.semibold, p.foreground),
-                      ),
-                      Semantics(
-                        label: l.backupExportTitle,
-                        container: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: sp(3),
-                          children: [
-                            radio(
-                              checked: !_encrypted,
-                              title: l.backupExportPlain,
-                              hint: l.backupExportPlainHint,
-                              onTap: () => setState(() => _encrypted = false),
-                            ),
-                            radio(
-                              checked: _encrypted,
-                              title: l.backupExportEncrypted,
-                              hint: l.backupExportEncryptedHint,
-                              onTap: () => setState(() => _encrypted = true),
-                            ),
-                          ],
-                        ),
-                      ),
                       if (_encrypted)
                         passwordField(
                           label: l.backupPasswordLabel,
                           placeholder: l.backupPasswordPlaceholder,
                           editable: !_busy,
                           focusNode: _passwordFocus,
+                          note: l.backupExportEncryptedHint,
                           hint: _passwordError
                               ? l.backupErrorsEmptyPassword
                               : null,
@@ -503,129 +439,88 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
                               setState(() => _passwordError = false);
                             }
                           },
-                        ),
-                      if (_encrypted && _passwordError)
-                        Semantics(
-                          liveRegion: true,
+                        )
+                      else
+                        Padding(
+                          padding: EdgeInsets.all(sp(4)),
                           child: Text(
-                            l.backupErrorsEmptyPassword,
-                            style: tw(
-                              TwSize.sm,
-                              TwWeight.regular,
-                              p.foreground,
-                            ),
+                            l.backupExportPlainHint,
+                            style: text(body, TwWeight.regular, p.foreground),
                           ),
                         ),
-                      wideButton(
-                        label: l.backupExportAction,
-                        text_: _operation == _Operation.export
-                            ? l.backupStatusExporting
-                            : l.backupExportAction,
-                        icon: Ionicons.downloadOutline,
-                        iconColor: p.onBrand,
-                        textColor: p.onBrand,
-                        activeOpacity: 0.9,
-                        decoration: BoxDecoration(
-                          color: p.brand,
-                          borderRadius: BorderRadius.circular(radius2xl),
-                        ),
-                        onTap: _export,
-                      ),
                     ],
                   ),
-                  SizedBox(height: sp(4)),
-                  card(
-                    children: [
-                      Text(
-                        l.backupImportTitle,
-                        style: text(body, TwWeight.semibold, p.foreground),
-                      ),
-                      Text(
-                        l.backupImportMergeHint,
-                        style: text(
-                          caption,
-                          TwWeight.regular,
-                          p.foregroundMuted,
+                  if (_encrypted && _passwordError)
+                    Padding(
+                      padding: EdgeInsets.only(top: sp(2)),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l.backupErrorsEmptyPassword,
+                          style: tw(TwSize.sm, TwWeight.regular, p.danger),
                         ),
                       ),
+                    ),
+                  SizedBox(height: sp(3)),
+                  Opacity(
+                    opacity: _busy ? 0.5 : 1,
+                    child: Pressed(
+                      onTap: _busy ? null : _export,
+                      opacity: 0.9,
+                      semanticLabel: l.backupExportAction,
+                      child: Container(
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: p.brand,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: ExcludeSemantics(
+                          child: Text(
+                            _operation == _Operation.export
+                                ? l.backupStatusExporting
+                                : l.backupExportAction,
+                            style: text(
+                              body,
+                              TwWeight.semibold,
+                              p.onBrand,
+                            ).copyWith(fontSize: 17),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: sp(5)),
+                  heading(l.backupImportTitle),
+                  SizedBox(height: sp(3)),
+                  card(
+                    children: [
                       passwordField(
                         label: l.backupPasswordImportLabel,
                         placeholder: l.backupPasswordImportPlaceholder,
                       ),
-                      wideButton(
-                        label: l.backupImportAction,
-                        text_: _operation == _Operation.restore
-                            ? l.backupStatusImporting
-                            : l.backupImportAction,
-                        icon: Ionicons.cloudUploadOutline,
-                        iconColor: p.brand,
-                        textColor: p.foreground,
-                        activeOpacity: 0.8,
-                        decoration: BoxDecoration(
-                          color: p.backgroundElevated,
-                          border: Border.all(color: p.border),
-                          borderRadius: BorderRadius.circular(radius2xl),
-                        ),
-                        onTap: _import,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: sp(4)),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: sp(3),
-                    children: [
-                      Text(
-                        l.backupSavedTitle,
-                        style: text(body, TwWeight.semibold, p.foreground),
-                      ),
-                      if (_backups.isEmpty)
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: sp(8),
-                            vertical: sp(16),
-                          ),
-                          child: Column(
-                            spacing: sp(2),
-                            children: [
-                              Icon(
-                                Ionicons.archiveOutline,
-                                size: 40,
-                                color: p.foregroundMuted,
-                              ),
-                              // Legacy shows the section title here too.
-                              Text(
-                                l.backupSavedTitle,
-                                textAlign: TextAlign.center,
-                                style: text(
-                                  caption,
-                                  TwWeight.regular,
-                                  p.foregroundMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        for (final entry in _backups)
-                          card(
-                            children: [
-                              Row(
+                      Opacity(
+                        opacity: _busy ? 0.5 : 1,
+                        child: Pressed(
+                          onTap: _busy ? null : _import,
+                          opacity: 0.8,
+                          semanticLabel: l.backupImportAction,
+                          child: Padding(
+                            padding: EdgeInsets.all(sp(4)),
+                            child: ExcludeSemantics(
+                              child: Row(
                                 spacing: sp(3),
                                 children: [
                                   Container(
-                                    width: sp(10),
-                                    height: sp(10),
-                                    alignment: Alignment.center,
+                                    width: 44,
+                                    height: 44,
                                     decoration: BoxDecoration(
                                       color: p.backgroundElevated,
-                                      borderRadius: BorderRadius.circular(
-                                        radiusXl,
-                                      ),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Icon(
                                       Ionicons.documentTextOutline,
-                                      size: 20,
+                                      size: 21,
                                       color: p.brand,
                                     ),
                                   ),
@@ -635,65 +530,133 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          entry.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                          _operation == _Operation.restore
+                                              ? l.backupStatusImporting
+                                              : l.backupImportAction,
                                           style: text(
                                             body,
-                                            TwWeight.medium,
+                                            TwWeight.semibold,
                                             p.foreground,
-                                          ),
+                                          ).copyWith(fontSize: 17),
                                         ),
                                         Text(
-                                          '${formatBackupBytes(entry.sizeBytes)}'
-                                          ' · ${_formatDate(entry.modifiedAt)}',
+                                          l.backupImportMergeHint,
                                           style: text(
-                                            caption,
+                                            body,
                                             TwWeight.regular,
-                                            p.foregroundMuted,
-                                          ).mono,
+                                            p.foreground,
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
+                                  Icon(
+                                    Ionicons.chevronForward,
+                                    size: 18,
+                                    color: p.foregroundMuted,
+                                  ),
                                 ],
                               ),
-                              Container(
-                                padding: EdgeInsets.only(top: sp(2)),
-                                decoration: BoxDecoration(
-                                  border: Border(
-                                    top: BorderSide(color: p.border),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  spacing: sp(2),
-                                  children: [
-                                    roundButton(
-                                      l.backupSavedRestoreFile(entry.name),
-                                      Ionicons.refreshOutline,
-                                      p.brand,
-                                      () => _import(entry.uri),
-                                    ),
-                                    roundButton(
-                                      l.backupExportShareTitle,
-                                      Ionicons.shareOutline,
-                                      p.foreground,
-                                      () => _share(entry),
-                                    ),
-                                    roundButton(
-                                      l.backupSavedDeleteFile(entry.name),
-                                      Ionicons.trashOutline,
-                                      p.danger,
-                                      () => _delete(entry),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
+                        ),
+                      ),
                     ],
                   ),
+                  SizedBox(height: sp(5)),
+                  heading(l.backupSavedTitle),
+                  SizedBox(height: sp(3)),
+                  if (_backups.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: sp(8),
+                        vertical: sp(10),
+                      ),
+                      child: Column(
+                        spacing: sp(2),
+                        children: [
+                          Icon(
+                            Ionicons.archiveOutline,
+                            size: 40,
+                            color: p.foregroundMuted,
+                          ),
+                          // Legacy shows the section title here too.
+                          Text(
+                            l.backupSavedTitle,
+                            textAlign: TextAlign.center,
+                            style: text(
+                              caption,
+                              TwWeight.regular,
+                              p.foregroundMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    card(
+                      children: [
+                        for (final entry in _backups)
+                          Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                              sp(4),
+                              sp(3),
+                              sp(1),
+                              sp(3),
+                            ),
+                            child: Row(
+                              spacing: sp(1),
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        entry.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text(
+                                          body,
+                                          TwWeight.semibold,
+                                          p.foreground,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${formatBackupBytes(entry.sizeBytes)}'
+                                        ' · ${_formatDate(entry.modifiedAt)}',
+                                        style: text(
+                                          caption,
+                                          TwWeight.regular,
+                                          p.foreground,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                iconButton(
+                                  l.backupSavedRestoreFile(entry.name),
+                                  Ionicons.refreshOutline,
+                                  p.brand,
+                                  () => _import(entry.uri),
+                                ),
+                                iconButton(
+                                  l.backupExportShareTitle,
+                                  Ionicons.shareOutline,
+                                  p.foreground,
+                                  () => _share(entry),
+                                ),
+                                iconButton(
+                                  l.backupSavedDeleteFile(entry.name),
+                                  Ionicons.trashOutline,
+                                  p.foreground,
+                                  () => _delete(entry),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(sp(4), sp(6), sp(4), sp(16)),
                     child: Column(
