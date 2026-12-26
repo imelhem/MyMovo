@@ -190,6 +190,22 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
     }
   }
 
+  /// The chips: list types, extras and the chosen, then any shown before
+  /// (an unticked chip stays), with Other last.
+  List<String> _chipNames() {
+    final names = <String, String>{
+      for (final n in [..._typeNames, ..._extraTypes, ..._selected])
+        n.toLowerCase(): n,
+    };
+    for (final e in _shownTypes.entries) {
+      names.putIfAbsent(e.key, () => e.value);
+    }
+    names.remove('other');
+    names['other'] = _shownTypes['other'] ?? 'Other';
+    _shownTypes = names;
+    return names.values.toList();
+  }
+
   Future<void> _loadTypeNames() async {
     final items = await ListRepository(_db).items(ListCategory.expenseCategory);
     if (!_alive) return;
@@ -619,16 +635,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final name in (_shownTypes = {
-                  ..._shownTypes,
-                  for (final n in [
-                    ..._typeNames,
-                    'Other',
-                    ..._extraTypes,
-                    ..._selected,
-                  ])
-                    n.toLowerCase(): n,
-                }).values)
+                for (final name in _chipNames())
                   _TypeChip(
                     label: name,
                     selected: _has(_selected, name),
