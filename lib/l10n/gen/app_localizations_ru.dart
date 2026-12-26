@@ -6202,4 +6202,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String statusOnTrackCount(int count) {
     return '$count в срок';
   }
+
+  @override
+  String get settingsRowsFormats => 'Форматы и единицы';
 }

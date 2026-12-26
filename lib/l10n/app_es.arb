@@ -1707,5 +1707,6 @@
   "statusNothingDue": "Nada pendiente",
   "statusOverdueCount": "{count} vencidos",
   "statusDueSoonCount": "{count} próximos",
-  "statusOnTrackCount": "{count} al día"
+  "statusOnTrackCount": "{count} al día",
+  "settingsRowsFormats": "Formatos y unidades"
 }

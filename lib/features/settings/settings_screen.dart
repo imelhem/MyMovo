@@ -81,26 +81,13 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
               for (final section in <Widget>[
                 if (ref.watch(adsProvider).privacyOptionsRequired)
                   const AdPrivacyOptions(),
-                if (purchases.supported)
-                  SettingsSection(
-                    title: 'myMovo Pro',
-                    children: [
-                      SettingsRow(
-                        icon: Ionicons.sparklesOutline,
-                        label: purchases.hasPro
-                            ? l.settingsProActive
-                            : l.settingsProUpgrade,
-                        sublabel: l.settingsProFeatures,
-                        onTap: () => open('/pro'),
-                      ),
-                    ],
-                  ),
                 SettingsSection(
                   title: l.settingsGeneral,
                   children: [
                     SettingsRow(
                       icon: Ionicons.optionsIcon,
-                      label: l.settingsRowsSettings,
+                      // App UI design: not "Settings" again inside Settings.
+                      label: l.settingsRowsFormats,
                       sublabel: l.settingsRowsSettingsHint,
                       onTap: () => open('/app-settings'),
                     ),
@@ -228,6 +215,16 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                       ),
                   ],
                 ),
+                // App UI design: Pro is a filled card after the data, not
+                // the first thing on the tab.
+                if (purchases.supported)
+                  _ProCard(
+                    title: purchases.hasPro
+                        ? l.settingsProActive
+                        : l.settingsProUpgrade,
+                    features: l.settingsProFeatures,
+                    onTap: () => open('/pro'),
+                  ),
                 SettingsSection(
                   title: l.settingsAbout,
                   children: [
@@ -384,6 +381,65 @@ class SettingsRow extends StatelessWidget {
                 rtl ? Ionicons.chevronBack : Ionicons.chevronForward,
                 size: 18,
                 color: p.foregroundMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProCard extends StatelessWidget {
+  const _ProCard({
+    required this.title,
+    required this.features,
+    required this.onTap,
+  });
+
+  final String title;
+  final String features;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    const onHero = Color(0xFFFFFFFF);
+    return Pressed(
+      key: const Key('settings-pro-card'),
+      semanticLabel: 'myMovo Pro. $title',
+      opacity: 0.85,
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3.5)),
+        decoration: BoxDecoration(
+          color: p.hero,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: ExcludeSemantics(
+          child: Row(
+            spacing: sp(3),
+            children: [
+              const Icon(Ionicons.sparklesOutline, size: 22, color: onHero),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(title, style: tw(TwSize.base, TwWeight.bold, onHero)),
+                    Text(
+                      features,
+                      style: tw(TwSize.sm, TwWeight.regular, onHero),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Ionicons.chevronBack
+                    : Ionicons.chevronForward,
+                size: 16,
+                color: onHero,
               ),
             ],
           ),

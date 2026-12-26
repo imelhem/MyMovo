@@ -6161,4 +6161,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String statusOnTrackCount(int count) {
     return '$count في الموعد';
   }
+
+  @override
+  String get settingsRowsFormats => 'التنسيقات والوحدات';
 }

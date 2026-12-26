@@ -6203,4 +6203,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String statusOnTrackCount(int count) {
     return '$count al día';
   }
+
+  @override
+  String get settingsRowsFormats => 'Formatos y unidades';
 }

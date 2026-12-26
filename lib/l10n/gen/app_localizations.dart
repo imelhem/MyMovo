@@ -10515,6 +10515,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} on track'**
   String statusOnTrackCount(int count);
+
+  /// Settings tab: the row that opens formats, units, theme and reminder settings (App UI design renamed it from "Settings", which repeated the tab's title).
+  ///
+  /// In en, this message translates to:
+  /// **'Formats and units'**
+  String get settingsRowsFormats;
 }
 
 class _AppLocalizationsDelegate

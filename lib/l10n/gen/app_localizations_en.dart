@@ -6132,4 +6132,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String statusOnTrackCount(int count) {
     return '$count on track';
   }
+
+  @override
+  String get settingsRowsFormats => 'Formats and units';
 }

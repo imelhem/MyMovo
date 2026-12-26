@@ -8001,5 +8001,9 @@
         "type": "int"
       }
     }
+  },
+  "settingsRowsFormats": "Formats and units",
+  "@settingsRowsFormats": {
+    "description": "Settings tab: the row that opens formats, units, theme and reminder settings (App UI design renamed it from \"Settings\", which repeated the tab's title)."
   }
 }

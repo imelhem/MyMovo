@@ -1696,5 +1696,6 @@
   "statusNothingDue": "Ничего не к сроку",
   "statusOverdueCount": "{count} просрочено",
   "statusDueSoonCount": "{count} скоро",
-  "statusOnTrackCount": "{count} в срок"
+  "statusOnTrackCount": "{count} в срок",
+  "settingsRowsFormats": "Форматы и единицы"
 }

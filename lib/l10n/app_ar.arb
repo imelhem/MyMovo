@@ -1696,5 +1696,6 @@
   "statusNothingDue": "لا شيء مستحق",
   "statusOverdueCount": "{count} متأخر",
   "statusDueSoonCount": "{count} قريبًا",
-  "statusOnTrackCount": "{count} في الموعد"
+  "statusOnTrackCount": "{count} في الموعد",
+  "settingsRowsFormats": "التنسيقات والوحدات"
 }

@@ -112,5 +112,12 @@
     "ar": "{count} في الموعد",
     "es": "{count} al día",
     "ru": "{count} в срок"
+  },
+  "settingsRowsFormats": {
+    "description": "Settings tab: the row that opens formats, units, theme and reminder settings (App UI design renamed it from \"Settings\", which repeated the tab's title).",
+    "en": "Formats and units",
+    "ar": "التنسيقات والوحدات",
+    "es": "Formatos y unidades",
+    "ru": "Форматы и единицы"
   }
 }
