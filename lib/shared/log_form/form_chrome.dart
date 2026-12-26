@@ -8,6 +8,7 @@ import '../../app/ionicons.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../widgets/form_fields.dart' show FieldGroup;
 import '../widgets/tw.dart';
 import '../widgets/vehicle_dropdown.dart' show DashedBorderPainter;
 
@@ -136,19 +137,17 @@ class FormPrimaryButton extends StatelessWidget {
   }
 }
 
-/// A date field beside a time field (`flex-row gap-3`).
+/// A date field beside a time field, sharing one card.
 class DateTimeRow extends StatelessWidget {
   const DateTimeRow({super.key, required this.date, required this.time});
   final Widget date;
   final Widget time;
 
+  // App UI design: one card, date beside time.
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: sp(3),
-    children: [
-      Expanded(child: date),
-      Expanded(child: time),
+  Widget build(BuildContext context) => FieldGroup(
+    rows: [
+      [date, time],
     ],
   );
 }

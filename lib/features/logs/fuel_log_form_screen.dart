@@ -979,30 +979,27 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
                     ],
                   ),
                 ),
-        AppFormField(
+        OdometerDrumField(
           label: l.maintenanceFuelFormOdometerWithUnit(
             f.odometerUnitSuffix(unitName),
           ),
           controller: _odometer,
-          placeholder: 'e.g. 45000',
-          keyboardType: TextInputType.number,
+          unit: f.odometerUnitSuffix(unitName),
+          placeholder: _lastOdometer?.round().toString() ?? '45000',
           error: _errors.odometer,
           hint: _lastOdometer != null
               ? l.maintenanceFuelFormLastRecorded(
                   f.km(_lastOdometer!, unitName),
                 )
               : null,
-          mono: true,
         ),
         if (charge)
           ..._chargeFields(p, l, f, totalLabel, decimal, muted, unitName)
         else
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: sp(2),
-            children: [
-              Expanded(
-                child: AppFormField(
+          FieldGroup(
+            rows: [
+              [
+                AppFormField(
                   label: l.maintenanceFuelFormAmountWithUnit(f.fillUnitSuffix),
                   controller: _liters,
                   onChanged: (t) => _applyChange(_Synced.liters, t),
@@ -1011,9 +1008,7 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
                   error: _errors.liters,
                   mono: true,
                 ),
-              ),
-              Expanded(
-                child: AppFormField(
+                AppFormField(
                   label: l.maintenanceFuelFormPricePerUnitLabel(
                     f.fillUnitSuffix,
                   ),
@@ -1024,7 +1019,7 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
                   error: _errors.price,
                   mono: true,
                 ),
-              ),
+              ],
             ],
           ),
         if (!charge)

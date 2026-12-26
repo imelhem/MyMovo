@@ -143,7 +143,6 @@ class _ListSelectFieldState extends ConsumerState<ListSelectField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(1.5),
       children: [
-        Text(widget.label, style: tw(TwSize.sm, TwWeight.medium, p.foreground)),
         Pressed(
           opacity: 1,
           semanticLabel: widget.label,
@@ -164,18 +163,35 @@ class _ListSelectFieldState extends ConsumerState<ListSelectField> {
               child: Row(
                 spacing: sp(3),
                 children: [
+                  // App UI design: the label inside the card, over the value.
                   Expanded(
-                    child: Text(
-                      selectedName ??
-                          widget.placeholder ??
-                          l.commonListSelectSelect,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tw(
-                        TwSize.base,
-                        TwWeight.regular,
-                        selectedName != null ? p.foreground : p.foregroundMuted,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          widget.label,
+                          style: tw(
+                            TwSize.sm,
+                            TwWeight.regular,
+                            p.foregroundMuted,
+                          ),
+                        ),
+                        Text(
+                          selectedName ??
+                              widget.placeholder ??
+                              l.commonListSelectSelect,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tw(
+                            TwSize.base,
+                            TwWeight.regular,
+                            selectedName != null
+                                ? p.foreground
+                                : p.foregroundMuted,
+                          ).copyWith(fontSize: 17, height: 24 / 17),
+                        ),
+                      ],
                     ),
                   ),
                   Container(

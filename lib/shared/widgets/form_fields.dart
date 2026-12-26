@@ -115,6 +115,7 @@ class AppFormField extends StatelessWidget {
       if (error != null && error!.isNotEmpty) error!,
     ].join('. ');
     final hasError = error != null && error!.isNotEmpty;
+    final bare = FieldGroup.contains(context);
     // App UI design: the label sits inside the field's card, over the value.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,7 +123,9 @@ class AppFormField extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 11),
-          decoration: accent
+          decoration: bare
+              ? null
+              : accent
               ? BoxDecoration(
                   color: p.amberFill,
                   border: hasError ? Border.all(color: p.danger) : null,
@@ -139,7 +142,11 @@ class AppFormField extends StatelessWidget {
                   style: tw(
                     TwSize.sm,
                     TwWeight.regular,
-                    accent ? p.onAmberFill : p.foregroundMuted,
+                    bare && hasError
+                        ? p.danger
+                        : accent
+                        ? p.onAmberFill
+                        : p.foregroundMuted,
                   ),
                 ),
               ),
@@ -188,16 +195,26 @@ class AppFormField extends StatelessWidget {
           ),
         ),
         if (hint != null && hint!.isNotEmpty)
-          Text(
-            hint!,
-            style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
+          Padding(
+            padding: bare
+                ? const EdgeInsets.fromLTRB(16, 0, 16, 10)
+                : EdgeInsets.zero,
+            child: Text(
+              hint!,
+              style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
+            ),
           ),
         if (error != null && error!.isNotEmpty)
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              error!,
-              style: tw(TwSize.xs, TwWeight.regular, p.foreground),
+          Padding(
+            padding: bare
+                ? const EdgeInsets.fromLTRB(16, 0, 16, 10)
+                : EdgeInsets.zero,
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                error!,
+                style: tw(TwSize.xs, TwWeight.regular, p.foreground),
+              ),
             ),
           ),
       ],
@@ -232,7 +249,9 @@ class _PickerButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 11),
-        decoration: inputSurface(p, error: error),
+        decoration: FieldGroup.contains(context)
+            ? null
+            : inputSurface(p, error: error),
         child: ExcludeSemantics(
           child: Row(
             children: [
@@ -243,7 +262,13 @@ class _PickerButton extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                      style: tw(
+                        TwSize.sm,
+                        TwWeight.regular,
+                        error && FieldGroup.contains(context)
+                            ? p.danger
+                            : p.foregroundMuted,
+                      ),
                     ),
                     Text(
                       text,
@@ -266,12 +291,291 @@ class _PickerButton extends StatelessWidget {
   }
 }
 
-List<Widget> _notes(AppPalette p, String? error, String? hint) => [
-  if (error != null && error.isNotEmpty)
-    Text(error, style: tw(TwSize.xs, TwWeight.regular, p.danger)),
-  if (hint != null && hint.isNotEmpty)
-    Text(hint, style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted)),
-];
+List<Widget> _notes(
+  BuildContext context,
+  AppPalette p,
+  String? error,
+  String? hint,
+) {
+  final pad = FieldGroup.contains(context)
+      ? const EdgeInsets.fromLTRB(16, 0, 16, 10)
+      : EdgeInsets.zero;
+  return [
+    if (error != null && error.isNotEmpty)
+      Padding(
+        padding: pad,
+        child: Text(error, style: tw(TwSize.xs, TwWeight.regular, p.danger)),
+      ),
+    if (hint != null && hint.isNotEmpty)
+      Padding(
+        padding: pad,
+        child: Text(
+          hint,
+          style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
+        ),
+      ),
+  ];
+}
+
+/// App UI design: fields that belong together share one card, side by side
+/// in [rows], split by hairlines. Fields inside drop their own card.
+class FieldGroup extends StatelessWidget {
+  const FieldGroup({super.key, required this.rows});
+
+  final List<List<Widget>> rows;
+
+  static bool contains(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FieldGroupScope>() != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final line = p.backgroundElevated;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: inputSurface(p),
+      child: _FieldGroupScope(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, row) in rows.indexed) ...[
+              if (i > 0) Container(height: 1, color: line),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (j, cell) in row.indexed) ...[
+                      if (j > 0) Container(width: 1, color: line),
+                      Expanded(child: cell),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FieldGroupScope extends InheritedWidget {
+  const _FieldGroupScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_FieldGroupScope oldWidget) => false;
+}
+
+/// App UI design: the odometer as the brand's rolling drums, the last one in
+/// the brand orange. Typing goes to a hidden field over the drums (number
+/// keyboard); an empty field shows [placeholder]'s digits faded.
+class OdometerDrumField extends StatefulWidget {
+  const OdometerDrumField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.unit,
+    this.placeholder,
+    this.hint,
+    this.error,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? unit;
+  final String? placeholder;
+  final String? hint;
+  final String? error;
+
+  @override
+  State<OdometerDrumField> createState() => _OdometerDrumFieldState();
+}
+
+class _OdometerDrumFieldState extends State<OdometerDrumField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_changed);
+    _focus.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(OdometerDrumField old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_changed);
+      widget.controller.addListener(_changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_changed);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final text = widget.controller.text.trim();
+    final shown = text.isNotEmpty ? text : (widget.placeholder ?? '0');
+    final faded = text.isEmpty;
+    final hasError = widget.error != null && widget.error!.isNotEmpty;
+    final digits = shown.characters.toList();
+    Widget drum(String ch, bool last) {
+      final face = last ? const Color(0xFFF0532D) : Colors.white;
+      final band = last ? const Color(0xFFDC4723) : const Color(0xFFE4ECEB);
+      return Container(
+        width: 31,
+        height: 50,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [band, band, face, face, band, band],
+            stops: const [0, 0.1, 0.1, 0.9, 0.9, 1],
+          ),
+        ),
+        child: Text(
+          ch,
+          style: tw(
+            TwSize.base,
+            TwWeight.medium,
+            (last ? Colors.white : const Color(0xFF102524)).withValues(
+              alpha: faded ? 0.45 : 1,
+            ),
+            mono: true,
+          ).copyWith(fontSize: 30, height: 1),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: sp(1.5),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: p.card,
+            border: Border.all(
+              color: hasError
+                  ? p.danger
+                  : _focus.hasFocus
+                  ? p.brand
+                  : p.border,
+            ),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
+              ExcludeSemantics(
+                child: Text(
+                  widget.label,
+                  style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                ),
+              ),
+              Stack(
+                children: [
+                  ExcludeSemantics(
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            spacing: 8,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: p.heroChip,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: 3,
+                                  children: [
+                                    for (final (i, ch) in digits.indexed)
+                                      drum(ch, i == digits.length - 1),
+                                  ],
+                                ),
+                              ),
+                              if (widget.unit != null)
+                                Text(
+                                  widget.unit!,
+                                  style: tw(
+                                    TwSize.base,
+                                    TwWeight.medium,
+                                    p.foreground,
+                                  ).copyWith(fontSize: 18),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: Semantics(
+                      label: widget.label,
+                      hint: [
+                        if (widget.hint != null) widget.hint!,
+                        if (hasError) widget.error!,
+                      ].join('. '),
+                      textField: true,
+                      child: TextField(
+                        controller: widget.controller,
+                        focusNode: _focus,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                        ],
+                        showCursor: false,
+                        enableInteractiveSelection: false,
+                        style: const TextStyle(color: Colors.transparent),
+                        decoration: const InputDecoration.collapsed(
+                          hintText: null,
+                        ),
+                        expands: true,
+                        maxLines: null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (widget.hint != null && widget.hint!.isNotEmpty)
+                Text(
+                  widget.hint!,
+                  style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
+                ),
+            ],
+          ),
+        ),
+        if (hasError)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              widget.error!,
+              style: tw(TwSize.xs, TwWeight.regular, p.danger),
+            ),
+          ),
+      ],
+    );
+  }
+}
 
 /// Legacy fade-in modal over `bg-black/60 px-6`, card `rounded-[20px] p-4`.
 Future<T?> _showPickerDialog<T>(BuildContext context, WidgetBuilder builder) =>
@@ -391,7 +695,7 @@ class DateField extends StatelessWidget {
             if (picked != null) onChanged(picked);
           },
         ),
-        ..._notes(p, error, hint),
+        ..._notes(context, p, error, hint),
       ],
     );
   }
@@ -635,7 +939,7 @@ class TimeField extends StatelessWidget {
             if (picked != null) onChanged(picked);
           },
         ),
-        ..._notes(p, error, hint),
+        ..._notes(context, p, error, hint),
       ],
     );
   }
