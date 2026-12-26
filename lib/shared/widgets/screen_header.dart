@@ -60,9 +60,17 @@ class HeaderIconButton extends StatelessWidget {
 /// App UI design: the header's "+ Add" button, on the brand fill; it takes
 /// the place of the legacy floating button.
 class HeaderAddButton extends StatelessWidget {
-  const HeaderAddButton({super.key, required this.onTap, this.label});
+  const HeaderAddButton({
+    super.key,
+    required this.onTap,
+    this.label,
+    this.semanticLabel,
+  });
 
   final VoidCallback onTap;
+
+  /// A fuller name for screen readers ("New driver"); defaults to [label].
+  final String? semanticLabel;
 
   /// Defaults to "Add".
   final String? label;
@@ -73,7 +81,7 @@ class HeaderAddButton extends StatelessWidget {
     final text = label ?? AppLocalizations.of(context).commonAdd;
     return Pressed(
       opacity: 0.85,
-      semanticLabel: text,
+      semanticLabel: semanticLabel ?? text,
       onTap: onTap,
       child: Container(
         height: 44,
@@ -82,20 +90,22 @@ class HeaderAddButton extends StatelessWidget {
           color: p.brand,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            Icon(Ionicons.add, size: 20, color: p.onBrand),
-            Text(
-              text,
-              style: tw(
-                TwSize.base,
-                TwWeight.medium,
-                p.onBrand,
-              ).copyWith(fontSize: 15),
-            ),
-          ],
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(Ionicons.add, size: 20, color: p.onBrand),
+              Text(
+                text,
+                style: tw(
+                  TwSize.base,
+                  TwWeight.medium,
+                  p.onBrand,
+                ).copyWith(fontSize: 15),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -206,7 +216,7 @@ class ScreenHeader extends StatelessWidget {
                             style: tw(
                               TwSize.px11,
                               TwWeight.regular,
-                              p.foregroundMuted,
+                              p.foreground,
                             ).copyWith(fontSize: scaled(15, 18)),
                           ),
                       ],

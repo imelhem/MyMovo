@@ -152,6 +152,12 @@ class _DriversState extends ConsumerState<DriversScreen>
                 title: l.maintenanceDriversTitle,
                 subtitle: l.maintenanceDriversSubtitle,
                 backTo: '/settings',
+                actions: [
+                  HeaderAddButton(
+                    semanticLabel: l.maintenanceDriversAdd,
+                    onTap: () => _openSheet(),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -169,8 +175,9 @@ class _DriversState extends ConsumerState<DriversScreen>
 
   Widget _list(AppPalette p, AppLocalizations l) {
     final today = todayIso();
+    // App UI design: the drivers are rows of one card, the month's rollup
+    // follows; "+ Add" is in the header.
     final rows = <Widget>[
-      if (_rollup.isNotEmpty) _rollupCard(p, l),
       if (_drivers.isEmpty)
         Padding(
           padding: EdgeInsets.symmetric(horizontal: sp(8), vertical: sp(24)),
@@ -189,48 +196,36 @@ class _DriversState extends ConsumerState<DriversScreen>
               ),
             ],
           ),
-        ),
-      for (final driver in _drivers)
-        SwipeableRow(
-          key: ValueKey(driver.id),
-          onDelete: () => _requestDelete(driver),
-          child: DriverRow(
-            driver: driver,
-            status: licenseStatus(driver.licenseExpiry, today),
-            usage: _usage[driver.id] ?? 0,
-            onTap: () => _openView(driver),
-          ),
-        ),
-      Padding(
-        padding: EdgeInsets.only(top: sp(4)),
-        child: Semantics(
-          button: true,
-          label: l.maintenanceDriversAdd,
-          excludeSemantics: true,
-          child: Pressed(
-            opacity: 0.9,
-            onTap: () => _openSheet(),
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: sp(4)),
-              decoration: BoxDecoration(
-                color: p.brand,
-                borderRadius: BorderRadius.circular(radius2xl),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: sp(2),
-                children: [
-                  Icon(Ionicons.add, size: 20, color: p.onBrand),
-                  Text(
-                    l.maintenanceDriversAdd,
-                    style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
+        )
+      else
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: ColoredBox(
+            color: p.card,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, driver) in _drivers.indexed) ...[
+                  if (i > 0) Container(height: 1, color: p.background),
+                  SwipeableRow(
+                    key: ValueKey(driver.id),
+                    onDelete: () => _requestDelete(driver),
+                    child: ColoredBox(
+                      color: p.card,
+                      child: DriverRow(
+                        driver: driver,
+                        status: licenseStatus(driver.licenseExpiry, today),
+                        usage: _usage[driver.id] ?? 0,
+                        onTap: () => _openView(driver),
+                      ),
+                    ),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
-      ),
+      if (_rollup.isNotEmpty) _rollupCard(p, l),
     ];
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
@@ -242,83 +237,89 @@ class _DriversState extends ConsumerState<DriversScreen>
 
   Widget _rollupCard(AppPalette p, AppLocalizations l) {
     final f = ref.watch(appFormatProvider);
-    final caption = tw(TwSize.xs, TwWeight.regular, p.foregroundMuted);
-    return Container(
-      margin: EdgeInsets.only(bottom: sp(4)),
-      padding: EdgeInsets.all(sp(4)),
-      decoration: BoxDecoration(
-        color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius3xl),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: sp(3),
-        children: [
-          Text(
-            l.maintenanceFleetDriverRollup,
-            style: tw(TwSize.lg, TwWeight.semibold, p.foreground),
-          ),
-          Text(l.vehiclesDashboardThisMonth, style: caption),
-          for (final entry in _rollup)
-            Container(
-              padding: EdgeInsets.all(sp(3)),
-              decoration: BoxDecoration(
-                color: p.background,
-                borderRadius: BorderRadius.circular(radius2xl),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: sp(3),
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: sp(2),
-                    runSpacing: sp(2),
-                    children: [
-                      Text(
-                        entry.name,
-                        style: tw(TwSize.base, TwWeight.semibold, p.foreground),
-                      ),
-                      Text(
-                        l.maintenanceFleetVehicles(entry.vehicles),
-                        style: caption,
-                      ),
-                    ],
-                  ),
-                  Row(
-                    spacing: sp(3),
-                    children: [
-                      for (final (label, value, color) in [
-                        (l.maintenanceFleetIncome, entry.periodIncome, p.live),
-                        (l.maintenanceFleetSpend, entry.periodSpend, p.brand),
-                      ])
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: sp(1),
-                            children: [
-                              Text(label, style: caption),
-                              Text(
-                                f.money(value),
-                                style: tw(
-                                  TwSize.sm,
-                                  TwWeight.semibold,
-                                  color,
-                                  mono: true,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Semantics(
+            header: true,
+            child: Text(
+              l.vehiclesDashboardThisMonth,
+              style: tw(
+                TwSize.base,
+                TwWeight.semibold,
+                p.foreground,
+              ).copyWith(fontSize: 19),
             ),
-        ],
-      ),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, entry) in _rollup.indexed) ...[
+                if (i > 0) Container(height: 1, color: p.background),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2,
+                          children: [
+                            Text(
+                              entry.name,
+                              style: tw(
+                                TwSize.base,
+                                TwWeight.semibold,
+                                p.foreground,
+                              ),
+                            ),
+                            Text(
+                              '${l.maintenanceFleetVehicles(entry.vehicles)} · '
+                              '${l.maintenanceFleetIncome} '
+                              '${f.money(entry.periodIncome)} · '
+                              '${l.maintenanceFleetSpend} '
+                              '${f.money(entry.periodSpend)}',
+                              style: tw(
+                                TwSize.sm,
+                                TwWeight.regular,
+                                p.foregroundMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Builder(
+                        builder: (_) {
+                          final net = entry.periodIncome - entry.periodSpend;
+                          return Text(
+                            '${net > 0 ? '+' : ''}${f.money(net)}',
+                            style: tw(
+                              TwSize.base,
+                              TwWeight.medium,
+                              net < 0 ? p.danger : p.live,
+                              mono: true,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -342,7 +343,6 @@ class DriverRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final l = AppLocalizations.of(context);
-    final caption = tw(TwSize.xs, TwWeight.regular, p.foregroundMuted);
     Widget badge(String text, Color bg, Color fg) => Container(
       padding: EdgeInsets.symmetric(horizontal: sp(2), vertical: sp(0.5)),
       decoration: BoxDecoration(
@@ -361,89 +361,135 @@ class DriverRow extends StatelessWidget {
       child: Pressed(
         opacity: 0.8,
         onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.all(sp(4)),
-          decoration: BoxDecoration(
-            color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius3xl),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
           child: Row(
             spacing: sp(3),
             children: [
               Container(
-                width: sp(11),
-                height: sp(11),
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: p.brand.withValues(alpha: 0.15),
+                  color: driver.isActive ? p.brand : p.backgroundElevated,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Ionicons.person, size: 20, color: p.brand),
+                child: ExcludeSemantics(
+                  child: Text(
+                    driver.name.trim().isEmpty
+                        ? '?'
+                        : driver.name.trim().characters.first.toUpperCase(),
+                    style: tw(
+                      TwSize.base,
+                      TwWeight.bold,
+                      driver.isActive ? p.onBrand : p.foregroundMuted,
+                    ),
+                  ),
+                ),
               ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: sp(0.5),
+                  spacing: 2,
                   children: [
-                    Wrap(
-                      spacing: sp(2),
-                      runSpacing: sp(1),
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
                       children: [
-                        Text(
-                          driver.name,
-                          style: tw(
-                            TwSize.base,
-                            TwWeight.semibold,
-                            driver.isActive ? p.foreground : p.foregroundMuted,
+                        Expanded(
+                          child: Wrap(
+                            spacing: sp(2),
+                            runSpacing: sp(1),
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                driver.name,
+                                style: tw(
+                                  TwSize.base,
+                                  TwWeight.semibold,
+                                  driver.isActive
+                                      ? p.foreground
+                                      : p.foregroundMuted,
+                                ).copyWith(fontSize: 17),
+                              ),
+                              if (!driver.isActive)
+                                badge(
+                                  l.maintenanceDriversInactive,
+                                  p.backgroundElevated,
+                                  p.foregroundMuted,
+                                ),
+                            ],
                           ),
                         ),
-                        if (!driver.isActive)
-                          badge(
-                            l.maintenanceDriversInactive,
-                            p.backgroundElevated,
-                            p.foregroundMuted,
-                          ),
-                        if (expired || status == LicenseStatus.soon)
-                          badge(
-                            expired
-                                ? l.maintenanceDriversLicenseExpired
-                                : l.maintenanceDriversLicenseSoon,
-                            (expired ? p.danger : p.brand).withValues(
-                              alpha: 0.15,
+                        if (usage > 0)
+                          Text(
+                            l.maintenanceDriversUsageCount(usage),
+                            style: tw(
+                              TwSize.sm,
+                              TwWeight.regular,
+                              p.foregroundMuted,
                             ),
-                            expired ? p.danger : p.brand,
                           ),
                       ],
                     ),
                     Text(
                       contact.isEmpty ? l.maintenanceDriversNoContact : contact,
-                      style: caption,
+                      style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                     ),
-                    if ((driver.licenseExpiry ?? '').isNotEmpty)
-                      Text(
-                        l.maintenanceDriversExpiryLabel(driver.licenseExpiry!),
-                        style: tw(
-                          TwSize.xs,
-                          TwWeight.regular,
-                          p.foregroundMuted,
-                          mono: true,
-                        ),
-                      ),
-                    if (usage > 0)
-                      Text(
-                        l.maintenanceDriversUsageCount(usage),
-                        style: caption,
+                    // App UI design: the licence as a coloured dot and a line.
+                    if (expired ||
+                        status == LicenseStatus.soon ||
+                        (driver.licenseExpiry ?? '').isNotEmpty)
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: expired
+                                  ? p.danger
+                                  : status == LicenseStatus.soon
+                                  ? p.amberFill
+                                  : p.live,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Flexible(
+                            child: Wrap(
+                              spacing: 6,
+                              children: [
+                                if (expired || status == LicenseStatus.soon)
+                                  Text(
+                                    expired
+                                        ? l.maintenanceDriversLicenseExpired
+                                        : l.maintenanceDriversLicenseSoon,
+                                    style: tw(
+                                      TwSize.sm,
+                                      TwWeight.semibold,
+                                      p.foreground,
+                                    ),
+                                  ),
+                                if ((driver.licenseExpiry ?? '').isNotEmpty)
+                                  Text(
+                                    l.maintenanceDriversExpiryLabel(
+                                      driver.licenseExpiry!,
+                                    ),
+                                    style: tw(
+                                      TwSize.sm,
+                                      expired || status == LicenseStatus.soon
+                                          ? TwWeight.regular
+                                          : TwWeight.semibold,
+                                      p.foreground,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                   ],
                 ),
-              ),
-              Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Ionicons.chevronBack
-                    : Ionicons.chevronForward,
-                size: 16,
-                color: p.foregroundMuted,
               ),
             ],
           ),
