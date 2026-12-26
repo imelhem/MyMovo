@@ -19,6 +19,7 @@ import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/alert.dart';
 import '../../shared/log_form/form_chrome.dart';
+import '../../shared/log_form/type_cost_fields.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_validator.dart';
 import '../../shared/widgets/attachment_field.dart';
@@ -75,6 +76,9 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
   var _date = todayIso();
   var _time = nowTime();
   var _source = '';
+
+  /// Source chips shown so far, so an unpicked one stays in place.
+  final _shownSources = <String, String>{};
   final _description = TextEditingController();
   final _amount = TextEditingController();
   int? _driverId;
@@ -309,37 +313,71 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
             ref.read(settingsRepositoryProvider).setLastVehicleId(id);
           },
         ),
-        DateTimeRow(
-          date: DateField(
-            label: l.commonDateTimeDate,
-            value: _date,
-            onChanged: (v) => setState(() => _date = v),
-            error: _errors.date,
-          ),
-          time: TimeField(
-            label: l.commonDateTimeTime,
-            value: _time,
-            onChanged: (v) => setState(() => _time = v),
-            error: _errors.time,
-          ),
+        // App UI design: the amount as the hero, the source as chips, then
+        // the details in two cards.
+        _AmountHero(
+          label: l.maintenanceIncomeAmount,
+          controller: _amount,
+          error: _errors.amount,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: sp(2),
+          children: [
+            Text(
+              l.maintenanceIncomeSource,
+              style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted),
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final name in typeChipNames(
+                  listed: [for (final s in _sources) s.name],
+                  extras: const [],
+                  selected: [if (_source.trim().isNotEmpty) _source.trim()],
+                  shown: _shownSources,
+                  last: 'Other',
+                ))
+                  TypeChip(
+                    label: name,
+                    selected:
+                        name.toLowerCase() == _source.trim().toLowerCase(),
+                    onTap: () => setState(
+                      () => _source =
+                          name.toLowerCase() == _source.trim().toLowerCase()
+                          ? ''
+                          : name,
+                    ),
+                  ),
+                ListSelectField(
+                  label: l.maintenanceIncomeSource,
+                  category: ListCategory.incomeSource,
+                  valueId: _idByName(_sources, _source),
+                  onChanged: (_, item) => setState(() {
+                    _source = item?.name ?? '';
+                    if (item != null && !_sources.any((e) => e.id == item.id)) {
+                      _sources = [..._sources, item];
+                    }
+                  }),
+                  trigger: (open) => TypeChip(
+                    label: l.expenseFormNewType,
+                    semanticLabel: l.maintenanceIncomeSource,
+                    selected: false,
+                    onTap: open,
+                  ),
+                ),
+              ],
+            ),
+            if (_errors.source != null)
+              Text(
+                _errors.source!,
+                style: tw(TwSize.xs, TwWeight.regular, p.danger),
+              ),
+          ],
         ),
         FieldGroup(
           rows: [
-            [
-              ListSelectField(
-                label: l.maintenanceIncomeSource,
-                category: ListCategory.incomeSource,
-                valueId: _idByName(_sources, _source),
-                onChanged: (_, item) => setState(() {
-                  _source = item?.name ?? '';
-                  if (item != null && !_sources.any((e) => e.id == item.id)) {
-                    _sources = [..._sources, item];
-                  }
-                }),
-                placeholder: l.maintenanceIncomeSelectSource,
-                error: _errors.source,
-              ),
-            ],
             [
               AppFormField(
                 label: l.maintenanceIncomeDescription,
@@ -349,83 +387,91 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
               ),
             ],
             [
-              AppFormField(
-                label: l.maintenanceIncomeAmount,
-                controller: _amount,
-                placeholder: 'e.g. 850',
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+              DateField(
+                label: l.commonDateTimeDate,
+                value: _date,
+                onChanged: (v) => setState(() => _date = v),
+                error: _errors.date,
+              ),
+              TimeField(
+                label: l.commonDateTimeTime,
+                value: _time,
+                onChanged: (v) => setState(() => _time = v),
+                error: _errors.time,
+              ),
+            ],
+            [
+              Pressed(
+                opacity: 0.8,
+                semanticLabel: selectedRoute != null
+                    ? _routeLabel(l, selectedRoute)
+                    : l.maintenanceIncomeSelectRoute,
+                onTap: _routes.isEmpty ? () {} : _openRoutes,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    sp(4),
+                    sp(2.5),
+                    sp(2.5),
+                    sp(2.5),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Row(
+                      spacing: sp(3),
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              Text(
+                                l.maintenanceIncomeRoute,
+                                style: tw(
+                                  TwSize.sm,
+                                  TwWeight.regular,
+                                  p.foregroundMuted,
+                                ),
+                              ),
+                              Text(
+                                selectedRoute != null
+                                    ? _routeLabel(l, selectedRoute)
+                                    : l.maintenanceIncomeSelectRoute,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tw(
+                                  TwSize.base,
+                                  TwWeight.regular,
+                                  selectedRoute != null
+                                      ? p.foreground
+                                      : p.foregroundMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Ionicons.chevronDown,
+                          size: 18,
+                          color: p.foregroundMuted,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                error: _errors.amount,
-                mono: true,
               ),
             ],
           ],
         ),
-        ListSelectField(
-          label: l.maintenanceIncomeDriver,
-          category: ListCategory.driver,
-          valueId: _driverId,
-          onChanged: (id, _) => setState(() => _driverId = id),
-          placeholder: l.maintenanceIncomeSelectDriver,
-        ),
-        LabeledGroup(
-          label: l.maintenanceIncomeRoute,
-          child: Pressed(
-            opacity: 0.8,
-            semanticLabel: selectedRoute != null
-                ? _routeLabel(l, selectedRoute)
-                : l.maintenanceIncomeSelectRoute,
-            onTap: _routes.isEmpty ? () {} : _openRoutes,
-            child: Container(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                sp(4),
-                sp(2.5),
-                sp(2.5),
-                sp(2.5),
-              ),
-              decoration: BoxDecoration(
-                color: p.card,
-                border: Border.all(color: p.border),
-                borderRadius: BorderRadius.circular(radius2xl),
-              ),
-              child: ExcludeSemantics(
-                child: Row(
-                  spacing: sp(3),
-                  children: [
-                    Expanded(
-                      child: Text(
-                        selectedRoute != null
-                            ? _routeLabel(l, selectedRoute)
-                            : l.maintenanceIncomeSelectRoute,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tw(
-                          TwSize.base,
-                          TwWeight.regular,
-                          selectedRoute != null
-                              ? p.foreground
-                              : p.foregroundMuted,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      width: sp(9),
-                      height: sp(9),
-                      decoration: BoxDecoration(
-                        color: p.brand,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Ionicons.add, size: 22, color: p.onBrand),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
         FieldGroup(
           rows: [
+            [
+              ListSelectField(
+                label: l.maintenanceIncomeDriver,
+                category: ListCategory.driver,
+                valueId: _driverId,
+                onChanged: (id, _) => setState(() => _driverId = id),
+                placeholder: l.maintenanceIncomeSelectDriver,
+              ),
+            ],
             [
               AppFormField(
                 odometerPad: true,
@@ -655,4 +701,72 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
       );
     },
   );
+}
+
+/// App UI design: the amount received, large, in its own card.
+class _AmountHero extends StatelessWidget {
+  const _AmountHero({
+    required this.label,
+    required this.controller,
+    this.error,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final big = tw(
+      TwSize.base,
+      TwWeight.semibold,
+      p.foreground,
+      mono: true,
+    ).copyWith(fontSize: 44, height: 1.15);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: sp(1.5),
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+          decoration: BoxDecoration(
+            color: p.card,
+            border: error != null ? Border.all(color: p.danger) : null,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Semantics(
+            label: label,
+            textField: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    label,
+                    style: tw(TwSize.base, TwWeight.regular, p.foreground),
+                  ),
+                ),
+                TextField(
+                  controller: controller,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  cursorColor: p.brand,
+                  style: big,
+                  decoration: InputDecoration.collapsed(
+                    hintText: '0.00',
+                    hintStyle: big.copyWith(color: p.foregroundMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (error != null)
+          Text(error!, style: tw(TwSize.xs, TwWeight.regular, p.danger)),
+      ],
+    );
+  }
 }

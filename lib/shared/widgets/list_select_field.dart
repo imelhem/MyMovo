@@ -22,6 +22,7 @@ class ListSelectField extends ConsumerStatefulWidget {
     this.onAdd,
     this.placeholder,
     this.error,
+    this.trigger,
   });
 
   final String label;
@@ -33,6 +34,10 @@ class ListSelectField extends ConsumerStatefulWidget {
   final ValueChanged<ListItem>? onAdd;
   final String? placeholder;
   final String? error;
+
+  /// Draws something else (such as a chip) that opens the picker, in place
+  /// of the field.
+  final Widget Function(VoidCallback open)? trigger;
 
   @override
   ConsumerState<ListSelectField> createState() => _ListSelectFieldState();
@@ -132,6 +137,7 @@ class _ListSelectFieldState extends ConsumerState<ListSelectField> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.trigger case final trigger?) return trigger(_open);
     final p = context.palette;
     final l = AppLocalizations.of(context);
     final selectedName = _items
