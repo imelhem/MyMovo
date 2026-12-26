@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mymovo/app/theme.dart';
 import 'package:mymovo/shared/widgets/brand_art.dart';
 
 Future<void> _write(
@@ -50,5 +51,28 @@ void main() {
       512,
       (c, s) => DrumMarkPainter(tile: true).paint(c, s),
     );
+    // iOS alternate icons, one per colour theme but Teal (the main icon).
+    // Single-size sets; ios/Runner.xcodeproj lists them in
+    // ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES.
+    for (final theme in AppColorTheme.values) {
+      final name = theme.iosIconName;
+      if (name == null) continue;
+      final dir = Directory('ios/Runner/Assets.xcassets/$name.appiconset')
+        ..createSync(recursive: true);
+      await _write('${dir.path}/Icon-1024.png', 1024, (c, s) {
+        c.drawRect(Offset.zero & s, Paint()..color = theme.iconTile);
+        DrumMarkPainter(
+          tileColor: theme.iconTile,
+          plateColor: theme.iconPlate,
+          letterColor: theme.iconTile,
+        ).paint(c, s);
+      });
+      File('${dir.path}/Contents.json').writeAsStringSync(
+        '{\n  "images" : [\n    {\n      "filename" : "Icon-1024.png",\n'
+        '      "idiom" : "universal",\n      "platform" : "ios",\n'
+        '      "size" : "1024x1024"\n    }\n  ],\n'
+        '  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n',
+      );
+    }
   });
 }

@@ -153,8 +153,16 @@ class DrumMarkPainter extends CustomPainter {
     this.tile = false,
     this.small = false,
     this.monochrome = false,
+    this.tileColor = BrandColors.teal,
+    this.plateColor = BrandColors.tealDark,
+    this.letterColor = BrandColors.teal,
   });
 
+  /// The tile, the plate and the "M": teal by default; a colour theme's
+  /// icon recolours them (see `AppColorTheme.iconTile`).
+  final Color tileColor;
+  final Color plateColor;
+  final Color letterColor;
   final double roll;
   final bool tile;
   final bool small;
@@ -173,7 +181,7 @@ class DrumMarkPainter extends CustomPainter {
           const Rect.fromLTWH(0, 0, 96, 96),
           const Radius.circular(22),
         ),
-        Paint()..color = BrandColors.teal,
+        Paint()..color = tileColor,
       );
     }
     if (!monochrome) {
@@ -184,7 +192,7 @@ class DrumMarkPainter extends CustomPainter {
                 DrumMark.smallPlateRadius,
               )
             : RRect.fromRectAndRadius(DrumMark.plate, DrumMark.plateRadius),
-        Paint()..color = BrandColors.tealDark,
+        Paint()..color = plateColor,
       );
     }
     if (small) {
@@ -237,7 +245,7 @@ class DrumMarkPainter extends CustomPainter {
   void _paintM(Canvas canvas) {
     canvas.drawPaint(Paint()..color = monochrome ? _black : _white);
     _bands(canvas, DrumMark.mBand);
-    canvas.drawPath(DrumMark.m, _cut(BrandColors.teal));
+    canvas.drawPath(DrumMark.m, _cut(letterColor));
   }
 
   void _paintO(Canvas canvas) {
@@ -270,7 +278,10 @@ class DrumMarkPainter extends CustomPainter {
       old.roll != roll ||
       old.tile != tile ||
       old.small != small ||
-      old.monochrome != monochrome;
+      old.monochrome != monochrome ||
+      old.tileColor != tileColor ||
+      old.plateColor != plateColor ||
+      old.letterColor != letterColor;
 }
 
 /// The Play Store board's hills and car, in its 1024×500 coordinates.

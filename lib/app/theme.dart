@@ -497,6 +497,18 @@ enum AppColorTheme {
 
   static AppColorTheme parse(String? value) =>
       AppColorTheme.values.asNameMap()[value] ?? AppColorTheme.classic;
+
+  /// The app icon in this theme: the tile and the "M" take the theme's
+  /// brand colour, the plate a darker shade; the signal "o" stays.
+  Color get iconTile => light.hero;
+  Color get iconPlate => this == AppColorTheme.teal
+      ? const Color(0xFF0B3F3E)
+      : Color.lerp(light.hero, const Color(0xFF000000), 0.45)!;
+
+  /// The iOS alternate icon for this theme; Teal is the main icon (null).
+  String? get iosIconName => this == AppColorTheme.teal
+      ? null
+      : 'AppIcon-${name[0].toUpperCase()}${name.substring(1)}';
 }
 
 /// Latin text (legacy FiraSans). Arabic glyphs fall back to [arabicFont].

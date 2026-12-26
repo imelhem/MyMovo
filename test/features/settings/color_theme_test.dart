@@ -6,12 +6,22 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mymovo/app/providers.dart';
 import 'package:mymovo/app/theme.dart';
+import 'package:mymovo/core/platform/app_icon.dart';
 import 'package:mymovo/core/platform/purchases/provider.dart';
 
 import '../../support/fake_store.dart';
 import '../../support/pump_app.dart';
 
 late FakeStore store;
+late List<AppColorTheme> icons;
+
+class _RecordingIcon implements AppIconSwitcher {
+  @override
+  Future<bool> apply(AppColorTheme theme) async {
+    icons.add(theme);
+    return true;
+  }
+}
 
 Future<ProviderContainer> openPro(WidgetTester tester) async {
   await pumpMyMovo(
@@ -19,6 +29,7 @@ Future<ProviderContainer> openPro(WidgetTester tester) async {
     overrides: [
       purchasesSupportedProvider.overrideWithValue(true),
       storeClientProvider.overrideWithValue(store),
+      appIconProvider.overrideWithValue(_RecordingIcon()),
     ],
   );
   final context = tester.element(find.byType(Scaffold).first);
@@ -32,7 +43,10 @@ Color background(WidgetTester tester) =>
         .scaffoldBackgroundColor;
 
 void main() {
-  setUp(() => store = FakeStore()..offered = const [monthly]);
+  setUp(() {
+    store = FakeStore()..offered = const [monthly];
+    icons = [];
+  });
 
   testWidgets('with Pro, picking Teal repaints the app and is kept', (
     tester,
@@ -49,6 +63,10 @@ void main() {
       container.read(preferencesProvider).getString(ColorThemeController.key),
       'teal',
     );
+    // The tap also switched the home screen icon, and only the tap did.
+    expect(icons, [AppColorTheme.teal]);
+    expect(AppColorTheme.teal.iosIconName, isNull);
+    expect(AppColorTheme.plum.iosIconName, 'AppIcon-Plum');
   });
 
   testWidgets('without Pro the themes are locked and classic applies', (
@@ -68,6 +86,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Teal'));
     await drainIo(tester);
     expect(container.read(effectiveColorThemeProvider), AppColorTheme.classic);
+    expect(icons, isEmpty);
   });
 
   test('every option\'s text colours read at 4.5:1 on their surfaces', () {

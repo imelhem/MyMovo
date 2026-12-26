@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../core/platform/app_icon.dart';
 import '../../core/platform/purchases/provider.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/brand_text.dart';
@@ -62,7 +63,12 @@ class ColorThemePicker extends ConsumerWidget {
                   palette: theme.palette(brightness),
                   selected: theme == (locked ? AppColorTheme.classic : chosen),
                   enabled: !locked,
-                  onTap: () => ref.read(colorThemeProvider.notifier).set(theme),
+                  // Only a tap changes the icon, so nobody gets the
+                  // system's "icon changed" notice unasked.
+                  onTap: () async {
+                    await ref.read(colorThemeProvider.notifier).set(theme);
+                    await ref.read(appIconProvider).apply(theme);
+                  },
                 ),
             ],
           ),
