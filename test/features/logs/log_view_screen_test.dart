@@ -49,7 +49,7 @@ void main() {
     expect(find.byType(LogViewScreen), findsOneWidget);
     expect(find.text('2026-12-01 · 08:30'), findsOneWidget);
     expect(find.text('Toyota Corolla'), findsOneWidget);
-    expect(find.text('FILL-UP DETAILS'), findsOneWidget);
+    expect(find.text('Fill-up details'), findsOneWidget);
     expect(find.text('40.00 L'), findsOneWidget);
     expect(find.text('2.000'), findsOneWidget);
     expect(find.text('Shell Central'), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
     }
 
     await openFormAt(tester, '/log-view?kind=expense&id=1', seed: seed);
-    expect(find.text('COST SUMMARY'), findsOneWidget);
+    expect(find.text('Cost summary'), findsOneWidget);
     expect(find.text(r'$15.00'), findsOneWidget);
     expect(find.text(r'$5.00'), findsOneWidget);
     expect(find.text(r'−$2.00'), findsOneWidget);

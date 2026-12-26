@@ -4,8 +4,6 @@
 import '../../core/platform/ads/ad_widgets.dart';
 import '../../core/platform/ads/config.dart';
 
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/format.dart';
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
+import '../../app/session.dart';
+import '../../core/platform/purchases/provider.dart';
 import '../../app/theme.dart';
 import '../../core/dates.dart';
 import '../../data/activity/activity.dart';
@@ -173,39 +173,85 @@ class _RecordTimelineState extends ConsumerState<RecordTimeline> {
       for (final i in items)
         if (i is FuelItem) i.log,
     ]);
+    final p = context.palette;
+    // An ad splits the card only where one can show (InlineAdBanner's rule).
+    final purchases = ref.watch(purchasesProvider);
+    final adsShown =
+        !ref.watch(sessionProvider).locked &&
+        purchases.ready &&
+        !purchases.hasPro;
+    // App UI design: the records are rows of one card, split by hairlines; a
+    // monthly recap or an ad ends one card and the next rows start another.
+    final out = <Widget>[];
+    var rows = <Widget>[];
+    void flush() {
+      if (rows.isEmpty) return;
+      out.add(
+        Padding(
+          padding: EdgeInsets.only(bottom: sp(3)),
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: p.card,
+              border: Border.all(color: p.border),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, row) in rows.indexed) ...[
+                  if (i > 0) Container(height: 1, color: p.backgroundElevated),
+                  row,
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+      rows = <Widget>[];
+    }
+
+    for (final (index, item) in items.indexed) {
+      if (widget.showMonthlyRecaps &&
+          (index == 0 ||
+              items[index - 1].date.substring(0, 7) !=
+                  item.date.substring(0, 7))) {
+        if (recaps[item.date.substring(0, 7)] case final recap?) {
+          flush();
+          out.add(_RecapCard(recap: recap, unit: widget.unit));
+        }
+      }
+      rows.add(
+        _TimelineRow(
+          key: ValueKey(_key(item)),
+          item: item,
+          expanded: _expanded == _key(item),
+          connectNext: index < items.length - 1,
+          nextExpanded:
+              index < items.length - 1 && _expanded == _key(items[index + 1]),
+          unit: widget.unit,
+          efficiency: item is FuelItem ? efficiency[item.log.id] : null,
+          onToggle: () => setState(
+            () => _expanded = _expanded == _key(item) ? null : _key(item),
+          ),
+          onEdit: () => widget.onEdit(item),
+          onDelete: () => widget.onDelete(item),
+          onView: () => widget.onView(item),
+          onChecklistToggle: widget.onChecklistToggle,
+        ),
+      );
+      if (widget.adPlacement case final ad?
+          when adsShown &&
+              (ad.offset + index + 1) % 5 == 0 &&
+              ad.offset + index + 1 < ad.total) {
+        flush();
+        out.add(const InlineAdBanner(unitId: logListBannerId));
+      }
+    }
+    flush();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, item) in items.indexed) ...[
-          if (widget.showMonthlyRecaps &&
-              (index == 0 ||
-                  items[index - 1].date.substring(0, 7) !=
-                      item.date.substring(0, 7)))
-            if (recaps[item.date.substring(0, 7)] case final recap?)
-              _RecapCard(recap: recap, unit: widget.unit),
-          _TimelineRow(
-            key: ValueKey(_key(item)),
-            item: item,
-            expanded: _expanded == _key(item),
-            connectNext: index < items.length - 1,
-            nextExpanded:
-                index < items.length - 1 && _expanded == _key(items[index + 1]),
-            unit: widget.unit,
-            efficiency: item is FuelItem ? efficiency[item.log.id] : null,
-            onToggle: () => setState(
-              () => _expanded = _expanded == _key(item) ? null : _key(item),
-            ),
-            onEdit: () => widget.onEdit(item),
-            onDelete: () => widget.onDelete(item),
-            onView: () => widget.onView(item),
-            onChecklistToggle: widget.onChecklistToggle,
-          ),
-          if (widget.adPlacement case final ad?
-              when (ad.offset + index + 1) % 5 == 0 &&
-                  ad.offset + index + 1 < ad.total)
-            const InlineAdBanner(unitId: logListBannerId),
-        ],
-      ],
+      children: out,
     );
   }
 }
@@ -318,191 +364,115 @@ class _TimelineRow extends ConsumerWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final meta = typeMeta(item.kind, p);
     final odometer = itemOdometer(item);
-    // h-10 w-10 open, h-9 w-9 closed; the rail's numbers are inline px.
-    final bubble = expanded ? sp(10) : sp(9);
 
-    return Stack(
+    // App UI design: a row of the day's card; no rail or bubble.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (connectNext)
-          PositionedDirectional(
-            start: 18,
-            top: expanded ? 40 : 44,
-            bottom: nextExpanded ? 0 : -8,
-            width: 12,
-            child: ExcludeSemantics(
-              child: CustomPaint(
-                painter: _RailPainter(
-                  fill: p.backgroundElevated,
-                  edge: p.foregroundMuted.withValues(alpha: 0.4),
-                  dash: p.foregroundMuted,
-                ),
+        Semantics(
+          expanded: expanded,
+          child: Pressed(
+            opacity: 0.8,
+            onTap: onToggle,
+            child: Padding(
+              padding: EdgeInsets.all(sp(4)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: sp(0.5),
+                      children: [
+                        Text(
+                          recordTypeLabel(l, item.kind).toUpperCase(),
+                          style: tw(
+                            TwSize.px10,
+                            TwWeight.semibold,
+                            meta.color,
+                            wider: true,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                itemTitle(item, l),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tw(
+                                  TwSize.base,
+                                  TwWeight.semibold,
+                                  p.foreground,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: sp(2)),
+                            Text(
+                              itemTotal(item, l, f, unit),
+                              style: tw(
+                                TwSize.base,
+                                TwWeight.semibold,
+                                p.foreground,
+                                mono: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          ltrIsolate(
+                            '${item.date}${odometer != null ? ' · ${f.km(odometer, unit)}' : ''}',
+                          ),
+                          style: tw(
+                            TwSize.xs,
+                            TwWeight.regular,
+                            p.foregroundMuted,
+                            mono: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: sp(3)),
+                  AnimatedRotation(
+                    turns: expanded ? (rtl ? -0.25 : 0.25) : 0,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutBack,
+                    child: Icon(
+                      rtl ? Ionicons.chevronBack : Ionicons.chevronForward,
+                      size: 20,
+                      color: p.foregroundMuted,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: sp(12),
-              child: Padding(
-                padding: EdgeInsets.only(top: expanded ? 0 : sp(2)),
-                child: Center(
-                  child: Container(
-                    width: bubble,
-                    height: bubble,
-                    decoration: BoxDecoration(
-                      color: meta.color.withAlpha(0x1F),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: expanded
-                            ? meta.color
-                            : meta.color.withAlpha(0x44),
-                        width: expanded ? 2 : 1,
-                      ),
-                    ),
-                    child: Icon(meta.icon, size: 16, color: meta.color),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: sp(3)),
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeInOut,
+          alignment: Alignment.topCenter,
+          child: expanded
+              ? DecoratedBox(
                   decoration: BoxDecoration(
-                    color: p.card,
-                    border: Border.all(color: p.border),
-                    borderRadius: BorderRadius.circular(radius2xl),
+                    border: Border(top: BorderSide(color: p.border)),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        expanded: expanded,
-                        child: Pressed(
-                          opacity: 0.8,
-                          onTap: onToggle,
-                          child: Padding(
-                            padding: EdgeInsets.all(sp(4)),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: sp(0.5),
-                                    children: [
-                                      Text(
-                                        recordTypeLabel(
-                                          l,
-                                          item.kind,
-                                        ).toUpperCase(),
-                                        style: tw(
-                                          TwSize.px10,
-                                          TwWeight.semibold,
-                                          meta.color,
-                                          wider: true,
-                                        ),
-                                      ),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              itemTitle(item, l),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: tw(
-                                                TwSize.base,
-                                                TwWeight.semibold,
-                                                p.foreground,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(width: sp(2)),
-                                          Text(
-                                            itemTotal(item, l, f, unit),
-                                            style: tw(
-                                              TwSize.base,
-                                              TwWeight.semibold,
-                                              p.foreground,
-                                              mono: true,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Text(
-                                        ltrIsolate(
-                                          '${item.date}${odometer != null ? ' · ${f.km(odometer, unit)}' : ''}',
-                                        ),
-                                        style: tw(
-                                          TwSize.xs,
-                                          TwWeight.regular,
-                                          p.foregroundMuted,
-                                          mono: true,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(width: sp(3)),
-                                AnimatedRotation(
-                                  turns: expanded ? (rtl ? -0.25 : 0.25) : 0,
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeOutBack,
-                                  child: Icon(
-                                    rtl
-                                        ? Ionicons.chevronBack
-                                        : Ionicons.chevronForward,
-                                    size: 20,
-                                    color: p.foregroundMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(sp(4), sp(1), sp(4), sp(4)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ..._details(context, l, f),
+                        _Actions(
+                          onView: onView,
+                          onEdit: onEdit,
+                          onDelete: onDelete,
                         ),
-                      ),
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeInOut,
-                        alignment: Alignment.topCenter,
-                        child: expanded
-                            ? DecoratedBox(
-                                decoration: BoxDecoration(
-                                  border: Border(
-                                    top: BorderSide(color: p.border),
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    sp(4),
-                                    sp(1),
-                                    sp(4),
-                                    sp(4),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      ..._details(context, l, f),
-                                      _Actions(
-                                        onView: onView,
-                                        onEdit: onEdit,
-                                        onDelete: onDelete,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            : const SizedBox(width: double.infinity),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ),
-            ),
-          ],
+                )
+              : const SizedBox(width: double.infinity),
         ),
       ],
     );
@@ -909,49 +879,4 @@ class _Actions extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The dashed connector between record bubbles: an elevated 12px strip
-/// with 40%-muted side edges and a 2px 6/5 dash down the middle.
-class _RailPainter extends CustomPainter {
-  const _RailPainter({
-    required this.fill,
-    required this.edge,
-    required this.dash,
-  });
-
-  final Color fill;
-  final Color edge;
-  final Color dash;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = fill);
-    final edgePaint = Paint()
-      ..color = edge
-      ..strokeWidth = 1;
-    canvas
-      ..drawLine(const Offset(0.5, 0), Offset(0.5, size.height), edgePaint)
-      ..drawLine(
-        Offset(size.width - 0.5, 0),
-        Offset(size.width - 0.5, size.height),
-        edgePaint,
-      );
-    final dashPaint = Paint()
-      ..color = dash
-      ..strokeWidth = 2;
-    // The SVG line sits at x=5 inside the 1px left border.
-    final x = math.min(6.0, size.width / 2);
-    for (var y = 0.0; y < size.height; y += 11) {
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(x, math.min(y + 6, size.height)),
-        dashPaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RailPainter old) =>
-      old.fill != fill || old.edge != edge || old.dash != dash;
 }

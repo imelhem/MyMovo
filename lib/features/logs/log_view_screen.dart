@@ -62,30 +62,25 @@ class _DetailStyles {
 
   Color get tint => p.brand.withValues(alpha: 0x26 / 255);
 
+  // App UI design: flat cards rounded 20; the hero on the theme's hero fill.
   BoxDecoration get card => BoxDecoration(
     color: p.card,
     border: Border.all(color: p.border),
-    borderRadius: BorderRadius.circular(16),
-    boxShadow: const [
-      BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4)),
-    ],
+    borderRadius: BorderRadius.circular(20),
   );
 
-  TextStyle get heroTitle =>
-      _style(20, FontWeight.w700, p.foreground, spacing: -0.4);
+  TextStyle get heroTitle => _style(26, FontWeight.w700, p.heroFigure);
   TextStyle get heroDate =>
-      _style(13, FontWeight.w500, p.foregroundMuted, mono: true, spacing: 0.3);
-  TextStyle get tileLabel =>
-      _style(11, FontWeight.w500, p.foregroundMuted, spacing: 1);
-  TextStyle get tileValue => _style(14, FontWeight.w600, p.foreground);
-  TextStyle get sectionTitle =>
-      _style(13, FontWeight.w600, p.foregroundMuted, spacing: 1.2);
+      _style(14, FontWeight.w500, p.heroFigure, mono: true, spacing: 0.3);
+  TextStyle get tileLabel => _style(13, FontWeight.w400, p.heroFigure);
+  TextStyle get tileValue => _style(16, FontWeight.w600, p.heroFigure);
+  TextStyle get sectionTitle => _style(15, FontWeight.w500, p.foregroundMuted);
   TextStyle get costName => _style(15, FontWeight.w500, p.foreground);
   TextStyle get costAmount =>
       _style(15, FontWeight.w500, p.foreground, mono: true, spacing: 0.3);
-  TextStyle get totalLabel => _style(15, FontWeight.w700, p.foreground);
+  TextStyle get totalLabel => _style(16, FontWeight.w500, p.onAmberFill);
   TextStyle get totalValue =>
-      _style(24, FontWeight.w700, p.brand, mono: true, spacing: 0.5);
+      _style(28, FontWeight.w500, p.onAmberFill, mono: true);
   TextStyle get noteText =>
       _style(15, FontWeight.w400, p.foreground, height: 22 / 15);
 
@@ -111,7 +106,7 @@ class _DetailStyles {
 
   Widget title(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 4),
-    child: Text(text.toUpperCase(), style: sectionTitle),
+    child: Text(text, style: sectionTitle),
   );
 
   Widget costRow(Widget leading, String name, String amount, {int lines = 1}) =>
@@ -136,10 +131,10 @@ class _DetailStyles {
 
   Widget total(String label, String value) => Container(
     margin: const EdgeInsets.only(top: 10),
-    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
     decoration: BoxDecoration(
-      color: p.backgroundElevated,
-      borderRadius: BorderRadius.circular(12),
+      color: p.amberFill,
+      borderRadius: BorderRadius.circular(16),
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -156,15 +151,17 @@ class _DetailStyles {
     required String dateLine,
     required List<({Widget icon, String label, String value})> tiles,
   }) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: card,
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: p.hero,
+      borderRadius: BorderRadius.circular(24),
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           spacing: 14,
           children: [
-            circle(56, icon),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,15 +191,14 @@ class _DetailStyles {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: p.backgroundElevated,
-                        borderRadius: BorderRadius.circular(12),
+                        color: p.heroChip,
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 6,
+                        spacing: 4,
                         children: [
-                          circle(30, t.icon),
-                          Text(t.label.toUpperCase(), style: tileLabel),
+                          Text(t.label, style: tileLabel),
                           Text(
                             t.value,
                             maxLines: 1,
@@ -228,13 +224,7 @@ class _DetailStyles {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Row(
-            spacing: 10,
-            children: [
-              circle(30, icon(FeatherIcons.alignLeft)),
-              Text(title.toUpperCase(), style: sectionTitle),
-            ],
-          ),
+          child: Row(spacing: 10, children: [Text(title, style: sectionTitle)]),
         ),
         Text(text, style: noteText),
       ],
@@ -1052,34 +1042,35 @@ class _LogViewState extends ConsumerState<LogViewScreen>
     final extra = _extra;
     final details = <Widget>[
       if (extra != null)
+        // App UI design: what and when on the hero fill, the facts beneath.
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: p.hero,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Text(recordTypeLabel(l, extra.kind), style: s.heroTitle),
+              if (_vehicleName.isNotEmpty)
+                Text(
+                  _vehicleName,
+                  style: tw(TwSize.base, TwWeight.regular, p.heroFigure),
+                ),
+              Text(extra.dateTime, style: s.heroDate),
+            ],
+          ),
+        ),
+      if (_extra case final extra?)
         Container(
           padding: EdgeInsets.all(sp(4)),
-          decoration: BoxDecoration(
-            color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
-          ),
+          decoration: s.card,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: sp(3),
             children: [
-              Text(
-                recordTypeLabel(l, extra.kind),
-                style: tw(TwSize.lg, TwWeight.semibold, p.foreground),
-              ),
-              Text(
-                _vehicleName,
-                style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
-              ),
-              Text(
-                extra.dateTime,
-                style: tw(
-                  TwSize.xs,
-                  TwWeight.regular,
-                  p.foregroundMuted,
-                  mono: true,
-                ),
-              ),
               ...extraActivityDetailRows(
                 l,
                 f,
