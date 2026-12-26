@@ -29,6 +29,7 @@ import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_submission.dart';
 import '../../shared/log_form/log_validator.dart';
 import '../../shared/widgets/attachment_field.dart';
+import '../../shared/widgets/card_segments.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/list_select_field.dart';
 import '../../shared/widgets/multi_type_picker.dart';
@@ -560,24 +561,14 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
             ref.read(settingsRepositoryProvider).setLastVehicleId(id);
           },
         ),
-        // App UI design: the kind as a segmented control.
-        Semantics(
-          label: l.maintenanceServiceFormNature,
-          container: true,
-          child: Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: p.backgroundElevated,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              spacing: 4,
-              children: [
-                for (final option in MaintenanceKind.values)
-                  Expanded(child: _kindPill(p, option, _kindLabel(l, option))),
-              ],
-            ),
-          ),
+        CardSegments(
+          semanticLabel: l.maintenanceServiceFormNature,
+          options: [
+            for (final option in MaintenanceKind.values)
+              (option, _kindLabel(l, option)),
+          ],
+          selected: _kind,
+          onSelect: (option) => setState(() => _kind = option),
         ),
         FieldGroup(
           rows: [
@@ -741,39 +732,6 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
     MaintenanceKind.corrective => l.maintenanceServiceFormKindCorrective,
     MaintenanceKind.other => l.maintenanceServiceFormKindOther,
   };
-
-  Widget _kindPill(AppPalette p, MaintenanceKind option, String text) {
-    final active = option == _kind;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: active,
-      child: Pressed(
-        opacity: 1,
-        semanticLabel: text,
-        onTap: () => setState(() => _kind = option),
-        child: Container(
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: active ? p.card : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: ExcludeSemantics(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tw(
-                TwSize.base,
-                active ? TwWeight.semibold : TwWeight.medium,
-                p.foreground,
-              ).copyWith(fontSize: 15),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   void _openTypes() => showMultiTypePicker(
     context,

@@ -24,6 +24,7 @@ import '../../shared/log_form/log_validator.dart';
 import '../../shared/log_form/task_duplicate_check.dart';
 import '../../shared/meter_labels.dart';
 import '../../shared/widgets/attachment_field.dart';
+import '../../shared/widgets/card_segments.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/list_select_field.dart';
 import '../../shared/widgets/tw.dart';
@@ -523,53 +524,8 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
     List<(T, String)> options,
     T selected,
     void Function(T) onSelect,
-  ) => Container(
-    // App UI design: a segmented control; the chosen option is a card.
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: p.backgroundElevated,
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Row(
-      spacing: 4,
-      children: [
-        for (final (key, label) in options)
-          Expanded(
-            child: Semantics(
-              selected: key == selected,
-              child: Pressed(
-                opacity: 1,
-                semanticLabel: label,
-                onTap: () => onSelect(key),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: key == selected ? p.card : null,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: ExcludeSemantics(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: tw(
-                        TwSize.base,
-                        key == selected ? TwWeight.semibold : TwWeight.medium,
-                        p.foreground,
-                      ).copyWith(fontSize: 15),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
+  ) =>
+      CardSegments<T>(options: options, selected: selected, onSelect: onSelect);
 
   Widget _labelled(AppPalette p, String label, Widget child) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

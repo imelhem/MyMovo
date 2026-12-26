@@ -18,6 +18,7 @@ import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/alert.dart';
 import '../../shared/log_form/form_chrome.dart';
+import '../../shared/widgets/card_segments.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_validator.dart';
 import '../../shared/widgets/attachment_field.dart';
@@ -461,142 +462,115 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
             ref.read(settingsRepositoryProvider).setLastVehicleId(id);
           },
         ),
-        LabeledGroup(
-          label: l.maintenanceRouteFormRouteType,
-          child: Container(
-            padding: EdgeInsets.all(sp(1)),
-            decoration: BoxDecoration(
-              color: p.backgroundElevated,
-              borderRadius: BorderRadius.circular(radiusXl),
-            ),
-            child: Row(
-              spacing: sp(1),
-              children: [
-                for (final (type, label) in [
-                  (rt.RouteType.trip, l.maintenanceRouteFormTrip),
-                  (rt.RouteType.freight, l.maintenanceRouteFormFreight),
-                ])
-                  Expanded(
-                    child: Semantics(
-                      selected: type == _routeType,
-                      child: Pressed(
-                        opacity: 1,
-                        semanticLabel: label,
-                        onTap: () => setState(() => _routeType = type),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: sp(2)),
-                          decoration: BoxDecoration(
-                            color: type == _routeType ? p.brand : null,
-                            borderRadius: BorderRadius.circular(radiusLg),
-                          ),
-                          child: ExcludeSemantics(
-                            child: Text(
-                              label,
-                              textAlign: TextAlign.center,
-                              style: tw(
-                                TwSize.sm,
-                                type == _routeType
-                                    ? TwWeight.semibold
-                                    : TwWeight.regular,
-                                type == _routeType
-                                    ? p.onBrand
-                                    : p.foregroundMuted,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        FieldGroup(
-          rows: [
-            [
-              ListSelectField(
-                label: l.maintenanceRouteFormOrigin,
-                category: ListCategory.place,
-                valueId: _originId,
-                onChanged: (id, _) => setState(() => _originId = id),
-                placeholder: l.maintenanceRouteFormSelectOrigin,
-                error: _errors.origin,
-              ),
-            ],
-            [
-              DateField(
-                label: l.commonDateTimeStartDate,
-                value: _startDate,
-                onChanged: (v) => setState(() => _startDate = v),
-                error: _errors.startDate,
-              ),
-              TimeField(
-                label: l.commonDateTimeStartTime,
-                value: _startTime,
-                onChanged: (v) => setState(() => _startTime = v),
-                error: _errors.startTime,
-              ),
-            ],
-            [
-              AppFormField(
-                odometerPad: true,
-                label: l.maintenanceRouteFormStartOdometer,
-                controller: _startOdometer,
-                placeholder: 'e.g. 45000',
-                keyboardType: TextInputType.number,
-                error: _errors.odometer,
-                hint: l.maintenanceRouteFormStartHint(
-                  f.km(_vehicleOdometer, unitName),
-                ),
-                mono: true,
-              ),
-            ],
+        CardSegments(
+          semanticLabel: l.maintenanceRouteFormRouteType,
+          options: [
+            (rt.RouteType.trip, l.maintenanceRouteFormTrip),
+            (rt.RouteType.freight, l.maintenanceRouteFormFreight),
           ],
+          selected: _routeType,
+          onSelect: (type) => setState(() => _routeType = type),
         ),
-        FieldGroup(
-          rows: [
-            [
-              ListSelectField(
-                label: l.maintenanceRouteFormDestination,
-                category: ListCategory.place,
-                valueId: _destId,
-                onChanged: (id, _) => setState(() => _destId = id),
-                placeholder: l.maintenanceRouteFormSelectDestination,
-                error: _errors.destination,
+        // App UI design: a rail joins the start and end cards.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _RailStop(
+              first: true,
+              color: p.brand,
+              child: FieldGroup(
+                rows: [
+                  [
+                    ListSelectField(
+                      label: l.maintenanceRouteFormOrigin,
+                      category: ListCategory.place,
+                      valueId: _originId,
+                      onChanged: (id, _) => setState(() => _originId = id),
+                      placeholder: l.maintenanceRouteFormSelectOrigin,
+                      error: _errors.origin,
+                    ),
+                  ],
+                  [
+                    DateField(
+                      label: l.commonDateTimeStartDate,
+                      value: _startDate,
+                      onChanged: (v) => setState(() => _startDate = v),
+                      error: _errors.startDate,
+                    ),
+                    TimeField(
+                      label: l.commonDateTimeStartTime,
+                      value: _startTime,
+                      onChanged: (v) => setState(() => _startTime = v),
+                      error: _errors.startTime,
+                    ),
+                  ],
+                  [
+                    AppFormField(
+                      odometerPad: true,
+                      label: l.maintenanceRouteFormStartOdometer,
+                      controller: _startOdometer,
+                      placeholder: 'e.g. 45000',
+                      keyboardType: TextInputType.number,
+                      error: _errors.odometer,
+                      hint: l.maintenanceRouteFormStartHint(
+                        f.km(_vehicleOdometer, unitName),
+                      ),
+                      mono: true,
+                    ),
+                  ],
+                ],
               ),
-            ],
-            [
-              DateField(
-                label: l.commonDateTimeEndDate,
-                value: _endDate,
-                onChanged: (v) => setState(() => _endDate = v),
-                error: _errors.endDate,
+            ),
+            _RailStop(
+              first: false,
+              color: p.brand,
+              endColor: p.danger,
+              child: FieldGroup(
+                rows: [
+                  [
+                    ListSelectField(
+                      label: l.maintenanceRouteFormDestination,
+                      category: ListCategory.place,
+                      valueId: _destId,
+                      onChanged: (id, _) => setState(() => _destId = id),
+                      placeholder: l.maintenanceRouteFormSelectDestination,
+                      error: _errors.destination,
+                    ),
+                  ],
+                  [
+                    DateField(
+                      label: l.commonDateTimeEndDate,
+                      value: _endDate,
+                      onChanged: (v) => setState(() => _endDate = v),
+                      error: _errors.endDate,
+                    ),
+                    TimeField(
+                      label: l.commonDateTimeEndTime,
+                      value: _endTime,
+                      onChanged: (v) => setState(() => _endTime = v),
+                      error: _errors.endTime,
+                    ),
+                  ],
+                  [
+                    AppFormField(
+                      odometerPad: true,
+                      label: l.maintenanceRouteFormEndOdometer,
+                      controller: _endOdometer,
+                      placeholder: 'e.g. 45230',
+                      keyboardType: TextInputType.number,
+                      error: _errors.odometer,
+                      hint: distance > 0
+                          ? l.maintenanceRouteFormDistanceValue(
+                              f.integer(distance),
+                              suffix,
+                            )
+                          : null,
+                      mono: true,
+                    ),
+                  ],
+                ],
               ),
-              TimeField(
-                label: l.commonDateTimeEndTime,
-                value: _endTime,
-                onChanged: (v) => setState(() => _endTime = v),
-                error: _errors.endTime,
-              ),
-            ],
-            [
-              AppFormField(
-                odometerPad: true,
-                label: l.maintenanceRouteFormEndOdometer,
-                controller: _endOdometer,
-                placeholder: 'e.g. 45230',
-                keyboardType: TextInputType.number,
-                error: _errors.odometer,
-                hint: distance > 0
-                    ? l.maintenanceRouteFormDistanceValue(
-                        f.integer(distance),
-                        suffix,
-                      )
-                    : null,
-                mono: true,
-              ),
-            ],
+            ),
           ],
         ),
         if (_errors.datetime != null)
@@ -604,35 +578,54 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
             _errors.datetime!,
             style: tw(TwSize.xs, TwWeight.regular, p.danger),
           ),
+        _DistanceCard(
+          label: l.maintenanceActivityDistance,
+          value: '${f.integer(distance)} $suffix',
+        ),
         if (_routeType == rt.RouteType.trip) ...[
-          AppFormField(
-            label: l.maintenanceRouteFormValuePer(suffix),
-            controller: _rate,
-            placeholder: 'e.g. 0.50',
-            keyboardType: decimal,
-            error: _errors.rate,
-            mono: true,
-          ),
-          Container(
-            padding: EdgeInsets.all(sp(4)),
-            decoration: BoxDecoration(
-              color: p.brand.withValues(alpha: 0.1),
-              border: Border.all(color: p.brand.withValues(alpha: 0.4)),
-              borderRadius: BorderRadius.circular(radius2xl),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l.maintenanceRouteFormTotal,
-                  style: tw(TwSize.sm, TwWeight.medium, p.foregroundMuted),
-                ),
-                Text(
-                  f.money(tripTotal),
-                  style: tw(TwSize.x2l, TwWeight.bold, p.brand, mono: true),
+          FieldGroup(
+            rows: [
+              [
+                AppFormField(
+                  label: l.maintenanceRouteFormValuePer(suffix),
+                  controller: _rate,
+                  placeholder: 'e.g. 0.50',
+                  keyboardType: decimal,
+                  error: _errors.rate,
+                  mono: true,
                 ),
               ],
-            ),
+              [
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: sp(4),
+                    vertical: sp(3.5),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        l.maintenanceRouteFormTotal,
+                        style: tw(
+                          TwSize.sm,
+                          TwWeight.regular,
+                          p.foregroundMuted,
+                        ),
+                      ),
+                      Text(
+                        f.money(tripTotal),
+                        style: tw(
+                          TwSize.xl,
+                          TwWeight.bold,
+                          p.foreground,
+                          mono: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ),
         ] else ...[
           ListSelectField(
@@ -768,6 +761,94 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
           onTap: _saving || _attachmentBusy ? null : _save,
         ),
       ],
+    );
+  }
+}
+
+/// One end of the route: a dot on the rail, beside its card.
+class _RailStop extends StatelessWidget {
+  const _RailStop({
+    required this.first,
+    required this.color,
+    required this.child,
+    this.endColor,
+  });
+
+  final bool first;
+  final Color color;
+  final Color? endColor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final dotColor = endColor ?? color;
+    final dot = Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        color: p.card,
+        shape: BoxShape.circle,
+        border: Border.all(color: dotColor, width: 4),
+      ),
+    );
+    final line = Container(width: 3, color: color);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          SizedBox(
+            width: 22,
+            child: Column(
+              children: first
+                  ? [const SizedBox(height: 24), dot, Expanded(child: line)]
+                  : [SizedBox(height: 24, child: line), dot, const Spacer()],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              // The gap to the next stop sits inside, so the rail runs on.
+              padding: EdgeInsets.only(bottom: first ? sp(3) : 0),
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The trip's distance, on the brand fill.
+class _DistanceCard extends StatelessWidget {
+  const _DistanceCard({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: sp(5), vertical: sp(4.5)),
+      decoration: BoxDecoration(
+        color: p.brand,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: tw(TwSize.base, TwWeight.medium, p.onBrand),
+            ),
+          ),
+          Text(
+            value,
+            style: tw(TwSize.x2l, TwWeight.bold, p.onBrand, mono: true),
+          ),
+        ],
+      ),
     );
   }
 }
