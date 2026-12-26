@@ -6257,4 +6257,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get garageFuelUse => 'Расход топлива';
+
+  @override
+  String get expenseFormWhatFor => 'На что потрачено?';
+
+  @override
+  String get expenseFormNewType => '+ Новый тип';
 }

@@ -21,12 +21,16 @@ void main() {
     GoRouter.of(tester.element(find.byType(Scaffold).first))
         .push('/expense-form');
     await drainIo(tester);
+    await tester.ensureVisible(
+      find.bySemanticsLabel('Select expense types').last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Select expense types').last);
     await drainIo(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 600);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Car wash'));
+    await tester.tap(find.text('Car wash').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Done (1)'));
     await tester.pump();

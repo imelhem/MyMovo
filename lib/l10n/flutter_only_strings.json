@@ -224,5 +224,19 @@
     "ar": "استهلاك الوقود",
     "es": "Consumo",
     "ru": "Расход топлива"
+  },
+  "expenseFormWhatFor": {
+    "description": "Expense form: heading over the expense type chips.",
+    "en": "What was it for?",
+    "ar": "لأي غرض كان؟",
+    "es": "¿Para qué fue?",
+    "ru": "На что потрачено?"
+  },
+  "expenseFormNewType": {
+    "description": "Expense form: chip that opens the type picker to search or add a type.",
+    "en": "+ New type",
+    "ar": "+ نوع جديد",
+    "es": "+ Nuevo tipo",
+    "ru": "+ Новый тип"
   }
 }

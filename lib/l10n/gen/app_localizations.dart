@@ -10581,6 +10581,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fuel use'**
   String get garageFuelUse;
+
+  /// Expense form: heading over the expense type chips.
+  ///
+  /// In en, this message translates to:
+  /// **'What was it for?'**
+  String get expenseFormWhatFor;
+
+  /// Expense form: chip that opens the type picker to search or add a type.
+  ///
+  /// In en, this message translates to:
+  /// **'+ New type'**
+  String get expenseFormNewType;
 }
 
 class _AppLocalizationsDelegate

@@ -1707,5 +1707,7 @@
   "garageDistanceThisMonth": "{distance} هذا الشهر",
   "garageSpentIn": "المصروف في {month}",
   "garageRecordCount": "{count, plural, zero{لا سجلات} one{سجل واحد} two{سجلان} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
-  "garageFuelUse": "استهلاك الوقود"
+  "garageFuelUse": "استهلاك الوقود",
+  "expenseFormWhatFor": "لأي غرض كان؟",
+  "expenseFormNewType": "+ نوع جديد"
 }

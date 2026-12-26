@@ -6218,4 +6218,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get garageFuelUse => 'استهلاك الوقود';
+
+  @override
+  String get expenseFormWhatFor => 'لأي غرض كان؟';
+
+  @override
+  String get expenseFormNewType => '+ نوع جديد';
 }

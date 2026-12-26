@@ -1707,5 +1707,7 @@
   "garageDistanceThisMonth": "{distance} в этом месяце",
   "garageSpentIn": "Расходы за {month}",
   "garageRecordCount": "{count, plural, one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}",
-  "garageFuelUse": "Расход топлива"
+  "garageFuelUse": "Расход топлива",
+  "expenseFormWhatFor": "На что потрачено?",
+  "expenseFormNewType": "+ Новый тип"
 }

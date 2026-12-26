@@ -193,18 +193,11 @@ class _ListSelectFieldState extends ConsumerState<ListSelectField> {
                       ],
                     ),
                   ),
-                  Container(
-                    width: sp(9),
-                    height: sp(9),
-                    decoration: BoxDecoration(
-                      color: p.brand,
-                      borderRadius: BorderRadius.circular(radiusLg),
-                    ),
-                    child: Icon(
-                      Ionicons.searchOutline,
-                      size: 19,
-                      color: p.onBrand,
-                    ),
+                  // App UI design: a plain chevron opens the picker.
+                  Icon(
+                    Ionicons.chevronDown,
+                    size: 18,
+                    color: p.foregroundMuted,
                   ),
                 ],
               ),

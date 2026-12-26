@@ -6185,4 +6185,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get garageFuelUse => 'Fuel use';
+
+  @override
+  String get expenseFormWhatFor => 'What was it for?';
+
+  @override
+  String get expenseFormNewType => '+ New type';
 }

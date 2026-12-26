@@ -8080,5 +8080,13 @@
   "garageFuelUse": "Fuel use",
   "@garageFuelUse": {
     "description": "Garage efficiency tile label."
+  },
+  "expenseFormWhatFor": "What was it for?",
+  "@expenseFormWhatFor": {
+    "description": "Expense form: heading over the expense type chips."
+  },
+  "expenseFormNewType": "+ New type",
+  "@expenseFormNewType": {
+    "description": "Expense form: chip that opens the type picker to search or add a type."
   }
 }
