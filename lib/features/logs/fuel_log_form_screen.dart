@@ -891,8 +891,7 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
           padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(2.5)),
           decoration: BoxDecoration(
             color: p.backgroundElevated,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radiusXl),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             spacing: sp(2),
@@ -916,23 +915,42 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
             ],
           ),
         ),
-        DateTimeRow(
-          date: DateField(
-            label: l.commonDateTimeDate,
-            value: _date,
-            onChanged: (v) => setState(() => _date = v),
-            error: _errors.date,
-            hint: _lastDate != null
-                ? l.maintenanceFuelFormLastRecordDate(_lastDate!)
-                : null,
+        OdometerDrumField(
+          label: l.maintenanceFuelFormOdometerWithUnit(
+            f.odometerUnitSuffix(unitName),
           ),
-          time: TimeField(
-            label: l.commonDateTimeTime,
-            value: _time,
-            onChanged: (v) => setState(() => _time = v),
-            error: _errors.time,
-          ),
+          controller: _odometer,
+          unit: f.odometerUnitSuffix(unitName),
+          placeholder: _lastOdometer?.round().toString() ?? '45000',
+          last: _lastOdometer,
+          formatDistance: (d) => f.km(d, unitName),
+          error: _errors.odometer,
+          hint: _lastOdometer != null
+              ? l.maintenanceFuelFormLastRecorded(
+                  f.km(_lastOdometer!, unitName),
+                )
+              : null,
         ),
+        // App UI design: when and how much in one card (a charge keeps the
+        // date row; its amounts come in their own fields).
+        if (charge)
+          DateTimeRow(
+            date: DateField(
+              label: l.commonDateTimeDate,
+              value: _date,
+              onChanged: (v) => setState(() => _date = v),
+              error: _errors.date,
+              hint: _lastDate != null
+                  ? l.maintenanceFuelFormLastRecordDate(_lastDate!)
+                  : null,
+            ),
+            time: TimeField(
+              label: l.commonDateTimeTime,
+              value: _time,
+              onChanged: (v) => setState(() => _time = v),
+              error: _errors.time,
+            ),
+          ),
         if (_vehicleFuelType?.startsWith('Hybrid') ?? false)
           _plugIn
               ? LabeledGroup(
@@ -979,27 +997,28 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
                     ],
                   ),
                 ),
-        OdometerDrumField(
-          label: l.maintenanceFuelFormOdometerWithUnit(
-            f.odometerUnitSuffix(unitName),
-          ),
-          controller: _odometer,
-          unit: f.odometerUnitSuffix(unitName),
-          placeholder: _lastOdometer?.round().toString() ?? '45000',
-          last: _lastOdometer,
-          formatDistance: (d) => f.km(d, unitName),
-          error: _errors.odometer,
-          hint: _lastOdometer != null
-              ? l.maintenanceFuelFormLastRecorded(
-                  f.km(_lastOdometer!, unitName),
-                )
-              : null,
-        ),
         if (charge)
           ..._chargeFields(p, l, f, totalLabel, decimal, muted, unitName)
         else
           FieldGroup(
             rows: [
+              [
+                DateField(
+                  label: l.commonDateTimeDate,
+                  value: _date,
+                  onChanged: (v) => setState(() => _date = v),
+                  error: _errors.date,
+                  hint: _lastDate != null
+                      ? l.maintenanceFuelFormLastRecordDate(_lastDate!)
+                      : null,
+                ),
+                TimeField(
+                  label: l.commonDateTimeTime,
+                  value: _time,
+                  onChanged: (v) => setState(() => _time = v),
+                  error: _errors.time,
+                ),
+              ],
               [
                 AppFormField(
                   label: l.maintenanceFuelFormAmountWithUnit(f.fillUnitSuffix),
@@ -1036,50 +1055,60 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
             mono: true,
           ),
         if (!charge) ...[
-          ListSelectField(
-            label: l.maintenanceFuelFormStationName,
-            category: ListCategory.place,
-            valueId: _idByName(_stationItems, _station),
-            onChanged: (_, item) => setState(() {
-              _station = item?.name ?? '';
-              _stationItems = _withItem(_stationItems, item);
-            }),
-            onAdd: (item) {
-              setState(() => _station = item.name);
-              _reloadItems(ListCategory.place);
-            },
-            placeholder: l.maintenanceFuelFormStationPlaceholder,
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-            decoration: BoxDecoration(
-              color: p.card,
-              border: Border.all(color: p.border),
-              borderRadius: BorderRadius.circular(radiusXl),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l.maintenanceFuelFormFullTank,
-                    style: tw(TwSize.base, TwWeight.regular, p.foreground),
-                  ),
+          FieldGroup(
+            rows: [
+              [
+                ListSelectField(
+                  label: l.maintenanceFuelFormStationName,
+                  category: ListCategory.place,
+                  valueId: _idByName(_stationItems, _station),
+                  onChanged: (_, item) => setState(() {
+                    _station = item?.name ?? '';
+                    _stationItems = _withItem(_stationItems, item);
+                  }),
+                  onAdd: (item) {
+                    setState(() => _station = item.name);
+                    _reloadItems(ListCategory.place);
+                  },
+                  placeholder: l.maintenanceFuelFormStationPlaceholder,
                 ),
-                Semantics(
-                  label: l.maintenanceFuelFormFullTank,
-                  child: Switch(
-                    value: _isFullTank,
-                    onChanged: (v) => setState(() => _isFullTank = v),
-                    activeTrackColor: p.brand,
-                    inactiveTrackColor: p.border,
-                    thumbColor: WidgetStatePropertyAll(p.foreground),
-                    trackOutlineColor: const WidgetStatePropertyAll(
-                      Colors.transparent,
-                    ),
+              ],
+              [
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: sp(4),
+                    vertical: sp(3),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.maintenanceFuelFormFullTank,
+                          style: tw(
+                            TwSize.base,
+                            TwWeight.regular,
+                            p.foreground,
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        label: l.maintenanceFuelFormFullTank,
+                        child: Switch(
+                          value: _isFullTank,
+                          onChanged: (v) => setState(() => _isFullTank = v),
+                          activeTrackColor: p.brand,
+                          inactiveTrackColor: p.border,
+                          thumbColor: WidgetStatePropertyAll(p.foreground),
+                          trackOutlineColor: const WidgetStatePropertyAll(
+                            Colors.transparent,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
+            ],
           ),
         ],
         if (_errors.save != null)

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/ionicons.dart';
 import '../../app/providers.dart';
+import '../../app/format.dart';
 import '../../app/theme.dart';
 import '../../core/garage_selection.dart';
 import '../../data/db/legacy_location.dart';
@@ -262,15 +263,57 @@ class VehicleDropdown extends StatelessWidget {
     return Pressed(
       semanticLabel: l.vehiclesDropdownSelectVehicle,
       onTap: () => _open(context),
-      child: Container(
-        constraints: BoxConstraints(minHeight: sp(11)),
-        padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(2)),
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(radius2xl),
-        ),
-        child: VehicleSelectorContent(vehicle: selected),
+      // App UI design: the vehicle as a pill, its odometer beside it.
+      child: Consumer(
+        builder: (context, ref, _) {
+          final fmt = ref.watch(appFormatProvider);
+          return Row(
+            spacing: 12,
+            children: [
+              Container(
+                height: 40,
+                padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
+                decoration: BoxDecoration(
+                  color: p.card,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 200),
+                      child: Text(
+                        selected?.displayName ??
+                            l.vehiclesDropdownSelectVehicle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tw(
+                          TwSize.base,
+                          TwWeight.semibold,
+                          p.foreground,
+                        ).copyWith(fontSize: 15),
+                      ),
+                    ),
+                    Icon(Ionicons.chevronDown, size: 16, color: p.foreground),
+                  ],
+                ),
+              ),
+              if (selected != null)
+                Flexible(
+                  child: Text(
+                    ltrIsolate(
+                      '${fmt.number(selected.odometer, maxFraction: 1)} '
+                      '${fmt.odometerUnitSuffix(selected.odometerUnit.name)}',
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

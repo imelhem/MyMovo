@@ -21,7 +21,8 @@ BoxDecoration inputSurface(
   double radius = 20,
 }) => BoxDecoration(
   color: disabled ? p.backgroundElevated : p.card,
-  border: Border.all(color: error ? p.danger : p.border),
+  // App UI design: borderless; a danger edge only on error.
+  border: Border.all(color: error ? p.danger : const Color(0x00000000)),
   borderRadius: BorderRadius.circular(radius),
 );
 
@@ -503,7 +504,7 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
                   ? p.danger
                   : _focus.hasFocus
                   ? p.brand
-                  : p.border,
+                  : const Color(0x00000000),
             ),
             borderRadius: BorderRadius.circular(20),
           ),
