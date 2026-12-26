@@ -21,6 +21,7 @@ import '../../data/sql.dart';
 import '../../data/validation/log_validation.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/log_form/form_chrome.dart';
 import '../../shared/alert.dart';
 import '../../shared/log_form/inactive_vehicle_guard.dart';
 import '../../shared/log_form/log_submission.dart';
@@ -490,7 +491,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
             _editingId != null
                 ? l.maintenanceExpenseFormEdit
                 : l.maintenanceExpenseFormNew,
-            style: tw(TwSize.xl, TwWeight.bold, p.foreground),
+            style: formTitleStyle(p),
           ),
         ),
         Pressed(
@@ -498,12 +499,9 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
           semanticLabel: l.commonClose,
           onTap: _submission.saving ? null : () => context.pop(),
           child: Container(
-            width: sp(10),
-            height: sp(10),
-            decoration: BoxDecoration(
-              color: p.backgroundElevated,
-              shape: BoxShape.circle,
-            ),
+            width: 44,
+            height: 44,
+            decoration: formCloseDecoration(p),
             child: Icon(Ionicons.close, size: 22, color: p.foreground),
           ),
         ),

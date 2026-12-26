@@ -18,15 +18,16 @@ BoxDecoration inputSurface(
   AppPalette p, {
   bool error = false,
   bool disabled = false,
-  double radius = radiusXl,
+  double radius = 20,
 }) => BoxDecoration(
   color: disabled ? p.backgroundElevated : p.card,
   border: Border.all(color: error ? p.danger : p.border),
   borderRadius: BorderRadius.circular(radius),
 );
 
-/// Legacy `FormField`: an uppercase label over a bordered text input, with
-/// optional hint and error lines. (`FormField` is taken by Flutter.)
+/// Legacy `FormField`: a labelled text input in its own card (the App UI
+/// design puts the label inside, over the value), with optional hint and
+/// error lines. (`FormField` is taken by Flutter.)
 class AppFormField extends StatelessWidget {
   const AppFormField({
     super.key,
@@ -51,6 +52,7 @@ class AppFormField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.semanticLabel,
     this.trailing,
+    this.accent = false,
   });
 
   final String label;
@@ -79,78 +81,109 @@ class AppFormField extends StatelessWidget {
   final String? semanticLabel;
   final Widget? trailing;
 
+  /// App UI design: the figure a form adds up to (a fill-up's total) sits on
+  /// the accent fill, larger.
+  final bool accent;
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final disabled = !editable;
-    final color = disabled ? p.foregroundMuted : p.foreground;
-    final style = tw(
-      TwSize.base,
-      bold ? TwWeight.bold : TwWeight.regular,
-      color,
-      mono: mono || bold,
-    );
+    final ink = accent ? p.onAmberFill : p.foreground;
+    final color = disabled ? p.foregroundMuted : ink;
+    final style = accent
+        ? TextStyle(
+            fontFamily: tw(
+              TwSize.base,
+              TwWeight.medium,
+              ink,
+              mono: true,
+            ).fontFamily,
+            fontSize: 28,
+            height: 34 / 28,
+            fontWeight: FontWeight.w500,
+            color: color,
+          )
+        : tw(
+            TwSize.base,
+            bold ? TwWeight.bold : TwWeight.regular,
+            color,
+            mono: mono || bold,
+          ).copyWith(fontSize: 17, height: 24 / 17);
     final description = [
       if (hint != null && hint!.isNotEmpty) hint!,
       if (error != null && error!.isNotEmpty) error!,
     ].join('. ');
+    final hasError = error != null && error!.isNotEmpty;
+    // App UI design: the label sits inside the field's card, over the value.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(1.5),
       children: [
-        ExcludeSemantics(
-          child: Text(
-            label.toUpperCase(),
-            style: tw(
-              TwSize.px11,
-              TwWeight.semibold,
-              p.foregroundMuted,
-              wider: true,
-            ),
-          ),
-        ),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-          decoration: inputSurface(
-            p,
-            error: error != null && error!.isNotEmpty,
-            disabled: disabled,
-          ),
-          child: Row(
-            spacing: sp(2),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 11),
+          decoration: accent
+              ? BoxDecoration(
+                  color: p.amberFill,
+                  border: hasError ? Border.all(color: p.danger) : null,
+                  borderRadius: BorderRadius.circular(20),
+                )
+              : inputSurface(p, error: hasError, disabled: disabled),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
             children: [
-              Expanded(
-                child: Semantics(
-                  label: semanticLabel ?? label,
-                  hint: description.isEmpty ? null : description,
-                  textField: true,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: sp(6)),
-                    child: TextField(
-                      controller: controller,
-                      onChanged: onChanged,
-                      readOnly: disabled,
-                      obscureText: obscureText,
-                      keyboardType: keyboardType,
-                      inputFormatters: inputFormatters,
-                      maxLines: maxLines,
-                      minLines: minLines,
-                      autofocus: autofocus,
-                      textInputAction: textInputAction,
-                      onSubmitted: onSubmitted,
-                      textCapitalization: textCapitalization,
-                      textAlign: textAlign ?? TextAlign.start,
-                      style: style,
-                      cursorColor: p.brand,
-                      decoration: InputDecoration.collapsed(
-                        hintText: placeholder,
-                        hintStyle: style.copyWith(color: p.foregroundMuted),
-                      ),
-                    ),
+              ExcludeSemantics(
+                child: Text(
+                  label,
+                  style: tw(
+                    TwSize.sm,
+                    TwWeight.regular,
+                    accent ? p.onAmberFill : p.foregroundMuted,
                   ),
                 ),
               ),
-              ?trailing,
+              Row(
+                spacing: sp(2),
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      label: semanticLabel ?? label,
+                      hint: description.isEmpty ? null : description,
+                      textField: true,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: sp(6)),
+                        child: TextField(
+                          controller: controller,
+                          onChanged: onChanged,
+                          readOnly: disabled,
+                          obscureText: obscureText,
+                          keyboardType: keyboardType,
+                          inputFormatters: inputFormatters,
+                          maxLines: maxLines,
+                          minLines: minLines,
+                          autofocus: autofocus,
+                          textInputAction: textInputAction,
+                          onSubmitted: onSubmitted,
+                          textCapitalization: textCapitalization,
+                          textAlign: textAlign ?? TextAlign.start,
+                          style: style,
+                          cursorColor: accent ? p.onAmberFill : p.brand,
+                          decoration: InputDecoration.collapsed(
+                            hintText: placeholder,
+                            hintStyle: style.copyWith(
+                              color: accent
+                                  ? p.onAmberFill.withValues(alpha: 0.55)
+                                  : p.foregroundMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  ?trailing,
+                ],
+              ),
             ],
           ),
         ),
@@ -170,18 +203,6 @@ class AppFormField extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The `font-sans-medium text-sm` label the picker fields share.
-class _PickerLabel extends StatelessWidget {
-  const _PickerLabel(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: tw(TwSize.sm, TwWeight.medium, context.palette.foreground),
-  );
 }
 
 /// A bordered button showing a value or its placeholder, with an icon.
@@ -210,20 +231,30 @@ class _PickerButton extends StatelessWidget {
       semanticLabel: '$label: $text',
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-        decoration: inputSurface(p, error: error, radius: radius2xl),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 11),
+        decoration: inputSurface(p, error: error),
         child: ExcludeSemantics(
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  text,
-                  style: tw(
-                    TwSize.base,
-                    TwWeight.regular,
-                    muted ? p.foregroundMuted : p.foreground,
-                    mono: true,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      label,
+                      style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                    ),
+                    Text(
+                      text,
+                      style: tw(
+                        TwSize.base,
+                        TwWeight.regular,
+                        muted ? p.foregroundMuted : p.foreground,
+                        mono: true,
+                      ).copyWith(fontSize: 17, height: 24 / 17),
+                    ),
+                  ],
                 ),
               ),
               Icon(icon, size: 20, color: p.foregroundMuted),
@@ -346,7 +377,6 @@ class DateField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(1.5),
       children: [
-        _PickerLabel(label),
         _PickerButton(
           label: label,
           text: empty ? l.commonDateTimeSelectDate : value,
@@ -587,7 +617,6 @@ class TimeField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(1.5),
       children: [
-        _PickerLabel(label),
         _PickerButton(
           label: label,
           text: empty ? l.commonDateTimeSelectTime : value,

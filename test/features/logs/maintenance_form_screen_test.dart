@@ -81,7 +81,7 @@ void main() {
   testWidgets('adds a corrective service with per-type costs', (tester) async {
     final db = await openForm(tester, '/maintenance-form');
     expect(find.text('New Service'), findsOneWidget);
-    expect(find.text('ODOMETER (KM)'), findsOneWidget);
+    expect(find.text('Odometer (km)'), findsOneWidget);
     expect(find.text('1001'), findsOneWidget);
 
     await tapVisible(tester, find.bySemanticsLabel('Corrective'));

@@ -793,12 +793,9 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
                           ScrollViewKeyboardDismissBehavior.manual,
                       padding: const EdgeInsets.only(bottom: 32),
                       child: Container(
-                        margin: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(6)),
-                        padding: EdgeInsets.all(sp(4)),
-                        decoration: BoxDecoration(
-                          color: p.card,
-                          borderRadius: BorderRadius.circular(radius2xl),
-                        ),
+                        // App UI design: each field is its own card on the
+                        // tinted page, not one card around them all.
+                        margin: EdgeInsets.fromLTRB(sp(4), sp(2), sp(4), sp(6)),
                         child: _fields(p, l, f),
                       ),
                     ),
@@ -826,7 +823,7 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
               _editingId != null
                   ? l.maintenanceFuelFormEdit
                   : l.maintenanceFuelFormNew,
-              style: tw(TwSize.xl, TwWeight.bold, p.foreground),
+              style: formTitleStyle(p),
             ),
           ),
         ),
@@ -835,12 +832,9 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
           semanticLabel: l.commonClose,
           onTap: _submission.saving ? null : () => context.pop(),
           child: Container(
-            width: sp(10),
-            height: sp(10),
-            decoration: BoxDecoration(
-              color: p.backgroundElevated,
-              shape: BoxShape.circle,
-            ),
+            width: 44,
+            height: 44,
+            decoration: formCloseDecoration(p),
             child: Icon(Ionicons.close, size: 22, color: p.foreground),
           ),
         ),
@@ -1031,19 +1025,18 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
                   mono: true,
                 ),
               ),
-              Expanded(
-                child: AppFormField(
-                  label: totalLabel,
-                  controller: _totalCost,
-                  onChanged: (t) => _applyChange(_Synced.cost, t),
-                  placeholder: '78.50',
-                  keyboardType: decimal,
-                  error: _errors.cost,
-                  bold: true,
-                  mono: true,
-                ),
-              ),
             ],
+          ),
+        if (!charge)
+          AppFormField(
+            label: totalLabel,
+            controller: _totalCost,
+            onChanged: (t) => _applyChange(_Synced.cost, t),
+            placeholder: '78.50',
+            keyboardType: decimal,
+            error: _errors.cost,
+            accent: true,
+            mono: true,
           ),
         if (!charge) ...[
           ListSelectField(

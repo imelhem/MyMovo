@@ -54,8 +54,8 @@ void main() {
       // start: right in Arabic, left otherwise.
       expect(input.textAlign, TextAlign.start);
       final x = tester.getTopLeft(find.byType(EditableText)).dx;
-      final label = tester.getTopLeft(find.textContaining('AMOUNT')).dx;
-      final labelRight = tester.getTopRight(find.textContaining('AMOUNT')).dx;
+      final label = tester.getTopLeft(find.textContaining('Amount')).dx;
+      final labelRight = tester.getTopRight(find.textContaining('Amount')).dx;
       final inputRight = tester.getTopRight(find.byType(EditableText)).dx;
       if (rtl) {
         expect(labelRight, closeTo(inputRight, 24));

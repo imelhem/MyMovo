@@ -44,10 +44,7 @@ class FormScreen extends StatelessWidget {
                       Flexible(
                         child: Semantics(
                           header: true,
-                          child: Text(
-                            title,
-                            style: tw(TwSize.xl, TwWeight.bold, p.foreground),
-                          ),
+                          child: Text(title, style: formTitleStyle(p)),
                         ),
                       ),
                       Pressed(
@@ -55,12 +52,9 @@ class FormScreen extends StatelessWidget {
                         semanticLabel: l.commonClose,
                         onTap: closeEnabled ? () => context.pop() : null,
                         child: Container(
-                          width: sp(10),
-                          height: sp(10),
-                          decoration: BoxDecoration(
-                            color: p.backgroundElevated,
-                            shape: BoxShape.circle,
-                          ),
+                          width: 44,
+                          height: 44,
+                          decoration: formCloseDecoration(p),
                           child: Icon(
                             Ionicons.close,
                             size: 22,
@@ -96,7 +90,19 @@ class FormScreen extends StatelessWidget {
   }
 }
 
-/// The legacy `rounded-2xl bg-brand py-4` save button.
+/// App UI design: a form's title, 26px bold.
+TextStyle formTitleStyle(AppPalette p) => TextStyle(
+  fontSize: 26,
+  height: 30 / 26,
+  fontWeight: FontWeight.w700,
+  color: p.foreground,
+);
+
+/// App UI design: the 44px rounded-square close button on the tinted page.
+BoxDecoration formCloseDecoration(AppPalette p) =>
+    BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(14));
+
+/// The save button: 56px, rounded 18 (App UI design).
 class FormPrimaryButton extends StatelessWidget {
   const FormPrimaryButton({super.key, required this.label, this.onTap});
   final String label;
@@ -110,14 +116,20 @@ class FormPrimaryButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         alignment: Alignment.center,
-        padding: EdgeInsets.symmetric(vertical: sp(4)),
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: EdgeInsets.symmetric(vertical: sp(3), horizontal: 18),
         decoration: BoxDecoration(
           color: p.brand,
-          borderRadius: BorderRadius.circular(radius2xl),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Text(
           label,
-          style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
+          textAlign: TextAlign.center,
+          style: tw(
+            TwSize.base,
+            TwWeight.medium,
+            p.onBrand,
+          ).copyWith(fontSize: 17),
         ),
       ),
     );

@@ -133,7 +133,7 @@ Generated from `lib/app/routes.dart`; `test/app/route_registry_test.dart` fails 
 | ✅ | `src/components/empty-screen.tsx` | `lib/shared/widgets/empty_screen.dart` | 4 | |
 | ✅ | `src/components/expense-card.tsx` | `lib/shared/widgets/expense_card.dart` | 4 |  |
 | ✅ | `src/components/fab.tsx` | `lib/shared/widgets/fab.dart` | 4 | A `PositionedDirectional`; place it in a Stack. Optional `label` for semantics. |
-| ✅ | `src/components/form-field.tsx` | `lib/shared/widgets/form_fields.dart` (`AppFormField`) | 4 | Renamed: Flutter has its own `FormField`. |
+| ✅ | `src/components/form-field.tsx` | `lib/shared/widgets/form_fields.dart` (`AppFormField`) | 4 | Renamed: Flutter has its own `FormField`. Restyle (App UI design, 2026-12-26): each field is its own 20px card with the label inside, over a 17px value; date and time pickers match; a form adds up to an `accent` field on the amber fill (fuel total); form titles 26px with a 44px rounded close button; 56px save button. |
 | ✅ | `src/components/fuel-log-card.tsx` | `lib/shared/widgets/fuel_log_card.dart` | 4 | Font sizes capped through `scaledFontSize` |
 | ✅ | `src/components/header-icon-button.tsx` | `lib/shared/widgets/screen_header.dart` (`HeaderIconButton`) | 4 | |
 | ✅ | `src/components/kpi-card.tsx` | `lib/shared/widgets/kpi_card.dart` | 4 | `KpiCard` and `KpiStatCard`; band and tone logic is `kpiStatus` |
