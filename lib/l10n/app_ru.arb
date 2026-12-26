@@ -1703,5 +1703,9 @@
   "reportsAnswerEven": "Доходы и расходы равны.",
   "odometerPadSince": "{distance} с последнего показания",
   "odometerPadDeleteDigit": "Удалить цифру",
-  "maintenanceTotalYear": "{amount} за 12 месяцев"
+  "maintenanceTotalYear": "{amount} за 12 месяцев",
+  "garageDistanceThisMonth": "{distance} в этом месяце",
+  "garageSpentIn": "Расходы за {month}",
+  "garageRecordCount": "{count, plural, one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}",
+  "garageFuelUse": "Расход топлива"
 }

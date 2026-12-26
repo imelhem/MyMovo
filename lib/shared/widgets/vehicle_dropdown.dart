@@ -229,6 +229,7 @@ class VehicleDropdown extends StatelessWidget {
     required this.selectedId,
     required this.onSelect,
     this.hero = false,
+    this.heroNote,
   });
 
   final List<Vehicle> vehicles;
@@ -237,6 +238,9 @@ class VehicleDropdown extends StatelessWidget {
   /// The Garage's odometer card (App UI design): the vehicle as a chip on
   /// the theme's hero colour, over the odometer in large figures.
   final bool hero;
+
+  /// A line under the hero's odometer ("1,140 km this month").
+  final String? heroNote;
 
   /// A pick from the list, or from the Garage, which also hands back the
   /// vehicle ([returned]) since it may be one the caller has not loaded.
@@ -252,7 +256,7 @@ class VehicleDropdown extends StatelessWidget {
         semanticLabel: l.vehiclesDropdownSelectVehicle,
         opacity: 0.9,
         onTap: () => _open(context),
-        child: _OdometerCard(vehicle: selected),
+        child: _OdometerCard(vehicle: selected, note: heroNote),
       );
     }
     return Pressed(
@@ -294,9 +298,10 @@ class VehicleDropdown extends StatelessWidget {
 }
 
 class _OdometerCard extends ConsumerWidget {
-  const _OdometerCard({required this.vehicle});
+  const _OdometerCard({required this.vehicle, this.note});
 
   final Vehicle? vehicle;
+  final String? note;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -378,6 +383,18 @@ class _OdometerCard extends ConsumerWidget {
                   ).copyWith(fontSize: 46, height: 1, letterSpacing: -1.4),
                 ),
               ),
+              if (note != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    note!,
+                    style: tw(
+                      TwSize.base,
+                      TwWeight.regular,
+                      p.heroFigure,
+                    ).copyWith(fontSize: 15),
+                  ),
+                ),
             ],
           ),
         ],

@@ -8049,5 +8049,36 @@
         "type": "String"
       }
     }
+  },
+  "garageDistanceThisMonth": "{distance} this month",
+  "@garageDistanceThisMonth": {
+    "description": "Garage hero: distance driven this month. {distance} is formatted with its unit.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "garageSpentIn": "Spent in {month}",
+  "@garageSpentIn": {
+    "description": "Garage spend tile label. {month} is the month name, e.g. December.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "garageRecordCount": "{count, plural, one{{count} record} other{{count} records}}",
+  "@garageRecordCount": {
+    "description": "Garage spend tile note: how many records this month cost money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garageFuelUse": "Fuel use",
+  "@garageFuelUse": {
+    "description": "Garage efficiency tile label."
   }
 }

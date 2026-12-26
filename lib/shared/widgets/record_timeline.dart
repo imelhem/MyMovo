@@ -361,7 +361,6 @@ class _TimelineRow extends ConsumerWidget {
     final p = context.palette;
     final l = AppLocalizations.of(context);
     final f = ref.watch(appFormatProvider);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final meta = typeMeta(item.kind, p);
     final odometer = itemOdometer(item);
 
@@ -375,73 +374,59 @@ class _TimelineRow extends ConsumerWidget {
             opacity: 0.8,
             onTap: onToggle,
             child: Padding(
-              padding: EdgeInsets.all(sp(4)),
+              padding: const EdgeInsets.all(16),
+              // App UI design: an icon tile, "Type · title" over when and
+              // where, the amount at the end.
               child: Row(
+                spacing: 14,
                 children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: p.background,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(meta.icon, size: 20, color: meta.color),
+                  ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: sp(0.5),
+                      spacing: 2,
                       children: [
                         Text(
-                          recordTypeLabel(l, item.kind).toUpperCase(),
+                          '${recordTypeLabel(l, item.kind)} · ${itemTitle(item, l)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: tw(
-                            TwSize.px10,
+                            TwSize.base,
                             TwWeight.semibold,
-                            meta.color,
-                            wider: true,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                itemTitle(item, l),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: tw(
-                                  TwSize.base,
-                                  TwWeight.semibold,
-                                  p.foreground,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: sp(2)),
-                            Text(
-                              itemTotal(item, l, f, unit),
-                              style: tw(
-                                TwSize.base,
-                                TwWeight.semibold,
-                                p.foreground,
-                                mono: true,
-                              ),
-                            ),
-                          ],
+                            p.foreground,
+                          ).copyWith(fontSize: 16),
                         ),
                         Text(
                           ltrIsolate(
                             '${item.date}${odometer != null ? ' · ${f.km(odometer, unit)}' : ''}',
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: tw(
-                            TwSize.xs,
+                            TwSize.sm,
                             TwWeight.regular,
                             p.foregroundMuted,
-                            mono: true,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: sp(3)),
-                  AnimatedRotation(
-                    turns: expanded ? (rtl ? -0.25 : 0.25) : 0,
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutBack,
-                    child: Icon(
-                      rtl ? Ionicons.chevronBack : Ionicons.chevronForward,
-                      size: 20,
-                      color: p.foregroundMuted,
-                    ),
+                  Text(
+                    itemTotal(item, l, f, unit),
+                    style: tw(
+                      TwSize.base,
+                      TwWeight.medium,
+                      p.foreground,
+                      mono: true,
+                    ).copyWith(fontSize: 16),
                   ),
                 ],
               ),

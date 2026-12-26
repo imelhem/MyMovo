@@ -1714,5 +1714,9 @@
   "reportsAnswerEven": "Ingresos y costes están igualados.",
   "odometerPadSince": "{distance} desde la última lectura",
   "odometerPadDeleteDigit": "Borrar dígito",
-  "maintenanceTotalYear": "{amount} en 12 meses"
+  "maintenanceTotalYear": "{amount} en 12 meses",
+  "garageDistanceThisMonth": "{distance} este mes",
+  "garageSpentIn": "Gastado en {month}",
+  "garageRecordCount": "{count, plural, one{{count} registro} other{{count} registros}}",
+  "garageFuelUse": "Consumo"
 }

@@ -181,5 +181,48 @@
     "ar": "{amount} خلال 12 شهرًا",
     "es": "{amount} en 12 meses",
     "ru": "{amount} за 12 месяцев"
+  },
+  "garageDistanceThisMonth": {
+    "description": "Garage hero: distance driven this month. {distance} is formatted with its unit.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    },
+    "en": "{distance} this month",
+    "ar": "{distance} هذا الشهر",
+    "es": "{distance} este mes",
+    "ru": "{distance} в этом месяце"
+  },
+  "garageSpentIn": {
+    "description": "Garage spend tile label. {month} is the month name, e.g. December.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    },
+    "en": "Spent in {month}",
+    "ar": "المصروف في {month}",
+    "es": "Gastado en {month}",
+    "ru": "Расходы за {month}"
+  },
+  "garageRecordCount": {
+    "description": "Garage spend tile note: how many records this month cost money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "en": "{count, plural, one{{count} record} other{{count} records}}",
+    "ar": "{count, plural, zero{لا سجلات} one{سجل واحد} two{سجلان} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
+    "es": "{count, plural, one{{count} registro} other{{count} registros}}",
+    "ru": "{count, plural, one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}"
+  },
+  "garageFuelUse": {
+    "description": "Garage efficiency tile label.",
+    "en": "Fuel use",
+    "ar": "استهلاك الوقود",
+    "es": "Consumo",
+    "ru": "Расход топлива"
   }
 }

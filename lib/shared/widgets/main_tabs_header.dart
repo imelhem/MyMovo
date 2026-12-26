@@ -123,8 +123,8 @@ class MainTabsHeaderIcon extends StatelessWidget {
         width: sp(10),
         height: sp(10),
         decoration: BoxDecoration(
-          color: p.backgroundElevated,
-          borderRadius: BorderRadius.circular(radiusXl),
+          color: p.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Icon(icon, size: 20, color: color ?? p.foreground),
       ),

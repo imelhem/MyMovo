@@ -10557,6 +10557,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} in 12 months'**
   String maintenanceTotalYear(String amount);
+
+  /// Garage hero: distance driven this month. {distance} is formatted with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} this month'**
+  String garageDistanceThisMonth(String distance);
+
+  /// Garage spend tile label. {month} is the month name, e.g. December.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {month}'**
+  String garageSpentIn(String month);
+
+  /// Garage spend tile note: how many records this month cost money.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} record} other{{count} records}}'**
+  String garageRecordCount(int count);
+
+  /// Garage efficiency tile label.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel use'**
+  String get garageFuelUse;
 }
 
 class _AppLocalizationsDelegate

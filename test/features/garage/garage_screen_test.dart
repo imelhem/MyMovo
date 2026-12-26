@@ -86,7 +86,7 @@ void main() {
     // The pending checklist run shows its progress.
     expect(find.text('1/2 checked'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Parking'), 300);
+    await tester.scrollUntilVisible(find.textContaining('Parking'), 300);
     expect(find.text('Today'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -99,10 +99,10 @@ void main() {
 
   testWidgets('a record expands, and delete asks first', (tester) async {
     final db = await pumpMyMovo(tester, seed: seedVehicle);
-    await tester.scrollUntilVisible(find.text('Parking'), 300);
-    await tester.tap(find.text('Parking'));
+    await tester.scrollUntilVisible(find.textContaining('Parking'), 300);
+    await tester.tap(find.textContaining('Parking'));
     await tester.pumpAndSettle();
-    expect(find.text('View'), findsOneWidget);
+    expect(find.text('View'), findsWidgets); // the row's and the reminder link
     expect(find.text('No note'), findsOneWidget);
     await tester.ensureVisible(find.text('Delete'));
     await tester.tap(find.text('Delete'));
@@ -124,7 +124,7 @@ void main() {
       tester.element(find.textContaining('Work truck')),
     );
     expect(dir, TextDirection.rtl);
-    await tester.scrollUntilVisible(find.text('Parking'), 300);
+    await tester.scrollUntilVisible(find.textContaining('Parking'), 300);
     expect(tester.takeException(), isNull);
   });
 
@@ -147,7 +147,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'parking');
       await tester.pumpAndSettle();
       expect(find.text('Results (1)'), findsOneWidget);
-      expect(find.text('Parking'), findsOneWidget);
+      expect(find.textContaining('Parking'), findsOneWidget);
       expect(find.text('Showing 1 of 4 records'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'zzz');

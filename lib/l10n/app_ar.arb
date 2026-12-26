@@ -1703,5 +1703,9 @@
   "reportsAnswerEven": "الدخل والتكاليف متساويان.",
   "odometerPadSince": "{distance} منذ آخر قراءة",
   "odometerPadDeleteDigit": "حذف رقم",
-  "maintenanceTotalYear": "{amount} خلال 12 شهرًا"
+  "maintenanceTotalYear": "{amount} خلال 12 شهرًا",
+  "garageDistanceThisMonth": "{distance} هذا الشهر",
+  "garageSpentIn": "المصروف في {month}",
+  "garageRecordCount": "{count, plural, zero{لا سجلات} one{سجل واحد} two{سجلان} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
+  "garageFuelUse": "استهلاك الوقود"
 }

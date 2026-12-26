@@ -6231,4 +6231,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String maintenanceTotalYear(String amount) {
     return '$amount за 12 месяцев';
   }
+
+  @override
+  String garageDistanceThisMonth(String distance) {
+    return '$distance в этом месяце';
+  }
+
+  @override
+  String garageSpentIn(String month) {
+    return 'Расходы за $month';
+  }
+
+  @override
+  String garageRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count записи',
+      many: '$count записей',
+      few: '$count записи',
+      one: '$count запись',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get garageFuelUse => 'Расход топлива';
 }

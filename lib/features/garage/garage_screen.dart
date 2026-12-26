@@ -318,9 +318,27 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
         : null;
     final lang = ref.watch(languageProvider).languageCode;
 
-    // App UI design: the vehicle and its odometer lead the Garage.
+    // App UI design: the vehicle and its odometer lead the Garage, with the
+    // distance driven this month beneath.
+    num? monthStart;
+    num? monthTop;
+    for (final item in _items) {
+      final km = itemOdometer(item);
+      if (km == null) continue;
+      if (item.date.startsWith(monthPrefix)) {
+        if (monthTop == null || km > monthTop) monthTop = km;
+      } else if (item.date.compareTo(monthPrefix) < 0) {
+        if (monthStart == null || km > monthStart) monthStart = km;
+      }
+    }
+    final driven = monthTop != null && monthStart != null
+        ? monthTop - monthStart
+        : null;
     yield VehicleDropdown(
       hero: true,
+      heroNote: driven != null && driven > 0
+          ? l.garageDistanceThisMonth(f.km(driven, unit))
+          : null,
       vehicles: _vehicles,
       selectedId: _selectedId,
       onSelect: (id, _) => _selectVehicle(id),
@@ -459,33 +477,33 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
       soon: counts.soon,
       onTrack: counts.upcoming,
       action: _ViewAllLink(
-        label: l.vehiclesDashboardViewAll,
+        label: l.commonView,
         onTap: () => context.openLegacy('/maintenance/reminders'),
       ),
     );
 
-    // This month: spend and efficiency with trends, plus the reports entry.
-    yield SizedBox(height: sp(6));
-    yield _SectionHead(
-      title: l.maintenanceReportsThisMonth,
-      action: _ReportsPill(
-        label: l.commonTabsReports,
-        onTap: () => context.openLegacy('/reports'),
-      ),
-    );
+    // This month (App UI design): the month's spend and fuel use, no head.
+    final now = DateTime.now();
+    final prefix = isoDate(now).substring(0, 7);
+    final spent = [
+      for (final i in _items)
+        if (i.date.startsWith(prefix) && activitySpend([i]) > 0) i,
+    ].length;
+    yield SizedBox(height: sp(3.5));
     yield _StatRow([
       _StatCard(
-        label: l.vehiclesDashboardSpend,
+        label: l.garageSpentIn(
+          DateFormat.MMMM(Localizations.localeOf(context).languageCode)
+              .format(now),
+        ),
         value: f.money(spend),
         valueColor: p.onAmberFill,
-        note: l.vehiclesDashboardThisMonth,
+        note: l.garageRecordCount(spent),
         trend: spendTrend,
         fill: p.amberFill,
       ),
       _StatCard(
-        label: hybrid
-            ? l.vehiclesDashboardHybridFuel
-            : l.vehiclesDashboardEfficiency,
+        label: hybrid ? l.vehiclesDashboardHybridFuel : l.garageFuelUse,
         value: efficiency == null
             ? '—'
             : electric
@@ -554,7 +572,11 @@ class _SectionHead extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: tw(TwSize.lg, TwWeight.semibold, context.palette.foreground),
+            style: tw(
+              TwSize.lg,
+              TwWeight.bold,
+              context.palette.foreground,
+            ).copyWith(fontSize: 20),
           ),
         ),
         if (action != null) ...[SizedBox(width: sp(3)), action!],
@@ -577,48 +599,14 @@ class _ViewAllLink extends StatelessWidget {
     child: ExcludeSemantics(
       child: Text(
         label,
-        style: tw(TwSize.sm, TwWeight.semibold, context.palette.brand),
+        style: tw(
+          TwSize.base,
+          TwWeight.medium,
+          context.palette.brand,
+        ).copyWith(fontSize: 16),
       ),
     ),
   );
-}
-
-class _ReportsPill extends StatelessWidget {
-  const _ReportsPill({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Pressed(
-      semanticLabel: label,
-      opacity: 0.8,
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(2)),
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: ExcludeSemantics(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Ionicons.barChart, size: 14, color: p.foregroundMuted),
-              SizedBox(width: sp(1.5)),
-              Text(
-                label,
-                style: tw(TwSize.xs, TwWeight.semibold, p.foregroundMuted),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _Trend {
@@ -683,7 +671,6 @@ class _StatCard extends StatelessWidget {
       padding: EdgeInsets.all(sp(4)),
       decoration: BoxDecoration(
         color: fill ?? p.card,
-        border: filled ? null : Border.all(color: p.border),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -791,7 +778,6 @@ class _ActiveChecklistCard extends StatelessWidget {
         padding: EdgeInsets.all(sp(4)),
         decoration: BoxDecoration(
           color: p.card,
-          border: Border.all(color: p.border),
           borderRadius: BorderRadius.circular(radius2xl),
         ),
         child: Column(
@@ -952,7 +938,6 @@ class _NoActivity extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: sp(8), vertical: sp(12)),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
         borderRadius: BorderRadius.circular(radius2xl),
       ),
       child: Column(
