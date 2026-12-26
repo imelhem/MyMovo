@@ -29,6 +29,7 @@ import '../../shared/focus_task.dart';
 import '../../shared/widgets/brand_button.dart';
 import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/main_tabs_header.dart';
+import '../../shared/widgets/reminder_status_line.dart';
 import '../../shared/widgets/reminder_detail_board.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_selector_header.dart';
@@ -107,7 +108,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
   int? _selectedId;
   List<AttentionItem> _items = const [];
   List<LicenseReminder> _licenses = const [];
-  var _completedMonth = 0;
   var _filter = _Filter.all;
   String? _logging;
 
@@ -149,7 +149,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       _vehiclesLoaded = true;
       _selectedId = id;
       _items = workspace.items;
-      _completedMonth = workspace.completedThisMonth;
       _licenses = licenseReminders(drivers, todayIso());
     });
     // Legacy: show newly due reminders and rebuild the date schedules.
@@ -424,36 +423,27 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     AppPalette p,
     AttentionCounts counts,
   ) {
-    final stats = [
-      (l.maintenanceUnifiedSoon, counts.soon, p.amber),
-      (l.maintenanceUnifiedOverdue, counts.overdue, p.danger),
-      (l.maintenanceUnifiedCompletedMonth, _completedMonth, p.live),
-      (l.reportsFiltersAllVehicles, _vehicles.length, p.foregroundMuted),
-    ];
     return Padding(
       padding: EdgeInsets.only(bottom: sp(3)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: sp(4),
         children: [
-          // width: '48%' with justify-between, gap-y-3.
-          LayoutBuilder(
-            builder: (context, box) => Wrap(
-              spacing: box.maxWidth * 0.04,
-              runSpacing: sp(3),
-              children: [
-                for (final (label, value, color) in stats)
-                  SizedBox(
-                    width: box.maxWidth * 0.48,
-                    child: _StatTile(label: label, value: value, color: color),
-                  ),
-              ],
-            ),
+          // App UI design: one status line in place of four tiles, then
+          // the filter as a segmented control.
+          ReminderStatusLine(
+            overdue: counts.overdue,
+            soon: counts.soon,
+            onTrack: counts.upcoming,
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: p.backgroundElevated,
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Row(
-              spacing: 8,
+              spacing: 4,
               children: [
                 for (final type in _Filter.values)
                   _FilterChip(
@@ -648,46 +638,7 @@ class _AccentCard extends StatelessWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return _AccentCard(
-      radius: radius2xl,
-      accent: color,
-      edge: AxisDirection.up,
-      width: 2,
-      child: Padding(
-        padding: EdgeInsets.all(sp(4)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: sp(3),
-          children: [
-            Text(
-              label.toUpperCase(),
-              style: tw(TwSize.xs, TwWeight.semibold, p.foregroundMuted),
-            ),
-            Text(
-              '$value',
-              style: tw(TwSize.x3l, TwWeight.bold, color, mono: true),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
+/// One segment of the filter control.
 class _FilterChip extends StatelessWidget {
   const _FilterChip({
     required this.label,
@@ -702,25 +653,30 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Semantics(
-      selected: selected,
-      child: Pressed(
-        semanticLabel: label,
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(2)),
-          decoration: BoxDecoration(
-            color: selected ? p.brand : p.card,
-            border: Border.all(color: selected ? p.brand : p.border),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: ExcludeSemantics(
-            child: Text(
-              label,
-              style: tw(
-                TwSize.base,
-                TwWeight.semibold,
-                selected ? p.onBrand : p.foreground,
+    return Expanded(
+      child: Semantics(
+        selected: selected,
+        child: Pressed(
+          semanticLabel: label,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            alignment: Alignment.center,
+            padding: EdgeInsets.symmetric(horizontal: sp(2)),
+            decoration: BoxDecoration(
+              color: selected ? p.card : null,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: ExcludeSemantics(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tw(
+                  TwSize.base,
+                  selected ? TwWeight.semibold : TwWeight.regular,
+                  p.foreground,
+                ),
               ),
             ),
           ),
