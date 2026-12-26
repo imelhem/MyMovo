@@ -69,15 +69,29 @@ void main() {
   });
 
   test('the brand paths read to the geometry of the boards', () {
-    // Odometer mark: two rings 39 apart (y 58 and 19), the resting ring
-    // and its dot inside the drum.
-    expect(OdometerMark.pitch, 58 - 19);
-    final ring = Rect.fromCircle(
-      center: OdometerMark.center,
-      radius: OdometerMark.ringRadius + OdometerMark.ringWidth / 2,
+    // Two-drum mark: rings 64 apart (y 51 and -13); the "M" and the
+    // resting ring inside a drum; both drums on the plate.
+    expect(DrumMark.pitch, 51 - (-13));
+    final drum = Offset.zero & DrumMark.drumBox;
+    final m = DrumMark.m.getBounds();
+    expect(drum.contains(m.topLeft) && drum.contains(m.bottomRight), isTrue);
+    final ring = Rect.fromCenter(
+      center: DrumMark.ringCenter,
+      width: DrumMark.ringRadii.width * 2 + DrumMark.ringWidth,
+      height: DrumMark.ringRadii.height * 2 + DrumMark.ringWidth,
     );
-    expect(OdometerMark.drum.contains(ring.topLeft), isTrue);
-    expect(OdometerMark.drum.contains(ring.bottomRight), isTrue);
+    expect(drum.contains(ring.topLeft), isTrue);
+    expect(drum.contains(ring.bottomRight), isTrue);
+    for (final at in [DrumMark.mAt, DrumMark.oAt]) {
+      final placed = Rect.fromLTWH(
+        at.dx,
+        at.dy,
+        DrumMark.drumBox.width * DrumMark.scale,
+        DrumMark.drumBox.height * DrumMark.scale,
+      );
+      expect(DrumMark.plate.contains(placed.topLeft), isTrue);
+      expect(DrumMark.plate.inflate(0.01).contains(placed.bottomRight), isTrue);
+    }
     // The car body sits inside the Play Store board's car box.
     final body = StoreScene.body.getBounds();
     expect(StoreScene.carBounds.inflate(1).contains(body.topLeft), isTrue);

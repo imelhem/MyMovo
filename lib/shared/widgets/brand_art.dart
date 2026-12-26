@@ -99,45 +99,69 @@ Path svgPath(String d) {
   return path;
 }
 
-/// The app mark: "Rolling odometer" (logo direction 3, on the brand
-/// identity's "Other logo directions" board), in its 96×96 viewBox. A white
-/// mileage drum on teal; the ink ring is the digit, rolling over, with the
-/// signal dot at its centre.
-abstract final class OdometerMark {
-  static const drum = Rect.fromLTWH(26, 16, 44, 64);
-  static const drumRadius = Radius.circular(10);
-  static const center = Offset(48, 58);
+/// The app mark: two odometer drums, a white "M" and the signal "o" with
+/// its ring rolling over (the brand identity's Logo and "App icon master"
+/// boards), in a 96×96 viewBox. Each drum is drawn in its own 72×100 box
+/// and scaled into place, as on the board.
+abstract final class DrumMark {
+  /// One drum's own box, and its corner.
+  static const drumBox = Size(72, 100);
+  static const drumRadius = Radius.circular(14);
 
-  /// Distance between two digits on the drum (58 − 19 on the board).
-  static const pitch = 39.0;
-  static const ringRadius = 13.0;
-  static const ringWidth = 8.0;
-  static const dotRadius = 4.8;
+  /// The band at the top and bottom of each drum, where it turns away.
+  static const bandHeight = 9.0;
 
-  /// The seam where the drum's next digit begins.
-  static const seam = Rect.fromLTWH(26, 37.6, 44, 1.6);
-  static const seamColor = Color(0xFFB9CECC);
+  /// The "M", in the drum's own units.
+  static final m = svgPath(
+    'M12 79V23H26L36 47L46 23H60V79H48V45L40 65H32L24 45V79z',
+  );
+
+  /// The "o": an ink ring at [ringCenter]; the next one is [pitch] below.
+  static const ringCenter = Offset(36, 51);
+  static const ringRadii = Size(21.5, 20.5);
+  static const ringWidth = 15.0;
+  static const pitch = 64.0;
+
+  /// Full mark (icon board): the dark plate and both drums.
+  static const plate = Rect.fromLTWH(11, 22, 74, 52);
+  static const plateRadius = Radius.circular(10);
+  static const scale = 0.44;
+  static const mAt = Offset(15, 26);
+  static const oAt = Offset(49.3, 26);
+
+  /// Small mark (below 48 px, Logo board): the rolling drum alone.
+  static const smallPlate = Rect.fromLTWH(19, 9, 58, 78);
+  static const smallPlateRadius = Radius.circular(14);
+  static const smallScale = 0.695;
+  static const smallAt = Offset(23, 13);
+
+  static const mBand = Color(0xFFCFDEDD);
+  static const oBand = Color(0xFFC93C1A);
+  static const rollingRing = Color(0xFFFFC9B8);
 }
 
-/// Paints the odometer mark into its box. [roll] moves the drum by that many
-/// digits (0 = at rest, as on the board; 1 = a whole digit still to come up
-/// from below). [dot] (0–1) scales the signal dot. With [tile] the teal
-/// rounded square is painted too.
+/// Paints [DrumMark] into its box. [roll] moves the "o" drum by that many
+/// digits (0 = at rest; 1 = a whole digit still to come up from below).
+/// With [tile] the teal rounded square is painted too. [small] draws the
+/// rolling drum alone, for sizes below 48 px.
 ///
-/// [monochrome] paints the drum alone, in one ink, with the digit cut out
-/// (Android's themed icon).
-class OdometerMarkPainter extends CustomPainter {
-  OdometerMarkPainter({
+/// [monochrome] paints both drums in one ink with the letters cut out and
+/// no plate (Android's themed icon).
+class DrumMarkPainter extends CustomPainter {
+  DrumMarkPainter({
     this.roll = 0,
-    this.dot = 1,
     this.tile = false,
+    this.small = false,
     this.monochrome = false,
   });
 
   final double roll;
-  final double dot;
   final bool tile;
+  final bool small;
   final bool monochrome;
+
+  static const _white = Color(0xFFFFFFFF);
+  static const _black = Color(0xFF000000);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -152,50 +176,100 @@ class OdometerMarkPainter extends CustomPainter {
         Paint()..color = BrandColors.teal,
       );
     }
-    final drum = RRect.fromRectAndRadius(
-      OdometerMark.drum,
-      OdometerMark.drumRadius,
-    );
-    canvas.saveLayer(OdometerMark.drum.inflate(1), Paint());
-    canvas.drawRRect(drum, Paint()..color = const Color(0xFFFFFFFF));
-    canvas.clipRRect(drum);
-    final ring = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = OdometerMark.ringWidth
-      ..color = monochrome ? const Color(0xFF000000) : BrandColors.ink
-      ..blendMode = monochrome ? BlendMode.clear : BlendMode.srcOver;
-    // The drum repeats every digit, so only the fraction of [roll] matters:
-    // enough rings to cover the window wherever the drum stands.
-    final shift = (roll % 1) * OdometerMark.pitch;
-    for (var k = -2; k <= 2; k++) {
-      canvas.drawCircle(
-        OdometerMark.center + Offset(0, k * OdometerMark.pitch + shift),
-        OdometerMark.ringRadius,
-        ring,
+    if (!monochrome) {
+      canvas.drawRRect(
+        small
+            ? RRect.fromRectAndRadius(
+                DrumMark.smallPlate,
+                DrumMark.smallPlateRadius,
+              )
+            : RRect.fromRectAndRadius(DrumMark.plate, DrumMark.plateRadius),
+        Paint()..color = BrandColors.tealDark,
       );
     }
-    canvas.drawRect(
-      OdometerMark.seam,
-      Paint()
-        ..color = monochrome ? const Color(0xFF000000) : OdometerMark.seamColor
-        ..blendMode = monochrome ? BlendMode.clear : BlendMode.srcOver,
-    );
-    canvas.restore();
-    if (dot > 0 && !monochrome) {
-      canvas.drawCircle(
-        OdometerMark.center,
-        OdometerMark.dotRadius * dot,
-        Paint()..color = BrandColors.signal,
-      );
+    if (small) {
+      _drum(canvas, DrumMark.smallAt, DrumMark.smallScale, _paintO);
+    } else {
+      _drum(canvas, DrumMark.mAt, DrumMark.scale, _paintM);
+      _drum(canvas, DrumMark.oAt, DrumMark.scale, _paintO);
     }
     canvas.restore();
   }
 
+  void _drum(
+    Canvas canvas,
+    Offset at,
+    double scale,
+    void Function(Canvas) face,
+  ) {
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.scale(scale);
+    final box = Offset.zero & DrumMark.drumBox;
+    final drum = RRect.fromRectAndRadius(box, DrumMark.drumRadius);
+    canvas.saveLayer(box.inflate(1), Paint());
+    canvas.clipRRect(drum);
+    face(canvas);
+    canvas.restore();
+    canvas.restore();
+  }
+
+  Paint _cut(Color color) => Paint()
+    ..color = monochrome ? _black : color
+    ..blendMode = monochrome ? BlendMode.clear : BlendMode.srcOver;
+
+  void _bands(Canvas canvas, Color color) {
+    if (monochrome) return;
+    final band = Paint()..color = color.withValues(alpha: 0.55);
+    final w = DrumMark.drumBox.width;
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, DrumMark.bandHeight), band);
+    canvas.drawRect(
+      Rect.fromLTWH(
+        0,
+        DrumMark.drumBox.height - DrumMark.bandHeight,
+        w,
+        DrumMark.bandHeight,
+      ),
+      band,
+    );
+  }
+
+  void _paintM(Canvas canvas) {
+    canvas.drawPaint(Paint()..color = monochrome ? _black : _white);
+    _bands(canvas, DrumMark.mBand);
+    canvas.drawPath(DrumMark.m, _cut(BrandColors.teal));
+  }
+
+  void _paintO(Canvas canvas) {
+    canvas.drawPaint(Paint()..color = monochrome ? _black : BrandColors.signal);
+    _bands(canvas, DrumMark.oBand);
+    // The drum repeats every digit, so only the fraction of [roll] matters.
+    // The ring in the window is white; the ones rolling past are faded.
+    final shift = (roll % 1) * DrumMark.pitch;
+    for (var k = -2; k <= 1; k++) {
+      final center =
+          DrumMark.ringCenter + Offset(0, k * DrumMark.pitch + shift);
+      final atRest = (center.dy - DrumMark.ringCenter.dy).abs() < 0.5;
+      final ring = _cut(atRest ? _white : DrumMark.rollingRing)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = DrumMark.ringWidth;
+      if (monochrome && !atRest) continue;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: center,
+          width: DrumMark.ringRadii.width * 2,
+          height: DrumMark.ringRadii.height * 2,
+        ),
+        ring,
+      );
+    }
+  }
+
   @override
-  bool shouldRepaint(OdometerMarkPainter old) =>
+  bool shouldRepaint(DrumMarkPainter old) =>
       old.roll != roll ||
-      old.dot != dot ||
       old.tile != tile ||
+      old.small != small ||
       old.monochrome != monochrome;
 }
 

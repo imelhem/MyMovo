@@ -1,4 +1,4 @@
-// The launch intro: the odometer mark rolls over a digit and the Play Store
+// The launch intro: the mark's "o" drum rolls over two digits and the Play Store
 // car drives in over the hills, then
 // the intro fades into the app. Plays once per cold start, over whatever
 // the first screen is. A tap skips it; reduced motion turns it off.
@@ -96,12 +96,9 @@ class _IntroScene extends StatelessWidget {
     final fade = 1 - _seg(0.82, 1, Curves.easeIn);
     final drive = _seg(0.16, 0.74);
     // The native splash shows the mark at rest, centred, so the intro
-    // starts there: the drum rolls up two digits and settles with a small
-    // bounce. The dot drops out while it rolls and comes back on top.
+    // starts there: the "o" drum rolls up two digits and settles with a
+    // small bounce; the "M" stays put.
     final roll = 2 * (1 - _seg(0.08, 0.6, Curves.easeOutBack));
-    final dot = t < 0.6
-        ? 1 - _seg(0, 0.08, Curves.easeIn)
-        : _seg(0.58, 0.72, Curves.easeOutBack);
     // Same size as the splash icon (Android 12: a 192 dp icon box).
     final markSize = math.min(192.0, size.shortestSide * 0.5);
     final carWidth = math.min(size.width * 0.62, 340.0);
@@ -145,15 +142,13 @@ class _IntroScene extends StatelessWidget {
               Center(
                 child: SizedBox.square(
                   dimension: markSize,
-                  child: CustomPaint(
-                    painter: OdometerMarkPainter(roll: roll, dot: dot),
-                  ),
+                  child: CustomPaint(painter: DrumMarkPainter(roll: roll)),
                 ),
               ),
               Positioned(
                 left: 0,
                 right: 0,
-                top: size.height / 2 + markSize * 0.36,
+                top: size.height / 2 + markSize * 0.34,
                 child: Opacity(
                   opacity: wordmark,
                   child: Transform.translate(

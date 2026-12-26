@@ -1,4 +1,5 @@
-// The app mark as a tile: the rolling odometer on its teal rounded square.
+// The app mark as a tile: the two drums on the teal rounded square; below
+// 48 px, the rolling drum alone, as the Logo board asks.
 import 'package:material_ui/material_ui.dart';
 
 import 'brand_art.dart';
@@ -16,7 +17,9 @@ class BrandMarkTile extends StatelessWidget {
     excludeSemantics: true,
     child: SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: OdometerMarkPainter(tile: true)),
+      child: CustomPaint(
+        painter: DrumMarkPainter(tile: true, small: size < 48),
+      ),
     ),
   );
 }
