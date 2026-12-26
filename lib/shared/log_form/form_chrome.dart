@@ -137,6 +137,57 @@ class FormPrimaryButton extends StatelessWidget {
   }
 }
 
+/// App UI design: the figure a form adds up to, on the accent fill.
+class FormTotalCard extends StatelessWidget {
+  const FormTotalCard({
+    super.key,
+    required this.label,
+    required this.value,
+    this.valueKey,
+  });
+
+  final String label;
+  final String value;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: p.amberFill,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: tw(
+                TwSize.base,
+                TwWeight.regular,
+                p.onAmberFill,
+              ).copyWith(fontSize: 16),
+            ),
+          ),
+          Text(
+            value,
+            key: valueKey,
+            style: tw(
+              TwSize.base,
+              TwWeight.medium,
+              p.onAmberFill,
+              mono: true,
+            ).copyWith(fontSize: 30, height: 36 / 30),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// A date field beside a time field, sharing one card.
 class DateTimeRow extends StatelessWidget {
   const DateTimeRow({super.key, required this.date, required this.time});

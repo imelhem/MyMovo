@@ -323,32 +323,44 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
             error: _errors.time,
           ),
         ),
-        ListSelectField(
-          label: l.maintenanceIncomeSource,
-          category: ListCategory.incomeSource,
-          valueId: _idByName(_sources, _source),
-          onChanged: (_, item) => setState(() {
-            _source = item?.name ?? '';
-            if (item != null && !_sources.any((e) => e.id == item.id)) {
-              _sources = [..._sources, item];
-            }
-          }),
-          placeholder: l.maintenanceIncomeSelectSource,
-          error: _errors.source,
-        ),
-        AppFormField(
-          label: l.maintenanceIncomeDescription,
-          controller: _description,
-          placeholder: l.maintenanceIncomeDescriptionPlaceholder,
-          textCapitalization: TextCapitalization.sentences,
-        ),
-        AppFormField(
-          label: l.maintenanceIncomeAmount,
-          controller: _amount,
-          placeholder: 'e.g. 850',
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          error: _errors.amount,
-          mono: true,
+        FieldGroup(
+          rows: [
+            [
+              ListSelectField(
+                label: l.maintenanceIncomeSource,
+                category: ListCategory.incomeSource,
+                valueId: _idByName(_sources, _source),
+                onChanged: (_, item) => setState(() {
+                  _source = item?.name ?? '';
+                  if (item != null && !_sources.any((e) => e.id == item.id)) {
+                    _sources = [..._sources, item];
+                  }
+                }),
+                placeholder: l.maintenanceIncomeSelectSource,
+                error: _errors.source,
+              ),
+            ],
+            [
+              AppFormField(
+                label: l.maintenanceIncomeDescription,
+                controller: _description,
+                placeholder: l.maintenanceIncomeDescriptionPlaceholder,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+            ],
+            [
+              AppFormField(
+                label: l.maintenanceIncomeAmount,
+                controller: _amount,
+                placeholder: 'e.g. 850',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                error: _errors.amount,
+                mono: true,
+              ),
+            ],
+          ],
         ),
         ListSelectField(
           label: l.maintenanceIncomeDriver,
@@ -412,39 +424,52 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
             ),
           ),
         ),
-        AppFormField(
-          odometerPad: true,
-          label: l.maintenanceIncomeOdometerWithUnit(switch (unit) {
-            OdometerUnit.mi => 'mi',
-            OdometerUnit.hours => 'hrs',
-            _ => 'km',
-          }),
-          controller: _odometer,
-          placeholder: 'e.g. 45000',
-          keyboardType: TextInputType.number,
-          error: _errors.odometer,
-          hint: _lastReading != null
-              ? l.maintenanceIncomeLastRecorded(f.km(_lastReading!, unit?.name))
-              : null,
-          mono: true,
-        ),
-        ListSelectField(
-          label: l.maintenanceIncomePaymentMethod,
-          category: ListCategory.paymentMethod,
-          valueId: _idByName(_paymentItems, _paymentMethod),
-          onChanged: (_, item) => setState(() {
-            _paymentMethod = item?.name ?? '';
-            if (item != null && !_paymentItems.any((e) => e.id == item.id)) {
-              _paymentItems = [..._paymentItems, item];
-            }
-          }),
-          placeholder: l.maintenanceIncomeSelectPayment,
-        ),
-        AppFormField(
-          label: l.maintenanceIncomeNotes,
-          controller: _notes,
-          placeholder: l.maintenanceIncomeNotesPlaceholder,
-          maxLines: null,
+        FieldGroup(
+          rows: [
+            [
+              AppFormField(
+                odometerPad: true,
+                label: l.maintenanceIncomeOdometerWithUnit(switch (unit) {
+                  OdometerUnit.mi => 'mi',
+                  OdometerUnit.hours => 'hrs',
+                  _ => 'km',
+                }),
+                controller: _odometer,
+                placeholder: 'e.g. 45000',
+                keyboardType: TextInputType.number,
+                error: _errors.odometer,
+                hint: _lastReading != null
+                    ? l.maintenanceIncomeLastRecorded(
+                        f.km(_lastReading!, unit?.name),
+                      )
+                    : null,
+                mono: true,
+              ),
+            ],
+            [
+              ListSelectField(
+                label: l.maintenanceIncomePaymentMethod,
+                category: ListCategory.paymentMethod,
+                valueId: _idByName(_paymentItems, _paymentMethod),
+                onChanged: (_, item) => setState(() {
+                  _paymentMethod = item?.name ?? '';
+                  if (item != null &&
+                      !_paymentItems.any((e) => e.id == item.id)) {
+                    _paymentItems = [..._paymentItems, item];
+                  }
+                }),
+                placeholder: l.maintenanceIncomeSelectPayment,
+              ),
+            ],
+            [
+              AppFormField(
+                label: l.maintenanceIncomeNotes,
+                controller: _notes,
+                placeholder: l.maintenanceIncomeNotesPlaceholder,
+                maxLines: null,
+              ),
+            ],
+          ],
         ),
         AttachmentField(
           value: _attachments,

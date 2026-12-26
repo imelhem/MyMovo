@@ -563,41 +563,49 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
             ),
           ],
         ),
-        AppFormField(
-          label: l.maintenanceServiceFormTitle,
-          controller: _title,
-          placeholder: l.maintenanceServiceFormTitlePlaceholder,
-          textCapitalization: TextCapitalization.sentences,
-        ),
-        DateTimeRow(
-          date: DateField(
-            label: l.commonDateTimeDate,
-            value: _date,
-            onChanged: (v) => setState(() => _date = v),
-            error: _errors.date,
-          ),
-          time: TimeField(
-            label: l.commonDateTimeTime,
-            value: _time,
-            onChanged: (v) => setState(() => _time = v),
-            error: _errors.time,
-          ),
-        ),
-        AppFormField(
-          odometerPad: true,
-          label: l.maintenanceServiceFormOdometer(
-            f.odometerUnitSuffix(_odometerUnit?.name),
-          ),
-          controller: _odometer,
-          placeholder: l.maintenanceServiceFormOdometerPlaceholder,
-          keyboardType: TextInputType.number,
-          error: _errors.odometer,
-          hint: _lastReading != null
-              ? l.maintenanceServiceFormLastRecorded(
-                  f.km(_lastReading!, _odometerUnit?.name),
-                )
-              : null,
-          mono: true,
+        FieldGroup(
+          rows: [
+            [
+              AppFormField(
+                label: l.maintenanceServiceFormTitle,
+                controller: _title,
+                placeholder: l.maintenanceServiceFormTitlePlaceholder,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+            ],
+            [
+              DateField(
+                label: l.commonDateTimeDate,
+                value: _date,
+                onChanged: (v) => setState(() => _date = v),
+                error: _errors.date,
+              ),
+              TimeField(
+                label: l.commonDateTimeTime,
+                value: _time,
+                onChanged: (v) => setState(() => _time = v),
+                error: _errors.time,
+              ),
+            ],
+            [
+              AppFormField(
+                odometerPad: true,
+                label: l.maintenanceServiceFormOdometer(
+                  f.odometerUnitSuffix(_odometerUnit?.name),
+                ),
+                controller: _odometer,
+                placeholder: l.maintenanceServiceFormOdometerPlaceholder,
+                keyboardType: TextInputType.number,
+                error: _errors.odometer,
+                hint: _lastReading != null
+                    ? l.maintenanceServiceFormLastRecorded(
+                        f.km(_lastReading!, _odometerUnit?.name),
+                      )
+                    : null,
+                mono: true,
+              ),
+            ],
+          ],
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -764,53 +772,47 @@ class _MaintenanceFormState extends ConsumerState<MaintenanceFormScreen> {
           error: _errors.discount,
           mono: true,
         ),
-        Container(
-          padding: EdgeInsets.all(sp(4)),
-          decoration: BoxDecoration(
-            color: p.brand.withValues(alpha: 0.1),
-            border: Border.all(color: p.brand.withValues(alpha: 0.4)),
-            borderRadius: BorderRadius.circular(radius2xl),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l.maintenanceServiceFormTotal,
-                style: tw(TwSize.sm, TwWeight.medium, p.foregroundMuted),
-              ),
-              Text(
-                f.money(_total),
-                key: const Key('service-total'),
-                style: tw(TwSize.x2l, TwWeight.bold, p.brand, mono: true),
+        FormTotalCard(
+          label: l.maintenanceServiceFormTotal,
+          value: f.money(_total),
+          valueKey: const Key('service-total'),
+        ),
+        FieldGroup(
+          rows: [
+            [
+              ListSelectField(
+                label: l.maintenanceServiceFormLocation,
+                category: ListCategory.place,
+                valueId: _locationId,
+                onChanged: (id, _) => setState(() => _locationId = id),
+                placeholder: l.maintenanceServiceFormSelectLocation,
               ),
             ],
-          ),
-        ),
-        ListSelectField(
-          label: l.maintenanceServiceFormLocation,
-          category: ListCategory.place,
-          valueId: _locationId,
-          onChanged: (id, _) => setState(() => _locationId = id),
-          placeholder: l.maintenanceServiceFormSelectLocation,
-        ),
-        ListSelectField(
-          label: l.maintenanceServiceFormDriver,
-          category: ListCategory.driver,
-          valueId: _driverId,
-          onChanged: (id, _) => setState(() => _driverId = id),
-          placeholder: l.maintenanceServiceFormSelectDriver,
-        ),
-        ListSelectField(
-          label: l.maintenanceServiceFormPayment,
-          category: ListCategory.paymentMethod,
-          valueId: paymentValueId,
-          onChanged: (_, item) => setState(() {
-            _paymentName = item?.name ?? '';
-            if (item != null && !_paymentItems.any((e) => e.id == item.id)) {
-              _paymentItems = [..._paymentItems, item];
-            }
-          }),
-          placeholder: l.maintenanceServiceFormSelectPayment,
+            [
+              ListSelectField(
+                label: l.maintenanceServiceFormDriver,
+                category: ListCategory.driver,
+                valueId: _driverId,
+                onChanged: (id, _) => setState(() => _driverId = id),
+                placeholder: l.maintenanceServiceFormSelectDriver,
+              ),
+            ],
+            [
+              ListSelectField(
+                label: l.maintenanceServiceFormPayment,
+                category: ListCategory.paymentMethod,
+                valueId: paymentValueId,
+                onChanged: (_, item) => setState(() {
+                  _paymentName = item?.name ?? '';
+                  if (item != null &&
+                      !_paymentItems.any((e) => e.id == item.id)) {
+                    _paymentItems = [..._paymentItems, item];
+                  }
+                }),
+                placeholder: l.maintenanceServiceFormSelectPayment,
+              ),
+            ],
+          ],
         ),
         AppFormField(
           label: l.maintenanceServiceFormNotes,

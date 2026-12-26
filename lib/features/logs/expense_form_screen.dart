@@ -742,36 +742,10 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
           error: _errors.discount,
           mono: true,
         ),
-        // App UI design: the total on the accent fill.
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: p.amberFill,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l.maintenanceExpenseFormTotal,
-                style: tw(
-                  TwSize.base,
-                  TwWeight.regular,
-                  p.onAmberFill,
-                ).copyWith(fontSize: 16),
-              ),
-              Text(
-                f.money(_total),
-                key: const Key('expense-total'),
-                style: tw(
-                  TwSize.base,
-                  TwWeight.medium,
-                  p.onAmberFill,
-                  mono: true,
-                ).copyWith(fontSize: 30, height: 36 / 30),
-              ),
-            ],
-          ),
+        FormTotalCard(
+          label: l.maintenanceExpenseFormTotal,
+          value: f.money(_total),
+          valueKey: const Key('expense-total'),
         ),
         if (_errors.total != null) Text(_errors.total!, style: danger),
         FieldGroup(

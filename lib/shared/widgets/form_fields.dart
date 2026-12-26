@@ -413,10 +413,14 @@ class OdometerDrumField extends StatefulWidget {
     this.error,
     this.last,
     this.formatDistance,
+    this.decimal = false,
   });
 
   final String label;
   final TextEditingController controller;
+
+  /// Offers a decimal point on the pad (hour meters).
+  final bool decimal;
 
   /// The last recorded reading, for the pad's "since the last reading" line.
   final num? last;
@@ -471,6 +475,7 @@ class _OdometerDrumFieldState extends State<OdometerDrumField> {
         subtitle: widget.hint,
         last: widget.last,
         formatDistance: widget.formatDistance,
+        decimal: widget.decimal,
       ),
     );
     _focus.unfocus();

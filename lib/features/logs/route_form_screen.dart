@@ -512,73 +512,92 @@ class _RouteFormState extends ConsumerState<RouteFormScreen> {
             ),
           ),
         ),
-        ListSelectField(
-          label: l.maintenanceRouteFormOrigin,
-          category: ListCategory.place,
-          valueId: _originId,
-          onChanged: (id, _) => setState(() => _originId = id),
-          placeholder: l.maintenanceRouteFormSelectOrigin,
-          error: _errors.origin,
+        FieldGroup(
+          rows: [
+            [
+              ListSelectField(
+                label: l.maintenanceRouteFormOrigin,
+                category: ListCategory.place,
+                valueId: _originId,
+                onChanged: (id, _) => setState(() => _originId = id),
+                placeholder: l.maintenanceRouteFormSelectOrigin,
+                error: _errors.origin,
+              ),
+            ],
+            [
+              DateField(
+                label: l.commonDateTimeStartDate,
+                value: _startDate,
+                onChanged: (v) => setState(() => _startDate = v),
+                error: _errors.startDate,
+              ),
+              TimeField(
+                label: l.commonDateTimeStartTime,
+                value: _startTime,
+                onChanged: (v) => setState(() => _startTime = v),
+                error: _errors.startTime,
+              ),
+            ],
+            [
+              AppFormField(
+                odometerPad: true,
+                label: l.maintenanceRouteFormStartOdometer,
+                controller: _startOdometer,
+                placeholder: 'e.g. 45000',
+                keyboardType: TextInputType.number,
+                error: _errors.odometer,
+                hint: l.maintenanceRouteFormStartHint(
+                  f.km(_vehicleOdometer, unitName),
+                ),
+                mono: true,
+              ),
+            ],
+          ],
         ),
-        DateTimeRow(
-          date: DateField(
-            label: l.commonDateTimeStartDate,
-            value: _startDate,
-            onChanged: (v) => setState(() => _startDate = v),
-            error: _errors.startDate,
-          ),
-          time: TimeField(
-            label: l.commonDateTimeStartTime,
-            value: _startTime,
-            onChanged: (v) => setState(() => _startTime = v),
-            error: _errors.startTime,
-          ),
-        ),
-        AppFormField(
-          odometerPad: true,
-          label: l.maintenanceRouteFormStartOdometer,
-          controller: _startOdometer,
-          placeholder: 'e.g. 45000',
-          keyboardType: TextInputType.number,
-          error: _errors.odometer,
-          hint: l.maintenanceRouteFormStartHint(
-            f.km(_vehicleOdometer, unitName),
-          ),
-          mono: true,
-        ),
-        ListSelectField(
-          label: l.maintenanceRouteFormDestination,
-          category: ListCategory.place,
-          valueId: _destId,
-          onChanged: (id, _) => setState(() => _destId = id),
-          placeholder: l.maintenanceRouteFormSelectDestination,
-          error: _errors.destination,
-        ),
-        DateTimeRow(
-          date: DateField(
-            label: l.commonDateTimeEndDate,
-            value: _endDate,
-            onChanged: (v) => setState(() => _endDate = v),
-            error: _errors.endDate,
-          ),
-          time: TimeField(
-            label: l.commonDateTimeEndTime,
-            value: _endTime,
-            onChanged: (v) => setState(() => _endTime = v),
-            error: _errors.endTime,
-          ),
-        ),
-        AppFormField(
-          odometerPad: true,
-          label: l.maintenanceRouteFormEndOdometer,
-          controller: _endOdometer,
-          placeholder: 'e.g. 45230',
-          keyboardType: TextInputType.number,
-          error: _errors.odometer,
-          hint: distance > 0
-              ? l.maintenanceRouteFormDistanceValue(f.integer(distance), suffix)
-              : null,
-          mono: true,
+        FieldGroup(
+          rows: [
+            [
+              ListSelectField(
+                label: l.maintenanceRouteFormDestination,
+                category: ListCategory.place,
+                valueId: _destId,
+                onChanged: (id, _) => setState(() => _destId = id),
+                placeholder: l.maintenanceRouteFormSelectDestination,
+                error: _errors.destination,
+              ),
+            ],
+            [
+              DateField(
+                label: l.commonDateTimeEndDate,
+                value: _endDate,
+                onChanged: (v) => setState(() => _endDate = v),
+                error: _errors.endDate,
+              ),
+              TimeField(
+                label: l.commonDateTimeEndTime,
+                value: _endTime,
+                onChanged: (v) => setState(() => _endTime = v),
+                error: _errors.endTime,
+              ),
+            ],
+            [
+              AppFormField(
+                odometerPad: true,
+                label: l.maintenanceRouteFormEndOdometer,
+                controller: _endOdometer,
+                placeholder: 'e.g. 45230',
+                keyboardType: TextInputType.number,
+                error: _errors.odometer,
+                hint: distance > 0
+                    ? l.maintenanceRouteFormDistanceValue(
+                        f.integer(distance),
+                        suffix,
+                      )
+                    : null,
+                mono: true,
+              ),
+            ],
+          ],
         ),
         if (_errors.datetime != null)
           Text(

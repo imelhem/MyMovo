@@ -257,48 +257,58 @@ class _ReadingFormState extends ConsumerState<ReadingFormScreen> {
             ref.read(settingsRepositoryProvider).setLastVehicleId(id);
           },
         ),
-        DateTimeRow(
-          date: DateField(
-            label: l.commonDateTimeDate,
-            value: _date,
-            onChanged: (v) => setState(() => _date = v),
-            error: _errors.date,
-          ),
-          time: TimeField(
-            label: l.commonDateTimeTime,
-            value: _time,
-            onChanged: (v) => setState(() => _time = v),
-            error: _errors.time,
-          ),
-        ),
-        AppFormField(
-          odometerPad: true,
+        // App UI design: the reading first, on the brand drums.
+        OdometerDrumField(
           label: usageMeterLabelWithUnit(l, f, _odometerUnit?.name),
           controller: _odometer,
-          placeholder: l.maintenanceReadingFormOdometerPlaceholder,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          unit: f.odometerUnitSuffix(_odometerUnit?.name),
+          placeholder: _lastReading?.round().toString() ?? '0',
+          decimal: true,
           error: _errors.odometer,
+          last: _lastReading,
+          formatDistance: (d) => f.km(d, _odometerUnit?.name),
           hint: _lastReading != null
               ? l.maintenanceReadingFormLastRecorded(
                   f.km(_lastReading!, _odometerUnit?.name),
                 )
               : null,
-          mono: true,
         ),
-        ListSelectField(
-          label: l.maintenanceReadingFormDriver,
-          category: ListCategory.driver,
-          valueId: _driverId,
-          onChanged: (id, _) => setState(() => _driverId = id),
-          placeholder: l.maintenanceReadingFormSelectDriver,
-        ),
-        AppFormField(
-          label: l.maintenanceReadingFormNote,
-          controller: _notes,
-          placeholder: l.maintenanceReadingFormNotePlaceholder,
-          textCapitalization: TextCapitalization.sentences,
-          maxLines: null,
-          minLines: 3,
+        FieldGroup(
+          rows: [
+            [
+              DateField(
+                label: l.commonDateTimeDate,
+                value: _date,
+                onChanged: (v) => setState(() => _date = v),
+                error: _errors.date,
+              ),
+              TimeField(
+                label: l.commonDateTimeTime,
+                value: _time,
+                onChanged: (v) => setState(() => _time = v),
+                error: _errors.time,
+              ),
+            ],
+            [
+              ListSelectField(
+                label: l.maintenanceReadingFormDriver,
+                category: ListCategory.driver,
+                valueId: _driverId,
+                onChanged: (id, _) => setState(() => _driverId = id),
+                placeholder: l.maintenanceReadingFormSelectDriver,
+              ),
+            ],
+            [
+              AppFormField(
+                label: l.maintenanceReadingFormNote,
+                controller: _notes,
+                placeholder: l.maintenanceReadingFormNotePlaceholder,
+                textCapitalization: TextCapitalization.sentences,
+                maxLines: null,
+                minLines: 3,
+              ),
+            ],
+          ],
         ),
         AttachmentField(
           value: _attachments,

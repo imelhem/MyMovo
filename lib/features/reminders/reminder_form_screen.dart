@@ -648,33 +648,41 @@ class _ReminderFormState extends ConsumerState<ReminderFormScreen> {
             (mode) => setState(() => _dueMode = mode),
           ),
         ),
-        if (_dueMode != DueMode.odometer)
-          DateTimeRow(
-            date: DateField(
-              label: l.commonDateTimeDueDate,
-              value: _dueDate,
-              onChanged: (v) => setState(() => _dueDate = v),
-              error: _errors.date,
-            ),
-            time: TimeField(
-              label: l.commonDateTimeTime,
-              value: _dueTime,
-              onChanged: (v) => setState(() => _dueTime = v),
-              error: _errors.time,
-            ),
-          ),
-        if (_dueMode != DueMode.date)
-          AppFormField(
-            label: usageMeterLabelWithUnit(l, f, unit),
-            controller: _dueOdometer,
-            placeholder: l.maintenanceReminderFormDueOdometerPlaceholder,
-            keyboardType: TextInputType.number,
-            error: _errors.dueOdometer,
-            hint: l.maintenanceReminderFormCurrent(
-              f.km(_vehicleOdometer, _odometerUnit),
-            ),
-            mono: true,
-          ),
+        // App UI design: when it is due, in one card.
+        FieldGroup(
+          rows: [
+            if (_dueMode != DueMode.odometer)
+              [
+                DateField(
+                  label: l.commonDateTimeDueDate,
+                  value: _dueDate,
+                  onChanged: (v) => setState(() => _dueDate = v),
+                  error: _errors.date,
+                ),
+                TimeField(
+                  label: l.commonDateTimeTime,
+                  value: _dueTime,
+                  onChanged: (v) => setState(() => _dueTime = v),
+                  error: _errors.time,
+                ),
+              ],
+            if (_dueMode != DueMode.date)
+              [
+                AppFormField(
+                  odometerPad: true,
+                  label: usageMeterLabelWithUnit(l, f, unit),
+                  controller: _dueOdometer,
+                  placeholder: l.maintenanceReminderFormDueOdometerPlaceholder,
+                  keyboardType: TextInputType.number,
+                  error: _errors.dueOdometer,
+                  hint: l.maintenanceReminderFormCurrent(
+                    f.km(_vehicleOdometer, _odometerUnit),
+                  ),
+                  mono: true,
+                ),
+              ],
+          ],
+        ),
         _labelled(
           p,
           l.maintenanceReminderFormFrequency,
