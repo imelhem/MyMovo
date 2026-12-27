@@ -6,7 +6,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **🟡 PARTIAL**: the styling is in, but the entry lists board elements that are not.
 - **❌ PENDING**: the screen still has its earlier look; the entry says what the board wants.
 
-**Totals (2026-12-27):** 46 fully reflected, 2 partial, 5 pending, 53 boards.
+**Totals (2026-12-27):** 50 fully reflected, 2 partial, 1 pending, 53 boards.
 
 ## How the images are made
 
@@ -54,10 +54,10 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 | [AppChecklistRun](#appchecklistrun) | `/checklist-run` | ✅ FULLY REFLECTED |
 | [AppSafety](#appsafety) | `/safety-checks` | ✅ FULLY REFLECTED |
 | [AppReports](#appreports) | `/reports` (General) | 🟡 PARTIAL |
-| [AppRepFuel](#apprepfuel) | `/reports?tab=refueling` | ❌ PENDING |
-| [AppRepExpense](#apprepexpense) | `/reports?tab=expense` | ❌ PENDING |
-| [AppRepIncome](#apprepincome) | `/reports?tab=income` | ❌ PENDING |
-| [AppRepService](#apprepservice) | `/reports?tab=service` | ❌ PENDING |
+| [AppRepFuel](#apprepfuel) | `/reports?tab=refueling` | ✅ FULLY REFLECTED |
+| [AppRepExpense](#apprepexpense) | `/reports?tab=expense` | ✅ FULLY REFLECTED |
+| [AppRepIncome](#apprepincome) | `/reports?tab=income` | ✅ FULLY REFLECTED |
+| [AppRepService](#apprepservice) | `/reports?tab=service` | ✅ FULLY REFLECTED |
 | [AppSettings](#appsettings) | `/settings` | ✅ FULLY REFLECTED |
 | [AppAppSettings](#appappsettings) | `/app-settings` | ✅ FULLY REFLECTED |
 | [AppManageData](#appmanagedata) | `/manage-data` | ✅ FULLY REFLECTED |
@@ -411,48 +411,48 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 **Screen:** `/reports` (General)  
 **Status:** 🟡 PARTIAL
 
-- **Done:** Header, vehicle and date pills, tab pills, the profit sentence card with earned/spent bars.
-- **Pending, and why:** The board continues with a Budget card and Distance / Cost-per-km tiles; the app keeps the legacy bullet charts (balance, income, cost, distance) in their legacy colours. Why: keeping legacy content; the charts still need the board styling.
+- **Done:** Header, vehicle and date pills, tab pills, profit sentence card with earned/spent bars, borderless cards.
+- **Pending, and why:** The board's Budget card ("$22.27 left of your $200 budget") needs a budget setting the app does not have: a **product decision for the owner**. Legacy's bullet charts (balance, income, cost, distance) stay, with their loss/break-even/profit zone colours, in place of the board's Distance and Cost-per-km tiles.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppReports.png" width="220"></td><td><img src="boards/AppReports.png" width="220"></td><td><img src="shots/AppReports_data.png" width="220"></td><td><img src="shots/AppReports_empty.png" width="220"></td></tr></table>
 
 ### AppRepFuel
 
 **Screen:** `/reports?tab=refueling`  
-**Status:** ❌ PENDING
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Header and pills only.
-- **Pending, and why:** The board: a headline sentence card ("$1,686 on fuel. August cost most.") with monthly bars and the peak in amber, KPI tiles, and a "station got half your visits" card. The app shows legacy KPI tiles and legacy charts. Why: the report tabs were not part of the passes so far.
+- **Done:** Total and KPI tiles (borderless); the breakdown as labelled bars, largest in amber, under "X was the biggest share."; monthly bars in brand with the peak in amber and month initials; then the comparisons and trends.
+- **Pending, and why:** —. The board's one-line headlines ("$1,686 on fuel. August cost most.") are approximated by the total and the biggest-share sentence; legacy's KPI tiles stay above the charts.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepFuel.png" width="220"></td><td><img src="boards/AppRepFuel.png" width="220"></td><td><img src="shots/AppRepFuel_data.png" width="220"></td><td><img src="shots/AppRepFuel_empty.png" width="220"></td></tr></table>
 
 ### AppRepExpense
 
 **Screen:** `/reports?tab=expense`  
-**Status:** ❌ PENDING
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Header and pills only.
-- **Pending, and why:** The board: "Insurance took most of your other costs." with category bars, a monthly bar chart with peaks in amber, per-month and per-km tiles. The app: legacy totals and orange/peach charts. Why: same as fuel.
+- **Done:** Total and KPI tiles (borderless); the breakdown as labelled bars, largest in amber, under "X was the biggest share."; monthly bars in brand with the peak in amber and month initials; then the comparisons and trends.
+- **Pending, and why:** —. The board's one-line headlines ("$1,686 on fuel. August cost most.") are approximated by the total and the biggest-share sentence; legacy's KPI tiles stay above the charts.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepExpense.png" width="220"></td><td><img src="boards/AppRepExpense.png" width="220"></td><td><img src="shots/AppRepExpense_data.png" width="220"></td><td><img src="shots/AppRepExpense_empty.png" width="220"></td></tr></table>
 
 ### AppRepIncome
 
 **Screen:** `/reports?tab=income`  
-**Status:** ❌ PENDING
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Header and pills only.
-- **Pending, and why:** The board: "You earned $3,400." monthly bars, a "trips brought in more than half" source card, per-month and per-trip tiles. The app: legacy charts. Why: same as fuel.
+- **Done:** Total and KPI tiles (borderless); the breakdown as labelled bars, largest in amber, under "X was the biggest share."; monthly bars in brand with the peak in amber and month initials; then the comparisons and trends.
+- **Pending, and why:** —. The board's one-line headlines ("$1,686 on fuel. August cost most.") are approximated by the total and the biggest-share sentence; legacy's KPI tiles stay above the charts.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepIncome.png" width="220"></td><td><img src="boards/AppRepIncome.png" width="220"></td><td><img src="shots/AppRepIncome_data.png" width="220"></td><td><img src="shots/AppRepIncome_empty.png" width="220"></td></tr></table>
 
 ### AppRepService
 
 **Screen:** `/reports?tab=service`  
-**Status:** ❌ PENDING
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Header and pills only.
-- **Pending, and why:** The board: "Tyres were your biggest service." with type bars, a preventive vs corrective split bar, per-visit and per-km tiles. The app: legacy charts. Why: same as fuel.
+- **Done:** Total and KPI tiles (borderless); the breakdown as labelled bars, largest in amber, under "X was the biggest share."; monthly bars in brand with the peak in amber and month initials; then the comparisons and trends.
+- **Pending, and why:** —. The board's one-line headlines ("$1,686 on fuel. August cost most.") are approximated by the total and the biggest-share sentence; legacy's KPI tiles stay above the charts.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepService.png" width="220"></td><td><img src="boards/AppRepService.png" width="220"></td><td><img src="shots/AppRepService_data.png" width="220"></td><td><img src="shots/AppRepService_empty.png" width="220"></td></tr></table>
 

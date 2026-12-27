@@ -13,7 +13,6 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../../l10n/report_strings.dart';
 import '../../../shared/alert.dart';
 import '../../../shared/charts/bar_chart.dart';
-import '../../../shared/charts/donut_chart.dart';
 import '../../../shared/charts/line_chart.dart';
 import '../../../shared/widgets/tw.dart';
 import 'tile_metrics.dart' hide fullValue;
@@ -112,7 +111,6 @@ class StatTile extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -352,7 +350,6 @@ class ChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final l = AppLocalizations.of(context);
-    final colors = p.chart;
     final title = reportString(l, 'reports.charts.$tab.${chart.key}');
 
     Widget? body;
@@ -366,7 +363,7 @@ class ChartCard extends StatelessWidget {
             children: [
               BarChart(
                 data: first.points,
-                color: colors[0],
+                color: p.brand,
                 compareData: second?.points,
                 compareColor: p.amberFill,
                 highlight: chart.key.startsWith('monthly') ? p.amberFill : null,
@@ -388,7 +385,7 @@ class ChartCard extends StatelessWidget {
                               height: sp(2.5),
                               decoration: BoxDecoration(
                                 color: identical(s, first)
-                                    ? colors[0]
+                                    ? p.brand
                                     : p.amberFill,
                                 shape: BoxShape.circle,
                               ),
@@ -427,15 +424,13 @@ class ChartCard extends StatelessWidget {
                   if (s.label == sliceFilter) s,
               ];
         if (shown.isNotEmpty) {
-          body = DonutChart(
-            data: [
-              for (final (i, s) in shown.indexed)
-                (
-                  label: s.label,
-                  value: s.value,
-                  color: colors[i % colors.length],
-                ),
-            ],
+          body = _BreakdownBars(
+            slices: shown,
+            unit: switch (chart.key) {
+              'fuelTypeDistribution' => _Unit.litres,
+              'routeTypeDistribution' => _Unit.count,
+              _ => _Unit.money,
+            },
           );
         }
     }
@@ -446,8 +441,7 @@ class ChartCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -498,6 +492,91 @@ class ChartCard extends StatelessWidget {
                 ),
         ],
       ),
+    );
+  }
+}
+
+enum _Unit { money, litres, count }
+
+/// App UI design: a breakdown as labelled bars, largest first in amber,
+/// under a sentence naming the biggest share.
+class _BreakdownBars extends ConsumerWidget {
+  const _BreakdownBars({required this.slices, required this.unit});
+
+  final List<Slice> slices;
+  final _Unit unit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(appFormatProvider);
+    final sorted = [...slices]..sort((a, b) => b.value.compareTo(a.value));
+    final max = sorted.first.value <= 0 ? 1.0 : sorted.first.value.toDouble();
+    String value(num v) => switch (unit) {
+      _Unit.money => f.money(v),
+      _Unit.litres => '${f.compact(v)} ${l.commonUnitsLiter}',
+      _Unit.count => f.compact(v),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: sp(3),
+      children: [
+        if (sorted.length > 1)
+          Text(
+            l.reportsBiggestShare(sorted.first.label),
+            style: tw(
+              TwSize.lg,
+              TwWeight.bold,
+              p.foreground,
+            ).copyWith(fontSize: 19),
+          ),
+        for (final (i, s) in sorted.indexed)
+          Semantics(
+            label: '${s.label}: ${value(s.value)}',
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: sp(1.5),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        s.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tw(TwSize.base, TwWeight.regular, p.foreground),
+                      ),
+                    ),
+                    Text(
+                      value(s.value),
+                      style: tw(
+                        TwSize.base,
+                        TwWeight.medium,
+                        p.foreground,
+                        mono: true,
+                      ),
+                    ),
+                  ],
+                ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    height: 10,
+                    color: p.backgroundElevated,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FractionallySizedBox(
+                      widthFactor: (s.value / max).clamp(0.0, 1.0).toDouble(),
+                      heightFactor: 1,
+                      child: ColoredBox(color: i == 0 ? p.amberFill : p.brand),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

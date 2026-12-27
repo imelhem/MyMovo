@@ -6325,4 +6325,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupNoneYet => 'На этом телефоне ещё нет копий';
+
+  @override
+  String reportsBiggestShare(String name) {
+    return '$name — самая большая доля.';
+  }
 }

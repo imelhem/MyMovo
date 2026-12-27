@@ -10701,6 +10701,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No backup on this phone yet'**
   String get backupNoneYet;
+
+  /// Sentence over a report breakdown (bars per category, station, source or service): which one was the largest share (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was the biggest share.'**
+  String reportsBiggestShare(String name);
 }
 
 class _AppLocalizationsDelegate

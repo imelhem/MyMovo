@@ -1738,5 +1738,6 @@
   "insuranceListPerYear": "al año",
   "maintenanceUsersWhatRolesCan": "Qué puede hacer cada rol",
   "backupLastBackup": "Última copia {when}",
-  "backupNoneYet": "Aún no hay copias en este teléfono"
+  "backupNoneYet": "Aún no hay copias en este teléfono",
+  "reportsBiggestShare": "{name} fue la mayor parte."
 }

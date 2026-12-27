@@ -1727,5 +1727,6 @@
   "insuranceListPerYear": "سنوياً",
   "maintenanceUsersWhatRolesCan": "ما يمكن لكل دور فعله",
   "backupLastBackup": "آخر نسخة احتياطية {when}",
-  "backupNoneYet": "لا توجد نسخة احتياطية على هذا الهاتف بعد"
+  "backupNoneYet": "لا توجد نسخة احتياطية على هذا الهاتف بعد",
+  "reportsBiggestShare": "{name} كان الحصة الأكبر."
 }

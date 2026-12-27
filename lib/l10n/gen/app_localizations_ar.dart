@@ -6286,4 +6286,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupNoneYet => 'لا توجد نسخة احتياطية على هذا الهاتف بعد';
+
+  @override
+  String reportsBiggestShare(String name) {
+    return '$name كان الحصة الأكبر.';
+  }
 }

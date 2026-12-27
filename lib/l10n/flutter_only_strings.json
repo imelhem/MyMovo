@@ -379,5 +379,17 @@
     "ar": "لا توجد نسخة احتياطية على هذا الهاتف بعد",
     "es": "Aún no hay copias en este teléfono",
     "ru": "На этом телефоне ещё нет копий"
+  },
+  "reportsBiggestShare": {
+    "description": "Sentence over a report breakdown (bars per category, station, source or service): which one was the largest share (App UI design).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "en": "{name} was the biggest share.",
+    "ar": "{name} كان الحصة الأكبر.",
+    "es": "{name} fue la mayor parte.",
+    "ru": "{name} — самая большая доля."
   }
 }

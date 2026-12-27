@@ -47,7 +47,8 @@ void main() {
     );
     expect(find.text('8.9k'), findsOneWidget);
     expect(find.text('300'), findsOneWidget);
-    expect(find.text('2026-02'), findsOneWidget);
+    // Month buckets read as their initial (App UI design).
+    expect(find.text('F'), findsOneWidget);
   });
 
   testWidgets('donut shows the compact total and whole percentages', (

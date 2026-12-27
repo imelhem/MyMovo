@@ -321,7 +321,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
               ? SummaryGrid(widgets: result.widgets, tab: tab.name)
               : KpiRow(widgets: result.widgets, tab: tab.name),
         ),
-        for (final (i, chart) in result.charts.indexed)
+        for (final (i, chart) in _boardOrder(result.charts).indexed)
           Reveal(
             key: ValueKey('${tab.name}.${chart.key}'),
             progress: _progress,
@@ -419,4 +419,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
       ],
     );
   }
+}
+
+/// App UI design: a tab leads with its breakdown and its months; the
+/// comparisons and trends follow. Order is otherwise kept.
+List<ChartSpec> _boardOrder(List<ChartSpec> charts) {
+  int rank(ChartSpec c) => c is DonutChartSpec
+      ? 0
+      : c is BarChartSpec && c.key.startsWith('monthly')
+      ? 1
+      : 2;
+  final indexed = charts.indexed.toList()
+    ..sort((a, b) {
+      final r = rank(a.$2) - rank(b.$2);
+      return r != 0 ? r : a.$1 - b.$1;
+    });
+  return [for (final e in indexed) e.$2];
 }

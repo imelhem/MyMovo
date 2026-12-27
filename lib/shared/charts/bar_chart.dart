@@ -2,6 +2,7 @@
 // or two side by side when a comparison series is given. Both series share
 // one scale.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
@@ -9,6 +10,16 @@ import '../../app/theme.dart';
 import '../widgets/tw.dart';
 
 typedef BarChartPoint = ({String label, double value});
+
+final _month = RegExp(r'^(\d{4})-(\d{2})$');
+
+/// App UI design: a month bucket ("2026-03") reads as its initial ("M").
+String _axisLabel(String label, String lang) {
+  final m = _month.firstMatch(label);
+  if (m == null) return label;
+  final d = DateTime(int.parse(m.group(1)!), int.parse(m.group(2)!));
+  return DateFormat('MMMMM', lang).format(d);
+}
 
 const _height = 140.0;
 
@@ -43,6 +54,8 @@ class BarChart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final f = ref.watch(appFormatProvider);
+    final lang = ref.watch(languageProvider).languageCode;
+    final dense = data.length > 7;
     final barColor = color ?? p.amber;
     final secondColor = compareColor ?? p.live;
     final compare = compareData;
@@ -124,7 +137,8 @@ class BarChart extends ConsumerWidget {
                   )
                 else ...[
                   Text(
-                    d.value > 0 ? f.compact(d.value) : '',
+                    // Figures over a year of bars would run together.
+                    d.value > 0 && !dense ? f.compact(d.value) : '',
                     textAlign: TextAlign.center,
                     style: valueStyle,
                   ),
@@ -135,7 +149,10 @@ class BarChart extends ConsumerWidget {
                   ),
                 ],
                 Text(
-                  d.label,
+                  _axisLabel(d.label, lang),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
                   style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
                 ),
               ],

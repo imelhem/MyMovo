@@ -1727,5 +1727,6 @@
   "insuranceListPerYear": "в год",
   "maintenanceUsersWhatRolesCan": "Что может каждая роль",
   "backupLastBackup": "Последняя копия {when}",
-  "backupNoneYet": "На этом телефоне ещё нет копий"
+  "backupNoneYet": "На этом телефоне ещё нет копий",
+  "reportsBiggestShare": "{name} — самая большая доля."
 }

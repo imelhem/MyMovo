@@ -6324,4 +6324,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupNoneYet => 'Aún no hay copias en este teléfono';
+
+  @override
+  String reportsBiggestShare(String name) {
+    return '$name fue la mayor parte.';
+  }
 }
