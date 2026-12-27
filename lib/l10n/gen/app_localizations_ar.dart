@@ -6252,4 +6252,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get vehiclesCarsDeleteNote =>
       'حذف السيارة يحذف أيضًا سجلاتها وتذكيراتها وبياناتها الأخرى.';
+
+  @override
+  String get maintenanceFleetWhoEarned => 'من ربح ومن أنفق';
 }

@@ -6291,4 +6291,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get vehiclesCarsDeleteNote =>
       'При удалении машины удаляются и её записи, напоминания и другие данные.';
+
+  @override
+  String get maintenanceFleetWhoEarned => 'Кто заработал, кто потратил';
 }

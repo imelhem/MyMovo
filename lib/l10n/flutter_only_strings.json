@@ -299,5 +299,12 @@
     "ar": "حذف السيارة يحذف أيضًا سجلاتها وتذكيراتها وبياناتها الأخرى.",
     "es": "Eliminar un coche también borra sus registros, recordatorios y demás datos.",
     "ru": "При удалении машины удаляются и её записи, напоминания и другие данные."
+  },
+  "maintenanceFleetWhoEarned": {
+    "description": "Fleet screen: heading of the card that compares each vehicle's income and spend as bars.",
+    "en": "Who earned, who spent",
+    "ar": "من ربح ومن أنفق",
+    "es": "Quién ganó, quién gastó",
+    "ru": "Кто заработал, кто потратил"
   }
 }

@@ -10641,6 +10641,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removing a car also deletes its logs, reminders and other records.'**
   String get vehiclesCarsDeleteNote;
+
+  /// Fleet screen: heading of the card that compares each vehicle's income and spend as bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Who earned, who spent'**
+  String get maintenanceFleetWhoEarned;
 }
 
 class _AppLocalizationsDelegate

@@ -33,7 +33,8 @@ void main() {
       },
     );
     expect(find.byType(FleetScreen), findsOneWidget);
-    expect(find.text('Toyota Corolla'), findsOneWidget);
+    // Once in the earned/spent bars, once in the vehicle list.
+    expect(find.text('Toyota Corolla'), findsNWidgets(2));
     expect(find.textContaining('Rami · '), findsOneWidget);
     expect(find.text('Rami'), findsOneWidget); // driver rollup
     expect(find.textContaining('150'), findsWidgets); // net

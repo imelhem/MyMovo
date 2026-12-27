@@ -8125,5 +8125,9 @@
   "vehiclesCarsDeleteNote": "Removing a car also deletes its logs, reminders and other records.",
   "@vehiclesCarsDeleteNote": {
     "description": "Cars list: note under the list about what deleting a car removes."
+  },
+  "maintenanceFleetWhoEarned": "Who earned, who spent",
+  "@maintenanceFleetWhoEarned": {
+    "description": "Fleet screen: heading of the card that compares each vehicle's income and spend as bars."
   }
 }

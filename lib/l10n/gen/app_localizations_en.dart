@@ -6219,4 +6219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vehiclesCarsDeleteNote =>
       'Removing a car also deletes its logs, reminders and other records.';
+
+  @override
+  String get maintenanceFleetWhoEarned => 'Who earned, who spent';
 }

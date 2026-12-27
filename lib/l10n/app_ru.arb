@@ -1717,5 +1717,6 @@
   "vehiclesDetailAddReading": "Добавить показание",
   "vehiclesDetailActiveHint": "Неактивные машины сохраняют записи, но новые добавить нельзя.",
   "vehiclesCarsTapToEdit": "Нажмите на машину, чтобы изменить её.",
-  "vehiclesCarsDeleteNote": "При удалении машины удаляются и её записи, напоминания и другие данные."
+  "vehiclesCarsDeleteNote": "При удалении машины удаляются и её записи, напоминания и другие данные.",
+  "maintenanceFleetWhoEarned": "Кто заработал, кто потратил"
 }

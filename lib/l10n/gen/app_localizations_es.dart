@@ -6290,4 +6290,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get vehiclesCarsDeleteNote =>
       'Eliminar un coche también borra sus registros, recordatorios y demás datos.';
+
+  @override
+  String get maintenanceFleetWhoEarned => 'Quién ganó, quién gastó';
 }
