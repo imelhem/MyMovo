@@ -1718,5 +1718,6 @@
   "vehiclesDetailActiveHint": "تحتفظ المركبات غير النشطة بسجلاتها لكن لا يمكن إضافة سجلات جديدة لها.",
   "vehiclesCarsTapToEdit": "اضغط على سيارة لتعديلها.",
   "vehiclesCarsDeleteNote": "حذف السيارة يحذف أيضًا سجلاتها وتذكيراتها وبياناتها الأخرى.",
-  "maintenanceFleetWhoEarned": "من ربح ومن أنفق"
+  "maintenanceFleetWhoEarned": "من ربح ومن أنفق",
+  "schedulesFormWhicheverFirst": "أيهما يأتي أولًا"
 }

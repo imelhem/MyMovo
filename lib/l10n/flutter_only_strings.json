@@ -306,5 +306,12 @@
     "ar": "من ربح ومن أنفق",
     "es": "Quién ganó, quién gastó",
     "ru": "Кто заработал, кто потратил"
+  },
+  "schedulesFormWhicheverFirst": {
+    "description": "Schedule form: heading above the distance and time interval fields; the schedule is due at whichever comes first.",
+    "en": "Whichever comes first",
+    "ar": "أيهما يأتي أولًا",
+    "es": "Lo que ocurra primero",
+    "ru": "Что наступит раньше"
   }
 }

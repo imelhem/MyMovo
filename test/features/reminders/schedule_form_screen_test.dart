@@ -99,6 +99,17 @@ void main() {
     expect(find.byType(ScheduleFormScreen), findsNothing);
   });
 
+  testWidgets('previews the next due distance and date', (tester) async {
+    await openForm(tester, '/maintenance-schedule-form');
+    expect(find.text('Next due'), findsNothing);
+    await tapVisible(tester, find.bySemanticsLabel('Oil Change'));
+    await tester.enterText(field('Last distance (km)'), '2000');
+    await tester.pump();
+    await tester.ensureVisible(find.text('Next due'));
+    // 2,000 + 10,000 km; the date counts 180 days from today.
+    expect(find.text('12,000 km'), findsOneWidget);
+  });
+
   testWidgets('requires a name and at least one interval', (tester) async {
     final db = await openForm(tester, '/maintenance-schedule-form');
     await tapVisible(tester, find.text('Add schedule'));

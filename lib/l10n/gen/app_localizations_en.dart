@@ -6222,4 +6222,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceFleetWhoEarned => 'Who earned, who spent';
+
+  @override
+  String get schedulesFormWhicheverFirst => 'Whichever comes first';
 }

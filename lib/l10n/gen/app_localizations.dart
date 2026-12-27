@@ -10647,6 +10647,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who earned, who spent'**
   String get maintenanceFleetWhoEarned;
+
+  /// Schedule form: heading above the distance and time interval fields; the schedule is due at whichever comes first.
+  ///
+  /// In en, this message translates to:
+  /// **'Whichever comes first'**
+  String get schedulesFormWhicheverFirst;
 }
 
 class _AppLocalizationsDelegate

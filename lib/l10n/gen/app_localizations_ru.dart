@@ -6294,4 +6294,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get maintenanceFleetWhoEarned => 'Кто заработал, кто потратил';
+
+  @override
+  String get schedulesFormWhicheverFirst => 'Что наступит раньше';
 }

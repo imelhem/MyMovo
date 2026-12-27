@@ -8129,5 +8129,9 @@
   "maintenanceFleetWhoEarned": "Who earned, who spent",
   "@maintenanceFleetWhoEarned": {
     "description": "Fleet screen: heading of the card that compares each vehicle's income and spend as bars."
+  },
+  "schedulesFormWhicheverFirst": "Whichever comes first",
+  "@schedulesFormWhicheverFirst": {
+    "description": "Schedule form: heading above the distance and time interval fields; the schedule is due at whichever comes first."
   }
 }

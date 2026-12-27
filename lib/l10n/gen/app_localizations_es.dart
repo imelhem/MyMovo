@@ -6293,4 +6293,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get maintenanceFleetWhoEarned => 'Quién ganó, quién gastó';
+
+  @override
+  String get schedulesFormWhicheverFirst => 'Lo que ocurra primero';
 }

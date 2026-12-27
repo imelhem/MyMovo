@@ -6255,4 +6255,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get maintenanceFleetWhoEarned => 'من ربح ومن أنفق';
+
+  @override
+  String get schedulesFormWhicheverFirst => 'أيهما يأتي أولًا';
 }

@@ -1729,5 +1729,6 @@
   "vehiclesDetailActiveHint": "Los vehículos inactivos conservan sus registros, pero no admiten nuevos.",
   "vehiclesCarsTapToEdit": "Toca un coche para editarlo.",
   "vehiclesCarsDeleteNote": "Eliminar un coche también borra sus registros, recordatorios y demás datos.",
-  "maintenanceFleetWhoEarned": "Quién ganó, quién gastó"
+  "maintenanceFleetWhoEarned": "Quién ganó, quién gastó",
+  "schedulesFormWhicheverFirst": "Lo que ocurra primero"
 }

@@ -355,7 +355,7 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
     final l = AppLocalizations.of(context);
     final f = ref.watch(appFormatProvider);
     final unitSuffix = f.odometerUnitSuffix(_unit);
-    final label = tw(TwSize.sm, TwWeight.medium, p.foreground);
+    final heading = tw(TwSize.lg, TwWeight.bold, p.foreground);
     return Scaffold(
       backgroundColor: p.background,
       body: Stack(
@@ -375,17 +375,32 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: sp(4),
                         children: [
+                          // App UI design: vehicle first, then the template
+                          // pills under a heading.
+                          Semantics(
+                            label: l.schedulesFormVehicle,
+                            container: true,
+                            child: _vehicles.isNotEmpty && _vehicleId != null
+                                ? VehicleDropdown(
+                                    vehicles: _vehicles,
+                                    selectedId: _vehicleId,
+                                    onSelect: _selectVehicle,
+                                  )
+                                : _addVehicle(p, l),
+                          ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: sp(1.5),
+                            spacing: sp(3),
                             children: [
-                              Text(l.schedulesFormTemplate, style: label),
-                              Wrap(
-                                spacing: sp(2),
-                                runSpacing: sp(2),
+                              Text(l.schedulesFormTemplate, style: heading),
+                              PillWrap(
                                 children: [
                                   for (final t in scheduleTemplates)
-                                    _templatePill(p, l, t),
+                                    ChoicePill(
+                                      label: scheduleTemplateLabel(l, t),
+                                      active: t.key == _templateKey,
+                                      onTap: () => _applyTemplate(t),
+                                    ),
                                 ],
                               ),
                               Text(
@@ -398,113 +413,143 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
                               ),
                             ],
                           ),
+                          FieldGroup(
+                            rows: [
+                              [
+                                AppFormField(
+                                  label: l.schedulesFormName,
+                                  controller: _name,
+                                  placeholder: l.schedulesFormNamePlaceholder,
+                                  textCapitalization: TextCapitalization.words,
+                                  error: _errors.name,
+                                ),
+                              ],
+                              [
+                                AppFormField(
+                                  label: l.schedulesFormCategory,
+                                  controller: _category,
+                                  placeholder:
+                                      l.schedulesFormCategoryPlaceholder,
+                                  textCapitalization: TextCapitalization.words,
+                                ),
+                              ],
+                            ],
+                          ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: sp(1.5),
+                            spacing: sp(2),
                             children: [
-                              Text(l.schedulesFormVehicle, style: label),
-                              if (_vehicles.isNotEmpty && _vehicleId != null)
-                                VehicleDropdown(
-                                  vehicles: _vehicles,
-                                  selectedId: _vehicleId,
-                                  onSelect: _selectVehicle,
-                                )
-                              else
-                                _addVehicle(p, l),
+                              Text(
+                                l.schedulesFormWhicheverFirst,
+                                style: heading,
+                              ),
+                              FieldGroup(
+                                rows: [
+                                  [
+                                    AppFormField(
+                                      label: l.schedulesFormDistanceInterval(
+                                        unitSuffix,
+                                      ),
+                                      controller: _distanceInterval,
+                                      onChanged: (_) => setState(() {}),
+                                      placeholder: l
+                                          .schedulesFormDistanceIntervalPlaceholder,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      error: _errors.distanceInterval,
+                                      mono: true,
+                                    ),
+                                    AppFormField(
+                                      label: l.schedulesFormTimeIntervalDays,
+                                      controller: _timeIntervalDays,
+                                      onChanged: (_) => setState(() {}),
+                                      placeholder: l
+                                          .schedulesFormTimeIntervalPlaceholder,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      error: _errors.timeIntervalDays,
+                                      mono: true,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              Text(
+                                l.schedulesFormIntervalHint,
+                                style: tw(
+                                  TwSize.xs,
+                                  TwWeight.regular,
+                                  p.foregroundMuted,
+                                ),
+                              ),
                             ],
                           ),
-                          AppFormField(
-                            label: l.schedulesFormName,
-                            controller: _name,
-                            placeholder: l.schedulesFormNamePlaceholder,
-                            textCapitalization: TextCapitalization.words,
-                            error: _errors.name,
-                          ),
-                          AppFormField(
-                            label: l.schedulesFormCategory,
-                            controller: _category,
-                            placeholder: l.schedulesFormCategoryPlaceholder,
-                            textCapitalization: TextCapitalization.words,
-                          ),
-                          AppFormField(
-                            label: l.schedulesFormDistanceInterval(unitSuffix),
-                            controller: _distanceInterval,
-                            placeholder:
-                                l.schedulesFormDistanceIntervalPlaceholder,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            hint: l.schedulesFormIntervalHint,
-                            error: _errors.distanceInterval,
-                            mono: true,
-                          ),
-                          AppFormField(
-                            label: l.schedulesFormTimeIntervalDays,
-                            controller: _timeIntervalDays,
-                            placeholder: l.schedulesFormTimeIntervalPlaceholder,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            error: _errors.timeIntervalDays,
-                            mono: true,
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: sp(1),
-                            children: [
-                              DateField(
-                                label: l.schedulesFormLastServiceDate,
-                                value: _lastServiceDate,
-                                onChanged: (v) =>
-                                    setState(() => _lastServiceDate = v),
-                                error: _errors.lastServiceDate,
-                                hint: _lastServiceDate.isEmpty
-                                    ? l.schedulesFormLastServiceDateHint
-                                    : null,
-                              ),
-                              if (_lastServiceDate.isNotEmpty)
-                                Pressed(
-                                  opacity: 0.7,
-                                  semanticLabel:
-                                      l.schedulesFormClearLastServiceDate,
-                                  onTap: () =>
-                                      setState(() => _lastServiceDate = ''),
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: sp(1),
-                                    ),
-                                    child: ExcludeSemantics(
-                                      child: Text(
-                                        l.schedulesFormClearLastServiceDate,
-                                        style: tw(
-                                          TwSize.xs,
-                                          TwWeight.medium,
-                                          p.brand,
-                                        ),
+                          FieldGroup(
+                            rows: [
+                              [
+                                DateField(
+                                  label: l.schedulesFormLastServiceDate,
+                                  value: _lastServiceDate,
+                                  onChanged: (v) =>
+                                      setState(() => _lastServiceDate = v),
+                                  error: _errors.lastServiceDate,
+                                  hint: _lastServiceDate.isEmpty
+                                      ? l.schedulesFormLastServiceDateHint
+                                      : null,
+                                ),
+                              ],
+                              [
+                                AppFormField(
+                                  label: l.schedulesFormLastDistance(
+                                    unitSuffix,
+                                  ),
+                                  controller: _lastDistance,
+                                  onChanged: (_) => setState(() {}),
+                                  placeholder:
+                                      l.schedulesFormLastDistancePlaceholder,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
                                       ),
-                                    ),
+                                  error: _errors.lastDistance,
+                                  mono: true,
+                                ),
+                              ],
+                              [
+                                AppFormField(
+                                  label: l.schedulesFormNotes,
+                                  controller: _notes,
+                                  placeholder: l.schedulesFormNotesPlaceholder,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  maxLines: null,
+                                  minLines: 3,
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (_lastServiceDate.isNotEmpty)
+                            Pressed(
+                              opacity: 0.7,
+                              semanticLabel:
+                                  l.schedulesFormClearLastServiceDate,
+                              onTap: () =>
+                                  setState(() => _lastServiceDate = ''),
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  l.schedulesFormClearLastServiceDate,
+                                  style: tw(
+                                    TwSize.sm,
+                                    TwWeight.medium,
+                                    p.brand,
                                   ),
                                 ),
-                            ],
-                          ),
-                          AppFormField(
-                            label: l.schedulesFormLastDistance(unitSuffix),
-                            controller: _lastDistance,
-                            placeholder: l.schedulesFormLastDistancePlaceholder,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
+                              ),
                             ),
-                            error: _errors.lastDistance,
-                            mono: true,
-                          ),
-                          AppFormField(
-                            label: l.schedulesFormNotes,
-                            controller: _notes,
-                            placeholder: l.schedulesFormNotesPlaceholder,
-                            textCapitalization: TextCapitalization.sentences,
-                            maxLines: null,
-                            minLines: 3,
-                          ),
+                          ?_nextDue(p, l, f),
                           _saveButton(p, l),
                           if (_editingId != null) _logServiceButton(p, l),
                         ],
@@ -533,7 +578,11 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
             _editingId != null
                 ? l.maintenanceUnifiedEditRepeating
                 : l.maintenanceUnifiedNewService,
-            style: tw(TwSize.xl, TwWeight.bold, p.foreground),
+            style: tw(
+              TwSize.xl,
+              TwWeight.bold,
+              p.foreground,
+            ).copyWith(fontSize: 22),
           ),
         ),
         Pressed(
@@ -541,11 +590,11 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
           semanticLabel: l.commonClose,
           onTap: () => context.popOrHome(),
           child: Container(
-            width: sp(10),
-            height: sp(10),
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: p.backgroundElevated,
-              shape: BoxShape.circle,
+              color: p.card,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(Ionicons.close, size: 22, color: p.foreground),
           ),
@@ -554,33 +603,55 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
     ),
   );
 
-  Widget _templatePill(AppPalette p, AppLocalizations l, ScheduleTemplate t) {
-    final active = t.key == _templateKey;
-    final text = scheduleTemplateLabel(l, t);
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: active,
-      child: Pressed(
-        opacity: 1,
-        semanticLabel: text,
-        onTap: () => _applyTemplate(t),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
-          decoration: BoxDecoration(
-            color: active ? p.brand : p.card,
-            border: Border.all(color: active ? p.brand : p.border),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: ExcludeSemantics(
-            child: Text(
-              text,
-              style: tw(
-                TwSize.sm,
-                active ? TwWeight.semibold : TwWeight.regular,
-                active ? p.onBrand : p.foreground,
+  /// App UI design: a live preview of when the schedule comes due, on the
+  /// brand fill (null until an interval is set).
+  Widget? _nextDue(AppPalette p, AppLocalizations l, AppFormat f) {
+    final vehicle = _vehicles.where((v) => v.id == _vehicleId).firstOrNull;
+    final next = computeNextDue(
+      distanceInterval: parseInterval(_distanceInterval.text),
+      timeIntervalDays: parseInterval(_timeIntervalDays.text),
+      lastDistance: parseInterval(_lastDistance.text),
+      lastServiceDate: _lastServiceDate.isEmpty ? null : _lastServiceDate,
+      fallbackOdometer: vehicle?.odometer ?? 0,
+      fallbackToday: todayIso(),
+    );
+    final lines = [
+      if (next.nextDueDistance case final d?) f.km(d, _unit),
+      if (next.nextDueDate case final d?) f.date(d),
+    ];
+    if (lines.isEmpty) return null;
+    return MergeSemantics(
+      child: Container(
+        padding: EdgeInsets.all(sp(5)),
+        decoration: BoxDecoration(
+          color: p.brand,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          spacing: sp(3),
+          children: [
+            Expanded(
+              child: Text(
+                l.schedulesListNextDue,
+                style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
               ),
             ),
-          ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final line in lines)
+                  Text(
+                    line,
+                    style: tw(
+                      TwSize.lg,
+                      TwWeight.semibold,
+                      p.onBrand,
+                      mono: true,
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -632,8 +703,7 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
       padding: EdgeInsets.symmetric(vertical: sp(3.5)),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         spacing: sp(1),
