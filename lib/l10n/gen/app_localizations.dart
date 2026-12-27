@@ -10731,6 +10731,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Billed every week'**
   String get settingsProBilledWeekly;
+
+  /// Title of the budget card on the Reports overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get reportsBudgetTitle;
+
+  /// Budget card sentence while under budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} left of your {budget} budget.'**
+  String reportsBudgetLeft(String left, String budget);
+
+  /// Budget card sentence when spending passed the budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{over} over your {budget} budget.'**
+  String reportsBudgetOver(String over, String budget);
+
+  /// Under the budget bar: what the period cost.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent'**
+  String reportsBudgetSpent(String amount);
+
+  /// Under the budget card when the period spans several months: the monthly budget times the months.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month × {months} months'**
+  String reportsBudgetPerMonth(String amount, int months);
+
+  /// Budget card before a budget is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly budget to see how your spending compares.'**
+  String get reportsBudgetEmpty;
+
+  /// Button on the budget card to set a budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set budget'**
+  String get reportsBudgetSet;
+
+  /// Title of the budget dialog and of its Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget'**
+  String get reportsBudgetMonthly;
+
+  /// Under the field in the budget dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs (fuel, expenses and services) of the vehicles in a report are compared with this amount for each month.'**
+  String get reportsBudgetHint;
+
+  /// Settings row value when no budget is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get reportsBudgetNotSet;
 }
 
 class _AppLocalizationsDelegate

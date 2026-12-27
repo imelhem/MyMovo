@@ -16,6 +16,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/language_selector.dart' show languageNames;
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/tw.dart';
+import '../../data/settings/currency_catalog.dart';
 
 /// Legacy `fillLabelFor`.
 String fillUnitLabel(AppLocalizations l, String key) => switch (key) {
@@ -429,12 +430,20 @@ class _CurrencySheet extends ConsumerStatefulWidget {
 class _CurrencySheetState extends ConsumerState<_CurrencySheet> {
   var _adding = false;
   var _submitted = false;
-  late final _symbol = TextEditingController(
-    text: ref.read(settingsProvider).customCurrencySymbol,
-  );
-  late final _code = TextEditingController(
-    text: ref.read(settingsProvider).customCurrencyCode,
-  );
+  var _query = '';
+  late final Future<List<CurrencyInfo>> _catalog = CurrencyCatalog.load();
+  final _search = TextEditingController();
+  // Made up front: dispose() must not read ref after unmount.
+  late final TextEditingController _symbol;
+  late final TextEditingController _code;
+
+  @override
+  void initState() {
+    super.initState();
+    final s = ref.read(settingsProvider);
+    _symbol = TextEditingController(text: s.customCurrencySymbol);
+    _code = TextEditingController(text: s.customCurrencyCode);
+  }
   final _symbolFocus = FocusNode();
   final _codeFocus = FocusNode();
 
@@ -442,6 +451,7 @@ class _CurrencySheetState extends ConsumerState<_CurrencySheet> {
   void dispose() {
     _symbol.dispose();
     _code.dispose();
+    _search.dispose();
     _symbolFocus.dispose();
     _codeFocus.dispose();
     super.dispose();
@@ -486,7 +496,8 @@ class _CurrencySheetState extends ConsumerState<_CurrencySheet> {
   }
 
   Widget _list(AppPalette p, AppLocalizations l, AppSettings s) {
-    Widget row(String code, String symbol, String caption) {
+    final language = Localizations.localeOf(context).languageCode;
+    Widget row(String code, String symbol, String caption, [String? name]) {
       final selected = s.currency == code;
       return Semantics(
         inMutuallyExclusiveGroup: true,
@@ -512,13 +523,27 @@ class _CurrencySheetState extends ConsumerState<_CurrencySheet> {
                     style: tw(TwSize.base, TwWeight.regular, p.foreground),
                   ),
                 ),
-                Text(
-                  caption,
-                  style: tw(
-                    TwSize.sm,
-                    TwWeight.regular,
-                    p.foregroundMuted,
-                    mono: true,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (name != null)
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tw(TwSize.sm, TwWeight.medium, p.foreground),
+                        ),
+                      Text(
+                        caption,
+                        style: tw(
+                          TwSize.sm,
+                          TwWeight.regular,
+                          p.foregroundMuted,
+                          mono: true,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -533,8 +558,45 @@ class _CurrencySheetState extends ConsumerState<_CurrencySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final MapEntry(key: code, value: symbol) in currencies.entries)
-            row(code, symbol, code),
+          // Every currency (assets/data/currencies.json), searchable; the
+          // legacy eight lead. Before the catalog loads, the legacy eight.
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: sp(2)),
+            child: TextField(
+              key: const Key('currency-search'),
+              controller: _search,
+              onChanged: (v) => setState(() => _query = v),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l.commonListSelectSearchPlaceholder,
+                prefixIcon: Icon(Ionicons.searchOutline, size: 18),
+                isDense: true,
+              ),
+            ),
+          ),
+          FutureBuilder<List<CurrencyInfo>>(
+            future: _catalog,
+            builder: (context, snap) {
+              final all = snap.data;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: all == null || all.isEmpty
+                    ? [
+                        for (final MapEntry(key: code, value: symbol)
+                            in currencies.entries)
+                          if (code.toLowerCase().contains(
+                            _query.trim().toLowerCase(),
+                          ))
+                            row(code, symbol, code),
+                      ]
+                    : [
+                        for (final c in all)
+                          if (c.matches(_query))
+                            row(c.code, c.symbol, c.code, c.name(language)),
+                      ],
+              );
+            },
+          ),
           if (s.customCurrencySymbol.isNotEmpty)
             row(
               'custom',

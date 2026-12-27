@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/settings/currency_catalog.dart';
 import '../data/db/legacy_boot.dart';
 import '../data/db/database.dart' hide AppSettings;
 import '../data/db/open_database.dart';
@@ -62,6 +63,10 @@ Future<Bootstrapped> bootstrap() async {
   final db = await openAppDatabaseGuarded();
   final prefs = await SharedPreferences.getInstance();
   await importLegacyPreferences(prefs);
+  // Without the catalog the legacy eight currencies still work.
+  try {
+    await CurrencyCatalog.load();
+  } on Object catch (_) {}
   return prepareSession(
     db,
     prefs,

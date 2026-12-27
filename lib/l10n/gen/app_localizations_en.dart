@@ -6270,4 +6270,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsProBilledWeekly => 'Billed every week';
+
+  @override
+  String get reportsBudgetTitle => 'Budget';
+
+  @override
+  String reportsBudgetLeft(String left, String budget) {
+    return '$left left of your $budget budget.';
+  }
+
+  @override
+  String reportsBudgetOver(String over, String budget) {
+    return '$over over your $budget budget.';
+  }
+
+  @override
+  String reportsBudgetSpent(String amount) {
+    return '$amount spent';
+  }
+
+  @override
+  String reportsBudgetPerMonth(String amount, int months) {
+    return '$amount a month × $months months';
+  }
+
+  @override
+  String get reportsBudgetEmpty =>
+      'Set a monthly budget to see how your spending compares.';
+
+  @override
+  String get reportsBudgetSet => 'Set budget';
+
+  @override
+  String get reportsBudgetMonthly => 'Monthly budget';
+
+  @override
+  String get reportsBudgetHint =>
+      'Costs (fuel, expenses and services) of the vehicles in a report are compared with this amount for each month.';
+
+  @override
+  String get reportsBudgetNotSet => 'Not set';
 }

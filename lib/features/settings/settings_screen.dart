@@ -15,6 +15,7 @@ import '../../core/platform/purchases/provider.dart';
 import '../../core/utils/device_media.dart';
 import '../../data/users/users.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../reports/ui/budget_card.dart';
 import '../../shared/hooks/dynamic_type.dart';
 import '../../shared/widgets/main_tabs_header.dart';
 import '../../shared/widgets/language_selector.dart' show languageNames;
@@ -100,6 +101,16 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                       // App UI design: the current unit and currency.
                       value: formats,
                       onTap: () => open('/app-settings'),
+                    ),
+                    // App UI design: the Reports overview's budget.
+                    SettingsRow(
+                      icon: Ionicons.walletOutline,
+                      label: l.reportsBudgetMonthly,
+                      value: switch (ref.watch(budgetProvider)) {
+                        final b? => ref.watch(appFormatProvider).money(b),
+                        null => l.reportsBudgetNotSet,
+                      },
+                      onTap: () => editBudget(context, ref),
                     ),
                     SettingsRow(
                       icon: Ionicons.languageOutline,

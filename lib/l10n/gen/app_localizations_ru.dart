@@ -6342,4 +6342,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsProBilledWeekly => 'Оплата каждую неделю';
+
+  @override
+  String get reportsBudgetTitle => 'Бюджет';
+
+  @override
+  String reportsBudgetLeft(String left, String budget) {
+    return 'Осталось $left из бюджета $budget.';
+  }
+
+  @override
+  String reportsBudgetOver(String over, String budget) {
+    return 'На $over больше бюджета $budget.';
+  }
+
+  @override
+  String reportsBudgetSpent(String amount) {
+    return 'Потрачено $amount';
+  }
+
+  @override
+  String reportsBudgetPerMonth(String amount, int months) {
+    return '$amount в месяц × $months мес.';
+  }
+
+  @override
+  String get reportsBudgetEmpty =>
+      'Задайте месячный бюджет, чтобы сравнивать с ним расходы.';
+
+  @override
+  String get reportsBudgetSet => 'Задать бюджет';
+
+  @override
+  String get reportsBudgetMonthly => 'Месячный бюджет';
+
+  @override
+  String get reportsBudgetHint =>
+      'Расходы (топливо, траты и обслуживание) машин в отчёте сравниваются с этой суммой за каждый месяц.';
+
+  @override
+  String get reportsBudgetNotSet => 'Не задан';
 }

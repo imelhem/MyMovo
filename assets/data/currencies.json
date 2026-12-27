@@ -1,0 +1,1677 @@
+{
+  "source": "CLDR via Babel 2.19.0; ISO 4217 legal tender on 2026-12-27",
+  "currencies": [
+    {
+      "code": "USD",
+      "symbol": "$",
+      "decimals": 2,
+      "name": {
+        "en": "US Dollar",
+        "ar": "دولار أمريكي",
+        "es": "dólar estadounidense",
+        "ru": "доллар США"
+      }
+    },
+    {
+      "code": "EUR",
+      "symbol": "€",
+      "decimals": 2,
+      "name": {
+        "en": "Euro",
+        "ar": "يورو",
+        "es": "euro",
+        "ru": "евро"
+      }
+    },
+    {
+      "code": "GBP",
+      "symbol": "£",
+      "decimals": 2,
+      "name": {
+        "en": "British Pound",
+        "ar": "جنيه إسترليني",
+        "es": "libra esterlina",
+        "ru": "британский фунт стерлингов"
+      }
+    },
+    {
+      "code": "JPY",
+      "symbol": "¥",
+      "decimals": 0,
+      "name": {
+        "en": "Japanese Yen",
+        "ar": "ين ياباني",
+        "es": "yen japonés",
+        "ru": "японская иена"
+      }
+    },
+    {
+      "code": "CAD",
+      "symbol": "C$",
+      "decimals": 2,
+      "name": {
+        "en": "Canadian Dollar",
+        "ar": "دولار كندي",
+        "es": "dólar canadiense",
+        "ru": "канадский доллар"
+      }
+    },
+    {
+      "code": "AUD",
+      "symbol": "A$",
+      "decimals": 2,
+      "name": {
+        "en": "Australian Dollar",
+        "ar": "دولار أسترالي",
+        "es": "dólar australiano",
+        "ru": "австралийский доллар"
+      }
+    },
+    {
+      "code": "CHF",
+      "symbol": "CHF",
+      "decimals": 2,
+      "name": {
+        "en": "Swiss Franc",
+        "ar": "فرنك سويسري",
+        "es": "franco suizo",
+        "ru": "швейцарский франк"
+      }
+    },
+    {
+      "code": "CNY",
+      "symbol": "¥",
+      "decimals": 2,
+      "name": {
+        "en": "Chinese Yuan",
+        "ar": "يوان صيني",
+        "es": "yuan renminbi",
+        "ru": "китайский юань"
+      }
+    },
+    {
+      "code": "AED",
+      "symbol": "AED",
+      "decimals": 2,
+      "name": {
+        "en": "United Arab Emirates Dirham",
+        "ar": "درهم إماراتي",
+        "es": "dírham de los Emiratos Árabes Unidos",
+        "ru": "дирхам ОАЭ"
+      }
+    },
+    {
+      "code": "AFN",
+      "symbol": "AFN",
+      "decimals": 0,
+      "name": {
+        "en": "Afghan Afghani",
+        "ar": "أفغاني",
+        "es": "afgani afgano",
+        "ru": "афгани"
+      }
+    },
+    {
+      "code": "ALL",
+      "symbol": "ALL",
+      "decimals": 0,
+      "name": {
+        "en": "Albanian Lek",
+        "ar": "ليك ألباني",
+        "es": "lek albanés",
+        "ru": "албанский лек"
+      }
+    },
+    {
+      "code": "AMD",
+      "symbol": "AMD",
+      "decimals": 2,
+      "name": {
+        "en": "Armenian Dram",
+        "ar": "درام أرميني",
+        "es": "dram armenio",
+        "ru": "армянский драм"
+      }
+    },
+    {
+      "code": "AOA",
+      "symbol": "AOA",
+      "decimals": 2,
+      "name": {
+        "en": "Angolan Kwanza",
+        "ar": "كوانزا أنغولي",
+        "es": "kuanza angoleño",
+        "ru": "ангольская кванза"
+      }
+    },
+    {
+      "code": "ARS",
+      "symbol": "ARS",
+      "decimals": 2,
+      "name": {
+        "en": "Argentine Peso",
+        "ar": "بيزو أرجنتيني",
+        "es": "peso argentino",
+        "ru": "аргентинский песо"
+      }
+    },
+    {
+      "code": "AWG",
+      "symbol": "AWG",
+      "decimals": 2,
+      "name": {
+        "en": "Aruban Florin",
+        "ar": "فلورن أروبي",
+        "es": "florín arubeño",
+        "ru": "арубанский флорин"
+      }
+    },
+    {
+      "code": "AZN",
+      "symbol": "AZN",
+      "decimals": 2,
+      "name": {
+        "en": "Azerbaijani Manat",
+        "ar": "مانات أذربيجان",
+        "es": "manat azerbaiyano",
+        "ru": "азербайджанский манат"
+      }
+    },
+    {
+      "code": "BAM",
+      "symbol": "BAM",
+      "decimals": 2,
+      "name": {
+        "en": "Bosnia-Herzegovina Convertible Mark",
+        "ar": "مارك البوسنة والهرسك قابل للتحويل",
+        "es": "marco convertible de Bosnia y Herzegovina",
+        "ru": "конвертируемая марка Боснии и Герцеговины"
+      }
+    },
+    {
+      "code": "BBD",
+      "symbol": "BBD",
+      "decimals": 2,
+      "name": {
+        "en": "Barbadian Dollar",
+        "ar": "دولار بربادوسي",
+        "es": "dólar barbadense",
+        "ru": "барбадосский доллар"
+      }
+    },
+    {
+      "code": "BDT",
+      "symbol": "BDT",
+      "decimals": 2,
+      "name": {
+        "en": "Bangladeshi Taka",
+        "ar": "تاكا بنغلاديشي",
+        "es": "taka bangladesí",
+        "ru": "бангладешская така"
+      }
+    },
+    {
+      "code": "BHD",
+      "symbol": "BHD",
+      "decimals": 3,
+      "name": {
+        "en": "Bahraini Dinar",
+        "ar": "دينار بحريني",
+        "es": "dinar bareiní",
+        "ru": "бахрейнский динар"
+      }
+    },
+    {
+      "code": "BIF",
+      "symbol": "BIF",
+      "decimals": 0,
+      "name": {
+        "en": "Burundian Franc",
+        "ar": "فرنك بروندي",
+        "es": "franco burundés",
+        "ru": "бурундийский франк"
+      }
+    },
+    {
+      "code": "BMD",
+      "symbol": "BMD",
+      "decimals": 2,
+      "name": {
+        "en": "Bermudan Dollar",
+        "ar": "دولار برمودي",
+        "es": "dólar bermudeño",
+        "ru": "бермудский доллар"
+      }
+    },
+    {
+      "code": "BND",
+      "symbol": "BND",
+      "decimals": 2,
+      "name": {
+        "en": "Brunei Dollar",
+        "ar": "دولار بروناي",
+        "es": "dólar bruneano",
+        "ru": "брунейский доллар"
+      }
+    },
+    {
+      "code": "BOB",
+      "symbol": "BOB",
+      "decimals": 2,
+      "name": {
+        "en": "Bolivian Boliviano",
+        "ar": "بوليفيانو بوليفي",
+        "es": "boliviano",
+        "ru": "боливийский боливиано"
+      }
+    },
+    {
+      "code": "BRL",
+      "symbol": "R$",
+      "decimals": 2,
+      "name": {
+        "en": "Brazilian Real",
+        "ar": "ريال برازيلي",
+        "es": "real brasileño",
+        "ru": "бразильский реал"
+      }
+    },
+    {
+      "code": "BSD",
+      "symbol": "BSD",
+      "decimals": 2,
+      "name": {
+        "en": "Bahamian Dollar",
+        "ar": "دولار باهامي",
+        "es": "dólar bahameño",
+        "ru": "багамский доллар"
+      }
+    },
+    {
+      "code": "BTN",
+      "symbol": "BTN",
+      "decimals": 2,
+      "name": {
+        "en": "Bhutanese Ngultrum",
+        "ar": "نولتوم بوتاني",
+        "es": "gultrum butanés",
+        "ru": "бутанский нгултрум"
+      }
+    },
+    {
+      "code": "BWP",
+      "symbol": "BWP",
+      "decimals": 2,
+      "name": {
+        "en": "Botswanan Pula",
+        "ar": "بولا بتسواني",
+        "es": "pula botsuano",
+        "ru": "ботсванская пула"
+      }
+    },
+    {
+      "code": "BYN",
+      "symbol": "BYN",
+      "decimals": 2,
+      "name": {
+        "en": "Belarusian Ruble",
+        "ar": "روبل بيلاروسي",
+        "es": "rublo bielorruso",
+        "ru": "белорусский рубль"
+      }
+    },
+    {
+      "code": "BZD",
+      "symbol": "BZD",
+      "decimals": 2,
+      "name": {
+        "en": "Belize Dollar",
+        "ar": "دولار بليزي",
+        "es": "dólar beliceño",
+        "ru": "белизский доллар"
+      }
+    },
+    {
+      "code": "CDF",
+      "symbol": "CDF",
+      "decimals": 2,
+      "name": {
+        "en": "Congolese Franc",
+        "ar": "فرنك كونغولي",
+        "es": "franco congoleño",
+        "ru": "конголезский франк"
+      }
+    },
+    {
+      "code": "CLP",
+      "symbol": "CLP",
+      "decimals": 0,
+      "name": {
+        "en": "Chilean Peso",
+        "ar": "بيزو تشيلي",
+        "es": "peso chileno",
+        "ru": "чилийский песо"
+      }
+    },
+    {
+      "code": "COP",
+      "symbol": "COP",
+      "decimals": 0,
+      "name": {
+        "en": "Colombian Peso",
+        "ar": "بيزو كولومبي",
+        "es": "peso colombiano",
+        "ru": "колумбийский песо"
+      }
+    },
+    {
+      "code": "CRC",
+      "symbol": "CRC",
+      "decimals": 2,
+      "name": {
+        "en": "Costa Rican Colón",
+        "ar": "كولن كوستاريكي",
+        "es": "colón costarricense",
+        "ru": "костариканский колон"
+      }
+    },
+    {
+      "code": "CUP",
+      "symbol": "CUP",
+      "decimals": 2,
+      "name": {
+        "en": "Cuban Peso",
+        "ar": "بيزو كوبي",
+        "es": "peso cubano",
+        "ru": "кубинский песо"
+      }
+    },
+    {
+      "code": "CVE",
+      "symbol": "CVE",
+      "decimals": 2,
+      "name": {
+        "en": "Cape Verdean Escudo",
+        "ar": "اسكودو الرأس الأخضر",
+        "es": "escudo de Cabo Verde",
+        "ru": "эскудо Кабо-Верде"
+      }
+    },
+    {
+      "code": "CZK",
+      "symbol": "CZK",
+      "decimals": 2,
+      "name": {
+        "en": "Czech Koruna",
+        "ar": "كرونة تشيكية",
+        "es": "corona checa",
+        "ru": "чешская крона"
+      }
+    },
+    {
+      "code": "DJF",
+      "symbol": "DJF",
+      "decimals": 0,
+      "name": {
+        "en": "Djiboutian Franc",
+        "ar": "فرنك جيبوتي",
+        "es": "franco yibutiano",
+        "ru": "франк Джибути"
+      }
+    },
+    {
+      "code": "DKK",
+      "symbol": "DKK",
+      "decimals": 2,
+      "name": {
+        "en": "Danish Krone",
+        "ar": "كرونة دنماركية",
+        "es": "corona danesa",
+        "ru": "датская крона"
+      }
+    },
+    {
+      "code": "DOP",
+      "symbol": "DOP",
+      "decimals": 2,
+      "name": {
+        "en": "Dominican Peso",
+        "ar": "بيزو الدومنيكان",
+        "es": "peso dominicano",
+        "ru": "доминиканский песо"
+      }
+    },
+    {
+      "code": "DZD",
+      "symbol": "DZD",
+      "decimals": 2,
+      "name": {
+        "en": "Algerian Dinar",
+        "ar": "دينار جزائري",
+        "es": "dinar argelino",
+        "ru": "алжирский динар"
+      }
+    },
+    {
+      "code": "EGP",
+      "symbol": "EGP",
+      "decimals": 2,
+      "name": {
+        "en": "Egyptian Pound",
+        "ar": "جنيه مصري",
+        "es": "libra egipcia",
+        "ru": "египетский фунт"
+      }
+    },
+    {
+      "code": "ERN",
+      "symbol": "ERN",
+      "decimals": 2,
+      "name": {
+        "en": "Eritrean Nakfa",
+        "ar": "ناكفا أريتري",
+        "es": "nakfa eritreo",
+        "ru": "эритрейская накфа"
+      }
+    },
+    {
+      "code": "ETB",
+      "symbol": "ETB",
+      "decimals": 2,
+      "name": {
+        "en": "Ethiopian Birr",
+        "ar": "بير أثيوبي",
+        "es": "bir etíope",
+        "ru": "эфиопский быр"
+      }
+    },
+    {
+      "code": "FJD",
+      "symbol": "FJD",
+      "decimals": 2,
+      "name": {
+        "en": "Fijian Dollar",
+        "ar": "دولار فيجي",
+        "es": "dólar fiyiano",
+        "ru": "доллар Фиджи"
+      }
+    },
+    {
+      "code": "FKP",
+      "symbol": "FKP",
+      "decimals": 2,
+      "name": {
+        "en": "Falkland Islands Pound",
+        "ar": "جنيه جزر فوكلاند",
+        "es": "libra malvinense",
+        "ru": "фунт Фолклендских островов"
+      }
+    },
+    {
+      "code": "GEL",
+      "symbol": "GEL",
+      "decimals": 2,
+      "name": {
+        "en": "Georgian Lari",
+        "ar": "لارى جورجي",
+        "es": "lari georgiano",
+        "ru": "грузинский лари"
+      }
+    },
+    {
+      "code": "GHS",
+      "symbol": "GHS",
+      "decimals": 2,
+      "name": {
+        "en": "Ghanaian Cedi",
+        "ar": "سيدي غانا",
+        "es": "cedi ghanés",
+        "ru": "ганский седи"
+      }
+    },
+    {
+      "code": "GIP",
+      "symbol": "GIP",
+      "decimals": 2,
+      "name": {
+        "en": "Gibraltar Pound",
+        "ar": "جنيه جبل طارق",
+        "es": "libra gibraltareña",
+        "ru": "гибралтарский фунт"
+      }
+    },
+    {
+      "code": "GMD",
+      "symbol": "GMD",
+      "decimals": 2,
+      "name": {
+        "en": "Gambian Dalasi",
+        "ar": "دلاسي غامبي",
+        "es": "dalasi gambiano",
+        "ru": "гамбийский даласи"
+      }
+    },
+    {
+      "code": "GNF",
+      "symbol": "GNF",
+      "decimals": 0,
+      "name": {
+        "en": "Guinean Franc",
+        "ar": "فرنك غينيا",
+        "es": "franco guineano",
+        "ru": "гвинейский франк"
+      }
+    },
+    {
+      "code": "GTQ",
+      "symbol": "GTQ",
+      "decimals": 2,
+      "name": {
+        "en": "Guatemalan Quetzal",
+        "ar": "كوتزال غواتيمالا",
+        "es": "quetzal guatemalteco",
+        "ru": "гватемальский кетсаль"
+      }
+    },
+    {
+      "code": "GYD",
+      "symbol": "GYD",
+      "decimals": 2,
+      "name": {
+        "en": "Guyanaese Dollar",
+        "ar": "دولار غيانا",
+        "es": "dólar guyanés",
+        "ru": "гайанский доллар"
+      }
+    },
+    {
+      "code": "HKD",
+      "symbol": "HK$",
+      "decimals": 2,
+      "name": {
+        "en": "Hong Kong Dollar",
+        "ar": "دولار هونغ كونغ",
+        "es": "dólar hongkonés",
+        "ru": "гонконгский доллар"
+      }
+    },
+    {
+      "code": "HNL",
+      "symbol": "HNL",
+      "decimals": 2,
+      "name": {
+        "en": "Honduran Lempira",
+        "ar": "ليمبيرا هنداروس",
+        "es": "lempira hondureño",
+        "ru": "гондурасская лемпира"
+      }
+    },
+    {
+      "code": "HTG",
+      "symbol": "HTG",
+      "decimals": 2,
+      "name": {
+        "en": "Haitian Gourde",
+        "ar": "جوردى هايتي",
+        "es": "gurde haitiano",
+        "ru": "гаитянский гурд"
+      }
+    },
+    {
+      "code": "HUF",
+      "symbol": "HUF",
+      "decimals": 0,
+      "name": {
+        "en": "Hungarian Forint",
+        "ar": "فورينت هنغاري",
+        "es": "forinto húngaro",
+        "ru": "венгерский форинт"
+      }
+    },
+    {
+      "code": "IDR",
+      "symbol": "IDR",
+      "decimals": 0,
+      "name": {
+        "en": "Indonesian Rupiah",
+        "ar": "روبية إندونيسية",
+        "es": "rupia indonesia",
+        "ru": "индонезийская рупия"
+      }
+    },
+    {
+      "code": "ILS",
+      "symbol": "₪",
+      "decimals": 2,
+      "name": {
+        "en": "Israeli New Shekel",
+        "ar": "شيكل إسرائيلي جديد",
+        "es": "nuevo séquel israelí",
+        "ru": "новый израильский шекель"
+      }
+    },
+    {
+      "code": "INR",
+      "symbol": "₹",
+      "decimals": 2,
+      "name": {
+        "en": "Indian Rupee",
+        "ar": "روبية هندي",
+        "es": "rupia india",
+        "ru": "индийская рупия"
+      }
+    },
+    {
+      "code": "IQD",
+      "symbol": "IQD",
+      "decimals": 0,
+      "name": {
+        "en": "Iraqi Dinar",
+        "ar": "دينار عراقي",
+        "es": "dinar iraquí",
+        "ru": "иракский динар"
+      }
+    },
+    {
+      "code": "IRR",
+      "symbol": "IRR",
+      "decimals": 0,
+      "name": {
+        "en": "Iranian Rial",
+        "ar": "ريال إيراني",
+        "es": "rial iraní",
+        "ru": "иранский риал"
+      }
+    },
+    {
+      "code": "ISK",
+      "symbol": "ISK",
+      "decimals": 0,
+      "name": {
+        "en": "Icelandic Króna",
+        "ar": "كرونة أيسلندية",
+        "es": "corona islandesa",
+        "ru": "исландская крона"
+      }
+    },
+    {
+      "code": "JMD",
+      "symbol": "JMD",
+      "decimals": 2,
+      "name": {
+        "en": "Jamaican Dollar",
+        "ar": "دولار جامايكي",
+        "es": "dólar jamaicano",
+        "ru": "ямайский доллар"
+      }
+    },
+    {
+      "code": "JOD",
+      "symbol": "JOD",
+      "decimals": 3,
+      "name": {
+        "en": "Jordanian Dinar",
+        "ar": "دينار أردني",
+        "es": "dinar jordano",
+        "ru": "иорданский динар"
+      }
+    },
+    {
+      "code": "KES",
+      "symbol": "KES",
+      "decimals": 2,
+      "name": {
+        "en": "Kenyan Shilling",
+        "ar": "شلن كينيي",
+        "es": "chelín keniano",
+        "ru": "кенийский шиллинг"
+      }
+    },
+    {
+      "code": "KGS",
+      "symbol": "KGS",
+      "decimals": 2,
+      "name": {
+        "en": "Kyrgyz Som",
+        "ar": "سوم قيرغستاني",
+        "es": "som kirguís",
+        "ru": "киргизский сом"
+      }
+    },
+    {
+      "code": "KHR",
+      "symbol": "KHR",
+      "decimals": 2,
+      "name": {
+        "en": "Cambodian Riel",
+        "ar": "رييال كمبودي",
+        "es": "riel camboyano",
+        "ru": "камбоджийский риель"
+      }
+    },
+    {
+      "code": "KMF",
+      "symbol": "KMF",
+      "decimals": 0,
+      "name": {
+        "en": "Comorian Franc",
+        "ar": "فرنك جزر القمر",
+        "es": "franco comorense",
+        "ru": "коморский франк"
+      }
+    },
+    {
+      "code": "KPW",
+      "symbol": "KPW",
+      "decimals": 0,
+      "name": {
+        "en": "North Korean Won",
+        "ar": "وون كوريا الشمالية",
+        "es": "won norcoreano",
+        "ru": "северокорейская вона"
+      }
+    },
+    {
+      "code": "KRW",
+      "symbol": "₩",
+      "decimals": 0,
+      "name": {
+        "en": "South Korean Won",
+        "ar": "وون كوريا الجنوبية",
+        "es": "won surcoreano",
+        "ru": "южнокорейская вона"
+      }
+    },
+    {
+      "code": "KWD",
+      "symbol": "KWD",
+      "decimals": 3,
+      "name": {
+        "en": "Kuwaiti Dinar",
+        "ar": "دينار كويتي",
+        "es": "dinar kuwaití",
+        "ru": "кувейтский динар"
+      }
+    },
+    {
+      "code": "KYD",
+      "symbol": "KYD",
+      "decimals": 2,
+      "name": {
+        "en": "Cayman Islands Dollar",
+        "ar": "دولار جزر كيمن",
+        "es": "dólar de las Islas Caimán",
+        "ru": "доллар Островов Кайман"
+      }
+    },
+    {
+      "code": "KZT",
+      "symbol": "KZT",
+      "decimals": 2,
+      "name": {
+        "en": "Kazakhstani Tenge",
+        "ar": "تينغ كازاخستاني",
+        "es": "tengue kazajo",
+        "ru": "казахский тенге"
+      }
+    },
+    {
+      "code": "LAK",
+      "symbol": "LAK",
+      "decimals": 0,
+      "name": {
+        "en": "Laotian Kip",
+        "ar": "كيب لاوسي",
+        "es": "kip laosiano",
+        "ru": "лаосский кип"
+      }
+    },
+    {
+      "code": "LBP",
+      "symbol": "LBP",
+      "decimals": 0,
+      "name": {
+        "en": "Lebanese Pound",
+        "ar": "ليرة لبنانية",
+        "es": "libra libanesa",
+        "ru": "ливанский фунт"
+      }
+    },
+    {
+      "code": "LKR",
+      "symbol": "LKR",
+      "decimals": 2,
+      "name": {
+        "en": "Sri Lankan Rupee",
+        "ar": "روبية سريلانكية",
+        "es": "rupia esrilanquesa",
+        "ru": "шри-ланкийская рупия"
+      }
+    },
+    {
+      "code": "LRD",
+      "symbol": "LRD",
+      "decimals": 2,
+      "name": {
+        "en": "Liberian Dollar",
+        "ar": "دولار ليبيري",
+        "es": "dólar liberiano",
+        "ru": "либерийский доллар"
+      }
+    },
+    {
+      "code": "LSL",
+      "symbol": "LSL",
+      "decimals": 2,
+      "name": {
+        "en": "Lesotho Loti",
+        "ar": "لوتي ليسوتو",
+        "es": "loti lesotense",
+        "ru": "лоти"
+      }
+    },
+    {
+      "code": "LYD",
+      "symbol": "LYD",
+      "decimals": 3,
+      "name": {
+        "en": "Libyan Dinar",
+        "ar": "دينار ليبي",
+        "es": "dinar libio",
+        "ru": "ливийский динар"
+      }
+    },
+    {
+      "code": "MAD",
+      "symbol": "MAD",
+      "decimals": 2,
+      "name": {
+        "en": "Moroccan Dirham",
+        "ar": "درهم مغربي",
+        "es": "dírham marroquí",
+        "ru": "марокканский дирхам"
+      }
+    },
+    {
+      "code": "MDL",
+      "symbol": "MDL",
+      "decimals": 2,
+      "name": {
+        "en": "Moldovan Leu",
+        "ar": "ليو مولدوفي",
+        "es": "leu moldavo",
+        "ru": "молдавский лей"
+      }
+    },
+    {
+      "code": "MGA",
+      "symbol": "MGA",
+      "decimals": 0,
+      "name": {
+        "en": "Malagasy Ariary",
+        "ar": "أرياري مدغشقر",
+        "es": "ariari malgache",
+        "ru": "малагасийский ариари"
+      }
+    },
+    {
+      "code": "MKD",
+      "symbol": "MKD",
+      "decimals": 2,
+      "name": {
+        "en": "Macedonian Denar",
+        "ar": "دينار مقدوني",
+        "es": "dinar macedonio",
+        "ru": "македонский денар"
+      }
+    },
+    {
+      "code": "MMK",
+      "symbol": "MMK",
+      "decimals": 0,
+      "name": {
+        "en": "Myanmar Kyat",
+        "ar": "كيات ميانمار",
+        "es": "kiat de Myanmar",
+        "ru": "мьянманский кьят"
+      }
+    },
+    {
+      "code": "MNT",
+      "symbol": "MNT",
+      "decimals": 2,
+      "name": {
+        "en": "Mongolian Tugrik",
+        "ar": "توغروغ منغولي",
+        "es": "tugrik mongol",
+        "ru": "монгольский тугрик"
+      }
+    },
+    {
+      "code": "MOP",
+      "symbol": "MOP",
+      "decimals": 2,
+      "name": {
+        "en": "Macanese Pataca",
+        "ar": "باتاكا ماكاوي",
+        "es": "pataca macaense",
+        "ru": "патака Макао"
+      }
+    },
+    {
+      "code": "MRU",
+      "symbol": "MRU",
+      "decimals": 2,
+      "name": {
+        "en": "Mauritanian Ouguiya",
+        "ar": "أوقية موريتانية",
+        "es": "uguiya mauritano",
+        "ru": "мавританская угия"
+      }
+    },
+    {
+      "code": "MUR",
+      "symbol": "MUR",
+      "decimals": 2,
+      "name": {
+        "en": "Mauritian Rupee",
+        "ar": "روبية موريشيوسية",
+        "es": "rupia mauriciana",
+        "ru": "маврикийская рупия"
+      }
+    },
+    {
+      "code": "MVR",
+      "symbol": "MVR",
+      "decimals": 2,
+      "name": {
+        "en": "Maldivian Rufiyaa",
+        "ar": "روفيه جزر المالديف",
+        "es": "rufiya maldiva",
+        "ru": "мальдивская руфия"
+      }
+    },
+    {
+      "code": "MWK",
+      "symbol": "MWK",
+      "decimals": 2,
+      "name": {
+        "en": "Malawian Kwacha",
+        "ar": "كواشا مالاوي",
+        "es": "kuacha malauí",
+        "ru": "малавийская квача"
+      }
+    },
+    {
+      "code": "MXN",
+      "symbol": "MX$",
+      "decimals": 2,
+      "name": {
+        "en": "Mexican Peso",
+        "ar": "بيزو مكسيكي",
+        "es": "peso mexicano",
+        "ru": "мексиканский песо"
+      }
+    },
+    {
+      "code": "MYR",
+      "symbol": "MYR",
+      "decimals": 2,
+      "name": {
+        "en": "Malaysian Ringgit",
+        "ar": "رينغيت ماليزي",
+        "es": "ringit malasio",
+        "ru": "малайзийский ринггит"
+      }
+    },
+    {
+      "code": "MZN",
+      "symbol": "MZN",
+      "decimals": 2,
+      "name": {
+        "en": "Mozambican Metical",
+        "ar": "متكال موزمبيقي",
+        "es": "metical mozambiqueño",
+        "ru": "мозамбикский метикал"
+      }
+    },
+    {
+      "code": "NAD",
+      "symbol": "NAD",
+      "decimals": 2,
+      "name": {
+        "en": "Namibian Dollar",
+        "ar": "دولار ناميبي",
+        "es": "dólar namibio",
+        "ru": "доллар Намибии"
+      }
+    },
+    {
+      "code": "NGN",
+      "symbol": "NGN",
+      "decimals": 2,
+      "name": {
+        "en": "Nigerian Naira",
+        "ar": "نايرا نيجيري",
+        "es": "naira nigeriano",
+        "ru": "нигерийская найра"
+      }
+    },
+    {
+      "code": "NIO",
+      "symbol": "NIO",
+      "decimals": 2,
+      "name": {
+        "en": "Nicaraguan Córdoba",
+        "ar": "قرطبة نيكاراغوا",
+        "es": "córdoba oro",
+        "ru": "никарагуанская кордоба"
+      }
+    },
+    {
+      "code": "NOK",
+      "symbol": "NOK",
+      "decimals": 2,
+      "name": {
+        "en": "Norwegian Krone",
+        "ar": "كرونة نرويجية",
+        "es": "corona noruega",
+        "ru": "норвежская крона"
+      }
+    },
+    {
+      "code": "NPR",
+      "symbol": "NPR",
+      "decimals": 2,
+      "name": {
+        "en": "Nepalese Rupee",
+        "ar": "روبية نيبالي",
+        "es": "rupia nepalí",
+        "ru": "непальская рупия"
+      }
+    },
+    {
+      "code": "NZD",
+      "symbol": "NZ$",
+      "decimals": 2,
+      "name": {
+        "en": "New Zealand Dollar",
+        "ar": "دولار نيوزيلندي",
+        "es": "dólar neozelandés",
+        "ru": "новозеландский доллар"
+      }
+    },
+    {
+      "code": "OMR",
+      "symbol": "OMR",
+      "decimals": 3,
+      "name": {
+        "en": "Omani Rial",
+        "ar": "ريال عماني",
+        "es": "rial omaní",
+        "ru": "оманский риал"
+      }
+    },
+    {
+      "code": "PAB",
+      "symbol": "PAB",
+      "decimals": 2,
+      "name": {
+        "en": "Panamanian Balboa",
+        "ar": "بالبوا بنمي",
+        "es": "balboa panameño",
+        "ru": "панамский бальбоа"
+      }
+    },
+    {
+      "code": "PEN",
+      "symbol": "PEN",
+      "decimals": 2,
+      "name": {
+        "en": "Peruvian Sol",
+        "ar": "سول بيروفي",
+        "es": "sol peruano",
+        "ru": "перуанский соль"
+      }
+    },
+    {
+      "code": "PGK",
+      "symbol": "PGK",
+      "decimals": 2,
+      "name": {
+        "en": "Papua New Guinean Kina",
+        "ar": "كينا بابوا غينيا الجديدة",
+        "es": "kina papú",
+        "ru": "кина Папуа – Новой Гвинеи"
+      }
+    },
+    {
+      "code": "PHP",
+      "symbol": "₱",
+      "decimals": 2,
+      "name": {
+        "en": "Philippine Peso",
+        "ar": "بيزو فلبيني",
+        "es": "peso filipino",
+        "ru": "филиппинский песо"
+      }
+    },
+    {
+      "code": "PKR",
+      "symbol": "PKR",
+      "decimals": 2,
+      "name": {
+        "en": "Pakistani Rupee",
+        "ar": "روبية باكستاني",
+        "es": "rupia pakistaní",
+        "ru": "пакистанская рупия"
+      }
+    },
+    {
+      "code": "PLN",
+      "symbol": "PLN",
+      "decimals": 2,
+      "name": {
+        "en": "Polish Zloty",
+        "ar": "زلوتي بولندي",
+        "es": "esloti polaco",
+        "ru": "польский злотый"
+      }
+    },
+    {
+      "code": "PYG",
+      "symbol": "PYG",
+      "decimals": 0,
+      "name": {
+        "en": "Paraguayan Guarani",
+        "ar": "غواراني باراغواي",
+        "es": "guaraní paraguayo",
+        "ru": "парагвайский гуарани"
+      }
+    },
+    {
+      "code": "QAR",
+      "symbol": "QAR",
+      "decimals": 2,
+      "name": {
+        "en": "Qatari Riyal",
+        "ar": "ريال قطري",
+        "es": "rial catarí",
+        "ru": "катарский риал"
+      }
+    },
+    {
+      "code": "RON",
+      "symbol": "RON",
+      "decimals": 2,
+      "name": {
+        "en": "Romanian Leu",
+        "ar": "ليو روماني",
+        "es": "leu rumano",
+        "ru": "румынский лей"
+      }
+    },
+    {
+      "code": "RSD",
+      "symbol": "RSD",
+      "decimals": 2,
+      "name": {
+        "en": "Serbian Dinar",
+        "ar": "دينار صربي",
+        "es": "dinar serbio",
+        "ru": "сербский динар"
+      }
+    },
+    {
+      "code": "RUB",
+      "symbol": "RUB",
+      "decimals": 2,
+      "name": {
+        "en": "Russian Ruble",
+        "ar": "روبل روسي",
+        "es": "rublo ruso",
+        "ru": "российский рубль"
+      }
+    },
+    {
+      "code": "RWF",
+      "symbol": "RWF",
+      "decimals": 0,
+      "name": {
+        "en": "Rwandan Franc",
+        "ar": "فرنك رواندي",
+        "es": "franco ruandés",
+        "ru": "франк Руанды"
+      }
+    },
+    {
+      "code": "SAR",
+      "symbol": "SAR",
+      "decimals": 2,
+      "name": {
+        "en": "Saudi Riyal",
+        "ar": "ريال سعودي",
+        "es": "rial saudí",
+        "ru": "саудовский риял"
+      }
+    },
+    {
+      "code": "SBD",
+      "symbol": "SBD",
+      "decimals": 2,
+      "name": {
+        "en": "Solomon Islands Dollar",
+        "ar": "دولار جزر سليمان",
+        "es": "dólar salomonense",
+        "ru": "доллар Соломоновых Островов"
+      }
+    },
+    {
+      "code": "SCR",
+      "symbol": "SCR",
+      "decimals": 2,
+      "name": {
+        "en": "Seychellois Rupee",
+        "ar": "روبية سيشيلية",
+        "es": "rupia seychellense",
+        "ru": "сейшельская рупия"
+      }
+    },
+    {
+      "code": "SDG",
+      "symbol": "SDG",
+      "decimals": 2,
+      "name": {
+        "en": "Sudanese Pound",
+        "ar": "جنيه سوداني",
+        "es": "libra sudanesa",
+        "ru": "суданский фунт"
+      }
+    },
+    {
+      "code": "SEK",
+      "symbol": "SEK",
+      "decimals": 2,
+      "name": {
+        "en": "Swedish Krona",
+        "ar": "كرونة سويدية",
+        "es": "corona sueca",
+        "ru": "шведская крона"
+      }
+    },
+    {
+      "code": "SGD",
+      "symbol": "SGD",
+      "decimals": 2,
+      "name": {
+        "en": "Singapore Dollar",
+        "ar": "دولار سنغافوري",
+        "es": "dólar singapurense",
+        "ru": "сингапурский доллар"
+      }
+    },
+    {
+      "code": "SHP",
+      "symbol": "SHP",
+      "decimals": 2,
+      "name": {
+        "en": "St. Helena Pound",
+        "ar": "جنيه سانت هيلين",
+        "es": "libra de Santa Elena",
+        "ru": "фунт острова Святой Елены"
+      }
+    },
+    {
+      "code": "SLE",
+      "symbol": "SLE",
+      "decimals": 2,
+      "name": {
+        "en": "Sierra Leonean Leone",
+        "ar": "ليون سيراليوني",
+        "es": "leona sierraleonesa",
+        "ru": "леоне"
+      }
+    },
+    {
+      "code": "SOS",
+      "symbol": "SOS",
+      "decimals": 0,
+      "name": {
+        "en": "Somali Shilling",
+        "ar": "شلن صومالي",
+        "es": "chelín somalí",
+        "ru": "сомалийский шиллинг"
+      }
+    },
+    {
+      "code": "SRD",
+      "symbol": "SRD",
+      "decimals": 2,
+      "name": {
+        "en": "Surinamese Dollar",
+        "ar": "دولار سورينامي",
+        "es": "dólar surinamés",
+        "ru": "суринамский доллар"
+      }
+    },
+    {
+      "code": "SSP",
+      "symbol": "SSP",
+      "decimals": 2,
+      "name": {
+        "en": "South Sudanese Pound",
+        "ar": "جنيه جنوب السودان",
+        "es": "libra sursudanesa",
+        "ru": "южносуданский фунт"
+      }
+    },
+    {
+      "code": "STN",
+      "symbol": "STN",
+      "decimals": 2,
+      "name": {
+        "en": "São Tomé & Príncipe Dobra",
+        "ar": "دوبرا ساو تومي وبرينسيبي",
+        "es": "dobra santotomense",
+        "ru": "добра Сан-Томе и Принсипи"
+      }
+    },
+    {
+      "code": "SYP",
+      "symbol": "SYP",
+      "decimals": 0,
+      "name": {
+        "en": "Syrian Pound",
+        "ar": "ليرة سورية",
+        "es": "libra siria",
+        "ru": "сирийский фунт"
+      }
+    },
+    {
+      "code": "SZL",
+      "symbol": "SZL",
+      "decimals": 2,
+      "name": {
+        "en": "Swazi Lilangeni",
+        "ar": "ليلانجيني سوازيلندي",
+        "es": "lilangeni esuatiní",
+        "ru": "свазилендский лилангени"
+      }
+    },
+    {
+      "code": "THB",
+      "symbol": "THB",
+      "decimals": 2,
+      "name": {
+        "en": "Thai Baht",
+        "ar": "باخت تايلاندي",
+        "es": "bat tailandés",
+        "ru": "таиландский бат"
+      }
+    },
+    {
+      "code": "TJS",
+      "symbol": "TJS",
+      "decimals": 2,
+      "name": {
+        "en": "Tajikistani Somoni",
+        "ar": "سوموني طاجيكستاني",
+        "es": "somoni tayiko",
+        "ru": "таджикский сомони"
+      }
+    },
+    {
+      "code": "TMT",
+      "symbol": "TMT",
+      "decimals": 2,
+      "name": {
+        "en": "Turkmenistani Manat",
+        "ar": "مانات تركمانستان",
+        "es": "manat turcomano",
+        "ru": "новый туркменский манат"
+      }
+    },
+    {
+      "code": "TND",
+      "symbol": "TND",
+      "decimals": 3,
+      "name": {
+        "en": "Tunisian Dinar",
+        "ar": "دينار تونسي",
+        "es": "dinar tunecino",
+        "ru": "тунисский динар"
+      }
+    },
+    {
+      "code": "TOP",
+      "symbol": "TOP",
+      "decimals": 2,
+      "name": {
+        "en": "Tongan Paʻanga",
+        "ar": "بانغا تونغا",
+        "es": "paanga tongano",
+        "ru": "тонганская паанга"
+      }
+    },
+    {
+      "code": "TRY",
+      "symbol": "TRY",
+      "decimals": 2,
+      "name": {
+        "en": "Turkish Lira",
+        "ar": "ليرة تركية",
+        "es": "lira turca",
+        "ru": "турецкая лира"
+      }
+    },
+    {
+      "code": "TTD",
+      "symbol": "TTD",
+      "decimals": 2,
+      "name": {
+        "en": "Trinidad & Tobago Dollar",
+        "ar": "دولار ترينداد وتوباغو",
+        "es": "dólar de Trinidad y Tobago",
+        "ru": "доллар Тринидада и Тобаго"
+      }
+    },
+    {
+      "code": "TWD",
+      "symbol": "NT$",
+      "decimals": 2,
+      "name": {
+        "en": "New Taiwan Dollar",
+        "ar": "دولار تايواني",
+        "es": "nuevo dólar taiwanés",
+        "ru": "новый тайваньский доллар"
+      }
+    },
+    {
+      "code": "TZS",
+      "symbol": "TZS",
+      "decimals": 2,
+      "name": {
+        "en": "Tanzanian Shilling",
+        "ar": "شلن تنزاني",
+        "es": "chelín tanzano",
+        "ru": "танзанийский шиллинг"
+      }
+    },
+    {
+      "code": "UAH",
+      "symbol": "UAH",
+      "decimals": 2,
+      "name": {
+        "en": "Ukrainian Hryvnia",
+        "ar": "هريفنيا أوكراني",
+        "es": "grivna ucraniana",
+        "ru": "украинская гривна"
+      }
+    },
+    {
+      "code": "UGX",
+      "symbol": "UGX",
+      "decimals": 0,
+      "name": {
+        "en": "Ugandan Shilling",
+        "ar": "شلن أوغندي",
+        "es": "chelín ugandés",
+        "ru": "угандийский шиллинг"
+      }
+    },
+    {
+      "code": "UYU",
+      "symbol": "UYU",
+      "decimals": 2,
+      "name": {
+        "en": "Uruguayan Peso",
+        "ar": "بيزو اوروغواي",
+        "es": "peso uruguayo",
+        "ru": "уругвайский песо"
+      }
+    },
+    {
+      "code": "UZS",
+      "symbol": "UZS",
+      "decimals": 2,
+      "name": {
+        "en": "Uzbekistani Som",
+        "ar": "سوم أوزبكستاني",
+        "es": "sum uzbeko",
+        "ru": "узбекский сум"
+      }
+    },
+    {
+      "code": "VES",
+      "symbol": "VES",
+      "decimals": 2,
+      "name": {
+        "en": "Venezuelan Bolívar",
+        "ar": "بوليفار فنزويلي",
+        "es": "bolívar venezolano",
+        "ru": "венесуэльский боливар"
+      }
+    },
+    {
+      "code": "VND",
+      "symbol": "₫",
+      "decimals": 0,
+      "name": {
+        "en": "Vietnamese Dong",
+        "ar": "دونج فيتنامي",
+        "es": "dong vietnamita",
+        "ru": "вьетнамский донг"
+      }
+    },
+    {
+      "code": "VUV",
+      "symbol": "VUV",
+      "decimals": 0,
+      "name": {
+        "en": "Vanuatu Vatu",
+        "ar": "فاتو فانواتو",
+        "es": "vatu vanuatense",
+        "ru": "вату Вануату"
+      }
+    },
+    {
+      "code": "WST",
+      "symbol": "WST",
+      "decimals": 2,
+      "name": {
+        "en": "Samoan Tala",
+        "ar": "تالا ساموا",
+        "es": "tala samoano",
+        "ru": "самоанская тала"
+      }
+    },
+    {
+      "code": "XAF",
+      "symbol": "FCFA",
+      "decimals": 0,
+      "name": {
+        "en": "Central African CFA Franc",
+        "ar": "فرنك وسط أفريقي",
+        "es": "franco CFA de África Central",
+        "ru": "франк КФА BEAC"
+      }
+    },
+    {
+      "code": "XCD",
+      "symbol": "EC$",
+      "decimals": 2,
+      "name": {
+        "en": "East Caribbean Dollar",
+        "ar": "دولار شرق الكاريبي",
+        "es": "dólar del Caribe Oriental",
+        "ru": "восточно-карибский доллар"
+      }
+    },
+    {
+      "code": "XOF",
+      "symbol": "F CFA",
+      "decimals": 0,
+      "name": {
+        "en": "West African CFA Franc",
+        "ar": "فرنك غرب أفريقي",
+        "es": "franco CFA de África Occidental",
+        "ru": "франк КФА ВСЕАО"
+      }
+    },
+    {
+      "code": "XPF",
+      "symbol": "CFPF",
+      "decimals": 0,
+      "name": {
+        "en": "CFP Franc",
+        "ar": "فرنك سي إف بي",
+        "es": "franco CFP",
+        "ru": "французский тихоокеанский франк"
+      }
+    },
+    {
+      "code": "YER",
+      "symbol": "YER",
+      "decimals": 0,
+      "name": {
+        "en": "Yemeni Rial",
+        "ar": "ريال يمني",
+        "es": "rial yemení",
+        "ru": "йеменский риал"
+      }
+    },
+    {
+      "code": "ZAR",
+      "symbol": "ZAR",
+      "decimals": 2,
+      "name": {
+        "en": "South African Rand",
+        "ar": "راند جنوب أفريقيا",
+        "es": "rand sudafricano",
+        "ru": "южноафриканский рэнд"
+      }
+    },
+    {
+      "code": "ZMW",
+      "symbol": "ZMW",
+      "decimals": 2,
+      "name": {
+        "en": "Zambian Kwacha",
+        "ar": "كواشا زامبي",
+        "es": "kuacha zambiano",
+        "ru": "замбийская квача"
+      }
+    },
+    {
+      "code": "ZWG",
+      "symbol": "ZWG",
+      "decimals": 2,
+      "name": {
+        "en": "Zimbabwean Gold",
+        "ar": "ذهب زيمبابوي",
+        "es": "oro zimbabuense",
+        "ru": "зимбабвийский золотой"
+      }
+    }
+  ]
+}

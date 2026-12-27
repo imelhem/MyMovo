@@ -2,6 +2,8 @@
 // tab's four KPI cards (three bullet charts and a stat tile) and its
 // two-column summary cards. Figures are looked up by key, never re-derived;
 // empty values display as zero.
+import 'budget_card.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,10 +37,18 @@ List<num> coverageRanges(num value, num against) {
 }
 
 class SummaryGrid extends ConsumerWidget {
-  const SummaryGrid({super.key, required this.widgets, required this.tab});
+  const SummaryGrid({
+    super.key,
+    required this.widgets,
+    required this.tab,
+    this.budgetMonths = 1,
+  });
 
   final List<ReportWidget> widgets;
   final String tab;
+
+  /// Calendar months the period spans, for the budget card.
+  final int budgetMonths;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,6 +86,8 @@ class SummaryGrid extends ConsumerWidget {
                 earned: i,
                 spent: c,
               ),
+            // App UI design: the budget, under the answer.
+            BudgetCard(spent: c, months: budgetMonths),
             Wrap(
               spacing: sp(3),
               runSpacing: sp(3),

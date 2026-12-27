@@ -21,6 +21,7 @@ import '../../app/ionicons.dart';
 import '../../app/theme.dart';
 import '../../data/activity/dashboard.dart';
 import '../../data/vehicles/vehicles.dart';
+import '../../domain/reports/budget.dart';
 import '../../domain/reports/dataset.dart';
 import '../../domain/reports/expense.dart';
 import '../../domain/reports/general.dart';
@@ -318,7 +319,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
           index: 0,
           total: total,
           child: tab == ReportTab.general
-              ? SummaryGrid(widgets: result.widgets, tab: tab.name)
+              ? SummaryGrid(
+                  widgets: result.widgets,
+                  tab: tab.name,
+                  budgetMonths: budgetMonths(_dataset!, DateTime.now()),
+                )
               : KpiRow(widgets: result.widgets, tab: tab.name),
         ),
         for (final (i, chart) in _boardOrder(result.charts).indexed)

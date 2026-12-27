@@ -1732,5 +1732,15 @@
   "settingsProHeadline": "Pro، لكل مركبة تقودها.",
   "settingsProBilledYearly": "يُدفع مرة في السنة",
   "settingsProBilledMonthly": "يُدفع كل شهر",
-  "settingsProBilledWeekly": "يُدفع كل أسبوع"
+  "settingsProBilledWeekly": "يُدفع كل أسبوع",
+  "reportsBudgetTitle": "الميزانية",
+  "reportsBudgetLeft": "تبقّى {left} من ميزانيتك البالغة {budget}.",
+  "reportsBudgetOver": "تجاوزت ميزانيتك البالغة {budget} بمقدار {over}.",
+  "reportsBudgetSpent": "أُنفق {amount}",
+  "reportsBudgetPerMonth": "{amount} شهريًا × {months} أشهر",
+  "reportsBudgetEmpty": "حدّد ميزانية شهرية لترى كيف يقارن إنفاقك بها.",
+  "reportsBudgetSet": "تحديد الميزانية",
+  "reportsBudgetMonthly": "الميزانية الشهرية",
+  "reportsBudgetHint": "تُقارن تكاليف المركبات في التقرير (الوقود والمصاريف والصيانة) بهذا المبلغ عن كل شهر.",
+  "reportsBudgetNotSet": "غير محدّدة"
 }

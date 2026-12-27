@@ -6303,4 +6303,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsProBilledWeekly => 'يُدفع كل أسبوع';
+
+  @override
+  String get reportsBudgetTitle => 'الميزانية';
+
+  @override
+  String reportsBudgetLeft(String left, String budget) {
+    return 'تبقّى $left من ميزانيتك البالغة $budget.';
+  }
+
+  @override
+  String reportsBudgetOver(String over, String budget) {
+    return 'تجاوزت ميزانيتك البالغة $budget بمقدار $over.';
+  }
+
+  @override
+  String reportsBudgetSpent(String amount) {
+    return 'أُنفق $amount';
+  }
+
+  @override
+  String reportsBudgetPerMonth(String amount, int months) {
+    return '$amount شهريًا × $months أشهر';
+  }
+
+  @override
+  String get reportsBudgetEmpty =>
+      'حدّد ميزانية شهرية لترى كيف يقارن إنفاقك بها.';
+
+  @override
+  String get reportsBudgetSet => 'تحديد الميزانية';
+
+  @override
+  String get reportsBudgetMonthly => 'الميزانية الشهرية';
+
+  @override
+  String get reportsBudgetHint =>
+      'تُقارن تكاليف المركبات في التقرير (الوقود والمصاريف والصيانة) بهذا المبلغ عن كل شهر.';
+
+  @override
+  String get reportsBudgetNotSet => 'غير محدّدة';
 }

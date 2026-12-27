@@ -419,5 +419,104 @@
     "ar": "يُدفع كل أسبوع",
     "es": "Se cobra cada semana",
     "ru": "Оплата каждую неделю"
+  },
+  "reportsBudgetTitle": {
+    "description": "Title of the budget card on the Reports overview.",
+    "en": "Budget",
+    "ar": "الميزانية",
+    "es": "Presupuesto",
+    "ru": "Бюджет"
+  },
+  "reportsBudgetLeft": {
+    "description": "Budget card sentence while under budget.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    },
+    "en": "{left} left of your {budget} budget.",
+    "ar": "تبقّى {left} من ميزانيتك البالغة {budget}.",
+    "es": "Te quedan {left} de tu presupuesto de {budget}.",
+    "ru": "Осталось {left} из бюджета {budget}."
+  },
+  "reportsBudgetOver": {
+    "description": "Budget card sentence when spending passed the budget.",
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    },
+    "en": "{over} over your {budget} budget.",
+    "ar": "تجاوزت ميزانيتك البالغة {budget} بمقدار {over}.",
+    "es": "{over} por encima de tu presupuesto de {budget}.",
+    "ru": "На {over} больше бюджета {budget}."
+  },
+  "reportsBudgetSpent": {
+    "description": "Under the budget bar: what the period cost.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    },
+    "en": "{amount} spent",
+    "ar": "أُنفق {amount}",
+    "es": "{amount} gastado",
+    "ru": "Потрачено {amount}"
+  },
+  "reportsBudgetPerMonth": {
+    "description": "Under the budget card when the period spans several months: the monthly budget times the months.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    },
+    "en": "{amount} a month × {months} months",
+    "ar": "{amount} شهريًا × {months} أشهر",
+    "es": "{amount} al mes × {months} meses",
+    "ru": "{amount} в месяц × {months} мес."
+  },
+  "reportsBudgetEmpty": {
+    "description": "Budget card before a budget is set.",
+    "en": "Set a monthly budget to see how your spending compares.",
+    "ar": "حدّد ميزانية شهرية لترى كيف يقارن إنفاقك بها.",
+    "es": "Define un presupuesto mensual para comparar tus gastos.",
+    "ru": "Задайте месячный бюджет, чтобы сравнивать с ним расходы."
+  },
+  "reportsBudgetSet": {
+    "description": "Button on the budget card to set a budget.",
+    "en": "Set budget",
+    "ar": "تحديد الميزانية",
+    "es": "Definir presupuesto",
+    "ru": "Задать бюджет"
+  },
+  "reportsBudgetMonthly": {
+    "description": "Title of the budget dialog and of its Settings row.",
+    "en": "Monthly budget",
+    "ar": "الميزانية الشهرية",
+    "es": "Presupuesto mensual",
+    "ru": "Месячный бюджет"
+  },
+  "reportsBudgetHint": {
+    "description": "Under the field in the budget dialog.",
+    "en": "Costs (fuel, expenses and services) of the vehicles in a report are compared with this amount for each month.",
+    "ar": "تُقارن تكاليف المركبات في التقرير (الوقود والمصاريف والصيانة) بهذا المبلغ عن كل شهر.",
+    "es": "Los costos (combustible, gastos y servicios) de los vehículos del informe se comparan con este importe por cada mes.",
+    "ru": "Расходы (топливо, траты и обслуживание) машин в отчёте сравниваются с этой суммой за каждый месяц."
+  },
+  "reportsBudgetNotSet": {
+    "description": "Settings row value when no budget is set.",
+    "en": "Not set",
+    "ar": "غير محدّدة",
+    "es": "Sin definir",
+    "ru": "Не задан"
   }
 }

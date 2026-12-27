@@ -1743,5 +1743,15 @@
   "settingsProHeadline": "Pro, para cada vehículo que manejas.",
   "settingsProBilledYearly": "Se cobra una vez al año",
   "settingsProBilledMonthly": "Se cobra cada mes",
-  "settingsProBilledWeekly": "Se cobra cada semana"
+  "settingsProBilledWeekly": "Se cobra cada semana",
+  "reportsBudgetTitle": "Presupuesto",
+  "reportsBudgetLeft": "Te quedan {left} de tu presupuesto de {budget}.",
+  "reportsBudgetOver": "{over} por encima de tu presupuesto de {budget}.",
+  "reportsBudgetSpent": "{amount} gastado",
+  "reportsBudgetPerMonth": "{amount} al mes × {months} meses",
+  "reportsBudgetEmpty": "Define un presupuesto mensual para comparar tus gastos.",
+  "reportsBudgetSet": "Definir presupuesto",
+  "reportsBudgetMonthly": "Presupuesto mensual",
+  "reportsBudgetHint": "Los costos (combustible, gastos y servicios) de los vehículos del informe se comparan con este importe por cada mes.",
+  "reportsBudgetNotSet": "Sin definir"
 }

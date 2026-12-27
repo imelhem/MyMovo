@@ -1732,5 +1732,15 @@
   "settingsProHeadline": "Pro — для каждой вашей машины.",
   "settingsProBilledYearly": "Оплата раз в год",
   "settingsProBilledMonthly": "Оплата каждый месяц",
-  "settingsProBilledWeekly": "Оплата каждую неделю"
+  "settingsProBilledWeekly": "Оплата каждую неделю",
+  "reportsBudgetTitle": "Бюджет",
+  "reportsBudgetLeft": "Осталось {left} из бюджета {budget}.",
+  "reportsBudgetOver": "На {over} больше бюджета {budget}.",
+  "reportsBudgetSpent": "Потрачено {amount}",
+  "reportsBudgetPerMonth": "{amount} в месяц × {months} мес.",
+  "reportsBudgetEmpty": "Задайте месячный бюджет, чтобы сравнивать с ним расходы.",
+  "reportsBudgetSet": "Задать бюджет",
+  "reportsBudgetMonthly": "Месячный бюджет",
+  "reportsBudgetHint": "Расходы (топливо, траты и обслуживание) машин в отчёте сравниваются с этой суммой за каждый месяц.",
+  "reportsBudgetNotSet": "Не задан"
 }

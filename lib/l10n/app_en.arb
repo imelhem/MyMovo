@@ -8200,5 +8200,74 @@
   "settingsProBilledWeekly": "Billed every week",
   "@settingsProBilledWeekly": {
     "description": "Under the Weekly plan on the Pro paywall."
+  },
+  "reportsBudgetTitle": "Budget",
+  "@reportsBudgetTitle": {
+    "description": "Title of the budget card on the Reports overview."
+  },
+  "reportsBudgetLeft": "{left} left of your {budget} budget.",
+  "@reportsBudgetLeft": {
+    "description": "Budget card sentence while under budget.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsBudgetOver": "{over} over your {budget} budget.",
+  "@reportsBudgetOver": {
+    "description": "Budget card sentence when spending passed the budget.",
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsBudgetSpent": "{amount} spent",
+  "@reportsBudgetSpent": {
+    "description": "Under the budget bar: what the period cost.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsBudgetPerMonth": "{amount} a month × {months} months",
+  "@reportsBudgetPerMonth": {
+    "description": "Under the budget card when the period spans several months: the monthly budget times the months.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsBudgetEmpty": "Set a monthly budget to see how your spending compares.",
+  "@reportsBudgetEmpty": {
+    "description": "Budget card before a budget is set."
+  },
+  "reportsBudgetSet": "Set budget",
+  "@reportsBudgetSet": {
+    "description": "Button on the budget card to set a budget."
+  },
+  "reportsBudgetMonthly": "Monthly budget",
+  "@reportsBudgetMonthly": {
+    "description": "Title of the budget dialog and of its Settings row."
+  },
+  "reportsBudgetHint": "Costs (fuel, expenses and services) of the vehicles in a report are compared with this amount for each month.",
+  "@reportsBudgetHint": {
+    "description": "Under the field in the budget dialog."
+  },
+  "reportsBudgetNotSet": "Not set",
+  "@reportsBudgetNotSet": {
+    "description": "Settings row value when no budget is set."
   }
 }

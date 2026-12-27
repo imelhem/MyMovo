@@ -47,6 +47,36 @@ bool selected(WidgetTester tester, String label) =>
     Tristate.isTrue;
 
 void main() {
+  testWidgets('the budget card asks for a budget, then compares the costs', (
+    tester,
+  ) async {
+    await openReports(tester, '/reports');
+    final card = find.byKey(const Key('budget-card'));
+    expect(
+      find.text('Set a monthly budget to see how your spending compares.'),
+      findsOneWidget,
+    );
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('budget-field')), '25');
+    await tester.tap(find.text('Save'));
+    await drainIo(tester);
+    // This year to date: the two expenses ($10) against $25 a month.
+    final budget = 25 * DateTime.now().month;
+    expect(
+      find.textContaining('left of your \$$budget.00 budget.'),
+      findsOneWidget,
+    );
+    expect(find.text(r'$10.00 spent'), findsOneWidget);
+
+    // Remove clears it.
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await drainIo(tester);
+    expect(find.text('Set budget'), findsOneWidget);
+  });
+
   testWidgets('opens on General with the entry count and summary grid', (
     tester,
   ) async {

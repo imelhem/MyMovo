@@ -6,6 +6,7 @@
 import 'package:drift/drift.dart' show Variable;
 
 import '../db/database.dart' show AppDatabase;
+import 'currency_catalog.dart';
 
 enum SettingKind { text, number, flag }
 
@@ -106,7 +107,9 @@ class AppSettings {
     if (currency == 'custom') {
       return customCurrencySymbol.isEmpty ? r'$' : customCurrencySymbol;
     }
-    final symbol = currencies[currency];
+    // Legacy's eight first, then the full catalog.
+    final symbol =
+        currencies[currency] ?? CurrencyCatalog.find(currency)?.symbol;
     return symbol == null || symbol.isEmpty ? r'$' : symbol;
   }
 
@@ -119,7 +122,8 @@ class AppSettings {
   int get hashCode => Object.hashAll(SettingKey.values.map((k) => this[k]));
 }
 
-/// Legacy `CURRENCIES` (code → symbol), in legacy order.
+/// Legacy `CURRENCIES` (code → symbol), in legacy order. The rest of the
+/// world's currencies come from [CurrencyCatalog].
 const currencies = {
   'USD': r'$',
   'EUR': '€',

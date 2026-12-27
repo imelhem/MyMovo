@@ -57,6 +57,27 @@ void main() {
     expect(settings(tester).showDecimalDigits, !before);
   });
 
+  testWidgets('every currency is offered, found by name in any language', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapVisible(tester, find.text('Currency'));
+    await drainIo(tester);
+    await tester.enterText(find.byKey(const Key('currency-search')), 'riyal');
+    await tester.pumpAndSettle();
+    expect(find.text('Saudi Riyal'), findsOneWidget);
+    expect(find.text('US Dollar'), findsNothing);
+    // Arabic names match too.
+    await tester.enterText(
+      find.byKey(const Key('currency-search')),
+      'دينار أردني',
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Jordanian Dinar'));
+    expect(settings(tester).currency, 'JOD');
+    expect(settings(tester).currencySymbol, 'JOD');
+  });
+
   testWidgets('a custom currency needs both fields, then becomes current', (
     tester,
   ) async {

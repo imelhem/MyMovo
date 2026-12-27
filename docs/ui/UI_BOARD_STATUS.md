@@ -6,7 +6,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **🟡 PARTIAL**: the styling is in, but the entry lists board elements that are not.
 - **❌ PENDING**: the screen still has its earlier look; the entry says what the board wants.
 
-**Totals (2026-12-27):** 51 fully reflected, 2 partial, 0 pending, 53 boards.
+**Totals (2026-12-27):** 52 fully reflected, 1 partial, 0 pending, 53 boards.
 
 ## How the images are made
 
@@ -53,7 +53,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 | [AppChecklistForm](#appchecklistform) | `/checklist-form` | ✅ FULLY REFLECTED |
 | [AppChecklistRun](#appchecklistrun) | `/checklist-run` | ✅ FULLY REFLECTED |
 | [AppSafety](#appsafety) | `/safety-checks` | ✅ FULLY REFLECTED |
-| [AppReports](#appreports) | `/reports` (General) | 🟡 PARTIAL |
+| [AppReports](#appreports) | `/reports` (General) | ✅ FULLY REFLECTED |
 | [AppRepFuel](#apprepfuel) | `/reports?tab=refueling` | ✅ FULLY REFLECTED |
 | [AppRepExpense](#apprepexpense) | `/reports?tab=expense` | ✅ FULLY REFLECTED |
 | [AppRepIncome](#apprepincome) | `/reports?tab=income` | ✅ FULLY REFLECTED |
@@ -409,10 +409,10 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 ### AppReports
 
 **Screen:** `/reports` (General)  
-**Status:** 🟡 PARTIAL
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Header, vehicle and date pills, tab pills, profit sentence card with earned/spent bars, borderless cards.
-- **Pending, and why:** The board's Budget card ("$22.27 left of your $200 budget") needs a budget setting the app does not have: a **product decision for the owner**. Legacy's bullet charts (balance, income, cost, distance) stay, with their loss/break-even/profit zone colours, in place of the board's Distance and Cost-per-km tiles.
+- **Done:** Header, vehicle and date pills, tab pills, profit sentence card with earned/spent bars, the Budget card ("$X left of your $Y budget.", amber bar with the budget line, spent and budget figures; tap to set or change the monthly budget), the distance and cost-per-km tile, borderless cards.
+- **Pending, and why:** —. Legacy's bullet charts (balance, income, cost) stay below with their loss/break-even/profit zone colours; the board shows only Distance and Cost-per-km tiles there (minor).
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppReports.png" width="220"></td><td><img src="boards/AppReports.png" width="220"></td><td><img src="shots/AppReports_data.png" width="220"></td><td><img src="shots/AppReports_empty.png" width="220"></td></tr></table>
 
