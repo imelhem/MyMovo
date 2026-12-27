@@ -289,7 +289,7 @@ class _VehicleDetailsState extends ConsumerState<VehicleDetailsScreen>
                 aspectRatio:
                     StoreScene.carBounds.width / StoreScene.carBounds.height,
                 child: Transform.flip(
-                  flipX: rtl,
+                  flipX: !rtl,
                   child: CustomPaint(painter: StoreCarPainter()),
                 ),
               ),

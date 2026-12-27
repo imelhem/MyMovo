@@ -253,7 +253,7 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
                       fallback: Padding(
                         padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
                         child: Transform.flip(
-                          flipX: rtl,
+                          flipX: !rtl,
                           child: CustomPaint(painter: StoreCarPainter()),
                         ),
                       ),

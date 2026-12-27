@@ -156,95 +156,90 @@ class _OnboardingVehicleScreenState
                 end: 1,
                 offset: 12,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                  padding: EdgeInsets.symmetric(horizontal: sp(2)),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Semantics(
                         header: true,
                         child: Text(
                           l.commonOnboardingVehicleTitle,
-                          style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
+                          style: tw(
+                            TwSize.x2l,
+                            TwWeight.bold,
+                            p.foreground,
+                          ).copyWith(fontSize: 28),
                         ),
                       ),
                       Padding(
                         padding: EdgeInsets.only(top: sp(2)),
                         child: Text(
                           l.commonOnboardingVehicleSubtitle,
-                          textAlign: TextAlign.center,
                           style: tw(
-                            TwSize.sm,
+                            TwSize.base,
                             TwWeight.regular,
-                            p.foregroundMuted,
-                          ),
+                            p.foreground,
+                          ).copyWith(fontSize: 17),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              // Escape hatch: the vehicle can be added later from the garage.
-              OnboardingSkipButton(
-                label: l.commonOnboardingVehicleSkip,
-                hint: l.commonOnboardingVehicleSkipHint,
-                onTap: _enterApp,
-              ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                padding: EdgeInsets.symmetric(horizontal: sp(2)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: sp(4),
                   children: [
                     VehiclePhotoField(uri: _photoUri, onPick: _pickPhoto),
-                    AppFormField(
-                      label: l.vehiclesFormName,
-                      controller: _name,
-                      placeholder: l.vehiclesFormNamePlaceholder,
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                    AppFormField(
-                      label: l.vehiclesFormMake,
-                      controller: _make,
-                      placeholder: l.vehiclesFormMakePlaceholder,
-                      textCapitalization: TextCapitalization.words,
-                      error: _errors.make,
-                    ),
-                    AppFormField(
-                      label: l.vehiclesFormModel,
-                      controller: _model,
-                      placeholder: l.vehiclesFormModelPlaceholder,
-                      textCapitalization: TextCapitalization.words,
-                      error: _errors.model,
-                    ),
-                    AppFormField(
-                      label: l.vehiclesFormYear,
-                      controller: _year,
-                      placeholder: l.vehiclesFormYearPlaceholder,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [LengthLimitingTextInputFormatter(4)],
-                      error: _errors.year,
-                      mono: true,
-                    ),
-                    AppFormField(
-                      label: l.vehiclesFormPlate,
-                      controller: _plate,
-                      placeholder: l.vehiclesFormPlatePlaceholder,
-                      textCapitalization: TextCapitalization.characters,
-                      mono: true,
-                    ),
-                    AppFormField(
-                      odometerPad: true,
-                      // Legacy passes the raw unit key, `hrs` for hours.
-                      label: l.commonOnboardingVehicleOdometer(
-                        _odometerUnit == OdometerUnit.hours
-                            ? 'hrs'
-                            : _odometerUnit.name,
-                      ),
-                      controller: _odometer,
-                      placeholder: l.vehiclesFormOdometerPlaceholder,
-                      keyboardType: TextInputType.number,
-                      error: _errors.odometer,
-                      mono: true,
+                    FieldGroup(
+                      rows: [
+                        [
+                          AppFormField(
+                            label: l.vehiclesFormName,
+                            controller: _name,
+                            placeholder: l.vehiclesFormNamePlaceholder,
+                            textCapitalization: TextCapitalization.words,
+                          ),
+                        ],
+                        [
+                          AppFormField(
+                            label: l.vehiclesFormMake,
+                            controller: _make,
+                            placeholder: l.vehiclesFormMakePlaceholder,
+                            textCapitalization: TextCapitalization.words,
+                            error: _errors.make,
+                          ),
+                          AppFormField(
+                            label: l.vehiclesFormModel,
+                            controller: _model,
+                            placeholder: l.vehiclesFormModelPlaceholder,
+                            textCapitalization: TextCapitalization.words,
+                            error: _errors.model,
+                          ),
+                        ],
+                        [
+                          AppFormField(
+                            label: l.vehiclesFormYear,
+                            controller: _year,
+                            placeholder: l.vehiclesFormYearPlaceholder,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(4),
+                            ],
+                            error: _errors.year,
+                            mono: true,
+                          ),
+                          AppFormField(
+                            label: l.vehiclesFormPlate,
+                            controller: _plate,
+                            placeholder: l.vehiclesFormPlatePlaceholder,
+                            textCapitalization: TextCapitalization.characters,
+                            mono: true,
+                          ),
+                        ],
+                      ],
                     ),
                     OdometerUnitSelector(
                       value: _odometerUnit,
@@ -268,6 +263,20 @@ class _OnboardingVehicleScreenState
                         value: _isPluginHybrid,
                         onChanged: (v) => setState(() => _isPluginHybrid = v),
                       ),
+                    AppFormField(
+                      odometerPad: true,
+                      // Legacy passes the raw unit key, `hrs` for hours.
+                      label: l.commonOnboardingVehicleOdometer(
+                        _odometerUnit == OdometerUnit.hours
+                            ? 'hrs'
+                            : _odometerUnit.name,
+                      ),
+                      controller: _odometer,
+                      placeholder: l.vehiclesFormOdometerPlaceholder,
+                      keyboardType: TextInputType.number,
+                      error: _errors.odometer,
+                      mono: true,
+                    ),
                     DriverSelectField(
                       label: l.maintenanceDriversAssign,
                       value: _driverIds,
@@ -278,7 +287,7 @@ class _OnboardingVehicleScreenState
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                padding: EdgeInsets.symmetric(horizontal: sp(2)),
                 child: Row(
                   spacing: sp(2),
                   children: [
@@ -303,6 +312,12 @@ class _OnboardingVehicleScreenState
                     ),
                   ],
                 ),
+              ),
+              // Escape hatch: the vehicle can be added later from the garage.
+              OnboardingSkipButton(
+                label: l.commonOnboardingVehicleSkip,
+                hint: l.commonOnboardingVehicleSkipHint,
+                onTap: _enterApp,
               ),
             ],
           ),

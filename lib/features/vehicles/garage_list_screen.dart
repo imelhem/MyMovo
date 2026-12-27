@@ -434,8 +434,10 @@ class _GarageVehicleRow extends ConsumerWidget {
                         bottom: 4,
                         width: 190,
                         height: 92,
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
+                        // Faces the reading direction.
+                        child: Transform.flip(
+                          flipX:
+                              Directionality.of(context) == TextDirection.ltr,
                           child: CustomPaint(painter: StoreCarPainter()),
                         ),
                       ),

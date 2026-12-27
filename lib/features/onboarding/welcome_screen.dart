@@ -10,6 +10,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../shared/widgets/brand_art.dart';
 import '../../shared/widgets/brand_text.dart';
 import '../../shared/widgets/onboarding.dart';
 import '../../shared/widgets/tw.dart';
@@ -71,156 +72,199 @@ class _OnboardingWelcomeScreenState
       child: child,
     );
 
-    Widget pillar(IconData icon, Color iconColor, Color circle, String text) =>
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-          decoration: BoxDecoration(
-            color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
+    // App UI design: the pillars as rows of one card, each with an icon
+    // tile.
+    Widget pillar(IconData icon, String text) => Padding(
+      padding: EdgeInsets.all(sp(4)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: sp(4),
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: p.backgroundElevated,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 20, color: p.brand),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: sp(4),
-            children: [
-              Container(
-                margin: EdgeInsets.only(top: sp(0.5)),
-                width: sp(6),
-                height: sp(6),
-                // Legacy's circle has no centring classes: the glyph sits at
-                // its top-start corner.
-                alignment: AlignmentDirectional.topStart,
-                decoration: BoxDecoration(
-                  color: circle,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 16, color: iconColor),
-              ),
-              Expanded(
-                child: BrandText(
-                  text,
-                  style: tw(
-                    TwSize.sm,
-                    TwWeight.regular,
-                    p.foreground,
-                  ).copyWith(height: sp(6) / TwSize.sm.size),
-                ),
-              ),
-            ],
-          ),
-        );
-
-    final privacy = pillar(
-      Ionicons.lockClosed,
-      p.brand,
-      p.brand.withValues(alpha: 0.1),
-      l.commonOnboardingWelcomePrivacyBody,
-    );
-
-    return Scaffold(
-      backgroundColor: p.background,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Padding(
-                padding: EdgeInsets.all(sp(8)),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: sp(8),
-                  children: [
-                    reveal(
-                      0,
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(52),
-                        child: Image.asset(
-                          'assets/images/mymovo-icon.png',
-                          width: 100,
-                          height: 100,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                    reveal(
-                      1,
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: sp(4)),
-                        child: Column(
-                          spacing: sp(4),
-                          children: [
-                            BrandText(
-                              l.commonOnboardingWelcomeTitle,
-                              textAlign: TextAlign.center,
-                              style: tw(
-                                TwSize.x3l,
-                                TwWeight.bold,
-                                p.foreground,
-                              ).copyWith(height: 1.25),
-                            ),
-                            BrandText(
-                              hasVehicles
-                                  ? l.commonOnboardingWelcomeReturningBody(
-                                      count,
-                                    )
-                                  : l.commonOnboardingWelcomeIntro,
-                              textAlign: TextAlign.center,
-                              style: tw(
-                                TwSize.base,
-                                TwWeight.regular,
-                                p.foregroundMuted,
-                              ).copyWith(height: sp(8) / TwSize.base.size),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    reveal(
-                      2,
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: sp(8)),
-                        child: Column(
-                          spacing: sp(4),
-                          children: [
-                            privacy,
-                            if (!hasVehicles)
-                              pillar(
-                                Ionicons.cloudOfflineOutline,
-                                p.foregroundMuted,
-                                p.backgroundElevated,
-                                l.commonOnboardingWelcomeNoUploads,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    reveal(
-                      3,
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: sp(8)),
-                        child: OnboardingButton(
-                          label: hasVehicles
-                              ? l.commonOnboardingWelcomeFinishAndEnterApp
-                              : l.commonOnboardingWelcomeContinue,
-                          onTap: () async {
-                            if (!hasVehicles) {
-                              context.push('/onboarding/language');
-                              return;
-                            }
-                            final router = GoRouter.of(context);
-                            await ref
-                                .read(onboardingProvider.notifier)
-                                .markComplete();
-                            router.go('/');
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: BrandText(
+                text,
+                style: tw(TwSize.base, TwWeight.regular, p.foreground),
               ),
             ),
           ),
+        ],
+      ),
+    );
+    final top = MediaQuery.paddingOf(context).top;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+
+    return Scaffold(
+      backgroundColor: p.background,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Brand hero: the wordmark, the slogan and the car on hills.
+            Container(
+              height: top + 400,
+              color: p.brand,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 230,
+                    child: CustomPaint(painter: StoreHillsPainter()),
+                  ),
+                  Positioned(
+                    left: 36,
+                    right: 36,
+                    bottom: 28,
+                    child: reveal(
+                      0,
+                      AspectRatio(
+                        aspectRatio:
+                            StoreScene.carBounds.width /
+                            StoreScene.carBounds.height,
+                        child: Transform.flip(
+                          flipX: !rtl,
+                          child: CustomPaint(painter: StoreCarPainter()),
+                        ),
+                      ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    start: sp(7),
+                    end: sp(7),
+                    top: top + sp(14),
+                    child: reveal(
+                      0,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: sp(3),
+                        children: [
+                          Row(
+                            spacing: sp(3),
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.asset(
+                                  'assets/images/mymovo-icon.png',
+                                  width: 56,
+                                  height: 56,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              Text(
+                                'myMovo',
+                                style: tw(
+                                  TwSize.x3l,
+                                  TwWeight.bold,
+                                  p.onBrand,
+                                ).copyWith(fontSize: 44, height: 1),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            l.commonAppSlogan,
+                            style: tw(TwSize.lg, TwWeight.semibold, p.onBrand),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(sp(6), sp(6), sp(6), sp(8)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: sp(5),
+                children: [
+                  reveal(
+                    1,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: sp(3),
+                      children: [
+                        BrandText(
+                          l.commonOnboardingWelcomeTitle,
+                          style: tw(
+                            TwSize.x3l,
+                            TwWeight.bold,
+                            p.foreground,
+                          ).copyWith(fontSize: 30, height: 1.2),
+                        ),
+                        BrandText(
+                          hasVehicles
+                              ? l.commonOnboardingWelcomeReturningBody(count)
+                              : l.commonOnboardingWelcomeIntro,
+                          style: tw(
+                            TwSize.base,
+                            TwWeight.regular,
+                            p.foreground,
+                          ).copyWith(fontSize: 17, height: 1.45),
+                        ),
+                      ],
+                    ),
+                  ),
+                  reveal(
+                    2,
+                    Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: p.card,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          pillar(
+                            Ionicons.lockClosedOutline,
+                            l.commonOnboardingWelcomePrivacyBody,
+                          ),
+                          if (!hasVehicles) ...[
+                            Container(height: 1, color: p.background),
+                            pillar(
+                              Ionicons.cloudOfflineOutline,
+                              l.commonOnboardingWelcomeNoUploads,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  reveal(
+                    3,
+                    OnboardingButton(
+                      label: hasVehicles
+                          ? l.commonOnboardingWelcomeFinishAndEnterApp
+                          : l.commonOnboardingWelcomeContinue,
+                      onTap: () async {
+                        if (!hasVehicles) {
+                          context.push('/onboarding/language');
+                          return;
+                        }
+                        final router = GoRouter.of(context);
+                        await ref
+                            .read(onboardingProvider.notifier)
+                            .markComplete();
+                        router.go('/');
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

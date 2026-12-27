@@ -157,7 +157,7 @@ class VehiclePhotoField extends ConsumerWidget {
                 aspectRatio:
                     StoreScene.carBounds.width / StoreScene.carBounds.height,
                 child: Transform.flip(
-                  flipX: rtl,
+                  flipX: !rtl,
                   child: CustomPaint(painter: StoreCarPainter()),
                 ),
               ),
