@@ -115,29 +115,32 @@ class SafetyChecksPanel extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: sp(3),
       children: [
-        Row(
-          spacing: sp(2),
-          children: [
-            Icon(Ionicons.shieldCheckmarkOutline, size: 18, color: p.brand),
-            Text(
-              l.maintenanceSafetyTitle,
-              style: tw(TwSize.base, TwWeight.semibold, p.foreground),
-            ),
-          ],
-        ),
+        // App UI design: the screen header carries the title; the subtitle,
+        // the cards, then the guidance in a tinted note.
         Text(
           l.maintenanceSafetySubtitle,
-          style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
+          style: tw(TwSize.base, TwWeight.regular, p.foreground),
         ),
         for (final plan in plans) _planCard(context, ref, p, l, plan),
-        Text(
-          l.maintenanceSafetyGuidance,
-          // `text-[11px] leading-4`.
-          style: tw(
-            TwSize.px11,
-            TwWeight.regular,
-            p.foregroundMuted,
-          ).copyWith(height: sp(4) / 11),
+        Container(
+          padding: EdgeInsets.all(sp(4)),
+          decoration: BoxDecoration(
+            color: p.backgroundElevated,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: sp(3),
+            children: [
+              Icon(Ionicons.documentTextOutline, size: 18, color: p.foreground),
+              Expanded(
+                child: Text(
+                  l.maintenanceSafetyGuidance,
+                  style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -161,59 +164,55 @@ class SafetyChecksPanel extends ConsumerWidget {
     );
     final name = safetyKindLabel(l, plan.kind);
     final fraction = (plan.logsSinceCheck / plan.logInterval).clamp(0.0, 1.0);
-    final small = tw(
-      TwSize.px11,
-      TwWeight.regular,
-      p.foregroundMuted,
-      mono: true,
-    );
+    final due = plan.due && plan.enabled;
     return Container(
-      padding: EdgeInsets.all(sp(3)),
+      padding: EdgeInsets.all(sp(4)),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radiusXl),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: sp(3),
         children: [
-          // Legacy lays these out as a centred column (no `flex-row`).
-          Column(
+          Row(
             spacing: sp(3),
             children: [
               CheckIcon(kind: plan.kind, color: color),
-              Column(
-                spacing: sp(1),
-                children: [
-                  Text(
-                    name,
-                    style: tw(TwSize.sm, TwWeight.semibold, p.foreground),
-                  ),
-                  Text(
-                    l.maintenanceSafetyInterval(
-                      plan.logInterval,
-                      plan.dayInterval,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      name,
+                      style: tw(
+                        TwSize.base,
+                        TwWeight.bold,
+                        p.foreground,
+                      ).copyWith(fontSize: 17),
                     ),
-                    style: small,
-                  ),
-                ],
+                    Text(
+                      l.maintenanceSafetyInterval(
+                        plan.logInterval,
+                        plan.dayInterval,
+                      ),
+                      style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                    ),
+                  ],
+                ),
               ),
               if (canEdit)
                 Pressed(
                   opacity: 0.7,
                   semanticLabel: l.maintenanceSafetyConfigure(name),
                   onTap: () => _configure(context, ref, plan),
-                  child: Container(
-                    width: sp(11),
-                    height: sp(11),
-                    decoration: BoxDecoration(
-                      color: p.backgroundElevated,
-                      borderRadius: BorderRadius.circular(radiusLg),
-                    ),
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
                     child: Icon(
                       Ionicons.optionsOutline,
-                      size: 19,
+                      size: 20,
                       color: p.foregroundMuted,
                     ),
                   ),
@@ -223,7 +222,7 @@ class SafetyChecksPanel extends ConsumerWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: Container(
-              height: sp(1.5),
+              height: 8,
               color: p.backgroundElevated,
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
@@ -243,7 +242,7 @@ class SafetyChecksPanel extends ConsumerWidget {
                       : plan.due
                       ? l.maintenanceSafetyDue
                       : l.maintenanceSafetyRemaining(remaining, plan.dueDate),
-                  style: small.copyWith(color: color),
+                  style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                 ),
               ),
               if (canEdit && plan.enabled && plan.reminderId != null)
@@ -251,18 +250,26 @@ class SafetyChecksPanel extends ConsumerWidget {
                   opacity: 0.7,
                   semanticLabel: '${l.maintenanceSafetyChecked}: $name',
                   onTap: () => onLog(plan.reminderId!),
+                  // Filled when due, outlined otherwise.
                   child: Container(
-                    constraints: BoxConstraints(minHeight: sp(11)),
+                    height: 44,
                     alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(horizontal: sp(3)),
+                    padding: EdgeInsets.symmetric(horizontal: sp(5)),
                     decoration: BoxDecoration(
-                      color: p.brand,
-                      borderRadius: BorderRadius.circular(radiusLg),
+                      color: due ? p.brand : null,
+                      border: due
+                          ? null
+                          : Border.all(color: p.brand, width: 1.5),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: ExcludeSemantics(
                       child: Text(
                         l.maintenanceSafetyChecked,
-                        style: tw(TwSize.xs, TwWeight.semibold, p.onBrand),
+                        style: tw(
+                          TwSize.base,
+                          TwWeight.semibold,
+                          due ? p.onBrand : p.brand,
+                        ),
                       ),
                     ),
                   ),

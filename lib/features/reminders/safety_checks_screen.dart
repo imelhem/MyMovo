@@ -97,7 +97,11 @@ class _SafetyChecksState extends ConsumerState<SafetyChecksScreen>
                       header: true,
                       child: Text(
                         l.maintenanceSafetyTitle,
-                        style: tw(TwSize.xl, TwWeight.bold, p.foreground),
+                        style: tw(
+                          TwSize.x2l,
+                          TwWeight.bold,
+                          p.foreground,
+                        ).copyWith(fontSize: 26),
                       ),
                     ),
                   ),

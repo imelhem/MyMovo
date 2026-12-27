@@ -29,7 +29,8 @@ void main() {
     reduceMotion(tester);
     final db = await openFormAt(tester, '/safety-checks');
     expect(find.byType(SafetyChecksScreen), findsOneWidget);
-    expect(find.text('Routine safety checks'), findsNWidgets(2));
+    // App UI design: only the screen header carries the title.
+    expect(find.text('Routine safety checks'), findsOneWidget);
     expect(find.text('Tire pressure'), findsOneWidget);
     expect(find.text('Every 3 logs or 30 days'), findsNWidgets(2));
 
