@@ -244,11 +244,19 @@ class _ChecklistFormState extends ConsumerState<ChecklistFormScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: sp(1.5),
           children: [
-            Text(l.maintenanceChecklistFormChecklist, style: label),
-            Wrap(
-              spacing: sp(2),
-              runSpacing: sp(2),
-              children: [for (final t in _templates) _templatePill(p, t)],
+            Text(
+              l.maintenanceChecklistFormChecklist,
+              style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted),
+            ),
+            PillWrap(
+              children: [
+                for (final t in _templates)
+                  ChoicePill(
+                    label: '${t.name} (${t.itemCount})',
+                    active: t.id == _templateId,
+                    onTap: () => _selectTemplate(t.id),
+                  ),
+              ],
             ),
             if (_errors.template != null)
               Text(
@@ -278,14 +286,13 @@ class _ChecklistFormState extends ConsumerState<ChecklistFormScreen> {
             children: [
               Text(
                 l.maintenanceChecklistFormItems(_doneCount, _checks.length),
-                style: label,
+                style: tw(TwSize.xl, TwWeight.bold, p.foreground),
               ),
               Container(
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: p.card,
-                  border: Border.all(color: p.border),
-                  borderRadius: BorderRadius.circular(radius2xl),
+                  borderRadius: BorderRadius.circular(22),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -320,38 +327,6 @@ class _ChecklistFormState extends ConsumerState<ChecklistFormScreen> {
     );
   }
 
-  Widget _templatePill(AppPalette p, ChecklistTemplate t) {
-    final active = t.id == _templateId;
-    final text = '${t.name} (${t.itemCount})';
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: active,
-      child: Pressed(
-        opacity: 1,
-        semanticLabel: text,
-        onTap: () => _selectTemplate(t.id),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
-          decoration: BoxDecoration(
-            color: active ? p.brand : p.card,
-            border: Border.all(color: active ? p.brand : p.border),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: ExcludeSemantics(
-            child: Text(
-              text,
-              style: tw(
-                TwSize.sm,
-                active ? TwWeight.semibold : TwWeight.regular,
-                active ? p.onBrand : p.foreground,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _checkRow(
     AppPalette p,
     int index,
@@ -363,39 +338,39 @@ class _ChecklistFormState extends ConsumerState<ChecklistFormScreen> {
       semanticLabel: item.label,
       onTap: () => _toggle(index),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
+        padding: EdgeInsets.symmetric(horizontal: sp(5), vertical: sp(4)),
         decoration: BoxDecoration(
-          border: index > 0 ? Border(top: BorderSide(color: p.border)) : null,
+          border: index > 0
+              ? Border(top: BorderSide(color: p.background))
+              : null,
         ),
         child: ExcludeSemantics(
           child: Row(
             spacing: sp(3),
             children: [
+              // App UI design: the checklist run's square checkbox.
               Container(
-                width: sp(6),
-                height: sp(6),
+                width: 26,
+                height: 26,
                 decoration: BoxDecoration(
                   color: item.checked ? p.brand : null,
-                  border: Border.all(color: item.checked ? p.brand : p.border),
-                  borderRadius: BorderRadius.circular(radiusMd),
+                  border: item.checked
+                      ? null
+                      : Border.all(color: p.foregroundMuted, width: 2),
+                  borderRadius: BorderRadius.circular(7),
                 ),
                 child: item.checked
-                    ? Icon(Ionicons.checkmark, size: 16, color: p.onBrand)
+                    ? Icon(Ionicons.checkmark, size: 18, color: p.onBrand)
                     : null,
               ),
               Expanded(
                 child: Text(
                   item.label,
-                  style:
-                      tw(
-                        TwSize.base,
-                        TwWeight.regular,
-                        item.checked ? p.foregroundMuted : p.foreground,
-                      ).copyWith(
-                        decoration: item.checked
-                            ? TextDecoration.lineThrough
-                            : null,
-                      ),
+                  style: tw(
+                    TwSize.base,
+                    TwWeight.regular,
+                    p.foreground,
+                  ).copyWith(fontSize: 17),
                 ),
               ),
             ],

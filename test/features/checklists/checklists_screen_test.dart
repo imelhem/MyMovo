@@ -42,6 +42,12 @@ void main() {
 
     await tapVisible(tester, find.text('2026-12-01 · 1/2 checked'));
     await tapVisible(tester, find.bySemanticsLabel('Alpha item 1'));
+    // The taller run rows push the heading above the fold.
+    await tester.scrollUntilVisible(
+      find.text('Pending (0)'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Pending (0)'), findsOneWidget);
     expect(find.text('Completed (2)'), findsOneWidget);
     final runs = (await tester.runAsync(

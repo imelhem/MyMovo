@@ -16,7 +16,6 @@ import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/alert.dart';
 import '../../shared/focus_task.dart';
-import '../../shared/log_form/form_chrome.dart' show LabeledGroup;
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/swipeable_row.dart';
 import '../../shared/widgets/tw.dart';
@@ -177,6 +176,7 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
               child: ScreenHeader(
                 title: l.maintenanceChecklistsTitle,
                 backTo: '/settings',
+                actions: [if (canCreate) _startButton(p, l)],
               ),
             ),
             Expanded(
@@ -184,7 +184,6 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
                   ? Center(child: CircularProgressIndicator(color: p.brand))
                   : _body(p, l),
             ),
-            if (canCreate) _startButton(p, l),
           ],
         ),
       ),
@@ -194,7 +193,7 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
   Widget _body(AppPalette p, AppLocalizations l) {
     final pending = _runs.where((r) => !r.isComplete).toList();
     final completed = _runs.where((r) => r.isComplete).toList();
-    final heading = tw(TwSize.lg, TwWeight.semibold, p.foreground);
+    final heading = tw(TwSize.xl, TwWeight.bold, p.foreground);
     Widget runRow(ChecklistRun run) => _RunRow(
       key: ValueKey(run.id),
       run: run,
@@ -210,12 +209,16 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         for (final (i, section) in <Widget>[
-          LabeledGroup(
+          Semantics(
             label: l.maintenanceChecklistsVehicle,
-            child: VehicleDropdown(
-              vehicles: _vehicles,
-              selectedId: _selectedId,
-              onSelect: _selectVehicle,
+            container: true,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: VehicleDropdown(
+                vehicles: _vehicles,
+                selectedId: _selectedId,
+                onSelect: _selectVehicle,
+              ),
             ),
           ),
           Column(
@@ -234,8 +237,7 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
                   ),
                   decoration: BoxDecoration(
                     color: p.card,
-                    border: Border.all(color: p.border),
-                    borderRadius: BorderRadius.circular(radius2xl),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                   child: Column(
                     spacing: sp(2),
@@ -278,14 +280,34 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
             spacing: sp(2),
             children: [
               Text(l.maintenanceChecklistsTemplates, style: heading),
-              for (final tpl in _templates) _templateCard(p, l, tpl),
-              _addRow(
-                p,
-                controller: _newTemplate,
-                placeholder: l.maintenanceChecklistsNewTemplate,
-                label: l.maintenanceChecklistsAddTemplate,
-                onSubmit: _addTemplate,
-                large: true,
+              // App UI design: templates as rows of one card, the new
+              // template field at its foot.
+              Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: p.card,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final tpl in _templates) ...[
+                      _templateCard(p, l, tpl),
+                      Container(height: 1, color: p.background),
+                    ],
+                    Padding(
+                      padding: EdgeInsets.all(sp(3)),
+                      child: _addRow(
+                        p,
+                        controller: _newTemplate,
+                        placeholder: l.maintenanceChecklistsNewTemplate,
+                        label: l.maintenanceChecklistsAddTemplate,
+                        onSubmit: _addTemplate,
+                        large: true,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -319,131 +341,134 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
   ) {
     final open = _expandedTemplate == tpl.id;
     final items = _templateItems[tpl.id] ?? const [];
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.all(sp(4)),
-            child: Row(
-              spacing: sp(2),
-              children: [
-                Expanded(
-                  child: Pressed(
-                    opacity: 0.8,
-                    onTap: () {
-                      // One shared draft, as legacy: it shows only in the
-                      // open template.
-                      _newItem.clear();
-                      setState(() => _expandedTemplate = open ? null : tpl.id);
-                    },
-                    child: Row(
-                      spacing: sp(2),
-                      children: [
-                        Expanded(
-                          child: Text(
-                            tpl.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tw(
-                              TwSize.base,
-                              TwWeight.semibold,
-                              p.foreground,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(sp(3)),
+          child: Row(
+            spacing: sp(2),
+            children: [
+              Expanded(
+                child: Pressed(
+                  opacity: 0.8,
+                  onTap: () {
+                    // One shared draft, as legacy: it shows only in the
+                    // open template.
+                    _newItem.clear();
+                    setState(() => _expandedTemplate = open ? null : tpl.id);
+                  },
+                  child: Row(
+                    spacing: sp(3),
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: p.backgroundElevated,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Ionicons.listOutline,
+                          size: 20,
+                          color: p.brand,
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tpl.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tw(
+                                TwSize.base,
+                                TwWeight.bold,
+                                p.foreground,
+                              ).copyWith(fontSize: 17),
                             ),
-                          ),
+                            Text(
+                              l.maintenanceChecklistsItemsCount(tpl.itemCount),
+                              style: tw(
+                                TwSize.sm,
+                                TwWeight.regular,
+                                p.foreground,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          l.maintenanceChecklistsItemsCount(tpl.itemCount),
-                          style: tw(
-                            TwSize.xs,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                            mono: true,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                Pressed(
-                  semanticLabel: l.maintenanceChecklistsDeleteTemplate(
-                    tpl.name,
+              ),
+              Pressed(
+                semanticLabel: l.maintenanceChecklistsDeleteTemplate(tpl.name),
+                onTap: () => _confirmDeleteTemplate(tpl),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Icon(
+                    Ionicons.trashOutline,
+                    size: 18,
+                    color: p.foregroundMuted,
                   ),
-                  onTap: () => _confirmDeleteTemplate(tpl),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Icon(
-                      Ionicons.trashOutline,
-                      size: 18,
-                      color: p.danger,
-                    ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (open)
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: p.background)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: sp(2),
+              children: [
+                for (final item in items)
+                  Row(
+                    spacing: sp(2),
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.label,
+                          style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                        ),
+                      ),
+                      Pressed(
+                        semanticLabel: l.maintenanceChecklistsRemoveItem(
+                          item.label,
+                        ),
+                        onTap: () => _deleteItem(item.id),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Icon(
+                            Ionicons.closeCircleOutline,
+                            size: 18,
+                            color: p.foregroundMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                Padding(
+                  padding: EdgeInsets.only(top: sp(1)),
+                  child: _addRow(
+                    p,
+                    controller: _newItem,
+                    placeholder: l.maintenanceChecklistsAddItem,
+                    label: l.maintenanceChecklistsAddItem,
+                    onSubmit: () => _addItem(tpl.id),
+                    large: false,
                   ),
                 ),
               ],
             ),
           ),
-          if (open)
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: p.border)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: sp(2),
-                children: [
-                  for (final item in items)
-                    Row(
-                      spacing: sp(2),
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.label,
-                            style: tw(
-                              TwSize.sm,
-                              TwWeight.regular,
-                              p.foreground,
-                            ),
-                          ),
-                        ),
-                        Pressed(
-                          semanticLabel: l.maintenanceChecklistsRemoveItem(
-                            item.label,
-                          ),
-                          onTap: () => _deleteItem(item.id),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Icon(
-                              Ionicons.closeCircleOutline,
-                              size: 18,
-                              color: p.foregroundMuted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  Padding(
-                    padding: EdgeInsets.only(top: sp(1)),
-                    child: _addRow(
-                      p,
-                      controller: _newItem,
-                      placeholder: l.maintenanceChecklistsAddItem,
-                      label: l.maintenanceChecklistsAddItem,
-                      onSubmit: () => _addItem(tpl.id),
-                      large: false,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -464,7 +489,7 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
     );
     final border = OutlineInputBorder(
       borderRadius: radius,
-      borderSide: BorderSide(color: p.border),
+      borderSide: BorderSide.none,
     );
     return IntrinsicHeight(
       child: Row(
@@ -482,7 +507,7 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
                 hintText: placeholder,
                 hintStyle: style.copyWith(color: p.foregroundMuted),
                 filled: true,
-                fillColor: large ? p.card : p.background,
+                fillColor: p.backgroundElevated,
                 contentPadding: large
                     ? EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3))
                     : EdgeInsets.symmetric(
@@ -513,55 +538,22 @@ class _ChecklistsState extends ConsumerState<ChecklistsScreen>
     );
   }
 
+  /// App UI design: the header Add button (Go to garage without a vehicle).
   Widget _startButton(AppPalette p, AppLocalizations l) {
     final hasVehicle = _selectedId != null;
-    final label = hasVehicle
-        ? l.maintenanceChecklistFormNew
-        : l.vehiclesDropdownGoToGarage;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-      decoration: BoxDecoration(
-        color: p.background,
-        border: Border(top: BorderSide(color: p.border)),
-      ),
-      child: Opacity(
-        opacity: _loaded ? 1 : 0.5,
-        child: Pressed(
-          opacity: 0.9,
-          semanticLabel: label,
-          onTap: !_loaded
-              ? null
-              : () => context.openLegacy(
-                  hasVehicle
-                      ? '/checklist-form?vehicleId=$_selectedId'
-                      : '/garage',
-                ),
-          child: Container(
-            constraints: BoxConstraints(minHeight: sp(14)),
-            padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(4)),
-            decoration: BoxDecoration(
-              color: p.brand,
-              borderRadius: BorderRadius.circular(radius2xl),
-            ),
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: sp(2),
-                children: [
-                  Icon(
-                    hasVehicle ? Ionicons.add : Ionicons.carSportOutline,
-                    size: 23,
-                    color: p.onBrand,
-                  ),
-                  Text(
-                    label,
-                    style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+    return Opacity(
+      opacity: _loaded ? 1 : 0.5,
+      child: HeaderAddButton(
+        label: hasVehicle ? l.commonAdd : null,
+        semanticLabel: hasVehicle
+            ? l.maintenanceChecklistFormNew
+            : l.vehiclesDropdownGoToGarage,
+        onTap: () {
+          if (!_loaded) return;
+          context.openLegacy(
+            hasVehicle ? '/checklist-form?vehicleId=$_selectedId' : '/garage',
+          );
+        },
       ),
     );
   }
@@ -589,6 +581,7 @@ class _RunRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final done = run.items.where((i) => i.checked).length;
+    final complete = run.isComplete;
     final time = run.time != null && run.time!.isNotEmpty
         ? ' · ${run.time}'
         : '';
@@ -598,8 +591,7 @@ class _RunRow extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: p.card,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(radius2xl),
+          borderRadius: BorderRadius.circular(22),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -612,15 +604,21 @@ class _RunRow extends StatelessWidget {
                 child: Row(
                   spacing: sp(3),
                   children: [
-                    Container(
-                      width: sp(11),
-                      height: sp(11),
-                      decoration: BoxDecoration(
-                        color: p.teal.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
+                    // App UI design: a filled check for a finished run.
+                    if (complete)
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: p.brand,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Ionicons.checkmark,
+                          size: 20,
+                          color: p.onBrand,
+                        ),
                       ),
-                      child: Icon(Ionicons.checkbox, size: 20, color: p.teal),
-                    ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -632,19 +630,37 @@ class _RunRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: tw(
                               TwSize.base,
-                              TwWeight.semibold,
+                              TwWeight.bold,
                               p.foreground,
-                            ),
+                            ).copyWith(fontSize: 17),
                           ),
                           Text(
                             '${run.date}$time · ${l.maintenanceChecklistsRunProgress(done, run.items.length)}',
                             style: tw(
-                              TwSize.xs,
+                              TwSize.sm,
                               TwWeight.regular,
-                              p.foregroundMuted,
-                              mono: true,
+                              p.foreground,
                             ),
                           ),
+                          if (!complete)
+                            Padding(
+                              padding: EdgeInsets.only(top: sp(2)),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(999),
+                                child: Container(
+                                  height: 8,
+                                  color: p.backgroundElevated,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: FractionallySizedBox(
+                                    widthFactor: run.items.isEmpty
+                                        ? 0
+                                        : done / run.items.length,
+                                    heightFactor: 1,
+                                    child: ColoredBox(color: p.brand),
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -664,7 +680,7 @@ class _RunRow extends StatelessWidget {
                   vertical: sp(3),
                 ),
                 decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: p.border)),
+                  border: Border(top: BorderSide(color: p.background)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
