@@ -40,7 +40,8 @@ void main() {
     expect(find.text('Weekend tips'), findsOneWidget);
     expect(find.text('Delivery · 1,200 km · 2026-12-05'), findsOneWidget);
     expect(find.text(r'$900.00'), findsOneWidget);
-    expect(find.text(r'$850.00'), findsOneWidget);
+    // Rows show the amount received with a plus sign.
+    expect(find.text(r'+$850.00'), findsOneWidget);
     await tapVisible(tester, find.text('Weekend tips'));
     expect(find.byType(IncomeFormScreen), findsOneWidget);
   });

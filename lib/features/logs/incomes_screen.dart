@@ -114,18 +114,9 @@ class _IncomesState extends ConsumerState<IncomesScreen>
     final p = context.palette;
     final l = AppLocalizations.of(context);
     final f = ref.watch(appFormatProvider);
-    final totals = summarizeIncomes(_incomes);
-    final caption = tw(
-      TwSize.xs,
-      TwWeight.medium,
-      p.foregroundMuted,
-      wider: true,
-    );
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: p.background,
       body: SafeArea(
-        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -137,100 +128,19 @@ class _IncomesState extends ConsumerState<IncomesScreen>
                 selectedId: _selectedId,
                 onSelectVehicle: _selectVehicle,
                 backTo: '/settings',
+                actions: [
+                  HeaderAddButton(
+                    label: l.commonAdd,
+                    semanticLabel: l.maintenanceIncomeAdd,
+                    onTap: _openForm,
+                  ),
+                ],
               ),
             ),
             Expanded(
               child: _busy || (loading && _vehicles.isEmpty)
                   ? Center(child: CircularProgressIndicator(color: p.brand))
                   : _list(p, l, f),
-            ),
-            Container(
-              padding: EdgeInsets.fromLTRB(
-                sp(4),
-                sp(3),
-                sp(4),
-                bottomInset > 12 ? bottomInset : 12,
-              ),
-              decoration: BoxDecoration(
-                color: p.card,
-                border: Border(top: BorderSide(color: p.border)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    spacing: sp(3),
-                    children: [
-                      for (final (label, value, color) in [
-                        (
-                          l.maintenanceIncomeTotalIncome,
-                          f.money(totals.total),
-                          p.live,
-                        ),
-                        (
-                          l.maintenanceIncomePerTrip,
-                          totals.perTrip != null
-                              ? f.money(totals.perTrip!)
-                              : '—',
-                          p.teal,
-                        ),
-                      ])
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(label.toUpperCase(), style: caption),
-                              Padding(
-                                padding: EdgeInsets.only(top: sp(0.5)),
-                                child: Text(
-                                  value,
-                                  style: tw(
-                                    TwSize.lg,
-                                    TwWeight.semibold,
-                                    color,
-                                    mono: true,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(top: sp(3)),
-                    child: Pressed(
-                      opacity: 0.9,
-                      semanticLabel: l.maintenanceIncomeAdd,
-                      onTap: _openForm,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: sp(3.5)),
-                        decoration: BoxDecoration(
-                          color: p.brand,
-                          borderRadius: BorderRadius.circular(radius2xl),
-                        ),
-                        child: ExcludeSemantics(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: sp(2),
-                            children: [
-                              Icon(Ionicons.add, size: 20, color: p.onBrand),
-                              Text(
-                                l.maintenanceIncomeAdd,
-                                style: tw(
-                                  TwSize.base,
-                                  TwWeight.semibold,
-                                  p.onBrand,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -239,10 +149,63 @@ class _IncomesState extends ConsumerState<IncomesScreen>
   }
 
   Widget _list(AppPalette p, AppLocalizations l, AppFormat f) {
+    final totals = summarizeIncomes(_incomes);
+    // App UI design: the totals on the brand fill, above the list.
+    final hero = Container(
+      padding: EdgeInsets.all(sp(5)),
+      decoration: BoxDecoration(
+        color: p.brand,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: sp(3),
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.maintenanceIncomeTotalIncome,
+                  style: tw(TwSize.base, TwWeight.medium, p.onBrand),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    f.money(totals.total),
+                    style: tw(
+                      TwSize.x3l,
+                      TwWeight.bold,
+                      p.onBrand,
+                      mono: true,
+                    ).copyWith(fontSize: 40),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                l.maintenanceIncomePerTrip,
+                style: tw(TwSize.sm, TwWeight.medium, p.onBrand),
+              ),
+              Text(
+                totals.perTrip != null ? f.money(totals.perTrip!) : '—',
+                style: tw(TwSize.lg, TwWeight.semibold, p.onBrand, mono: true),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
     if (_incomes.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          hero,
           Padding(
             padding: EdgeInsets.symmetric(horizontal: sp(8), vertical: sp(24)),
             child: Column(
@@ -268,10 +231,11 @@ class _IncomesState extends ConsumerState<IncomesScreen>
         id == null ? null : _drivers.where((d) => d.id == id).firstOrNull?.name;
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      itemCount: _incomes.length,
+      itemCount: _incomes.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final item = _incomes[i];
+      itemBuilder: (context, index) {
+        if (index == 0) return hero;
+        final item = _incomes[index - 1];
         final meta = [
           item.source,
           driverName(item.driverId),
@@ -287,20 +251,19 @@ class _IncomesState extends ConsumerState<IncomesScreen>
               padding: EdgeInsets.all(sp(4)),
               decoration: BoxDecoration(
                 color: p.card,
-                border: Border.all(color: p.border),
-                borderRadius: BorderRadius.circular(radius2xl),
+                borderRadius: BorderRadius.circular(22),
               ),
               child: Row(
                 spacing: sp(3),
                 children: [
                   Container(
-                    width: sp(11),
-                    height: sp(11),
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: p.live.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
+                      color: p.backgroundElevated,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Ionicons.cash, size: 20, color: p.live),
+                    child: Icon(Ionicons.cashOutline, size: 22, color: p.brand),
                   ),
                   Expanded(
                     child: Column(
@@ -311,25 +274,25 @@ class _IncomesState extends ConsumerState<IncomesScreen>
                           item.description ?? item.source,
                           style: tw(
                             TwSize.base,
-                            TwWeight.semibold,
+                            TwWeight.bold,
                             p.foreground,
-                          ),
+                          ).copyWith(fontSize: 17),
                         ),
                         Text(
                           meta,
-                          style: tw(
-                            TwSize.xs,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                            mono: true,
-                          ),
+                          style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                         ),
                       ],
                     ),
                   ),
                   Text(
-                    f.money(item.amount),
-                    style: tw(TwSize.lg, TwWeight.semibold, p.live, mono: true),
+                    '+${f.money(item.amount)}',
+                    style: tw(
+                      TwSize.base,
+                      TwWeight.semibold,
+                      p.foreground,
+                      mono: true,
+                    ),
                   ),
                 ],
               ),
