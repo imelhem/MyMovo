@@ -81,7 +81,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 **Screen:** `/` garage home  
 **Status:** ✅ FULLY REFLECTED
 
-- **Done:** Brand odometer hero, borderless status card with brand dot, spend and fuel-use tiles, recent activity grouped by day in borderless cards.
+- **Done:** Brand odometer hero (owner request, 2026-12-27: the reading on the forms' odometer drums, last drum orange, unit beside; screen readers hear the formatted reading), borderless status card with brand dot, spend and fuel-use tiles, recent activity grouped by day in borderless cards.
 - **Pending, and why:** —. The checklists section and in-feed ad are legacy content, kept on purpose.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppGarage.png" width="220"></td><td><img src="boards/AppGarage.png" width="220"></td><td><img src="shots/AppGarage_data.png" width="220"></td><td><img src="shots/AppGarage_empty.png" width="220"></td></tr></table>

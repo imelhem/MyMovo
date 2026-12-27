@@ -16,6 +16,7 @@ import '../../data/db/legacy_location.dart';
 import '../../data/legacy/legacy_files.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
+import 'form_fields.dart' show OdometerDrums;
 import 'tw.dart';
 
 /// The legacy document root, for resolving stored photo URIs.
@@ -352,6 +353,7 @@ class _OdometerCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final fmt = ref.watch(appFormatProvider);
     final v = vehicle;
+    final unit = fmt.odometerUnitSuffix(v?.odometerUnit.name);
     const onHero = Color(0xFFFFFFFF);
     final chip = [
       v?.displayName ?? l.vehiclesDropdownSelectVehicle,
@@ -399,31 +401,51 @@ class _OdometerCard extends ConsumerWidget {
                 l.vehiclesDashboardOdometer,
                 style: tw(TwSize.base, TwWeight.regular, onHero),
               ),
-              // Figures stay left to right in Arabic too.
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: v == null
-                            ? '—'
-                            : fmt.number(v.odometer, maxFraction: 1),
+              // The forms' odometer drums (owner request, 2026-12-27) on a
+              // hero-chip tray; figures stay left to right in Arabic too.
+              // Screen readers hear the formatted reading.
+              Semantics(
+                label: v == null
+                    ? '—'
+                    : '${fmt.number(v.odometer, maxFraction: 1)} $unit',
+                child: ExcludeSemantics(
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          spacing: 8,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: p.heroChip,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: OdometerDrums(
+                                digits: v == null
+                                    ? const ['0']
+                                    : odometerDigits(v.odometer),
+                                faded: v == null,
+                              ),
+                            ),
+                            Text(
+                              unit,
+                              style: tw(
+                                TwSize.base,
+                                TwWeight.medium,
+                                p.heroFigure,
+                              ).copyWith(fontSize: 18),
+                            ),
+                          ],
+                        ),
                       ),
-                      TextSpan(
-                        text:
-                            ' ${fmt.odometerUnitSuffix(v?.odometerUnit.name)}',
-                        style: const TextStyle(fontSize: 20, letterSpacing: 0),
-                      ),
-                    ],
+                    ),
                   ),
-                  maxLines: 1,
-                  style: tw(
-                    TwSize.base,
-                    TwWeight.medium,
-                    p.heroFigure,
-                    mono: true,
-                  ).copyWith(fontSize: 46, height: 1, letterSpacing: -1.4),
                 ),
               ),
               if (note != null)
@@ -718,4 +740,14 @@ class DashedBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(DashedBorderPainter old) =>
       old.color != color || old.radius != radius;
+}
+
+/// One drum per character of [odometer]: ASCII digits, no grouping, one
+/// decimal kept for hour meters (169720 → 1,6,9,7,2,0; 1234.5 → …,'.',5).
+List<String> odometerDigits(num odometer) {
+  final tenths = (odometer * 10).round();
+  final text = tenths % 10 == 0
+      ? (tenths ~/ 10).toString()
+      : (tenths / 10).toStringAsFixed(1);
+  return text.split('');
 }
