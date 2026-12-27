@@ -1719,5 +1719,7 @@
   "vehiclesCarsTapToEdit": "Нажмите на машину, чтобы изменить её.",
   "vehiclesCarsDeleteNote": "При удалении машины удаляются и её записи, напоминания и другие данные.",
   "maintenanceFleetWhoEarned": "Кто заработал, кто потратил",
-  "schedulesFormWhicheverFirst": "Что наступит раньше"
+  "schedulesFormWhicheverFirst": "Что наступит раньше",
+  "maintenanceChecklistsToGo": "Осталось: {count}",
+  "maintenanceChecklistsSavedAsYouTick": "Сохраняется при отметке."
 }

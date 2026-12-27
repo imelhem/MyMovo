@@ -1719,5 +1719,7 @@
   "vehiclesCarsTapToEdit": "اضغط على سيارة لتعديلها.",
   "vehiclesCarsDeleteNote": "حذف السيارة يحذف أيضًا سجلاتها وتذكيراتها وبياناتها الأخرى.",
   "maintenanceFleetWhoEarned": "من ربح ومن أنفق",
-  "schedulesFormWhicheverFirst": "أيهما يأتي أولًا"
+  "schedulesFormWhicheverFirst": "أيهما يأتي أولًا",
+  "maintenanceChecklistsToGo": "المتبقي: {count}",
+  "maintenanceChecklistsSavedAsYouTick": "يُحفظ كل اختيار فورًا."
 }

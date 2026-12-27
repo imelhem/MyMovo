@@ -1730,5 +1730,7 @@
   "vehiclesCarsTapToEdit": "Toca un coche para editarlo.",
   "vehiclesCarsDeleteNote": "Eliminar un coche también borra sus registros, recordatorios y demás datos.",
   "maintenanceFleetWhoEarned": "Quién ganó, quién gastó",
-  "schedulesFormWhicheverFirst": "Lo que ocurra primero"
+  "schedulesFormWhicheverFirst": "Lo que ocurra primero",
+  "maintenanceChecklistsToGo": "Pendientes: {count}",
+  "maintenanceChecklistsSavedAsYouTick": "Se guarda al marcar."
 }

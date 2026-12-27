@@ -6225,4 +6225,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get schedulesFormWhicheverFirst => 'Whichever comes first';
+
+  @override
+  String maintenanceChecklistsToGo(int count) {
+    return '$count to go';
+  }
+
+  @override
+  String get maintenanceChecklistsSavedAsYouTick => 'Saved as you tick.';
 }

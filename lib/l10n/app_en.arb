@@ -8133,5 +8133,18 @@
   "schedulesFormWhicheverFirst": "Whichever comes first",
   "@schedulesFormWhicheverFirst": {
     "description": "Schedule form: heading above the distance and time interval fields; the schedule is due at whichever comes first."
+  },
+  "maintenanceChecklistsToGo": "{count} to go",
+  "@maintenanceChecklistsToGo": {
+    "description": "Checklist run: how many items are still unticked, beside the progress.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maintenanceChecklistsSavedAsYouTick": "Saved as you tick.",
+  "@maintenanceChecklistsSavedAsYouTick": {
+    "description": "Checklist run: note at the bottom; each tick is saved immediately."
   }
 }

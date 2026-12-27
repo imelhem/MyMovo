@@ -80,11 +80,11 @@ class _ChecklistRunState extends ConsumerState<ChecklistRunScreen> {
                         ? context.popOrHome()
                         : context.go('/'),
                     child: Container(
-                      width: sp(10),
-                      height: sp(10),
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
-                        color: p.backgroundElevated,
-                        shape: BoxShape.circle,
+                        color: p.card,
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       // Legacy keeps `chevron-back` in RTL here.
                       child: Icon(
@@ -104,17 +104,20 @@ class _ChecklistRunState extends ConsumerState<ChecklistRunScreen> {
                             run?.templateName ?? l.maintenanceTimelineChecklist,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: tw(TwSize.xl, TwWeight.bold, p.foreground),
+                            style: tw(
+                              TwSize.x2l,
+                              TwWeight.bold,
+                              p.foreground,
+                            ).copyWith(fontSize: 26),
                           ),
                         ),
                         if (run != null)
                           Text(
                             '${run.date}${run.time != null && run.time!.isNotEmpty ? ' · ${run.time}' : ''}',
                             style: tw(
-                              TwSize.xs,
+                              TwSize.sm,
                               TwWeight.regular,
-                              p.foregroundMuted,
-                              mono: true,
+                              p.foreground,
                             ),
                           ),
                       ],
@@ -149,116 +152,127 @@ class _ChecklistRunState extends ConsumerState<ChecklistRunScreen> {
     final done = run.items.where((i) => i.checked).length;
     final total = run.items.length;
     final complete = run.isComplete;
-    final fraction = total > 0 ? (done / total).clamp(0.02, 1.0) : 0.0;
+    final fraction = total > 0 ? done / total : 0.0;
+    final remainingBar = p.onBrand.withValues(alpha: 0.25);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
       children: [
+        // App UI design: progress on the brand fill, one segment per item
+        // (a plain bar for long lists).
         Container(
-          padding: EdgeInsets.all(sp(4)),
+          padding: EdgeInsets.all(sp(5)),
           decoration: BoxDecoration(
-            color: complete ? p.teal.withValues(alpha: 0.1) : p.card,
-            border: Border.all(
-              color: complete ? p.teal.withValues(alpha: 0.4) : p.border,
-            ),
-            borderRadius: BorderRadius.circular(radius2xl),
+            color: p.brand,
+            borderRadius: BorderRadius.circular(24),
           ),
-          child: Row(
-            spacing: sp(3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: sp(4),
             children: [
-              Container(
-                width: sp(11),
-                height: sp(11),
-                decoration: BoxDecoration(
-                  color: complete
-                      ? p.teal.withValues(alpha: 0.2)
-                      : p.brand.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  complete ? Ionicons.checkmarkDone : Ionicons.checkbox,
-                  size: 20,
-                  color: complete ? p.teal : p.brand,
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
+              Row(
+                spacing: sp(3),
+                children: [
+                  Expanded(
+                    child: Text(
                       l.maintenanceChecklistsRunProgress(done, total),
-                      style: tw(TwSize.base, TwWeight.semibold, p.foreground),
+                      style: tw(
+                        TwSize.x2l,
+                        TwWeight.bold,
+                        p.onBrand,
+                      ).copyWith(fontSize: 30),
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(top: sp(0.5) + sp(1.5)),
-                      child: ClipRRect(
+                  ),
+                  Text(
+                    complete
+                        ? l.maintenanceChecklistsAllDone
+                        : l.maintenanceChecklistsToGo(total - done),
+                    style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
+                  ),
+                ],
+              ),
+              ExcludeSemantics(
+                child: total > 0 && total <= 12
+                    ? Row(
+                        spacing: 6,
+                        children: [
+                          for (var n = 0; n < total; n++)
+                            Expanded(
+                              child: Container(
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: n < done
+                                      ? const Color(0xFFFFFFFF)
+                                      : remainingBar,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                            ),
+                        ],
+                      )
+                    : ClipRRect(
                         borderRadius: BorderRadius.circular(999),
                         child: Container(
-                          height: sp(1.5),
-                          color: p.backgroundElevated,
+                          height: 10,
+                          color: remainingBar,
                           alignment: AlignmentDirectional.centerStart,
                           child: FractionallySizedBox(
                             widthFactor: fraction,
                             heightFactor: 1,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: p.teal,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                            ),
+                            child: const ColoredBox(color: Color(0xFFFFFFFF)),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
               ),
-              if (complete)
-                Text(
-                  l.maintenanceChecklistsAllDone,
-                  style: tw(TwSize.sm, TwWeight.semibold, p.teal),
-                ),
             ],
           ),
         ),
-        SizedBox(height: 12),
+        SizedBox(height: sp(4)),
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: sp(1),
             children: [
-              for (final (i, item) in run.items.indexed)
+              for (final (i, item) in run.items.indexed) ...[
+                if (i > 0) Container(height: 1, color: p.background),
                 Semantics(
                   checked: item.checked,
                   child: Pressed(
                     opacity: 0.7,
                     semanticLabel: item.label,
                     onTap: () => _toggle(item),
-                    child: Container(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: sp(4),
-                        vertical: sp(3.5),
-                      ),
-                      decoration: BoxDecoration(
-                        border: i > 0
-                            ? Border(top: BorderSide(color: p.border))
-                            : null,
+                        horizontal: sp(5),
+                        vertical: sp(4),
                       ),
                       child: ExcludeSemantics(
                         child: Row(
-                          spacing: sp(3),
+                          spacing: sp(4),
                           children: [
-                            Icon(
-                              item.checked
-                                  ? Ionicons.checkmarkCircle
-                                  : Ionicons.ellipseOutline,
-                              size: 22,
-                              color: item.checked ? p.teal : p.foregroundMuted,
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: item.checked ? p.brand : null,
+                                border: item.checked
+                                    ? null
+                                    : Border.all(
+                                        color: p.foregroundMuted,
+                                        width: 2,
+                                      ),
+                                borderRadius: BorderRadius.circular(7),
+                              ),
+                              child: item.checked
+                                  ? Icon(
+                                      Ionicons.checkmark,
+                                      size: 18,
+                                      color: p.onBrand,
+                                    )
+                                  : null,
                             ),
                             Expanded(
                               child: Text(
@@ -266,13 +280,8 @@ class _ChecklistRunState extends ConsumerState<ChecklistRunScreen> {
                                 style: tw(
                                   TwSize.base,
                                   TwWeight.regular,
-                                  item.checked
-                                      ? p.foregroundMuted
-                                      : p.foreground,
-                                  decoration: item.checked
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
+                                  p.foreground,
+                                ).copyWith(fontSize: 17),
                               ),
                             ),
                           ],
@@ -281,26 +290,47 @@ class _ChecklistRunState extends ConsumerState<ChecklistRunScreen> {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
         ),
         if (run.notes != null && run.notes!.isNotEmpty) ...[
-          SizedBox(height: 12),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: sp(1)),
-            child: Text(
-              run.notes!,
-              style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+          SizedBox(height: sp(4)),
+          Container(
+            padding: EdgeInsets.all(sp(5)),
+            decoration: BoxDecoration(
+              color: p.card,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: sp(1),
+              children: [
+                Text(
+                  l.maintenanceChecklistFormNotes,
+                  style: tw(TwSize.sm, TwWeight.medium, p.foregroundMuted),
+                ),
+                Text(
+                  run.notes!,
+                  style: tw(TwSize.base, TwWeight.regular, p.foreground),
+                ),
+              ],
             ),
           ),
         ],
         if (run.attachments != null && run.attachments!.isNotEmpty) ...[
-          SizedBox(height: 12),
+          SizedBox(height: sp(4)),
           AttachmentField(
             value: parseAttachments(run.attachments),
             readOnly: true,
           ),
         ],
+        SizedBox(height: sp(8)),
+        Text(
+          l.maintenanceChecklistsSavedAsYouTick,
+          textAlign: TextAlign.center,
+          style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+        ),
       ],
     );
   }

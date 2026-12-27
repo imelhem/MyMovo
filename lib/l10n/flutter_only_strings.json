@@ -313,5 +313,24 @@
     "ar": "أيهما يأتي أولًا",
     "es": "Lo que ocurra primero",
     "ru": "Что наступит раньше"
+  },
+  "maintenanceChecklistsToGo": {
+    "description": "Checklist run: how many items are still unticked, beside the progress.",
+    "en": "{count} to go",
+    "ar": "المتبقي: {count}",
+    "es": "Pendientes: {count}",
+    "ru": "Осталось: {count}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maintenanceChecklistsSavedAsYouTick": {
+    "description": "Checklist run: note at the bottom; each tick is saved immediately.",
+    "en": "Saved as you tick.",
+    "ar": "يُحفظ كل اختيار فورًا.",
+    "es": "Se guarda al marcar.",
+    "ru": "Сохраняется при отметке."
   }
 }

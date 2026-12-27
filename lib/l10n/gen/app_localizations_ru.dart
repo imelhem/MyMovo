@@ -6297,4 +6297,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get schedulesFormWhicheverFirst => 'Что наступит раньше';
+
+  @override
+  String maintenanceChecklistsToGo(int count) {
+    return 'Осталось: $count';
+  }
+
+  @override
+  String get maintenanceChecklistsSavedAsYouTick => 'Сохраняется при отметке.';
 }

@@ -10653,6 +10653,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Whichever comes first'**
   String get schedulesFormWhicheverFirst;
+
+  /// Checklist run: how many items are still unticked, beside the progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to go'**
+  String maintenanceChecklistsToGo(int count);
+
+  /// Checklist run: note at the bottom; each tick is saved immediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as you tick.'**
+  String get maintenanceChecklistsSavedAsYouTick;
 }
 
 class _AppLocalizationsDelegate
