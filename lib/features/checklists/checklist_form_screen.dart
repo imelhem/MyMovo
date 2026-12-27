@@ -213,7 +213,6 @@ class _ChecklistFormState extends ConsumerState<ChecklistFormScreen> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final l = AppLocalizations.of(context);
-    final label = tw(TwSize.sm, TwWeight.medium, p.foreground);
     return FormScreen(
       title: l.maintenanceChecklistFormNew,
       overlays: [
