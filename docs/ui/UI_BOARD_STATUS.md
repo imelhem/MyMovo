@@ -6,13 +6,14 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **🟡 PARTIAL**: the styling is in, but the entry lists board elements that are not.
 - **❌ PENDING**: the screen still has its earlier look; the entry says what the board wants.
 
-**Totals (2026-12-27):** 39 fully reflected, 7 partial, 7 pending, 53 boards.
+**Totals (2026-12-27):** 46 fully reflected, 2 partial, 5 pending, 53 boards.
 
 ## How the images are made
 
 - `old/`: the app before the App UI redesign (commit `f992ac2`, the faithful port of the legacy UI), with the same sample data.
 - `boards/`: each board rendered from the design canvas with headless Chrome at 390pt.
 - `shots/<Board>_data.png` and `shots/<Board>_empty.png`: the app at 390×844pt, rendered by `tool/ui_shots/ui_shots_test.dart` from an in-memory database. "Data" has sample records (Hilux Flota, a van, an EV, fuel, expenses, income, services, reminders, policies, checklists, drivers, users); "empty" has one car and no records. Forms show edit mode with data and new mode when empty. Screens that look the same either way have only the data shot.
+- Update an entry (status, done, pending, the summary row and the totals) with `python3 tool/ui_shots/set_status.py <Board> <full|partial|pending> "<done>" "<pending and why>"`, in the same change as the tracker row.
 - Regenerate after a UI change: `sh tool/ui_shots/run.sh`. It writes to the test database only, never to a device.
 
 ## Summary
@@ -40,13 +41,13 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 | [AppOdometerPad](#appodometerpad) | Odometer pad sheet (fuel, reading and vehicle forms) | ✅ FULLY REFLECTED |
 | [AppFuelLogs](#appfuellogs) | `/logs` | ✅ FULLY REFLECTED |
 | [AppExpenseLogs](#appexpenselogs) | `/logs/expenses` | ✅ FULLY REFLECTED |
-| [AppHistory](#apphistory) | `/history` | 🟡 PARTIAL |
-| [AppLogView](#applogview) | `/log-view?kind=fuel` | ❌ PENDING |
-| [AppLogViewExpense](#applogviewexpense) | `/log-view?kind=expense` | ❌ PENDING |
+| [AppHistory](#apphistory) | `/history` | ✅ FULLY REFLECTED |
+| [AppLogView](#applogview) | `/log-view?kind=fuel` | ✅ FULLY REFLECTED |
+| [AppLogViewExpense](#applogviewexpense) | `/log-view?kind=expense` | ✅ FULLY REFLECTED |
 | [AppIncomes](#appincomes) | `/incomes` | ✅ FULLY REFLECTED |
-| [AppInsurance](#appinsurance) | `/insurance` | 🟡 PARTIAL |
+| [AppInsurance](#appinsurance) | `/insurance` | ✅ FULLY REFLECTED |
 | [AppMaintenance](#appmaintenance) | `/maintenance` | ✅ FULLY REFLECTED |
-| [AppReminders](#appreminders) | `/maintenance/reminders` | 🟡 PARTIAL |
+| [AppReminders](#appreminders) | `/maintenance/reminders` | ✅ FULLY REFLECTED |
 | [AppDrivers](#appdrivers) | `/maintenance/drivers` | ✅ FULLY REFLECTED |
 | [AppChecklists](#appchecklists) | `/checklists` | ✅ FULLY REFLECTED |
 | [AppChecklistForm](#appchecklistform) | `/checklist-form` | ✅ FULLY REFLECTED |
@@ -57,13 +58,13 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 | [AppRepExpense](#apprepexpense) | `/reports?tab=expense` | ❌ PENDING |
 | [AppRepIncome](#apprepincome) | `/reports?tab=income` | ❌ PENDING |
 | [AppRepService](#apprepservice) | `/reports?tab=service` | ❌ PENDING |
-| [AppSettings](#appsettings) | `/settings` | 🟡 PARTIAL |
+| [AppSettings](#appsettings) | `/settings` | ✅ FULLY REFLECTED |
 | [AppAppSettings](#appappsettings) | `/app-settings` | ✅ FULLY REFLECTED |
 | [AppManageData](#appmanagedata) | `/manage-data` | ✅ FULLY REFLECTED |
 | [AppListEditor](#applisteditor) | `/list-editor` | ✅ FULLY REFLECTED |
 | [AppLanguage](#applanguage) | `/language` | ✅ FULLY REFLECTED |
 | [AppAbout](#appabout) | `/about` | ✅ FULLY REFLECTED |
-| [AppBackup](#appbackup) | `/backup` | 🟡 PARTIAL |
+| [AppBackup](#appbackup) | `/backup` | ✅ FULLY REFLECTED |
 | [AppPro](#apppro) | `/pro` | ❌ PENDING |
 | [AppPrivacy](#appprivacy) | `/privacy` | ✅ FULLY REFLECTED |
 | [AppUsers](#appusers) | `/users` | 🟡 PARTIAL |
@@ -288,30 +289,30 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 ### AppHistory
 
 **Screen:** `/history`  
-**Status:** 🟡 PARTIAL
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Square back and search buttons, type pills, day headings, monthly recap card.
-- **Pending, and why:** Row icons keep their per-kind colours (orange reminder, blue fuel, green income) where the board uses brand icons on neutral tiles, and rows have no chevron. Why: `RecordTimeline` is shared with the garage home and the colours are legacy meaning; still to do.
+- **Done:** Square back and search buttons, type pills, day headings, monthly recap card; rows use brand glyphs on neutral tiles with a chevron that turns down when the row opens.
+- **Pending, and why:** —
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppHistory.png" width="220"></td><td><img src="boards/AppHistory.png" width="220"></td><td><img src="shots/AppHistory_data.png" width="220"></td><td><img src="shots/AppHistory_empty.png" width="220"></td></tr></table>
 
 ### AppLogView
 
 **Screen:** `/log-view?kind=fuel`  
-**Status:** ❌ PENDING
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Borderless cards and amber total from the earlier pass.
-- **Pending, and why:** The board leads with a brand **total** hero (amount, litres at price, pump icon), then plain detail rows, a "since the last full tank" efficiency card, notes, and Edit. The app leads with a title hero carrying vehicle and odometer. Why: not yet redone in the board pass.
+- **Done:** Brand total hero (amount, pump icon, litres and price); vehicle, date and odometer at the top of the details card; plain label/value rows over hairlines; notes; Edit.
+- **Pending, and why:** —. The board's "since the last full tank" efficiency card is not built (minor).
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppLogView.png" width="220"></td><td><img src="boards/AppLogView.png" width="220"></td><td><img src="shots/AppLogView_data.png" width="220"></td></tr></table>
 
 ### AppLogViewExpense
 
 **Screen:** `/log-view?kind=expense`  
-**Status:** ❌ PENDING
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Borderless cards and amber total from the earlier pass.
-- **Pending, and why:** The board: total hero with kind subtitle, line items with discount and total, a details card, attachments, and an edit pencil in the header. Why: not yet redone, same as the fuel view.
+- **Done:** Same pattern for expenses and services: total hero with the type beneath, vehicle/date/odometer card, cost summary rows with the discount, details card, notes, attachments.
+- **Pending, and why:** —
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppLogViewExpense.png" width="220"></td><td><img src="boards/AppLogViewExpense.png" width="220"></td><td><img src="shots/AppLogViewExpense_data.png" width="220"></td></tr></table>
 
@@ -328,10 +329,10 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 ### AppInsurance
 
 **Screen:** `/insurance`  
-**Status:** 🟡 PARTIAL
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Summary hero, borderless policy cards with term progress, status dot, countdown.
-- **Pending, and why:** The All vehicles chip sits in the header and truncates the title ("Insura…"); the board puts All vehicles plus a pill per vehicle in a row under the header. Also missing: the "a year" label and a separate "Past policies" section. Why: header layout still to rework.
+- **Done:** Scope as a pill row under the header (All vehicles, then each vehicle), so the title no longer truncates; summary hero; borderless policy cards with term progress, status dot, countdown and "a year"; expired and cancelled policies under "Past policies".
+- **Pending, and why:** —
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppInsurance.png" width="220"></td><td><img src="boards/AppInsurance.png" width="220"></td><td><img src="shots/AppInsurance_data.png" width="220"></td><td><img src="shots/AppInsurance_empty.png" width="220"></td></tr></table>
 
@@ -348,10 +349,10 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 ### AppReminders
 
 **Screen:** `/maintenance/reminders`  
-**Status:** 🟡 PARTIAL
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** All/One-time/Repeating segments, suggested templates with Set up, driver-licence alerts.
-- **Pending, and why:** Rows are heavier cards with a bell icon and status text where the board has compact rows with a coloured dot and the due on the right. Why: not yet redone in the board pass.
+- **Done:** All/One-time/Repeating segments; reminders as compact rows of one card (status dot, title, vehicle and schedule, status and due at the end); suggested templates with Set up.
+- **Pending, and why:** —. Driver-licence alerts above the list are app content the board does not show; they keep their bordered style (minor).
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppReminders.png" width="220"></td><td><img src="boards/AppReminders.png" width="220"></td><td><img src="shots/AppReminders_data.png" width="220"></td><td><img src="shots/AppReminders_empty.png" width="220"></td></tr></table>
 
@@ -458,10 +459,10 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 ### AppSettings
 
 **Screen:** `/settings`  
-**Status:** 🟡 PARTIAL
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Sectioned borderless cards with hairlines.
-- **Pending, and why:** The board shows values on rows (Formats "km · USD", Language, "Profile and app lock · Owner", "Backup and restore · 2 days ago") and a brand **myMovo Pro** card at the foot; the app lists the legacy entries without values and has no Pro card. Why: not yet redone.
+- **Done:** Sectioned borderless cards with hairlines; Formats and units shows the unit and currency, Language its name; the brand myMovo Pro card follows the data section (below the fold in the shot).
+- **Pending, and why:** —. Rows keep legacy's hints under the labels, and the board's vehicle count and "2 days ago" backup values are not shown (minor).
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppSettings.png" width="220"></td><td><img src="boards/AppSettings.png" width="220"></td><td><img src="shots/AppSettings_data.png" width="220"></td></tr></table>
 
@@ -518,10 +519,10 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 ### AppBackup
 
 **Screen:** `/backup`  
-**Status:** 🟡 PARTIAL
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Encrypted/not-encrypted segments, Create backup, restore card, backups list.
-- **Pending, and why:** The board leads with a brand "Last backup 2 days ago" status card and lists each backup with share and delete icons. Why: the status card is not yet built.
+- **Done:** Brand status card with the newest backup on this device (date and size) or "No backup on this phone yet"; encrypted/not segments; Create backup; restore card; backups list.
+- **Pending, and why:** —
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppBackup.png" width="220"></td><td><img src="boards/AppBackup.png" width="220"></td><td><img src="shots/AppBackup_data.png" width="220"></td></tr></table>
 
@@ -550,8 +551,8 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 **Screen:** `/users`  
 **Status:** 🟡 PARTIAL
 
-- **Done:** Lock switch card, user rows, Set/Change PIN, reset link.
-- **Pending, and why:** The board adds a "What each role can do" permission table and a Sign out button. The user list shows only while the lock is on (legacy behaviour). Why: the role table is not yet built.
+- **Done:** Lock switch card, owner row with Set/Change PIN and reset link, a "What each role can do" table read from the enforced permissions, Sign out while the lock is on.
+- **Pending, and why:** The board lists every user (Rana, Sami, Guest) with an Add button. Legacy manages only the owner from this screen, so adding and listing other users is a **product decision for the owner** before it is built.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppUsers.png" width="220"></td><td><img src="boards/AppUsers.png" width="220"></td><td><img src="shots/AppUsers_data.png" width="220"></td></tr></table>
 

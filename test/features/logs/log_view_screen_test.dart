@@ -55,6 +55,12 @@ void main() {
     expect(find.text('Shell Central'), findsOneWidget);
     expect(find.text('Full'), findsOneWidget);
     expect(find.text(r'$80.00'), findsOneWidget);
+    // The detail rows push the notes below the fold.
+    await tester.scrollUntilVisible(
+      find.text('Windscreen washer topped up'),
+      200,
+      scrollable: body(),
+    );
     expect(find.text('Windscreen washer topped up'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Edit'), 200, scrollable: body());
     await tester.tap(find.text('Edit'));

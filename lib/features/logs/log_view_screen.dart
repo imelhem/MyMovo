@@ -63,11 +63,8 @@ class _DetailStyles {
   Color get tint => p.brand.withValues(alpha: 0x26 / 255);
 
   // App UI design: flat cards rounded 20; the hero on the theme's hero fill.
-  BoxDecoration get card => BoxDecoration(
-    color: p.card,
-    border: Border.all(color: p.border),
-    borderRadius: BorderRadius.circular(20),
-  );
+  BoxDecoration get card =>
+      BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22));
 
   TextStyle get heroTitle => _style(26, FontWeight.w700, p.heroFigure);
   TextStyle get heroDate =>
@@ -109,23 +106,35 @@ class _DetailStyles {
     child: Text(text, style: sectionTitle),
   );
 
+  /// App UI design: a plain label and value, over a hairline. [leading]
+  /// is kept for callers; the rows show no icon.
   Widget costRow(Widget leading, String name, String amount, {int lines = 1}) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          spacing: 10,
-          children: [
-            circle(30, leading),
-            Expanded(
-              child: Text(
-                name,
-                maxLines: lines,
-                overflow: TextOverflow.ellipsis,
-                style: costName,
+      DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: p.background)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            spacing: 12,
+            children: [
+              Flexible(
+                child: Text(
+                  name,
+                  maxLines: lines,
+                  overflow: TextOverflow.ellipsis,
+                  style: costName,
+                ),
               ),
-            ),
-            if (amount.isNotEmpty) Text(amount, style: costAmount),
-          ],
+              Expanded(
+                child: Text(
+                  amount,
+                  textAlign: TextAlign.end,
+                  style: costAmount,
+                ),
+              ),
+            ],
+          ),
         ),
       );
 
@@ -141,6 +150,53 @@ class _DetailStyles {
       children: [
         Text(label, style: totalLabel),
         Text(value, style: totalValue),
+      ],
+    ),
+  );
+
+  /// App UI design: the total leads, on the brand fill, with the kind's
+  /// icon at the end and a short line beneath.
+  Widget totalHero({
+    required IconData icon,
+    required String label,
+    required String total,
+    String? sub,
+  }) => Container(
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: p.brand,
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(label, style: _style(15, FontWeight.w500, p.onBrand)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  total,
+                  style: _style(40, FontWeight.w700, p.onBrand, mono: true),
+                ),
+              ),
+              if ((sub ?? '').isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    sub!,
+                    style: _style(15, FontWeight.w500, p.onBrand, mono: true),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Icon(icon, size: 30, color: p.onBrand),
       ],
     ),
   );
@@ -235,22 +291,21 @@ class _DetailStyles {
 String _dateLine(String date, String? time) =>
     date + ((time ?? '').isNotEmpty ? ' · $time' : '');
 
-List<({Widget icon, String label, String value})> _vehicleTiles(
+/// Vehicle, date and odometer as the first rows of the details card.
+List<Widget> _vehicleRows(
   _DetailStyles s,
   AppLocalizations l,
   String vehicleName,
+  String dateLine,
   String odometer,
 ) => [
-  (
-    icon: s.icon(Ionicons.carSport, 16),
-    label: l.maintenanceLogViewVehicle,
-    value: vehicleName.isEmpty ? '—' : vehicleName,
+  s.costRow(
+    const SizedBox(),
+    l.maintenanceLogViewVehicle,
+    vehicleName.isEmpty ? '—' : vehicleName,
   ),
-  (
-    icon: s.icon(MdiIcons.gauge, 16),
-    label: l.maintenanceLogViewOdometer,
-    value: odometer,
-  ),
+  s.costRow(const SizedBox(), l.commonDateTimeDate, dateLine),
+  s.costRow(const SizedBox(), l.maintenanceLogViewOdometer, odometer),
 ];
 
 /// The title, location, driver, payment and description rows legacy shows
@@ -407,17 +462,20 @@ List<Widget> _fuelDetails(
         l.maintenanceLogViewFull,
       ),
   ];
+  final sub = isCharge
+      ? (log.chargingKwh != null
+            ? '${log.chargingKwh!.toStringAsFixed(1)} kWh'
+            : name)
+      : [
+          '${log.liters.toStringAsFixed(1)} ${l.commonUnitsLiter}',
+          if (log.pricePerLiter != null) log.pricePerLiter!.toStringAsFixed(3),
+        ].join(' · ');
   return [
-    s.hero(
-      icon: s.icon(isCharge ? Ionicons.flash : Ionicons.water, 26),
-      title: name,
-      dateLine: _dateLine(log.date, log.time),
-      tiles: _vehicleTiles(
-        s,
-        l,
-        vehicleName,
-        log.odometer != null ? f.km(log.odometer!, unit) : '—',
-      ),
+    s.totalHero(
+      icon: isCharge ? Ionicons.flashOutline : MdiIcons.gasStation,
+      label: l.maintenanceLogViewTotalCost,
+      total: f.money(log.cost),
+      sub: sub,
     ),
     s.cardBox([
       s.title(
@@ -425,8 +483,14 @@ List<Widget> _fuelDetails(
             ? l.maintenanceLogViewChargingDetails
             : l.maintenanceLogViewFillupDetails,
       ),
+      ..._vehicleRows(
+        s,
+        l,
+        vehicleName,
+        _dateLine(log.date, log.time),
+        log.odometer != null ? f.km(log.odometer!, unit) : '—',
+      ),
       ...rows,
-      s.total(l.maintenanceLogViewTotalCost, f.money(log.cost)),
     ]),
     if ((log.notes ?? '').isNotEmpty)
       s.note(l.maintenanceLogViewNotes, log.notes!),
@@ -449,7 +513,6 @@ Widget _costSummary(
       l.maintenanceLogViewDiscount,
       '−${f.money(discount)}',
     ),
-  s.total(l.maintenanceLogViewTotalCost, total),
 ]);
 
 List<Widget> _expenseDetails(
@@ -464,14 +527,18 @@ List<Widget> _expenseDetails(
 ) {
   final name = formatTypeName(l, expense.categories).ifEmpty(expense.category);
   return [
-    s.hero(
-      icon: s.icon(Ionicons.receiptOutline, 26),
-      title: name,
-      dateLine: _dateLine(expense.date, expense.time),
-      tiles: _vehicleTiles(
+    s.totalHero(
+      icon: Ionicons.receiptOutline,
+      label: l.maintenanceLogViewTotalCost,
+      total: f.money(expense.amount),
+      sub: name,
+    ),
+    s.cardBox(
+      _vehicleRows(
         s,
         l,
         vehicleName,
+        _dateLine(expense.date, expense.time),
         expense.odometer != null ? f.km(expense.odometer!, unit) : '—',
       ),
     ),
@@ -519,14 +586,18 @@ List<Widget> _serviceDetails(
     service.serviceTypes,
   ).ifEmpty(service.serviceType);
   return [
-    s.hero(
-      icon: s.icon(Ionicons.construct, 26),
-      title: name,
-      dateLine: _dateLine(service.date, service.time),
-      tiles: _vehicleTiles(
+    s.totalHero(
+      icon: Ionicons.constructOutline,
+      label: l.maintenanceLogViewTotalCost,
+      total: f.money(service.totalCost),
+      sub: name,
+    ),
+    s.cardBox(
+      _vehicleRows(
         s,
         l,
         vehicleName,
+        _dateLine(service.date, service.time),
         service.odometer != null ? f.km(service.odometer!, unit) : '—',
       ),
     ),
