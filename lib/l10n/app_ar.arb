@@ -1721,5 +1721,6 @@
   "maintenanceFleetWhoEarned": "من ربح ومن أنفق",
   "schedulesFormWhicheverFirst": "أيهما يأتي أولًا",
   "maintenanceChecklistsToGo": "المتبقي: {count}",
-  "maintenanceChecklistsSavedAsYouTick": "يُحفظ كل اختيار فورًا."
+  "maintenanceChecklistsSavedAsYouTick": "يُحفظ كل اختيار فورًا.",
+  "logsSwipeToDelete": "اسحب الصف لحذفه."
 }

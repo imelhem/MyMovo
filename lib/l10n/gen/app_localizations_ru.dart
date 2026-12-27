@@ -6305,4 +6305,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get maintenanceChecklistsSavedAsYouTick => 'Сохраняется при отметке.';
+
+  @override
+  String get logsSwipeToDelete => 'Смахните строку, чтобы удалить её.';
 }

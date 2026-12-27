@@ -8146,5 +8146,9 @@
   "maintenanceChecklistsSavedAsYouTick": "Saved as you tick.",
   "@maintenanceChecklistsSavedAsYouTick": {
     "description": "Checklist run: note at the bottom; each tick is saved immediately."
+  },
+  "logsSwipeToDelete": "Swipe a row to delete it.",
+  "@logsSwipeToDelete": {
+    "description": "Hint under the fuel and expense log lists (App UI design)."
   }
 }

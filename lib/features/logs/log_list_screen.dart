@@ -130,12 +130,20 @@ class _LogListState extends ConsumerState<LogListScreen>
           // hairlines (the page shows through a 1px gap).
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-              itemCount: lead + (count == 0 ? 1 : count),
-              separatorBuilder: (_, i) => SizedBox(height: i < lead ? 16 : 1),
+              itemCount: lead + (count == 0 ? 1 : count + 1),
+              separatorBuilder: (_, i) =>
+                  SizedBox(height: i < lead || i == lead + count - 1 ? 16 : 1),
               itemBuilder: (context, i) {
                 if (i < lead) return hero!;
                 i -= lead;
                 if (count == 0) return _empty(p, l);
+                if (i == count) {
+                  return Text(
+                    l.logsSwipeToDelete,
+                    textAlign: TextAlign.center,
+                    style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                  );
+                }
                 return _row(p, i, count, _item(i, unit));
               },
             ),

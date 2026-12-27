@@ -332,5 +332,12 @@
     "ar": "يُحفظ كل اختيار فورًا.",
     "es": "Se guarda al marcar.",
     "ru": "Сохраняется при отметке."
+  },
+  "logsSwipeToDelete": {
+    "description": "Hint under the fuel and expense log lists (App UI design).",
+    "en": "Swipe a row to delete it.",
+    "ar": "اسحب الصف لحذفه.",
+    "es": "Desliza una fila para eliminarla.",
+    "ru": "Смахните строку, чтобы удалить её."
   }
 }

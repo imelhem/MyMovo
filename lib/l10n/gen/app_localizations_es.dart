@@ -6304,4 +6304,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get maintenanceChecklistsSavedAsYouTick => 'Se guarda al marcar.';
+
+  @override
+  String get logsSwipeToDelete => 'Desliza una fila para eliminarla.';
 }

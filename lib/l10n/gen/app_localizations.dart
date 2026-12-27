@@ -10665,6 +10665,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved as you tick.'**
   String get maintenanceChecklistsSavedAsYouTick;
+
+  /// Hint under the fuel and expense log lists (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a row to delete it.'**
+  String get logsSwipeToDelete;
 }
 
 class _AppLocalizationsDelegate

@@ -6233,4 +6233,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceChecklistsSavedAsYouTick => 'Saved as you tick.';
+
+  @override
+  String get logsSwipeToDelete => 'Swipe a row to delete it.';
 }

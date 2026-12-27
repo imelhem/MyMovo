@@ -1721,5 +1721,6 @@
   "maintenanceFleetWhoEarned": "Кто заработал, кто потратил",
   "schedulesFormWhicheverFirst": "Что наступит раньше",
   "maintenanceChecklistsToGo": "Осталось: {count}",
-  "maintenanceChecklistsSavedAsYouTick": "Сохраняется при отметке."
+  "maintenanceChecklistsSavedAsYouTick": "Сохраняется при отметке.",
+  "logsSwipeToDelete": "Смахните строку, чтобы удалить её."
 }

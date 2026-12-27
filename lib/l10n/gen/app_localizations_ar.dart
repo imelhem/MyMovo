@@ -6266,4 +6266,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get maintenanceChecklistsSavedAsYouTick => 'يُحفظ كل اختيار فورًا.';
+
+  @override
+  String get logsSwipeToDelete => 'اسحب الصف لحذفه.';
 }
