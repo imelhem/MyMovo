@@ -1735,5 +1735,8 @@
   "maintenanceChecklistsSavedAsYouTick": "Se guarda al marcar.",
   "logsSwipeToDelete": "Desliza una fila para eliminarla.",
   "insuranceListPastPolicies": "Pólizas anteriores",
-  "insuranceListPerYear": "al año"
+  "insuranceListPerYear": "al año",
+  "maintenanceUsersWhatRolesCan": "Qué puede hacer cada rol",
+  "backupLastBackup": "Última copia {when}",
+  "backupNoneYet": "Aún no hay copias en este teléfono"
 }

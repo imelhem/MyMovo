@@ -1724,5 +1724,8 @@
   "maintenanceChecklistsSavedAsYouTick": "يُحفظ كل اختيار فورًا.",
   "logsSwipeToDelete": "اسحب الصف لحذفه.",
   "insuranceListPastPolicies": "وثائق سابقة",
-  "insuranceListPerYear": "سنوياً"
+  "insuranceListPerYear": "سنوياً",
+  "maintenanceUsersWhatRolesCan": "ما يمكن لكل دور فعله",
+  "backupLastBackup": "آخر نسخة احتياطية {when}",
+  "backupNoneYet": "لا توجد نسخة احتياطية على هذا الهاتف بعد"
 }

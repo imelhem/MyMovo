@@ -1724,5 +1724,8 @@
   "maintenanceChecklistsSavedAsYouTick": "Сохраняется при отметке.",
   "logsSwipeToDelete": "Смахните строку, чтобы удалить её.",
   "insuranceListPastPolicies": "Прошлые полисы",
-  "insuranceListPerYear": "в год"
+  "insuranceListPerYear": "в год",
+  "maintenanceUsersWhatRolesCan": "Что может каждая роль",
+  "backupLastBackup": "Последняя копия {when}",
+  "backupNoneYet": "На этом телефоне ещё нет копий"
 }

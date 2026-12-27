@@ -269,6 +269,64 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
         .format(DateTime.fromMillisecondsSinceEpoch(epochMs));
   }
 
+  /// App UI design: the newest backup on this device, on the brand fill.
+  Widget _status(AppPalette p, AppLocalizations l) {
+    StoredBackup? newest;
+    for (final b in _backups) {
+      if (newest == null || b.modifiedAt > newest.modifiedAt) newest = b;
+    }
+    return Container(
+      padding: EdgeInsets.all(sp(5)),
+      decoration: BoxDecoration(
+        color: p.brand,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        spacing: sp(4),
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: p.onBrand.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              newest == null
+                  ? Ionicons.cloudUploadOutline
+                  : Ionicons.lockClosedOutline,
+              size: 22,
+              color: p.onBrand,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  newest == null
+                      ? l.backupNoneYet
+                      : l.backupLastBackup(_formatDate(newest.modifiedAt)),
+                  style: tw(
+                    TwSize.base,
+                    TwWeight.bold,
+                    p.onBrand,
+                  ).copyWith(fontSize: 17),
+                ),
+                if (newest != null)
+                  Text(
+                    formatBackupBytes(newest.sizeBytes),
+                    style: tw(TwSize.sm, TwWeight.regular, p.onBrand),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -410,6 +468,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen>
               child: ListView(
                 padding: EdgeInsets.fromLTRB(sp(4), sp(1), sp(4), sp(24)),
                 children: [
+                  _status(p, l),
+                  SizedBox(height: sp(5)),
                   heading(l.backupExportTitle),
                   SizedBox(height: sp(3)),
                   CardSegments(

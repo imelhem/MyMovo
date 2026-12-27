@@ -353,5 +353,31 @@
     "ar": "سنوياً",
     "es": "al año",
     "ru": "в год"
+  },
+  "maintenanceUsersWhatRolesCan": {
+    "description": "Heading over the role permission table on Users and roles (App UI design).",
+    "en": "What each role can do",
+    "ar": "ما يمكن لكل دور فعله",
+    "es": "Qué puede hacer cada rol",
+    "ru": "Что может каждая роль"
+  },
+  "backupLastBackup": {
+    "description": "Status card at the top of Backup and restore: when the newest backup on this device was made (App UI design).",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    },
+    "en": "Last backup {when}",
+    "ar": "آخر نسخة احتياطية {when}",
+    "es": "Última copia {when}",
+    "ru": "Последняя копия {when}"
+  },
+  "backupNoneYet": {
+    "description": "Status card at the top of Backup and restore when there is no backup on this device (App UI design).",
+    "en": "No backup on this phone yet",
+    "ar": "لا توجد نسخة احتياطية على هذا الهاتف بعد",
+    "es": "Aún no hay copias en este teléfono",
+    "ru": "На этом телефоне ещё нет копий"
   }
 }

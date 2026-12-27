@@ -10,6 +10,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 
 ## How the images are made
 
+- `old/`: the app before the App UI redesign (commit `f992ac2`, the faithful port of the legacy UI), with the same sample data.
 - `boards/`: each board rendered from the design canvas with headless Chrome at 390pt.
 - `shots/<Board>_data.png` and `shots/<Board>_empty.png`: the app at 390×844pt, rendered by `tool/ui_shots/ui_shots_test.dart` from an in-memory database. "Data" has sample records (Hilux Flota, a van, an EV, fuel, expenses, income, services, reminders, policies, checklists, drivers, users); "empty" has one car and no records. Forms show edit mode with data and new mode when empty. Screens that look the same either way have only the data shot.
 - Regenerate after a UI change: `sh tool/ui_shots/run.sh`. It writes to the test database only, never to a device.
@@ -82,7 +83,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Brand odometer hero, borderless status card with brand dot, spend and fuel-use tiles, recent activity grouped by day in borderless cards.
 - **Pending, and why:** —. The checklists section and in-feed ad are legacy content, kept on purpose.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppGarage.png" width="220"></td><td><img src="shots/AppGarage_data.png" width="220"></td><td><img src="shots/AppGarage_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppGarage.png" width="220"></td><td><img src="boards/AppGarage.png" width="220"></td><td><img src="shots/AppGarage_data.png" width="220"></td><td><img src="shots/AppGarage_empty.png" width="220"></td></tr></table>
 
 ### AppGarageList
 
@@ -92,7 +93,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header Add, month-net hero with Report, a coloured band per car with the car art and a status chip, metrics, action row.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppGarageList.png" width="220"></td><td><img src="shots/AppGarageList_data.png" width="220"></td><td><img src="shots/AppGarageList_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppGarageList.png" width="220"></td><td><img src="boards/AppGarageList.png" width="220"></td><td><img src="shots/AppGarageList_data.png" width="220"></td><td><img src="shots/AppGarageList_empty.png" width="220"></td></tr></table>
 
 ### AppVehicle
 
@@ -102,7 +103,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Full-bleed band hero with photo or car art, plate chip, odometer drums, info card with hairlines, Active switch, Edit and Delete.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppVehicle.png" width="220"></td><td><img src="shots/AppVehicle_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppVehicle.png" width="220"></td><td><img src="boards/AppVehicle.png" width="220"></td><td><img src="shots/AppVehicle_data.png" width="220"></td></tr></table>
 
 ### AppVehicleForm
 
@@ -112,7 +113,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Photo band with a Photo button, grouped name/make/model/year/plate card, type and fuel pills, unit segments, odometer, AdBlue switch.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppVehicleForm.png" width="220"></td><td><img src="shots/AppVehicleForm_data.png" width="220"></td><td><img src="shots/AppVehicleForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppVehicleForm.png" width="220"></td><td><img src="boards/AppVehicleForm.png" width="220"></td><td><img src="shots/AppVehicleForm_data.png" width="220"></td><td><img src="shots/AppVehicleForm_empty.png" width="220"></td></tr></table>
 
 ### AppCars
 
@@ -122,7 +123,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** One card of car rows with art tiles and delete squares, Add car, delete note.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppCars.png" width="220"></td><td><img src="shots/AppCars_data.png" width="220"></td><td><img src="shots/AppCars_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppCars.png" width="220"></td><td><img src="boards/AppCars.png" width="220"></td><td><img src="shots/AppCars_data.png" width="220"></td><td><img src="shots/AppCars_empty.png" width="220"></td></tr></table>
 
 ### AppFleet
 
@@ -132,7 +133,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Stats, "who earned, who spent" bars, per-vehicle rows, drivers.
 - **Pending, and why:** —. Drivers show only when assigned to vehicles.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppFleet.png" width="220"></td><td><img src="shots/AppFleet_data.png" width="220"></td><td><img src="shots/AppFleet_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppFleet.png" width="220"></td><td><img src="boards/AppFleet.png" width="220"></td><td><img src="shots/AppFleet_data.png" width="220"></td><td><img src="shots/AppFleet_empty.png" width="220"></td></tr></table>
 
 ### AppQuickLog
 
@@ -142,7 +143,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Fuel/Expense segments, grouped fields, amber total.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppQuickLog.png" width="220"></td><td><img src="shots/AppQuickLog_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppQuickLog.png" width="220"></td><td><img src="boards/AppQuickLog.png" width="220"></td><td><img src="shots/AppQuickLog_data.png" width="220"></td></tr></table>
 
 ### AppFuelForm
 
@@ -152,7 +153,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Odometer pad, date/time card, amount/price card, amber total, station, full-tank switch.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppFuelForm.png" width="220"></td><td><img src="shots/AppFuelForm_data.png" width="220"></td><td><img src="shots/AppFuelForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppFuelForm.png" width="220"></td><td><img src="boards/AppFuelForm.png" width="220"></td><td><img src="shots/AppFuelForm_data.png" width="220"></td><td><img src="shots/AppFuelForm_empty.png" width="220"></td></tr></table>
 
 ### AppChargeForm
 
@@ -162,7 +163,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Charging session timer card, type pills, Home/Public segments, energy fields.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppChargeForm.png" width="220"></td><td><img src="shots/AppChargeForm_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppChargeForm.png" width="220"></td><td><img src="boards/AppChargeForm.png" width="220"></td><td><img src="shots/AppChargeForm_data.png" width="220"></td></tr></table>
 
 ### AppExpenseForm
 
@@ -172,7 +173,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Title/date/odometer card, category pills, per-category amounts, discount, amber total.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppExpenseForm.png" width="220"></td><td><img src="shots/AppExpenseForm_data.png" width="220"></td><td><img src="shots/AppExpenseForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppExpenseForm.png" width="220"></td><td><img src="boards/AppExpenseForm.png" width="220"></td><td><img src="shots/AppExpenseForm_data.png" width="220"></td><td><img src="shots/AppExpenseForm_empty.png" width="220"></td></tr></table>
 
 ### AppServiceForm
 
@@ -182,7 +183,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Kind segments, grouped fields, work-done pills, per-item amounts, total.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppServiceForm.png" width="220"></td><td><img src="shots/AppServiceForm_data.png" width="220"></td><td><img src="shots/AppServiceForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppServiceForm.png" width="220"></td><td><img src="boards/AppServiceForm.png" width="220"></td><td><img src="shots/AppServiceForm_data.png" width="220"></td><td><img src="shots/AppServiceForm_empty.png" width="220"></td></tr></table>
 
 ### AppIncomeForm
 
@@ -192,7 +193,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Big amount card, source pills, grouped fields.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppIncomeForm.png" width="220"></td><td><img src="shots/AppIncomeForm_data.png" width="220"></td><td><img src="shots/AppIncomeForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppIncomeForm.png" width="220"></td><td><img src="boards/AppIncomeForm.png" width="220"></td><td><img src="shots/AppIncomeForm_data.png" width="220"></td><td><img src="shots/AppIncomeForm_empty.png" width="220"></td></tr></table>
 
 ### AppRouteForm
 
@@ -202,7 +203,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Trip/Freight segments, origin→destination rail, brand distance bar.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppRouteForm.png" width="220"></td><td><img src="shots/AppRouteForm_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppRouteForm.png" width="220"></td><td><img src="boards/AppRouteForm.png" width="220"></td><td><img src="shots/AppRouteForm_data.png" width="220"></td></tr></table>
 
 ### AppFreightForm
 
@@ -212,7 +213,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Same rail plus cargo and payment sections, amber trip net.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppFreightForm.png" width="220"></td><td><img src="shots/AppFreightForm_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppFreightForm.png" width="220"></td><td><img src="boards/AppFreightForm.png" width="220"></td><td><img src="shots/AppFreightForm_data.png" width="220"></td></tr></table>
 
 ### AppReadingForm
 
@@ -222,7 +223,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Odometer pad with ± steppers, date/driver/note card.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppReadingForm.png" width="220"></td><td><img src="shots/AppReadingForm_data.png" width="220"></td><td><img src="shots/AppReadingForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppReadingForm.png" width="220"></td><td><img src="boards/AppReadingForm.png" width="220"></td><td><img src="shots/AppReadingForm_data.png" width="220"></td><td><img src="shots/AppReadingForm_empty.png" width="220"></td></tr></table>
 
 ### AppReminderForm
 
@@ -232,7 +233,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Kind segments, due-mode segments, frequency, template.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppReminderForm.png" width="220"></td><td><img src="shots/AppReminderForm_data.png" width="220"></td><td><img src="shots/AppReminderForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppReminderForm.png" width="220"></td><td><img src="boards/AppReminderForm.png" width="220"></td><td><img src="shots/AppReminderForm_data.png" width="220"></td><td><img src="shots/AppReminderForm_empty.png" width="220"></td></tr></table>
 
 ### AppScheduleForm
 
@@ -242,7 +243,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Template pills, "whichever comes first" intervals, next-due preview card.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppScheduleForm.png" width="220"></td><td><img src="shots/AppScheduleForm_data.png" width="220"></td><td><img src="shots/AppScheduleForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppScheduleForm.png" width="220"></td><td><img src="boards/AppScheduleForm.png" width="220"></td><td><img src="shots/AppScheduleForm_data.png" width="220"></td><td><img src="shots/AppScheduleForm_empty.png" width="220"></td></tr></table>
 
 ### AppInsuranceForm
 
@@ -252,7 +253,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Provider/number card, type pills, premium card, dates, status segments.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppInsuranceForm.png" width="220"></td><td><img src="shots/AppInsuranceForm_data.png" width="220"></td><td><img src="shots/AppInsuranceForm_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppInsuranceForm.png" width="220"></td><td><img src="boards/AppInsuranceForm.png" width="220"></td><td><img src="shots/AppInsuranceForm_data.png" width="220"></td><td><img src="shots/AppInsuranceForm_empty.png" width="220"></td></tr></table>
 
 ### AppOdometerPad
 
@@ -272,7 +273,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Fuel/Expense segments, fuel-use hero (shown from two fill-ups), rows of one card, swipe hint.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppFuelLogs.png" width="220"></td><td><img src="shots/AppFuelLogs_data.png" width="220"></td><td><img src="shots/AppFuelLogs_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppFuelLogs.png" width="220"></td><td><img src="boards/AppFuelLogs.png" width="220"></td><td><img src="shots/AppFuelLogs_data.png" width="220"></td><td><img src="shots/AppFuelLogs_empty.png" width="220"></td></tr></table>
 
 ### AppExpenseLogs
 
@@ -282,7 +283,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Category icon tiles, 17pt names, rows of one card, swipe hint.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppExpenseLogs.png" width="220"></td><td><img src="shots/AppExpenseLogs_data.png" width="220"></td><td><img src="shots/AppExpenseLogs_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppExpenseLogs.png" width="220"></td><td><img src="boards/AppExpenseLogs.png" width="220"></td><td><img src="shots/AppExpenseLogs_data.png" width="220"></td><td><img src="shots/AppExpenseLogs_empty.png" width="220"></td></tr></table>
 
 ### AppHistory
 
@@ -292,7 +293,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Square back and search buttons, type pills, day headings, monthly recap card.
 - **Pending, and why:** Row icons keep their per-kind colours (orange reminder, blue fuel, green income) where the board uses brand icons on neutral tiles, and rows have no chevron. Why: `RecordTimeline` is shared with the garage home and the colours are legacy meaning; still to do.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppHistory.png" width="220"></td><td><img src="shots/AppHistory_data.png" width="220"></td><td><img src="shots/AppHistory_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppHistory.png" width="220"></td><td><img src="boards/AppHistory.png" width="220"></td><td><img src="shots/AppHistory_data.png" width="220"></td><td><img src="shots/AppHistory_empty.png" width="220"></td></tr></table>
 
 ### AppLogView
 
@@ -302,7 +303,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Borderless cards and amber total from the earlier pass.
 - **Pending, and why:** The board leads with a brand **total** hero (amount, litres at price, pump icon), then plain detail rows, a "since the last full tank" efficiency card, notes, and Edit. The app leads with a title hero carrying vehicle and odometer. Why: not yet redone in the board pass.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppLogView.png" width="220"></td><td><img src="shots/AppLogView_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppLogView.png" width="220"></td><td><img src="boards/AppLogView.png" width="220"></td><td><img src="shots/AppLogView_data.png" width="220"></td></tr></table>
 
 ### AppLogViewExpense
 
@@ -312,7 +313,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Borderless cards and amber total from the earlier pass.
 - **Pending, and why:** The board: total hero with kind subtitle, line items with discount and total, a details card, attachments, and an edit pencil in the header. Why: not yet redone, same as the fuel view.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppLogViewExpense.png" width="220"></td><td><img src="shots/AppLogViewExpense_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppLogViewExpense.png" width="220"></td><td><img src="boards/AppLogViewExpense.png" width="220"></td><td><img src="shots/AppLogViewExpense_data.png" width="220"></td></tr></table>
 
 ### AppIncomes
 
@@ -322,7 +323,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header Add, totals hero (total, average per trip), borderless rows with icon tiles and "+amount".
 - **Pending, and why:** —. The board's month grouping and "link income to a trip" tip are not ported (minor).
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppIncomes.png" width="220"></td><td><img src="shots/AppIncomes_data.png" width="220"></td><td><img src="shots/AppIncomes_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppIncomes.png" width="220"></td><td><img src="boards/AppIncomes.png" width="220"></td><td><img src="shots/AppIncomes_data.png" width="220"></td><td><img src="shots/AppIncomes_empty.png" width="220"></td></tr></table>
 
 ### AppInsurance
 
@@ -332,7 +333,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Summary hero, borderless policy cards with term progress, status dot, countdown.
 - **Pending, and why:** The All vehicles chip sits in the header and truncates the title ("Insura…"); the board puts All vehicles plus a pill per vehicle in a row under the header. Also missing: the "a year" label and a separate "Past policies" section. Why: header layout still to rework.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppInsurance.png" width="220"></td><td><img src="shots/AppInsurance_data.png" width="220"></td><td><img src="shots/AppInsurance_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppInsurance.png" width="220"></td><td><img src="boards/AppInsurance.png" width="220"></td><td><img src="shots/AppInsurance_data.png" width="220"></td><td><img src="shots/AppInsurance_empty.png" width="220"></td></tr></table>
 
 ### AppMaintenance
 
@@ -342,7 +343,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header drivers and Add, 12-month total, timeline rail with ring dots (corrective amber), kind as bold text.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppMaintenance.png" width="220"></td><td><img src="shots/AppMaintenance_data.png" width="220"></td><td><img src="shots/AppMaintenance_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppMaintenance.png" width="220"></td><td><img src="boards/AppMaintenance.png" width="220"></td><td><img src="shots/AppMaintenance_data.png" width="220"></td><td><img src="shots/AppMaintenance_empty.png" width="220"></td></tr></table>
 
 ### AppReminders
 
@@ -352,7 +353,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** All/One-time/Repeating segments, suggested templates with Set up, driver-licence alerts.
 - **Pending, and why:** Rows are heavier cards with a bell icon and status text where the board has compact rows with a coloured dot and the due on the right. Why: not yet redone in the board pass.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppReminders.png" width="220"></td><td><img src="shots/AppReminders_data.png" width="220"></td><td><img src="shots/AppReminders_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppReminders.png" width="220"></td><td><img src="boards/AppReminders.png" width="220"></td><td><img src="shots/AppReminders_data.png" width="220"></td><td><img src="shots/AppReminders_empty.png" width="220"></td></tr></table>
 
 ### AppDrivers
 
@@ -362,7 +363,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Avatar rows in one card, licence dot line, record counts, monthly rollup.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppDrivers.png" width="220"></td><td><img src="shots/AppDrivers_data.png" width="220"></td><td><img src="shots/AppDrivers_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppDrivers.png" width="220"></td><td><img src="boards/AppDrivers.png" width="220"></td><td><img src="shots/AppDrivers_data.png" width="220"></td><td><img src="shots/AppDrivers_empty.png" width="220"></td></tr></table>
 
 ### AppChecklists
 
@@ -372,7 +373,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header Add, pending runs with progress bars, completed with a filled check, template rows with list tiles and the new-template field.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppChecklists.png" width="220"></td><td><img src="shots/AppChecklists_data.png" width="220"></td><td><img src="shots/AppChecklists_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppChecklists.png" width="220"></td><td><img src="boards/AppChecklists.png" width="220"></td><td><img src="shots/AppChecklists_data.png" width="220"></td><td><img src="shots/AppChecklists_empty.png" width="220"></td></tr></table>
 
 ### AppChecklistForm
 
@@ -382,7 +383,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Template pills, date/time, square checkboxes, notes.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppChecklistForm.png" width="220"></td><td><img src="shots/AppChecklistForm_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppChecklistForm.png" width="220"></td><td><img src="boards/AppChecklistForm.png" width="220"></td><td><img src="shots/AppChecklistForm_data.png" width="220"></td></tr></table>
 
 ### AppChecklistRun
 
@@ -392,7 +393,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Brand progress card with segmented bar, square checkboxes, "saved as you tick".
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppChecklistRun.png" width="220"></td><td><img src="shots/AppChecklistRun_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppChecklistRun.png" width="220"></td><td><img src="boards/AppChecklistRun.png" width="220"></td><td><img src="shots/AppChecklistRun_data.png" width="220"></td></tr></table>
 
 ### AppSafety
 
@@ -402,7 +403,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Check cards with icon, schedule, adjust button, progress bar, Checked button, guidance note.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppSafety.png" width="220"></td><td><img src="shots/AppSafety_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppSafety.png" width="220"></td><td><img src="boards/AppSafety.png" width="220"></td><td><img src="shots/AppSafety_data.png" width="220"></td></tr></table>
 
 ### AppReports
 
@@ -412,7 +413,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header, vehicle and date pills, tab pills, the profit sentence card with earned/spent bars.
 - **Pending, and why:** The board continues with a Budget card and Distance / Cost-per-km tiles; the app keeps the legacy bullet charts (balance, income, cost, distance) in their legacy colours. Why: keeping legacy content; the charts still need the board styling.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppReports.png" width="220"></td><td><img src="shots/AppReports_data.png" width="220"></td><td><img src="shots/AppReports_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppReports.png" width="220"></td><td><img src="boards/AppReports.png" width="220"></td><td><img src="shots/AppReports_data.png" width="220"></td><td><img src="shots/AppReports_empty.png" width="220"></td></tr></table>
 
 ### AppRepFuel
 
@@ -422,7 +423,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header and pills only.
 - **Pending, and why:** The board: a headline sentence card ("$1,686 on fuel. August cost most.") with monthly bars and the peak in amber, KPI tiles, and a "station got half your visits" card. The app shows legacy KPI tiles and legacy charts. Why: the report tabs were not part of the passes so far.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppRepFuel.png" width="220"></td><td><img src="shots/AppRepFuel_data.png" width="220"></td><td><img src="shots/AppRepFuel_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepFuel.png" width="220"></td><td><img src="boards/AppRepFuel.png" width="220"></td><td><img src="shots/AppRepFuel_data.png" width="220"></td><td><img src="shots/AppRepFuel_empty.png" width="220"></td></tr></table>
 
 ### AppRepExpense
 
@@ -432,7 +433,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header and pills only.
 - **Pending, and why:** The board: "Insurance took most of your other costs." with category bars, a monthly bar chart with peaks in amber, per-month and per-km tiles. The app: legacy totals and orange/peach charts. Why: same as fuel.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppRepExpense.png" width="220"></td><td><img src="shots/AppRepExpense_data.png" width="220"></td><td><img src="shots/AppRepExpense_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepExpense.png" width="220"></td><td><img src="boards/AppRepExpense.png" width="220"></td><td><img src="shots/AppRepExpense_data.png" width="220"></td><td><img src="shots/AppRepExpense_empty.png" width="220"></td></tr></table>
 
 ### AppRepIncome
 
@@ -442,7 +443,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header and pills only.
 - **Pending, and why:** The board: "You earned $3,400." monthly bars, a "trips brought in more than half" source card, per-month and per-trip tiles. The app: legacy charts. Why: same as fuel.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppRepIncome.png" width="220"></td><td><img src="shots/AppRepIncome_data.png" width="220"></td><td><img src="shots/AppRepIncome_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepIncome.png" width="220"></td><td><img src="boards/AppRepIncome.png" width="220"></td><td><img src="shots/AppRepIncome_data.png" width="220"></td><td><img src="shots/AppRepIncome_empty.png" width="220"></td></tr></table>
 
 ### AppRepService
 
@@ -452,7 +453,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Header and pills only.
 - **Pending, and why:** The board: "Tyres were your biggest service." with type bars, a preventive vs corrective split bar, per-visit and per-km tiles. The app: legacy charts. Why: same as fuel.
 
-<table><tr><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="boards/AppRepService.png" width="220"></td><td><img src="shots/AppRepService_data.png" width="220"></td><td><img src="shots/AppRepService_empty.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th><th>App, empty</th></tr><tr><td><img src="old/AppRepService.png" width="220"></td><td><img src="boards/AppRepService.png" width="220"></td><td><img src="shots/AppRepService_data.png" width="220"></td><td><img src="shots/AppRepService_empty.png" width="220"></td></tr></table>
 
 ### AppSettings
 
@@ -462,7 +463,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Sectioned borderless cards with hairlines.
 - **Pending, and why:** The board shows values on rows (Formats "km · USD", Language, "Profile and app lock · Owner", "Backup and restore · 2 days ago") and a brand **myMovo Pro** card at the foot; the app lists the legacy entries without values and has no Pro card. Why: not yet redone.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppSettings.png" width="220"></td><td><img src="shots/AppSettings_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppSettings.png" width="220"></td><td><img src="boards/AppSettings.png" width="220"></td><td><img src="shots/AppSettings_data.png" width="220"></td></tr></table>
 
 ### AppAppSettings
 
@@ -472,7 +473,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Example card, theme segments, sentence-case sections, switch rows, unboxed inputs.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppAppSettings.png" width="220"></td><td><img src="shots/AppAppSettings_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppAppSettings.png" width="220"></td><td><img src="boards/AppAppSettings.png" width="220"></td><td><img src="shots/AppAppSettings_data.png" width="220"></td></tr></table>
 
 ### AppManageData
 
@@ -482,7 +483,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** One card of rows with icons and counts.
 - **Pending, and why:** —. Icons are filled brand glyphs where the board uses outline icons on tiles (minor).
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppManageData.png" width="220"></td><td><img src="shots/AppManageData_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppManageData.png" width="220"></td><td><img src="boards/AppManageData.png" width="220"></td><td><img src="shots/AppManageData_data.png" width="220"></td></tr></table>
 
 ### AppListEditor
 
@@ -492,7 +493,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Joined rows, square icon tiles, chevrons, header Add.
 - **Pending, and why:** —. The board's inline "Add category" card and "N records use it" counts are not ported (legacy shows "Tap to open the report").
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppListEditor.png" width="220"></td><td><img src="shots/AppListEditor_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppListEditor.png" width="220"></td><td><img src="boards/AppListEditor.png" width="220"></td><td><img src="shots/AppListEditor_data.png" width="220"></td></tr></table>
 
 ### AppLanguage
 
@@ -502,7 +503,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Language cards with native names and radio checks.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppLanguage.png" width="220"></td><td><img src="shots/AppLanguage_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppLanguage.png" width="220"></td><td><img src="boards/AppLanguage.png" width="220"></td><td><img src="shots/AppLanguage_data.png" width="220"></td></tr></table>
 
 ### AppAbout
 
@@ -512,7 +513,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Brand card with icon, wordmark and version, privacy rows in one card.
 - **Pending, and why:** —. Privacy rows keep legacy's full explanations where the board shows one-line labels.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppAbout.png" width="220"></td><td><img src="shots/AppAbout_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppAbout.png" width="220"></td><td><img src="boards/AppAbout.png" width="220"></td><td><img src="shots/AppAbout_data.png" width="220"></td></tr></table>
 
 ### AppBackup
 
@@ -522,7 +523,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Encrypted/not-encrypted segments, Create backup, restore card, backups list.
 - **Pending, and why:** The board leads with a brand "Last backup 2 days ago" status card and lists each backup with share and delete icons. Why: the status card is not yet built.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppBackup.png" width="220"></td><td><img src="shots/AppBackup_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppBackup.png" width="220"></td><td><img src="boards/AppBackup.png" width="220"></td><td><img src="shots/AppBackup_data.png" width="220"></td></tr></table>
 
 ### AppPro
 
@@ -532,7 +533,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Colour themes picker (also fixed a 0.4px overflow on narrow phones).
 - **Pending, and why:** The board is a full brand-fill paywall: wordmark, "Pro, for every vehicle you run.", ticks, the car row art, and Annual/Monthly/Weekly plan rows with Subscribe. The app shows a brand card plus "plans unavailable" (no store in tests or on iOS) and the theme picker. Why: not yet redone; plans only appear when RevenueCat answers.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppPro.png" width="220"></td><td><img src="shots/AppPro_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppPro.png" width="220"></td><td><img src="boards/AppPro.png" width="220"></td><td><img src="shots/AppPro_data.png" width="220"></td></tr></table>
 
 ### AppPrivacy
 
@@ -542,7 +543,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Summary brand card, section rows with chevrons.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppPrivacy.png" width="220"></td><td><img src="shots/AppPrivacy_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppPrivacy.png" width="220"></td><td><img src="boards/AppPrivacy.png" width="220"></td><td><img src="shots/AppPrivacy_data.png" width="220"></td></tr></table>
 
 ### AppUsers
 
@@ -552,7 +553,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Lock switch card, user rows, Set/Change PIN, reset link.
 - **Pending, and why:** The board adds a "What each role can do" permission table and a Sign out button. The user list shows only while the lock is on (legacy behaviour). Why: the role table is not yet built.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppUsers.png" width="220"></td><td><img src="shots/AppUsers_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppUsers.png" width="220"></td><td><img src="boards/AppUsers.png" width="220"></td><td><img src="shots/AppUsers_data.png" width="220"></td></tr></table>
 
 ### AppLock
 
@@ -562,7 +563,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Brand fill, white wordmark, profile chips, PIN dots, keypad with Delete, white Unlock, reset link.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppLock.png" width="220"></td><td><img src="shots/AppLock_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppLock.png" width="220"></td><td><img src="boards/AppLock.png" width="220"></td><td><img src="shots/AppLock_data.png" width="220"></td></tr></table>
 
 ### AppWelcome
 
@@ -572,7 +573,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Brand hero with hills and car, wordmark and slogan, pillars card, Get started.
 - **Pending, and why:** —. The shot shows the returning-user variant, because the sample data already has cars.
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppWelcome.png" width="220"></td><td><img src="shots/AppWelcome_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppWelcome.png" width="220"></td><td><img src="boards/AppWelcome.png" width="220"></td><td><img src="shots/AppWelcome_data.png" width="220"></td></tr></table>
 
 ### AppOnbLanguage
 
@@ -582,7 +583,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Title, language cards, Continue, Skip setup.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppOnbLanguage.png" width="220"></td><td><img src="shots/AppOnbLanguage_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppOnbLanguage.png" width="220"></td><td><img src="boards/AppOnbLanguage.png" width="220"></td><td><img src="shots/AppOnbLanguage_data.png" width="220"></td></tr></table>
 
 ### AppOnbVehicle
 
@@ -592,7 +593,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Car band with Add photo, grouped fields, pills, odometer, Save and skip link.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppOnbVehicle.png" width="220"></td><td><img src="shots/AppOnbVehicle_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppOnbVehicle.png" width="220"></td><td><img src="boards/AppOnbVehicle.png" width="220"></td><td><img src="shots/AppOnbVehicle_data.png" width="220"></td></tr></table>
 
 ### AppAddSheet
 
@@ -602,4 +603,4 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **Done:** Title with vehicle, six tiles, brand Fill-up and amber Expense cards.
 - **Pending, and why:** —
 
-<table><tr><th>Board</th><th>App, with data</th></tr><tr><td><img src="boards/AppAddSheet.png" width="220"></td><td><img src="shots/AppAddSheet_data.png" width="220"></td></tr></table>
+<table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppAddSheet.png" width="220"></td><td><img src="boards/AppAddSheet.png" width="220"></td><td><img src="shots/AppAddSheet_data.png" width="220"></td></tr></table>

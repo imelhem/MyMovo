@@ -16,6 +16,7 @@ import '../../shared/widgets/app_lock_pin_reset.dart';
 import '../../shared/widgets/form_fields.dart';
 import '../../shared/widgets/inline_modal.dart';
 import '../../shared/widgets/screen_header.dart';
+import '../../shared/labels.dart';
 import '../../shared/widgets/tw.dart';
 
 class UsersScreen extends ConsumerStatefulWidget {
@@ -146,124 +147,181 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                     backTo: '/settings',
                   ),
                 ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(2)),
-                  child: _LockSwitch(
-                    value: session.lockEnabled,
-                    onChanged: (v) =>
-                        ref.read(sessionProvider.notifier).setLockEnabled(v),
-                  ),
-                ),
-                // App UI design: a heading over the people, avatar rows.
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(3)),
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      l.maintenanceUsersSubtitle,
-                      style: tw(
-                        TwSize.lg,
-                        TwWeight.bold,
-                        p.foreground,
-                      ).copyWith(fontSize: 20),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(4)),
-                  child: Container(
-                    padding: EdgeInsets.all(sp(4)),
-                    decoration: BoxDecoration(
-                      color: p.card,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                Expanded(
+                  child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: sp(3),
                       children: [
-                        Row(
-                          spacing: sp(3),
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: p.brand,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                (owner?.name ?? l.maintenanceUsersOwner)
-                                    .characters
-                                    .first
-                                    .toUpperCase(),
-                                style: tw(
-                                  TwSize.base,
-                                  TwWeight.bold,
-                                  p.onBrand,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: sp(0.5),
-                                children: [
-                                  Text(
-                                    owner?.name ?? l.maintenanceUsersOwner,
-                                    style: tw(
-                                      TwSize.base,
-                                      TwWeight.bold,
-                                      p.foreground,
-                                    ).copyWith(fontSize: 17),
-                                  ),
-                                  Text(
-                                    hasPin
-                                        ? l.maintenanceUsersPinSet
-                                        : l.maintenanceUsersNoPinSet,
-                                    style: tw(
-                                      TwSize.sm,
-                                      TwWeight.regular,
-                                      p.foreground,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(2)),
+                          child: _LockSwitch(
+                            value: session.lockEnabled,
+                            onChanged: (v) => ref
+                                .read(sessionProvider.notifier)
+                                .setLockEnabled(v),
+                          ),
                         ),
-                        Pressed(
-                          opacity: 0.8,
-                          onTap: () {
-                            if (owner != null) _openEdit(owner);
-                          },
-                          child: Container(
-                            height: 48,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              border: Border.all(color: p.brand, width: 1.5),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
+                        // App UI design: a heading over the people, avatar rows.
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            sp(4),
+                            sp(4),
+                            sp(4),
+                            sp(3),
+                          ),
+                          child: Semantics(
+                            header: true,
                             child: Text(
-                              hasPin
-                                  ? l.maintenanceUsersChangePin
-                                  : l.maintenanceUsersSetPin,
+                              l.maintenanceUsersSubtitle,
                               style: tw(
-                                TwSize.base,
-                                TwWeight.semibold,
-                                p.brand,
-                              ),
+                                TwSize.lg,
+                                TwWeight.bold,
+                                p.foreground,
+                              ).copyWith(fontSize: 20),
                             ),
                           ),
                         ),
-                        if (owner != null)
-                          AppLockPinReset(
-                            userId: owner.id,
-                            onReset: () => _refresh().catchError((_) {
-                              if (context.mounted) {
-                                showAlert(context, l.commonLoadFailed);
-                              }
-                            }),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(4)),
+                          child: Container(
+                            padding: EdgeInsets.all(sp(4)),
+                            decoration: BoxDecoration(
+                              color: p.card,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: sp(3),
+                              children: [
+                                Row(
+                                  spacing: sp(3),
+                                  children: [
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: p.brand,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Text(
+                                        (owner?.name ?? l.maintenanceUsersOwner)
+                                            .characters
+                                            .first
+                                            .toUpperCase(),
+                                        style: tw(
+                                          TwSize.base,
+                                          TwWeight.bold,
+                                          p.onBrand,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        spacing: sp(0.5),
+                                        children: [
+                                          Text(
+                                            owner?.name ??
+                                                l.maintenanceUsersOwner,
+                                            style: tw(
+                                              TwSize.base,
+                                              TwWeight.bold,
+                                              p.foreground,
+                                            ).copyWith(fontSize: 17),
+                                          ),
+                                          Text(
+                                            hasPin
+                                                ? l.maintenanceUsersPinSet
+                                                : l.maintenanceUsersNoPinSet,
+                                            style: tw(
+                                              TwSize.sm,
+                                              TwWeight.regular,
+                                              p.foreground,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Pressed(
+                                  opacity: 0.8,
+                                  onTap: () {
+                                    if (owner != null) _openEdit(owner);
+                                  },
+                                  child: Container(
+                                    height: 48,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: p.brand,
+                                        width: 1.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text(
+                                      hasPin
+                                          ? l.maintenanceUsersChangePin
+                                          : l.maintenanceUsersSetPin,
+                                      style: tw(
+                                        TwSize.base,
+                                        TwWeight.semibold,
+                                        p.brand,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (owner != null)
+                                  AppLockPinReset(
+                                    userId: owner.id,
+                                    onReset: () => _refresh().catchError((_) {
+                                      if (context.mounted) {
+                                        showAlert(context, l.commonLoadFailed);
+                                      }
+                                    }),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        _RoleTable(),
+                        if (session.lockEnabled)
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              sp(4),
+                              0,
+                              sp(4),
+                              sp(6),
+                            ),
+                            child: Pressed(
+                              opacity: 0.8,
+                              semanticLabel: l.maintenanceUsersSignOut,
+                              onTap: () =>
+                                  ref.read(sessionProvider.notifier).signOut(),
+                              child: Container(
+                                height: 52,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: p.brand,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: ExcludeSemantics(
+                                  child: Text(
+                                    l.maintenanceUsersSignOut,
+                                    style: tw(
+                                      TwSize.base,
+                                      TwWeight.semibold,
+                                      p.brand,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                       ],
                     ),
@@ -276,6 +334,89 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
             visible: _draft != null,
             onRequestClose: _close,
             child: _PinDialog(pin: _pin, onCancel: _close, onSave: _save),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// App UI design: what each role may do, read from the same permission
+/// table the app enforces.
+class _RoleTable extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    final head = tw(TwSize.sm, TwWeight.semibold, p.foreground);
+    Widget mark(bool yes) => Center(
+      child: yes
+          ? Icon(Ionicons.checkmark, size: 18, color: p.brand)
+          : Text(
+              '—',
+              style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+            ),
+    );
+    final cols = [
+      (l.commonAdd, UserAction.create),
+      (l.commonEdit, UserAction.edit),
+      (l.commonDelete, UserAction.delete),
+    ];
+    return Padding(
+      padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(4)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: sp(3),
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l.maintenanceUsersWhatRolesCan,
+              style: tw(
+                TwSize.lg,
+                TwWeight.bold,
+                p.foreground,
+              ).copyWith(fontSize: 20),
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(2)),
+            decoration: BoxDecoration(
+              color: p.card,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Table(
+              columnWidths: const {0: FlexColumnWidth(1.6)},
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              children: [
+                TableRow(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: sp(2.5)),
+                      child: Text(l.maintenanceUsersRoleLabel, style: head),
+                    ),
+                    for (final (label, _) in cols)
+                      Center(child: Text(label, style: head)),
+                  ],
+                ),
+                for (final role in UserRole.values)
+                  TableRow(
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: p.background)),
+                    ),
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: sp(3)),
+                        child: Text(
+                          userRoleLabel(l, role),
+                          style: tw(TwSize.base, TwWeight.medium, p.foreground),
+                        ),
+                      ),
+                      for (final (_, action) in cols) mark(can(role, action)),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ],
       ),

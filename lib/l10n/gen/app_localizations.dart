@@ -10683,6 +10683,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'a year'**
   String get insuranceListPerYear;
+
+  /// Heading over the role permission table on Users and roles (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'What each role can do'**
+  String get maintenanceUsersWhatRolesCan;
+
+  /// Status card at the top of Backup and restore: when the newest backup on this device was made (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {when}'**
+  String backupLastBackup(String when);
+
+  /// Status card at the top of Backup and restore when there is no backup on this device (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'No backup on this phone yet'**
+  String get backupNoneYet;
 }
 
 class _AppLocalizationsDelegate

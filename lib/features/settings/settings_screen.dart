@@ -69,6 +69,14 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
     final session = ref.watch(sessionProvider);
     final language = ref.watch(languageProvider).languageCode;
     final user = session.user;
+    final settings = ref.watch(settingsProvider);
+    final currency = settings.currency == 'custom'
+        ? settings.customCurrencyCode
+        : settings.currency;
+    final formats = [
+      settings.odometerUnit,
+      currency,
+    ].where((x) => x.isNotEmpty).join(' · ');
     void open(String location) => context.openLegacy(location);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,6 +97,8 @@ class _SettingsState extends ConsumerState<SettingsScreen> {
                       // App UI design: not "Settings" again inside Settings.
                       label: l.settingsRowsFormats,
                       sublabel: l.settingsRowsSettingsHint,
+                      // App UI design: the current unit and currency.
+                      value: formats,
                       onTap: () => open('/app-settings'),
                     ),
                     SettingsRow(

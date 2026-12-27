@@ -6275,4 +6275,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insuranceListPerYear => 'سنوياً';
+
+  @override
+  String get maintenanceUsersWhatRolesCan => 'ما يمكن لكل دور فعله';
+
+  @override
+  String backupLastBackup(String when) {
+    return 'آخر نسخة احتياطية $when';
+  }
+
+  @override
+  String get backupNoneYet => 'لا توجد نسخة احتياطية على هذا الهاتف بعد';
 }
