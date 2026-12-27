@@ -143,7 +143,6 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                   padding: EdgeInsets.symmetric(horizontal: sp(4)),
                   child: ScreenHeader(
                     title: l.maintenanceUsersTitle,
-                    subtitle: l.maintenanceUsersSubtitle,
                     backTo: '/settings',
                   ),
                 ),
@@ -155,14 +154,28 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                         ref.read(sessionProvider.notifier).setLockEnabled(v),
                   ),
                 ),
+                // App UI design: a heading over the people, avatar rows.
+                Padding(
+                  padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(3)),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l.maintenanceUsersSubtitle,
+                      style: tw(
+                        TwSize.lg,
+                        TwWeight.bold,
+                        p.foreground,
+                      ).copyWith(fontSize: 20),
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(4)),
                   child: Container(
                     padding: EdgeInsets.all(sp(4)),
                     decoration: BoxDecoration(
                       color: p.card,
-                      border: Border.all(color: p.border),
-                      borderRadius: BorderRadius.circular(radius2xl),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,17 +185,23 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                           spacing: sp(3),
                           children: [
                             Container(
-                              width: sp(11),
-                              height: sp(11),
+                              width: 44,
+                              height: 44,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: p.brand.withValues(alpha: 0.15),
+                                color: p.brand,
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                Ionicons.lockClosed,
-                                size: 20,
-                                color: p.brand,
+                              child: Text(
+                                (owner?.name ?? l.maintenanceUsersOwner)
+                                    .characters
+                                    .first
+                                    .toUpperCase(),
+                                style: tw(
+                                  TwSize.base,
+                                  TwWeight.bold,
+                                  p.onBrand,
+                                ),
                               ),
                             ),
                             Expanded(
@@ -194,18 +213,18 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                     owner?.name ?? l.maintenanceUsersOwner,
                                     style: tw(
                                       TwSize.base,
-                                      TwWeight.semibold,
+                                      TwWeight.bold,
                                       p.foreground,
-                                    ),
+                                    ).copyWith(fontSize: 17),
                                   ),
                                   Text(
                                     hasPin
                                         ? l.maintenanceUsersPinSet
                                         : l.maintenanceUsersNoPinSet,
                                     style: tw(
-                                      TwSize.xs,
+                                      TwSize.sm,
                                       TwWeight.regular,
-                                      p.foregroundMuted,
+                                      p.foreground,
                                     ),
                                   ),
                                 ],
@@ -219,21 +238,20 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                             if (owner != null) _openEdit(owner);
                           },
                           child: Container(
-                            padding: EdgeInsets.symmetric(vertical: sp(2.5)),
+                            height: 48,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: p.backgroundElevated,
-                              border: Border.all(color: p.border),
-                              borderRadius: BorderRadius.circular(radiusXl),
+                              border: Border.all(color: p.brand, width: 1.5),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(
                               hasPin
                                   ? l.maintenanceUsersChangePin
                                   : l.maintenanceUsersSetPin,
                               style: tw(
-                                TwSize.sm,
+                                TwSize.base,
                                 TwWeight.semibold,
-                                p.foreground,
+                                p.brand,
                               ),
                             ),
                           ),
@@ -279,11 +297,20 @@ class _LockSwitch extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: [
+          Container(
+            width: 44,
+            height: 44,
+            margin: EdgeInsetsDirectional.only(end: sp(3)),
+            decoration: BoxDecoration(
+              color: p.backgroundElevated,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Ionicons.lockClosedOutline, size: 20, color: p.brand),
+          ),
           Expanded(
             child: Padding(
               padding: EdgeInsetsDirectional.only(end: sp(3)),
@@ -292,11 +319,15 @@ class _LockSwitch extends StatelessWidget {
                 children: [
                   Text(
                     l.maintenanceUsersLockApp,
-                    style: tw(TwSize.base, TwWeight.medium, p.foreground),
+                    style: tw(
+                      TwSize.base,
+                      TwWeight.bold,
+                      p.foreground,
+                    ).copyWith(fontSize: 17),
                   ),
                   Text(
                     l.maintenanceUsersLockHint,
-                    style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
+                    style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                   ),
                 ],
               ),

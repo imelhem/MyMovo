@@ -8,6 +8,7 @@ import '../../core/platform/ads/ad_widgets.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/ionicons.dart';
 import '../../app/theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/widgets/app_footer.dart';
@@ -60,6 +61,42 @@ class PrivacyScreen extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(8)),
                 children: [
+                  // App UI design: the summary as a brand hero, then the
+                  // sections as an index whose rows open in place.
+                  Builder(
+                    builder: (context) {
+                      final (title, body) = policySections(l).first;
+                      return Container(
+                        padding: EdgeInsets.all(sp(5)),
+                        decoration: BoxDecoration(
+                          color: p.brand,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: sp(2),
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: BrandText(
+                                title,
+                                style: tw(
+                                  TwSize.xl,
+                                  TwWeight.bold,
+                                  p.onBrand,
+                                ).copyWith(fontSize: 22),
+                              ),
+                            ),
+                            BrandText(
+                              body,
+                              style: tw(TwSize.sm, TwWeight.regular, p.onBrand),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: sp(3)),
                   BrandText(
                     l.aboutPolicyIntro,
                     style: tw(TwSize.sm, TwWeight.regular, p.foreground),
@@ -73,42 +110,8 @@ class PrivacyScreen extends StatelessWidget {
                           )
                         : const SizedBox.shrink(),
                   ),
-                  for (final (title, body) in policySections(l)) ...[
-                    SizedBox(height: sp(4)),
-                    Container(
-                      padding: EdgeInsets.all(sp(4)),
-                      decoration: BoxDecoration(
-                        color: p.card,
-                        border: Border.all(color: p.border),
-                        borderRadius: BorderRadius.circular(radius3xl),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: sp(2),
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: BrandText(
-                              title,
-                              style: tw(
-                                TwSize.base,
-                                TwWeight.semibold,
-                                p.foreground,
-                              ),
-                            ),
-                          ),
-                          BrandText(
-                            body,
-                            style: tw(
-                              TwSize.sm,
-                              TwWeight.regular,
-                              p.foregroundMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  SizedBox(height: sp(4)),
+                  _PolicyIndex(sections: policySections(l).skip(1).toList()),
                   SizedBox(height: sp(4)),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: sp(2)),
@@ -125,6 +128,92 @@ class PrivacyScreen extends StatelessWidget {
             const AppFooter(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The policy sections as rows in one card; a row opens its text in place.
+class _PolicyIndex extends StatefulWidget {
+  const _PolicyIndex({required this.sections});
+
+  final List<(String, String)> sections;
+
+  @override
+  State<_PolicyIndex> createState() => _PolicyIndexState();
+}
+
+class _PolicyIndexState extends State<_PolicyIndex> {
+  final _open = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (n, (title, body)) in widget.sections.indexed) ...[
+            if (n > 0) Container(height: 1, color: p.border),
+            Semantics(
+              expanded: _open.contains(n),
+              child: Pressed(
+                opacity: 0.7,
+                semanticLabel: title,
+                onTap: () => setState(
+                  () => _open.contains(n) ? _open.remove(n) : _open.add(n),
+                ),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    sp(4),
+                    sp(3.5),
+                    sp(3),
+                    sp(3.5),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Row(
+                      spacing: sp(2),
+                      children: [
+                        Expanded(
+                          child: BrandText(
+                            title,
+                            style: tw(
+                              TwSize.base,
+                              _open.contains(n)
+                                  ? TwWeight.semibold
+                                  : TwWeight.regular,
+                              p.foreground,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          _open.contains(n)
+                              ? Ionicons.chevronDown
+                              : Ionicons.chevronForward,
+                          size: 18,
+                          color: p.foregroundMuted,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_open.contains(n))
+              Padding(
+                padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(4)),
+                child: BrandText(
+                  body,
+                  style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }
