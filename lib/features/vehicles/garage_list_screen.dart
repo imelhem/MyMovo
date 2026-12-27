@@ -20,7 +20,7 @@ import '../../shared/focus_task.dart';
 import '../../shared/hooks/dynamic_type.dart';
 import '../../shared/hooks/vehicle_deletion.dart';
 import '../../shared/widgets/app_footer.dart';
-import '../../shared/widgets/kpi_card.dart';
+import '../../shared/widgets/brand_art.dart';
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/tw.dart';
 import '../fleet/fleet_screen.dart' show monthStartIso;
@@ -129,38 +129,12 @@ class _GarageListState extends ConsumerState<GarageListScreen>
                   padding: EdgeInsets.symmetric(horizontal: sp(4)),
                   child: ScreenHeader(
                     title: l.vehiclesDetailGarage,
-                    subtitle: l.maintenanceFleetSubtitle,
                     backTo: '/settings',
                     actions: [
-                      Pressed(
-                        opacity: 0.8,
-                        semanticLabel: l.maintenanceFleetReport,
-                        onTap: () => context.openLegacy('/reports?tab=general'),
-                        child: Padding(
-                          // hitSlop 8
-                          padding: const EdgeInsets.all(8),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: sp(3),
-                              vertical: sp(2),
-                            ),
-                            decoration: BoxDecoration(
-                              color: p.backgroundElevated,
-                              border: Border.all(color: p.border),
-                              borderRadius: BorderRadius.circular(9999),
-                            ),
-                            child: ExcludeSemantics(
-                              child: Text(
-                                l.maintenanceFleetReport,
-                                style: tw(
-                                  TwSize.sm,
-                                  TwWeight.semibold,
-                                  p.foreground,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                      HeaderAddButton(
+                        label: l.commonAdd,
+                        semanticLabel: l.vehiclesAddCar,
+                        onTap: () => context.openLegacy('/vehicle-form'),
                       ),
                     ],
                   ),
@@ -242,47 +216,63 @@ class _GarageListState extends ConsumerState<GarageListScreen>
 
   Widget _list(AppPalette p, AppLocalizations l, FleetTotals totals) {
     final f = ref.watch(appFormatProvider);
-    final income = totals.periodIncome == 0 ? 1000 : totals.periodIncome;
     final rows = _summary?.rows ?? const <FleetRow>[];
     return ListView(
       padding: EdgeInsets.fromLTRB(sp(4), sp(1), sp(4), sp(24)),
       children: [
-        IntrinsicHeight(
+        // App UI design: the month's net on the brand hero, with Report.
+        Container(
+          padding: EdgeInsets.fromLTRB(sp(5), sp(4), sp(4), sp(4)),
+          decoration: BoxDecoration(
+            color: p.brand,
+            borderRadius: BorderRadius.circular(24),
+          ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: sp(3),
             children: [
-              KpiCard(
-                icon: Ionicons.trendingUp,
-                label: l.maintenanceFleetMonthNet,
-                value: totals.net,
-                target: 0,
-                ranges: [
-                  -income.abs() * 0.5,
-                  0,
-                  income.abs() * 2 > 1000 ? income.abs() * 2 : 1000,
-                ],
-                rangeLabels: [
-                  l.maintenanceFleetRangesNetLoss,
-                  l.maintenanceFleetRangesNetBreakEven,
-                  l.maintenanceFleetRangesNetProfit,
-                ],
-                targetLabel: l.maintenanceFleetRangesNetBreakEven,
-                formatValue: f.money,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.maintenanceFleetMonthNet,
+                      style: tw(TwSize.sm, TwWeight.medium, p.onBrand),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        f.money(totals.net),
+                        style: tw(
+                          TwSize.x3l,
+                          TwWeight.bold,
+                          p.onBrand,
+                          mono: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              KpiCard(
-                icon: Ionicons.notifications,
-                label: l.maintenanceFleetOpenReminders,
-                value: totals.openReminders,
-                target: 0,
-                ranges: const [0, 2, 10],
-                rangeLabels: [
-                  l.maintenanceFleetRangesRemindersClear,
-                  l.maintenanceFleetRangesRemindersDueSoon,
-                  l.maintenanceFleetRangesRemindersOverdue,
-                ],
-                targetLabel: l.maintenanceFleetRangesRemindersClear,
-                lowerIsBetter: true,
+              Pressed(
+                opacity: 0.8,
+                semanticLabel: l.maintenanceFleetReport,
+                onTap: () => context.openLegacy('/reports?tab=general'),
+                child: Container(
+                  height: 48,
+                  padding: EdgeInsets.symmetric(horizontal: sp(5)),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      l.maintenanceFleetReport,
+                      style: tw(TwSize.base, TwWeight.semibold, p.brand),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -310,7 +300,7 @@ class _GarageListState extends ConsumerState<GarageListScreen>
             ),
           )
         else ...[
-          for (final row in rows)
+          for (final (n, row) in rows.indexed)
             if (_vehicles.where((v) => v.id == row.vehicleId).firstOrNull
                 case final vehicle?)
               Padding(
@@ -318,12 +308,11 @@ class _GarageListState extends ConsumerState<GarageListScreen>
                 child: _GarageVehicleRow(
                   vehicle: vehicle,
                   row: row,
+                  band: [p.brand, p.amberFill, p.hero][n % 3],
                   onDelete: _deletion.requestDelete,
                   onSelect: (v) => _select(v),
                 ),
               ),
-          SizedBox(height: sp(4)),
-          _addButton(p, l, icon: true),
         ],
       ],
     );
@@ -336,10 +325,14 @@ class _GarageVehicleRow extends ConsumerWidget {
     required this.row,
     required this.onDelete,
     required this.onSelect,
+    required this.band,
   });
 
   final Vehicle vehicle;
   final FleetRow row;
+
+  /// The car band's colour (App UI design cycles brand, amber, ink).
+  final Color band;
   final void Function(Vehicle) onDelete;
   final void Function(Vehicle) onSelect;
 
@@ -355,54 +348,32 @@ class _GarageVehicleRow extends ConsumerWidget {
         scaledFontSize(context, base, max: max);
     final metricLabelSize = scaled(11, 13);
     final metricValueSize = scaled(13, 16);
-    final icon = row.odometerUnit == OdometerUnit.hours
-        ? Ionicons.time
-        : row.vehicleType == 'Boat'
-        ? Ionicons.boat
-        : row.vehicleType == 'Airplane'
-        ? Ionicons.airplane
-        : Ionicons.carSport;
     final driver = row.driverNames.isNotEmpty
         ? row.driverNames.join(' · ')
         : row.driverName ?? l.maintenanceFleetUnassigned;
-    Widget metric(String caption, String value, Color color) => Expanded(
-      child: Container(
-        padding: EdgeInsets.all(sp(2)),
-        decoration: BoxDecoration(
-          color: p.background,
-          borderRadius: BorderRadius.circular(radiusXl),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              caption,
-              style: tw(
-                TwSize.xs,
-                TwWeight.regular,
-                p.foregroundMuted,
-              ).copyWith(fontSize: metricLabelSize),
-            ),
-            Text(
-              value,
-              style: tw(
-                TwSize.sm,
-                TwWeight.regular,
-                color,
-                mono: true,
-              ).copyWith(fontSize: metricValueSize),
-            ),
-          ],
-        ),
+    Widget metric(String caption, String value) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            caption,
+            style: tw(
+              TwSize.sm,
+              TwWeight.regular,
+              p.foreground,
+            ).copyWith(fontSize: metricLabelSize + 2),
+          ),
+          Text(
+            value,
+            style: tw(
+              TwSize.base,
+              TwWeight.regular,
+              p.foreground,
+              mono: true,
+            ).copyWith(fontSize: metricValueSize + 2),
+          ),
+        ],
       ),
-    );
-    Widget pill(Widget child, Color color) => Container(
-      padding: EdgeInsets.symmetric(horizontal: sp(2), vertical: sp(0.5)),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(9999),
-      ),
-      child: child,
     );
     final actions = [
       (
@@ -435,12 +406,12 @@ class _GarageVehicleRow extends ConsumerWidget {
       ),
     ].where((a) => a.allowed);
 
+    final reminders = row.openReminders;
     return Container(
-      padding: EdgeInsets.all(sp(4)),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius3xl),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -451,22 +422,73 @@ class _GarageVehicleRow extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  spacing: sp(3),
-                  children: [
-                    Expanded(
-                      child: Row(
+                // App UI design: a coloured band with the car and a status
+                // chip.
+                Container(
+                  height: 112,
+                  color: band,
+                  child: Stack(
+                    children: [
+                      PositionedDirectional(
+                        end: 14,
+                        bottom: 4,
+                        width: 190,
+                        height: 92,
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: CustomPaint(painter: StoreCarPainter()),
+                        ),
+                      ),
+                      PositionedDirectional(
+                        start: 14,
+                        top: 14,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFFFFF),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 6,
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: reminders > 0 ? p.danger : p.live,
+                                ),
+                              ),
+                              Text(
+                                reminders > 0
+                                    ? l.maintenanceFleetRemindersDue(reminders)
+                                    : l.maintenanceFleetRangesRemindersClear,
+                                style: tw(
+                                  TwSize.sm,
+                                  TwWeight.semibold,
+                                  const Color(0xFF102524),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: sp(3),
+                    children: [
+                      Row(
                         spacing: sp(3),
                         children: [
-                          Container(
-                            width: sp(10),
-                            height: sp(10),
-                            decoration: BoxDecoration(
-                              color: p.brand.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(icon, size: 18, color: p.brand),
-                          ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -474,113 +496,70 @@ class _GarageVehicleRow extends ConsumerWidget {
                                 Text(
                                   row.name ?? '${row.make} ${row.model}',
                                   style: tw(
-                                    TwSize.base,
-                                    TwWeight.semibold,
+                                    TwSize.lg,
+                                    TwWeight.bold,
                                     p.foreground,
-                                  ).copyWith(fontSize: scaled(16, 20)),
+                                  ).copyWith(fontSize: scaled(18, 22)),
                                 ),
                                 Text(
                                   '$driver · ${f.km(row.odometer, row.odometerUnit.name)}',
                                   style: tw(
-                                    TwSize.xs,
+                                    TwSize.sm,
                                     TwWeight.regular,
-                                    p.foregroundMuted,
-                                  ).copyWith(fontSize: scaled(11, 13)),
+                                    p.foreground,
+                                  ).copyWith(fontSize: scaled(13, 15)),
                                 ),
                               ],
                             ),
                           ),
+                          Text(
+                            f.money(net),
+                            style: tw(
+                              TwSize.lg,
+                              TwWeight.semibold,
+                              p.foreground,
+                              mono: true,
+                            ).copyWith(fontSize: scaled(18, 22)),
+                          ),
                         ],
                       ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        f.money(net),
-                        textAlign: TextAlign.right,
-                        style: tw(
-                          TwSize.lg,
-                          TwWeight.semibold,
-                          p.foreground,
-                          mono: true,
-                        ).copyWith(fontSize: scaled(18, 22)),
+                      Row(
+                        spacing: sp(3),
+                        children: [
+                          metric(
+                            l.maintenanceFleetIncome,
+                            f.money(row.periodIncome),
+                          ),
+                          metric(
+                            l.maintenanceFleetSpend,
+                            f.money(row.periodSpend),
+                          ),
+                          metric(
+                            l.maintenanceFleetCostPerUnit(unit),
+                            row.costPerUnit > 0
+                                ? f.money(row.costPerUnit)
+                                : '—',
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: sp(3)),
-                Row(
-                  spacing: sp(3),
-                  children: [
-                    metric(
-                      l.maintenanceFleetIncome,
-                      f.money(row.periodIncome),
-                      p.live,
-                    ),
-                    metric(
-                      l.maintenanceFleetSpend,
-                      f.money(row.periodSpend),
-                      p.brand,
-                    ),
-                    metric(
-                      l.maintenanceFleetCostPerUnit(unit),
-                      row.costPerUnit > 0 ? f.money(row.costPerUnit) : '—',
-                      p.foregroundMuted,
-                    ),
-                  ],
-                ),
-                SizedBox(height: sp(3)),
-                Wrap(
-                  spacing: sp(2),
-                  runSpacing: sp(2),
-                  children: [
-                    if (row.openReminders > 0)
-                      pill(
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: sp(1),
-                          children: [
-                            Icon(
-                              Ionicons.notifications,
-                              size: 12,
-                              color: p.brand,
-                            ),
-                            Text(
-                              l.maintenanceFleetRemindersDue(row.openReminders),
-                              style: tw(
-                                TwSize.xs,
-                                TwWeight.regular,
-                                p.brand,
-                              ).copyWith(fontSize: scaled(10, 12)),
-                            ),
-                          ],
-                        ),
-                        p.brand.withValues(alpha: 0.15),
-                      ),
-                    if (row.lastServiceDate case final date?)
-                      pill(
+                      if (row.lastServiceDate case final date?)
                         Text(
                           l.maintenanceFleetLastService(date),
                           style: tw(
                             TwSize.xs,
                             TwWeight.regular,
                             p.foregroundMuted,
-                          ).copyWith(fontSize: scaled(10, 12)),
+                          ).copyWith(fontSize: scaled(12, 14)),
                         ),
-                        p.backgroundElevated,
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: sp(3)),
-          Container(
-            padding: EdgeInsets.only(top: sp(3)),
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: p.border)),
-            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(sp(2), sp(2), sp(2), sp(2)),
             child: Row(
-              spacing: sp(2),
               children: [
                 for (final a in actions)
                   Expanded(
@@ -589,27 +568,26 @@ class _GarageVehicleRow extends ConsumerWidget {
                       onTap: a.action,
                       child: Container(
                         constraints: BoxConstraints(minHeight: sp(12)),
-                        padding: EdgeInsets.symmetric(vertical: sp(2)),
-                        decoration: BoxDecoration(
-                          color: p.backgroundElevated,
-                          borderRadius: BorderRadius.circular(radiusXl),
-                        ),
+                        alignment: Alignment.center,
                         child: ExcludeSemantics(
-                          child: Column(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: sp(1),
+                            spacing: 6,
                             children: [
                               Icon(
                                 a.icon,
-                                size: 21,
+                                size: 18,
                                 color: a.key == 'delete' ? p.danger : p.brand,
                               ),
-                              Text(
-                                a.label,
-                                style: tw(
-                                  TwSize.xs,
-                                  TwWeight.semibold,
-                                  a.key == 'delete' ? p.danger : p.foreground,
+                              Flexible(
+                                child: Text(
+                                  a.label,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tw(
+                                    TwSize.sm,
+                                    TwWeight.semibold,
+                                    a.key == 'delete' ? p.danger : p.brand,
+                                  ),
                                 ),
                               ),
                             ],
