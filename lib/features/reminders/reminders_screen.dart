@@ -420,15 +420,30 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                 : l.maintenanceAddVehicleFirst,
           )
         else
-          for (final (i, item) in visible.indexed) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _ItemCard(
-              item: item,
-              owner: _vehicles.where((v) => v.id == item.vehicleId).firstOrNull,
-              format: f,
-              onTap: () => _view(item),
+          // App UI design: the reminders as rows of one card.
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: p.card,
+              borderRadius: BorderRadius.circular(22),
             ),
-          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, item) in visible.indexed) ...[
+                  if (i > 0) Container(height: 1, color: p.background),
+                  _ItemCard(
+                    item: item,
+                    owner: _vehicles
+                        .where((v) => v.id == item.vehicleId)
+                        .firstOrNull,
+                    format: f,
+                    onTap: () => _view(item),
+                  ),
+                ],
+              ],
+            ),
+          ),
         if (showSuggestions) ...[
           const SizedBox(height: 12),
           _suggestionsFooter(context, l, p, vehicle),
@@ -563,63 +578,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
 
 /// A rounded card whose one coloured edge follows the corner curve, as an
 /// RN view with a wider `borderTop`/`borderLeft` does.
-class _AccentCard extends StatelessWidget {
-  const _AccentCard({
-    required this.radius,
-    required this.accent,
-    required this.edge,
-    required this.width,
-    required this.child,
-  });
-
-  final double radius;
-  final Color accent;
-  final AxisDirection edge;
-  final double width;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: p.card,
-          borderRadius: BorderRadius.circular(radius),
-        ),
-        child: Stack(
-          children: [
-            Padding(
-              padding: switch (edge) {
-                AxisDirection.up => EdgeInsets.only(top: width - 1),
-                _ => EdgeInsetsDirectional.only(start: width - 1),
-              },
-              child: child,
-            ),
-            if (edge == AxisDirection.up)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: width,
-                child: ColoredBox(color: accent),
-              )
-            else
-              PositionedDirectional(
-                top: 0,
-                bottom: 0,
-                start: 0,
-                width: width,
-                child: ColoredBox(color: accent),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// One segment of the filter control.
 class _FilterChip extends StatelessWidget {
   const _FilterChip({
@@ -785,80 +743,62 @@ class _ItemCard extends StatelessWidget {
       if (item.dueOdometer != null)
         format.km(item.dueOdometer!, owner?.odometerUnit.name),
     ].join(' · ');
+    // App UI design: a status dot, what and how often, then the status
+    // and when it is due at the end.
     return Pressed(
       opacity: 0.8,
       semanticLabel: item.title,
       onTap: onTap,
-      child: _AccentCard(
-        radius: radius3xl,
-        accent: color,
-        edge: AxisDirection.left,
-        width: 4,
-        child: Padding(
-          padding: EdgeInsets.all(sp(4)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: sp(3),
-            children: [
-              Row(
-                spacing: sp(3),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3.5)),
+        child: Row(
+          spacing: sp(3),
+          children: [
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
                 children: [
-                  Container(
-                    width: sp(11),
-                    height: sp(11),
-                    decoration: BoxDecoration(
-                      color: color.withAlpha(0x1F),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      repeats ? Ionicons.repeat : Ionicons.notificationsOutline,
-                      size: 23,
-                      color: color,
-                    ),
+                  Text(
+                    item.title,
+                    style: tw(
+                      TwSize.base,
+                      TwWeight.bold,
+                      p.foreground,
+                    ).copyWith(fontSize: 17),
                   ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: sp(1),
-                      children: [
-                        Text(
-                          item.title,
-                          style: tw(TwSize.lg, TwWeight.bold, p.foreground),
-                        ),
-                        Text(
-                          '${owner?.displayName ?? ''} · ${repeats ? l.maintenanceUnifiedRepeating : l.maintenanceUnifiedOneTime}',
-                          style: tw(
-                            TwSize.xs,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Ionicons.chevronForward,
-                    size: 18,
-                    color: p.foregroundMuted,
-                    textDirection: Directionality.of(context),
+                  Text(
+                    '${owner?.displayName ?? ''} · ${repeats ? l.maintenanceUnifiedRepeating : l.maintenanceUnifiedOneTime}',
+                    style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                   ),
                 ],
               ),
-              Text(
-                attentionStatusLabel(l, item.status),
-                style: tw(TwSize.sm, TwWeight.semibold, color),
-              ),
-              Text(
-                due.isEmpty ? l.maintenanceUnifiedNoDate : due,
-                style: tw(
-                  TwSize.xs,
-                  TwWeight.regular,
-                  p.foregroundMuted,
-                  mono: true,
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 2,
+              children: [
+                Text(
+                  attentionStatusLabel(l, item.status),
+                  style: tw(TwSize.sm, TwWeight.semibold, color),
                 ),
-              ),
-            ],
-          ),
+                Text(
+                  due.isEmpty ? l.maintenanceUnifiedNoDate : due,
+                  style: tw(
+                    TwSize.sm,
+                    TwWeight.medium,
+                    p.foreground,
+                    mono: true,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
