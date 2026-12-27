@@ -14,6 +14,8 @@ import '../../data/activity/record_search.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../shared/alert.dart';
+import '../../shared/day_label.dart';
+import '../../shared/log_form/form_chrome.dart' show ChoicePill;
 import '../../shared/focus_task.dart';
 import '../../shared/labels.dart';
 import '../../shared/widgets/empty_screen.dart';
@@ -140,6 +142,29 @@ class _HistoryState extends ConsumerState<HistoryScreen>
               matchesTimelineItem(item, _query, labels),
         )
         .toList();
+    final typeOptions = <SearchTypeOption>[
+      (key: 'all', label: l.maintenanceReportsFilterAll(_items.length)),
+      for (final kind in ActivityKind.values)
+        (
+          key: kind.name,
+          label:
+              '${recordTypeLabel(l, kind)} (${_items.where((i) => i.kind == kind).length})',
+        ),
+    ];
+    final lang = ref.watch(languageProvider).languageCode;
+    final unit = _vehicles
+        .where((v) => v.id == _selectedId)
+        .firstOrNull
+        ?.odometerUnit
+        .name;
+    final groups = <({String date, int offset, List<TimelineItem> items})>[];
+    for (final (i, item) in visible.indexed) {
+      if (groups.isNotEmpty && groups.last.date == item.date) {
+        groups.last.items.add(item);
+      } else {
+        groups.add((date: item.date, offset: i, items: [item]));
+      }
+    }
     final filtering =
         _query.trim().isNotEmpty ||
         _typeFilter != 'all' ||
@@ -150,38 +175,44 @@ class _HistoryState extends ConsumerState<HistoryScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // App UI design: back square, title, search square.
             Padding(
-              padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(6)),
+              padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(4)),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: sp(3),
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l.maintenanceHistory,
-                      style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
+                  _squareButton(
+                    p,
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Ionicons.chevronForward
+                        : Ionicons.chevronBack,
+                    p.foreground,
+                    l.commonClose,
+                    () => context.popOrHome(),
+                  ),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.maintenanceHistory,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tw(
+                          TwSize.x2l,
+                          TwWeight.bold,
+                          p.foreground,
+                        ).copyWith(fontSize: 28),
+                      ),
                     ),
                   ),
-                  Row(
-                    spacing: sp(2),
-                    children: [
-                      _roundButton(
-                        p,
-                        _searchOpen ? Ionicons.close : Ionicons.search,
-                        _searchOpen ? p.brand : p.foreground,
-                        _searchOpen
-                            ? l.commonSearchCloseSearch
-                            : l.commonSearchSearchRecords,
-                        _toggleSearch,
-                      ),
-                      _roundButton(
-                        p,
-                        Ionicons.close,
-                        p.foreground,
-                        l.commonClose,
-                        () => context.popOrHome(),
-                      ),
-                    ],
+                  _squareButton(
+                    p,
+                    _searchOpen ? Ionicons.close : Ionicons.search,
+                    _searchOpen ? p.brand : p.foreground,
+                    _searchOpen
+                        ? l.commonSearchCloseSearch
+                        : l.commonSearchSearchRecords,
+                    _toggleSearch,
                   ),
                 ],
               ),
@@ -195,22 +226,31 @@ class _HistoryState extends ConsumerState<HistoryScreen>
                     selectedId: _selectedId,
                     onSelect: _select,
                   ),
+                  if (!_searchOpen)
+                    // App UI design: the type filter always to hand.
+                    Padding(
+                      padding: EdgeInsets.only(top: sp(3)),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          spacing: sp(2),
+                          children: [
+                            for (final o in typeOptions)
+                              ChoicePill(
+                                label: o.label,
+                                active: _typeFilter == o.key,
+                                onTap: () =>
+                                    setState(() => _typeFilter = o.key),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   if (_searchOpen)
                     SearchPanel(
                       query: _query,
                       onQuery: (q) => setState(() => _query = q),
-                      typeOptions: [
-                        (
-                          key: 'all',
-                          label: l.maintenanceReportsFilterAll(_items.length),
-                        ),
-                        for (final kind in ActivityKind.values)
-                          (
-                            key: kind.name,
-                            label:
-                                '${recordTypeLabel(l, kind)} (${_items.where((i) => i.kind == kind).length})',
-                          ),
-                      ],
+                      typeOptions: typeOptions,
                       typeFilter: _typeFilter,
                       onTypeFilter: (key) => setState(() => _typeFilter = key),
                       range: _range,
@@ -224,26 +264,42 @@ class _HistoryState extends ConsumerState<HistoryScreen>
                         typeFiltered.length,
                       ),
                     ),
-                  if (visible.isNotEmpty)
+                  // App UI design: the records grouped under day headings.
+                  for (final (index, group) in groups.indexed) ...[
                     Padding(
-                      padding: EdgeInsets.only(top: sp(2)),
-                      child: RecordTimeline(
-                        items: visible,
-                        recapItems: _items,
-                        showMonthlyRecaps: !filtering,
-                        unit: _vehicles
-                            .where((v) => v.id == _selectedId)
-                            .firstOrNull
-                            ?.odometerUnit
-                            .name,
-                        onEdit: (item) => context.openLegacy(item.editLocation),
-                        onDelete: _requestDelete,
-                        onView: (item) => context.openLegacy(item.viewLocation),
-                        adPlacement: (offset: 0, total: visible.length),
+                      padding: EdgeInsetsDirectional.only(
+                        top: sp(index == 0 ? 4 : 2),
+                        bottom: sp(2),
+                        start: sp(1),
                       ),
-                    )
-                  else if (_loaded)
-                    _empty(p, l),
+                      child: Text(
+                        dayHeading(l, group.date, lang),
+                        style: tw(
+                          TwSize.sm,
+                          TwWeight.semibold,
+                          p.foregroundMuted,
+                        ),
+                      ),
+                    ),
+                    RecordTimeline(
+                      items: group.items,
+                      recapItems: _items,
+                      showMonthlyRecaps:
+                          !filtering &&
+                          (index == 0 ||
+                              groups[index - 1].date.substring(0, 7) !=
+                                  group.date.substring(0, 7)),
+                      unit: unit,
+                      onEdit: (item) => context.openLegacy(item.editLocation),
+                      onDelete: _requestDelete,
+                      onView: (item) => context.openLegacy(item.viewLocation),
+                      adPlacement: (
+                        offset: group.offset,
+                        total: visible.length,
+                      ),
+                    ),
+                  ],
+                  if (visible.isEmpty && _loaded) _empty(p, l),
                 ],
               ),
             ),
@@ -253,7 +309,7 @@ class _HistoryState extends ConsumerState<HistoryScreen>
     );
   }
 
-  Widget _roundButton(
+  Widget _squareButton(
     AppPalette p,
     IconData icon,
     Color color,
@@ -264,11 +320,11 @@ class _HistoryState extends ConsumerState<HistoryScreen>
     semanticLabel: label,
     onTap: onTap,
     child: Container(
-      width: sp(10),
-      height: sp(10),
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
-        color: p.backgroundElevated,
-        shape: BoxShape.circle,
+        color: p.card,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Icon(icon, size: 22, color: color),
     ),

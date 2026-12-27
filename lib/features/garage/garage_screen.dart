@@ -18,6 +18,7 @@ import '../../app/router.dart';
 import '../../app/session.dart';
 import '../../app/theme.dart';
 import '../../core/dates.dart';
+import '../../shared/day_label.dart';
 import '../../data/activity/activity.dart';
 import '../../data/activity/dashboard.dart';
 import '../../data/activity/record_search.dart';
@@ -420,12 +421,12 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
     for (final (index, group) in groups.indexed) {
       final adOffset = before;
       before += group.items.length;
-      final offset = _daysFromToday(group.date);
+      final offset = daysFromToday(group.date);
       final label = offset == 0
           ? l.vehiclesDashboardToday
           : offset == -1
           ? l.vehiclesDashboardYesterday
-          : _shortDay(group.date, lang);
+          : shortDay(group.date, lang);
       if (index > 0) yield SizedBox(height: sp(4));
       yield Padding(
         padding: EdgeInsets.only(bottom: sp(1)),
@@ -540,20 +541,6 @@ class _GarageScreenState extends ConsumerState<GarageScreen>
             onTap: () => context.openLegacy('/checklist-form'),
           );
   }
-}
-
-/// Legacy `daysBetweenToday`: whole local days from today to [iso].
-int? _daysFromToday(String iso) {
-  final d = DateTime.tryParse('${iso}T00:00:00');
-  if (d == null) return null;
-  final t = DateTime.parse('${todayIso()}T00:00:00');
-  return jsRound(d.difference(t).inMilliseconds / 86400000);
-}
-
-/// Legacy `shortDayLabel`: "Dec 3", "3 dic", ...; the raw date if invalid.
-String _shortDay(String iso, String lang) {
-  final d = DateTime.tryParse('${iso}T00:00:00');
-  return d == null ? iso : DateFormat.MMMd(lang).format(d);
 }
 
 class _SectionHead extends StatelessWidget {
