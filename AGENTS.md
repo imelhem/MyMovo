@@ -3,6 +3,7 @@
 MyMovo is moving from React Native (Expo) to Flutter. The Flutter app lives at the repo root (Flutter 3.50 / Dart 3.14, `material_ui`, Riverpod 3, drift, go_router, gen-l10n). The shipped Expo app lives in `legacy-rn/`.
 
 - **Progress:** `docs/migration/TRACKER.md`. Update the rows you touch in the same change.
+- **App UI redesign:** `docs/ui/UI_BOARD_STATUS.md` holds each design board's status (fully reflected, partial or pending, and why) with board, with-data and empty screenshots. Read it before UI work instead of rechecking screens; after a UI change, regenerate the shots with `sh tool/ui_shots/run.sh` and update the entry.
 - **Open items that need the owner** (credentials, devices, product decisions): `README.md`, section of that name. Read it before starting release, upgrade-QA, security or translation work, and update it when one is settled.
 - **Plan and reasoning:** `docs/FLUTTER_MIGRATION_PLAN.md`. Read the section your task names.
 - **Behaviour to port:** `docs/SCREENS.md`, `docs/DATA_FUNCTIONS.md`, `docs/UI_FUNCTIONS.md`, and the legacy source itself.

@@ -48,14 +48,17 @@ class ColorThemePicker extends ConsumerWidget {
             l.settingsColorThemeTitle,
             style: tw(TwSize.lg, TwWeight.semibold, p.foreground),
           ),
-          GridView.count(
-            crossAxisCount: 2,
+          // A fixed tile height: an aspect ratio overflowed on narrow phones.
+          GridView(
             shrinkWrap: true,
             padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: sp(3),
-            crossAxisSpacing: sp(3),
-            childAspectRatio: 1.25,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: sp(3),
+              crossAxisSpacing: sp(3),
+              mainAxisExtent: 140,
+            ),
             children: [
               for (final theme in AppColorTheme.values)
                 _Swatch(
