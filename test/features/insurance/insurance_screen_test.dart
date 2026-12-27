@@ -35,6 +35,11 @@ Future<void> seedPolicy(
 double top(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dy;
 
+/// The policy list (the scope pills scroll sideways above it).
+final _list = find.byWidgetPredicate(
+  (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+);
+
 void main() {
   test('sorts by urgency, then days left, then newest', () async {
     final db = openMemoryDatabase();
@@ -70,11 +75,15 @@ void main() {
     expect(find.text('Insurance'), findsOneWidget);
     // The expired premium does not count.
     expect(find.text(r'$1,400.00'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Soon'), 100);
+    await tester.scrollUntilVisible(find.text('Soon'), 100, scrollable: _list);
     // The policy's status, and the summary's count when still built.
     expect(find.text('Expiring soon'), findsWidgets);
     expect(find.text('10 d left'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('5 d ago'), 100);
+    await tester.scrollUntilVisible(
+      find.text('5 d ago'),
+      100,
+      scrollable: _list,
+    );
     expect(find.text('Expired'), findsOneWidget);
   });
 
@@ -110,7 +119,7 @@ void main() {
       '/insurance',
       seed: (db) => seedPolicy(db, 'Acme', end: inDays(200)),
     );
-    await tester.scrollUntilVisible(find.text('Acme'), 100);
+    await tester.scrollUntilVisible(find.text('Acme'), 100, scrollable: _list);
     await tester.longPress(find.text('Acme'));
     await drainIo(tester);
     // The menu, then its confirmation.

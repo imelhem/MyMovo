@@ -1722,5 +1722,7 @@
   "schedulesFormWhicheverFirst": "Что наступит раньше",
   "maintenanceChecklistsToGo": "Осталось: {count}",
   "maintenanceChecklistsSavedAsYouTick": "Сохраняется при отметке.",
-  "logsSwipeToDelete": "Смахните строку, чтобы удалить её."
+  "logsSwipeToDelete": "Смахните строку, чтобы удалить её.",
+  "insuranceListPastPolicies": "Прошлые полисы",
+  "insuranceListPerYear": "в год"
 }

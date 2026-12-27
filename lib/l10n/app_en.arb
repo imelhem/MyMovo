@@ -8150,5 +8150,13 @@
   "logsSwipeToDelete": "Swipe a row to delete it.",
   "@logsSwipeToDelete": {
     "description": "Hint under the fuel and expense log lists (App UI design)."
+  },
+  "insuranceListPastPolicies": "Past policies",
+  "@insuranceListPastPolicies": {
+    "description": "Heading over expired and cancelled policies on the insurance list (App UI design)."
+  },
+  "insuranceListPerYear": "a year",
+  "@insuranceListPerYear": {
+    "description": "Under a policy's premium on the insurance list: the premium is yearly (App UI design)."
   }
 }

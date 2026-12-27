@@ -339,5 +339,19 @@
     "ar": "اسحب الصف لحذفه.",
     "es": "Desliza una fila para eliminarla.",
     "ru": "Смахните строку, чтобы удалить её."
+  },
+  "insuranceListPastPolicies": {
+    "description": "Heading over expired and cancelled policies on the insurance list (App UI design).",
+    "en": "Past policies",
+    "ar": "وثائق سابقة",
+    "es": "Pólizas anteriores",
+    "ru": "Прошлые полисы"
+  },
+  "insuranceListPerYear": {
+    "description": "Under a policy's premium on the insurance list: the premium is yearly (App UI design).",
+    "en": "a year",
+    "ar": "سنوياً",
+    "es": "al año",
+    "ru": "в год"
   }
 }

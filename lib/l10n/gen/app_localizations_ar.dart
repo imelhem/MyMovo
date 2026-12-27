@@ -6269,4 +6269,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logsSwipeToDelete => 'اسحب الصف لحذفه.';
+
+  @override
+  String get insuranceListPastPolicies => 'وثائق سابقة';
+
+  @override
+  String get insuranceListPerYear => 'سنوياً';
 }

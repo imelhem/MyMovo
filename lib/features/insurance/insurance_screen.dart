@@ -22,6 +22,7 @@ import '../../shared/widgets/app_footer.dart';
 import '../../shared/widgets/empty_screen.dart';
 import '../../shared/widgets/screen_header.dart';
 import '../../shared/widgets/swipeable_row.dart';
+import '../../shared/log_form/form_chrome.dart' show ChoicePill;
 import '../../shared/widgets/tw.dart';
 import 'insurance_labels.dart';
 
@@ -264,16 +265,14 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
                   padding: EdgeInsets.symmetric(horizontal: sp(4)),
                   child: ScreenHeader(
                     title: l.insuranceTitle,
-                    vehicles: _vehicles,
-                    selectedId: _scopeId,
-                    onSelectVehicle: _selectVehicle,
                     backTo: '/settings',
                     actions: [
-                      _allVehiclesChip(p, l),
-                      if (canCreate) HeaderAddButton(onTap: _openForm),
+                      if (canCreate)
+                        HeaderAddButton(label: l.commonAdd, onTap: _openForm),
                     ],
                   ),
                 ),
+                if (_vehicles.isNotEmpty) _scopePills(l),
                 Expanded(child: _body(p, l)),
                 const AppFooter(),
               ],
@@ -301,18 +300,40 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
         description: l.insuranceListEmptyHint,
       );
     }
+    // App UI design: expired and cancelled policies under their own
+    // heading, after the ones in force.
+    bool past(InsurancePolicy x) {
+      final st = x.effective();
+      return st == PolicyStatus.expired || st == PolicyStatus.cancelled;
+    }
+
+    final current = _policies.where((x) => !past(x)).toList();
+    final old = _policies.where(past).toList();
+    Widget card(InsurancePolicy x) => _PolicyCard(
+      key: ValueKey(x.id),
+      policy: x,
+      onOpen: () => _openForm(x.id),
+      onLongPress: () => _promptActions(x),
+      onDelete: () => _confirmDelete(x),
+    );
+    final items = <Widget>[
+      _summaryTiles(p, l),
+      ...current.map(card),
+      if (old.isNotEmpty)
+        Padding(
+          padding: EdgeInsetsDirectional.only(top: sp(2), start: sp(1)),
+          child: Text(
+            l.insuranceListPastPolicies,
+            style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted),
+          ),
+        ),
+      ...old.map(card),
+    ];
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-      itemCount: _policies.length + 1,
+      itemCount: items.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) => i == 0
-          ? _summaryTiles(p, l)
-          : _PolicyCard(
-              policy: _policies[i - 1],
-              onOpen: () => _openForm(_policies[i - 1].id),
-              onLongPress: () => _promptActions(_policies[i - 1]),
-              onDelete: () => _confirmDelete(_policies[i - 1]),
-            ),
+      itemBuilder: (context, i) => items[i],
     );
   }
 
@@ -407,43 +428,28 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
     );
   }
 
-  Widget _allVehiclesChip(AppPalette p, AppLocalizations l) {
-    final on = _scopeResolved && _scopeId == null;
-    return Semantics(
-      selected: on,
-      child: Pressed(
-        opacity: 0.8,
-        semanticLabel: l.insuranceListAllVehicles,
-        onTap: _toggleAllVehicles,
-        child: Container(
-          padding: EdgeInsetsDirectional.fromSTEB(sp(3), sp(2), sp(2.5), sp(2)),
-          decoration: BoxDecoration(
-            color: on ? p.brand : p.card,
-            borderRadius: BorderRadius.circular(999),
+  /// App UI design: the scope as a row of pills under the header, All
+  /// vehicles first (tapping it again restores the last vehicle).
+  Widget _scopePills(AppLocalizations l) {
+    final all = _scopeResolved && _scopeId == null;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.fromLTRB(sp(4), 0, sp(4), sp(1)),
+      child: Row(
+        spacing: sp(2),
+        children: [
+          ChoicePill(
+            label: l.insuranceListAllVehicles,
+            active: all,
+            onTap: _toggleAllVehicles,
           ),
-          child: ExcludeSemantics(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: sp(1.5),
-              children: [
-                Icon(
-                  Ionicons.albumsOutline,
-                  size: 16,
-                  color: on ? p.onBrand : p.foregroundMuted,
-                ),
-                Text(
-                  l.insuranceListAllVehicles,
-                  maxLines: 1,
-                  style: tw(
-                    TwSize.sm,
-                    TwWeight.semibold,
-                    on ? p.onBrand : p.foreground,
-                  ),
-                ),
-              ],
+          for (final v in _vehicles)
+            ChoicePill(
+              label: v.displayName,
+              active: !all && v.id == _scopeId,
+              onTap: () => _selectVehicle(v.id),
             ),
-          ),
-        ),
+        ],
       ),
     );
   }
@@ -451,6 +457,7 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
 
 class _PolicyCard extends ConsumerWidget {
   const _PolicyCard({
+    super.key,
     required this.policy,
     required this.onOpen,
     required this.onLongPress,
@@ -557,14 +564,23 @@ class _PolicyCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Text(
-                    f.money(policy.premium),
-                    style: tw(
-                      TwSize.lg,
-                      TwWeight.semibold,
-                      p.foreground,
-                      mono: true,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        f.money(policy.premium),
+                        style: tw(
+                          TwSize.lg,
+                          TwWeight.semibold,
+                          p.foreground,
+                          mono: true,
+                        ),
+                      ),
+                      Text(
+                        l.insuranceListPerYear,
+                        style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                      ),
+                    ],
                   ),
                 ],
               ),

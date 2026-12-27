@@ -10671,6 +10671,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swipe a row to delete it.'**
   String get logsSwipeToDelete;
+
+  /// Heading over expired and cancelled policies on the insurance list (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'Past policies'**
+  String get insuranceListPastPolicies;
+
+  /// Under a policy's premium on the insurance list: the premium is yearly (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'a year'**
+  String get insuranceListPerYear;
 }
 
 class _AppLocalizationsDelegate

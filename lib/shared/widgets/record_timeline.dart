@@ -383,10 +383,12 @@ class _TimelineRow extends ConsumerWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: p.background,
+                      color: p.backgroundElevated,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(meta.icon, size: 20, color: meta.color),
+                    // App UI design: brand glyphs on a neutral tile; the
+                    // kind reads from the icon and the title.
+                    child: Icon(meta.icon, size: 20, color: p.brand),
                   ),
                   Expanded(
                     child: Column(
@@ -426,6 +428,22 @@ class _TimelineRow extends ConsumerWidget {
                       p.foreground,
                       mono: true,
                     ).copyWith(fontSize: 16),
+                  ),
+                  // The row opens in place, so the chevron turns down.
+                  AnimatedRotation(
+                    turns: !expanded
+                        ? 0
+                        : Directionality.of(context) == TextDirection.rtl
+                        ? -0.25
+                        : 0.25,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Ionicons.chevronBack
+                          : Ionicons.chevronForward,
+                      size: 18,
+                      color: p.foregroundMuted,
+                    ),
                   ),
                 ],
               ),

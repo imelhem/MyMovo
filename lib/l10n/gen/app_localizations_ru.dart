@@ -6308,4 +6308,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get logsSwipeToDelete => 'Смахните строку, чтобы удалить её.';
+
+  @override
+  String get insuranceListPastPolicies => 'Прошлые полисы';
+
+  @override
+  String get insuranceListPerYear => 'в год';
 }

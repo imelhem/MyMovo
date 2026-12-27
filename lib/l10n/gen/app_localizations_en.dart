@@ -6236,4 +6236,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logsSwipeToDelete => 'Swipe a row to delete it.';
+
+  @override
+  String get insuranceListPastPolicies => 'Past policies';
+
+  @override
+  String get insuranceListPerYear => 'a year';
 }

@@ -1722,5 +1722,7 @@
   "schedulesFormWhicheverFirst": "أيهما يأتي أولًا",
   "maintenanceChecklistsToGo": "المتبقي: {count}",
   "maintenanceChecklistsSavedAsYouTick": "يُحفظ كل اختيار فورًا.",
-  "logsSwipeToDelete": "اسحب الصف لحذفه."
+  "logsSwipeToDelete": "اسحب الصف لحذفه.",
+  "insuranceListPastPolicies": "وثائق سابقة",
+  "insuranceListPerYear": "سنوياً"
 }

@@ -1733,5 +1733,7 @@
   "schedulesFormWhicheverFirst": "Lo que ocurra primero",
   "maintenanceChecklistsToGo": "Pendientes: {count}",
   "maintenanceChecklistsSavedAsYouTick": "Se guarda al marcar.",
-  "logsSwipeToDelete": "Desliza una fila para eliminarla."
+  "logsSwipeToDelete": "Desliza una fila para eliminarla.",
+  "insuranceListPastPolicies": "Pólizas anteriores",
+  "insuranceListPerYear": "al año"
 }
