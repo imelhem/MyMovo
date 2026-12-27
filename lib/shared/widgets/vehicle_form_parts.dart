@@ -12,6 +12,9 @@ import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../alert.dart';
 import '../log_form/form_chrome.dart';
+import '../../data/legacy/legacy_files.dart';
+import 'brand_art.dart';
+import 'card_segments.dart';
 import 'tw.dart';
 import 'vehicle_dropdown.dart';
 
@@ -66,8 +69,10 @@ Future<String?> pickVehiclePhoto(
   }
 }
 
-/// The dashed photo square with Library / Camera (and Remove) chips.
-class VehiclePhotoField extends StatelessWidget {
+/// App UI design: a brand band showing the photo (whole, uncropped) or the
+/// brand car on hills, with a Photo button that offers Library, Camera and
+/// (with a photo) Remove.
+class VehiclePhotoField extends ConsumerWidget {
   const VehiclePhotoField({
     super.key,
     required this.uri,
@@ -80,68 +85,107 @@ class VehiclePhotoField extends StatelessWidget {
   /// Called with `true` for the camera.
   final ValueChanged<bool> onPick;
 
-  /// Shows a Remove chip while there is a photo (the vehicle form only).
+  /// Offers Remove while there is a photo (the vehicle form only).
   final VoidCallback? onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final l = AppLocalizations.of(context);
-    Widget chip(String text, VoidCallback onTap, {Color? color}) => Pressed(
-      opacity: 0.7,
-      semanticLabel: text,
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
-        decoration: BoxDecoration(
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(9999),
-        ),
-        child: ExcludeSemantics(
-          child: Text(
-            text,
-            style: tw(TwSize.sm, TwWeight.regular, color ?? p.foreground),
-          ),
-        ),
-      ),
-    );
-    final size = sp(28);
+    final root = ref.watch(documentRootProvider).value;
     final photoUri = uri;
-    return Column(
-      children: [
-        Pressed(
-          opacity: 0.8,
-          semanticLabel: photoUri != null
-              ? l.vehiclesFormChangePhoto
-              : l.vehiclesFormAddPhoto,
-          onTap: () => onPick(false),
-          child: CustomPaint(
-            foregroundPainter: DashedBorderPainter(p.border),
-            child: Container(
-              width: size,
-              height: size,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: p.backgroundElevated,
-                borderRadius: BorderRadius.circular(radius2xl),
+    final file = photoUri == null || root == null
+        ? null
+        : LegacyFiles.resolve(photoUri, root);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final label = photoUri != null
+        ? l.vehiclesFormChangePhoto
+        : l.vehiclesFormAddPhoto;
+    Future<void> menu() async {
+      final choice = await showAlertButtons<String>(context, label, null, [
+        AlertButton(l.vehiclesFormLibrary, 'library'),
+        AlertButton(l.vehiclesFormCamera, 'camera'),
+        if (photoUri != null && onRemove != null)
+          AlertButton(
+            l.vehiclesFormRemovePhoto,
+            'remove',
+            style: AlertButtonStyle.destructive,
+          ),
+        AlertButton(l.commonCancel, '', style: AlertButtonStyle.cancel),
+      ]);
+      switch (choice) {
+        case 'library':
+          onPick(false);
+        case 'camera':
+          onPick(true);
+        case 'remove':
+          onRemove?.call();
+      }
+    }
+
+    return Container(
+      height: 168,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: p.brand,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (file != null)
+            Image.file(
+              file,
+              key: ValueKey(photoUri),
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            )
+          else ...[
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 86,
+              child: CustomPaint(painter: StoreHillsPainter()),
+            ),
+            Positioned(
+              left: 20,
+              bottom: 14,
+              width: 200,
+              child: AspectRatio(
+                aspectRatio:
+                    StoreScene.carBounds.width / StoreScene.carBounds.height,
+                child: Transform.flip(
+                  flipX: rtl,
+                  child: CustomPaint(painter: StoreCarPainter()),
+                ),
               ),
-              child: VehiclePhoto(
-                uri: photoUri,
-                size: size,
-                radius: radius2xl,
-                fallback: ExcludeSemantics(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: sp(1),
+            ),
+          ],
+          PositionedDirectional(
+            end: 14,
+            bottom: 14,
+            child: Pressed(
+              opacity: 0.8,
+              semanticLabel: label,
+              onTap: menu,
+              child: Container(
+                height: 44,
+                padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFFFF),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: ExcludeSemantics(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: sp(2),
                     children: [
-                      Icon(Ionicons.camera, size: 28, color: p.foregroundMuted),
+                      Icon(Ionicons.cameraOutline, size: 18, color: p.brand),
                       Text(
-                        l.vehiclesFormAddPhoto,
-                        style: tw(
-                          TwSize.xs,
-                          TwWeight.regular,
-                          p.foregroundMuted,
-                        ),
+                        label,
+                        style: tw(TwSize.base, TwWeight.semibold, p.brand),
                       ),
                     ],
                   ),
@@ -149,21 +193,8 @@ class VehiclePhotoField extends StatelessWidget {
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.only(top: sp(2)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: sp(2),
-            children: [
-              chip(l.vehiclesFormLibrary, () => onPick(false)),
-              chip(l.vehiclesFormCamera, () => onPick(true)),
-              if (photoUri != null && onRemove != null)
-                chip(l.vehiclesFormRemovePhoto, onRemove!, color: p.danger),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -181,57 +212,17 @@ class OdometerUnitSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final l = AppLocalizations.of(context);
-    Widget option(OdometerUnit unit, String text) {
-      final active = unit == value;
-      return Semantics(
-        inMutuallyExclusiveGroup: true,
-        checked: active,
-        child: Pressed(
-          opacity: 1,
-          semanticLabel: text,
-          onTap: () => onChanged(unit),
-          child: Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(vertical: sp(2)),
-            decoration: BoxDecoration(
-              color: active ? p.brand : null,
-              borderRadius: BorderRadius.circular(9999),
-            ),
-            child: ExcludeSemantics(
-              child: Text(
-                text,
-                style: tw(
-                  TwSize.sm,
-                  active ? TwWeight.semibold : TwWeight.regular,
-                  active ? p.onBrand : p.foreground,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     return LabeledGroup(
       label: l.vehiclesFormOdometerUnit,
-      child: Container(
-        padding: EdgeInsets.all(sp(1)),
-        decoration: BoxDecoration(
-          color: p.backgroundElevated,
-          borderRadius: BorderRadius.circular(9999),
-        ),
-        child: Row(
-          children: [
-            for (final (unit, text) in [
-              (OdometerUnit.km, l.vehiclesFormUnitKm),
-              (OdometerUnit.mi, l.vehiclesFormUnitMi),
-              (OdometerUnit.hours, l.vehiclesFormUnitHrs),
-            ])
-              Expanded(child: option(unit, text)),
-          ],
-        ),
+      child: CardSegments<OdometerUnit>(
+        options: [
+          (OdometerUnit.km, l.vehiclesFormUnitKm),
+          (OdometerUnit.mi, l.vehiclesFormUnitMi),
+          (OdometerUnit.hours, l.vehiclesFormUnitHrs),
+        ],
+        selected: value,
+        onSelect: onChanged,
       ),
     );
   }
@@ -262,8 +253,7 @@ class PluginHybridToggle extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: ExcludeSemantics(
             child: Row(

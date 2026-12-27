@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../data/vehicles/vehicles.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../labels.dart';
+import '../log_form/form_chrome.dart';
 import 'tw.dart';
 
 /// The required fuel type, as a wrap of single-choice pills.
@@ -26,7 +27,7 @@ class VehicleFuelTypeField extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: sp(1.5),
+      spacing: sp(2),
       children: [
         Text.rich(
           TextSpan(
@@ -38,19 +39,19 @@ class VehicleFuelTypeField extends StatelessWidget {
               ),
             ],
           ),
-          style: tw(TwSize.sm, TwWeight.medium, p.foreground),
+          style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted),
         ),
         Semantics(
           label: l.vehiclesFormFuelType,
           container: true,
-          child: Wrap(
-            spacing: sp(2),
-            runSpacing: sp(2),
+          child: PillWrap(
             children: [
               for (final option in vehicleFuelTypes)
-                _pill(p, fuelTypeLabel(l, option), option == value, () {
-                  onChanged(option);
-                }),
+                ChoicePill(
+                  label: fuelTypeLabel(l, option),
+                  active: option == value,
+                  onTap: () => onChanged(option),
+                ),
             ],
           ),
         ),
@@ -65,38 +66,4 @@ class VehicleFuelTypeField extends StatelessWidget {
       ],
     );
   }
-
-  Widget _pill(AppPalette p, String label, bool active, VoidCallback onTap) =>
-      Semantics(
-        inMutuallyExclusiveGroup: true,
-        checked: active,
-        child: Pressed(
-          semanticLabel: label,
-          onTap: onTap,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
-            decoration: BoxDecoration(
-              color: active ? p.brand : p.card,
-              border: Border.all(
-                color: active
-                    ? p.brand
-                    : error != null
-                    ? p.danger
-                    : p.border,
-              ),
-              borderRadius: BorderRadius.circular(9999),
-            ),
-            child: ExcludeSemantics(
-              child: Text(
-                label,
-                style: tw(
-                  TwSize.sm,
-                  active ? TwWeight.semibold : TwWeight.regular,
-                  active ? p.onBrand : p.foreground,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
 }

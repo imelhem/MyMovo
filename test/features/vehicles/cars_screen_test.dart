@@ -17,7 +17,7 @@ void main() {
     await tester.tap(find.text('Toyota Corolla'));
     await drainIo(tester);
     expect(find.text('Edit Vehicle'), findsOneWidget);
-    await tapVisible(tester, find.text('Cancel'));
+    await tapVisible(tester, find.bySemanticsLabel('Cancel'));
     await tester.tap(find.text('Add car'));
     await drainIo(tester);
     expect(find.byType(VehicleFormScreen), findsOneWidget);

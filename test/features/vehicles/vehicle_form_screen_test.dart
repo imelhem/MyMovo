@@ -79,7 +79,7 @@ void main() {
     expect(field('Odometer (mi)'), findsOneWidget);
     await tapVisible(tester, find.bySemanticsLabel('Truck'));
     await tapVisible(tester, find.bySemanticsLabel('Diesel'));
-    await tapVisible(tester, find.bySemanticsLabel('Yes, available'));
+    await tapVisible(tester, find.byType(Switch));
 
     await tapVisible(tester, find.bySemanticsLabel('Assigned driver').last);
     await tester.enterText(find.byType(EditableText).last, 'Ahmed');

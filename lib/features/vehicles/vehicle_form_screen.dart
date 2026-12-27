@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/format.dart';
+import '../../app/ionicons.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/js_number.dart';
@@ -229,14 +230,43 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: sp(4),
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    _editingId != null
-                        ? l.vehiclesEditVehicle
-                        : l.vehiclesAddVehicle,
-                    style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
-                  ),
+                Row(
+                  spacing: sp(3),
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          _editingId != null
+                              ? l.vehiclesEditVehicle
+                              : l.vehiclesAddVehicle,
+                          style: tw(
+                            TwSize.x2l,
+                            TwWeight.bold,
+                            p.foreground,
+                          ).copyWith(fontSize: 26),
+                        ),
+                      ),
+                    ),
+                    Pressed(
+                      opacity: 0.7,
+                      semanticLabel: l.commonCancel,
+                      onTap: _saving ? null : () => context.popOrHome(),
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: p.card,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          Ionicons.close,
+                          size: 22,
+                          color: p.foreground,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 VehiclePhotoField(
                   uri: _photoUri,
@@ -249,41 +279,69 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                     setState(() => _photoUri = null);
                   },
                 ),
-                AppFormField(
-                  label: l.vehiclesFormName,
-                  controller: _name,
-                  placeholder: l.vehiclesFormNamePlaceholder,
-                  textCapitalization: TextCapitalization.words,
+                FieldGroup(
+                  rows: [
+                    [
+                      AppFormField(
+                        label: l.vehiclesFormName,
+                        controller: _name,
+                        placeholder: l.vehiclesFormNamePlaceholder,
+                        textCapitalization: TextCapitalization.words,
+                      ),
+                    ],
+                    [
+                      AppFormField(
+                        label: l.vehiclesFormMake,
+                        controller: _make,
+                        placeholder: l.vehiclesFormMakePlaceholder,
+                        textCapitalization: TextCapitalization.words,
+                        error: _errors.make,
+                      ),
+                      AppFormField(
+                        label: l.vehiclesFormModel,
+                        controller: _model,
+                        placeholder: l.vehiclesFormModelPlaceholder,
+                        textCapitalization: TextCapitalization.words,
+                        error: _errors.model,
+                      ),
+                    ],
+                    [
+                      AppFormField(
+                        label: l.vehiclesFormYear,
+                        controller: _year,
+                        placeholder: l.vehiclesFormYearPlaceholder,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [LengthLimitingTextInputFormatter(4)],
+                        error: _errors.year,
+                        mono: true,
+                      ),
+                      AppFormField(
+                        label: l.vehiclesFormPlate,
+                        controller: _plate,
+                        placeholder: l.vehiclesFormPlatePlaceholder,
+                        textCapitalization: TextCapitalization.characters,
+                        mono: true,
+                      ),
+                    ],
+                  ],
                 ),
-                AppFormField(
-                  label: l.vehiclesFormMake,
-                  controller: _make,
-                  placeholder: l.vehiclesFormMakePlaceholder,
-                  textCapitalization: TextCapitalization.words,
-                  error: _errors.make,
+                VehicleTypePicker(
+                  value: _vehicleType,
+                  label: (type) => vehicleTypeLabel(l, type),
+                  onChanged: (type) => setState(() => _vehicleType = type),
                 ),
-                AppFormField(
-                  label: l.vehiclesFormModel,
-                  controller: _model,
-                  placeholder: l.vehiclesFormModelPlaceholder,
-                  textCapitalization: TextCapitalization.words,
-                  error: _errors.model,
+                VehicleFuelTypeField(
+                  value: _fuelType,
+                  onChanged: (value) => setState(() {
+                    _fuelType = value;
+                    _errors.fuelType = null;
+                    if (!isDieselFuel(value)) _hasAdblue = false;
+                  }),
+                  error: _errors.fuelType,
                 ),
-                AppFormField(
-                  label: l.vehiclesFormYear,
-                  controller: _year,
-                  placeholder: l.vehiclesFormYearPlaceholder,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [LengthLimitingTextInputFormatter(4)],
-                  error: _errors.year,
-                  mono: true,
-                ),
-                AppFormField(
-                  label: l.vehiclesFormPlate,
-                  controller: _plate,
-                  placeholder: l.vehiclesFormPlatePlaceholder,
-                  textCapitalization: TextCapitalization.characters,
-                  mono: true,
+                OdometerUnitSelector(
+                  value: _odometerUnit,
+                  onChanged: (unit) => setState(() => _odometerUnit = unit),
                 ),
                 AppFormField(
                   odometerPad: true,
@@ -300,24 +358,6 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                   editable: !_odometerLocked,
                   mono: true,
                 ),
-                OdometerUnitSelector(
-                  value: _odometerUnit,
-                  onChanged: (unit) => setState(() => _odometerUnit = unit),
-                ),
-                VehicleTypePicker(
-                  value: _vehicleType,
-                  label: (type) => vehicleTypeLabel(l, type),
-                  onChanged: (type) => setState(() => _vehicleType = type),
-                ),
-                VehicleFuelTypeField(
-                  value: _fuelType,
-                  onChanged: (value) => setState(() {
-                    _fuelType = value;
-                    _errors.fuelType = null;
-                    if (!isDieselFuel(value)) _hasAdblue = false;
-                  }),
-                  error: _errors.fuelType,
-                ),
                 if (isDieselFuel(_fuelType)) _adblue(p, l),
                 if (_fuelType.startsWith('Hybrid'))
                   PluginHybridToggle(
@@ -330,30 +370,15 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
                   onChanged: (ids) => setState(() => _driverIds = ids),
                   placeholder: l.maintenanceDriversAssignPlaceholder,
                 ),
-                Row(
-                  spacing: sp(2),
-                  children: [
-                    Expanded(
-                      child: _button(
-                        p,
-                        l.commonCancel,
-                        solid: false,
-                        onTap: _saving ? null : () => context.popOrHome(),
-                      ),
-                    ),
-                    Expanded(
-                      child: _button(
-                        p,
-                        _saving
-                            ? l.commonSaving
-                            : _editingId != null
-                            ? l.vehiclesFormSaveChanges
-                            : l.vehiclesFormAddVehicle,
-                        solid: true,
-                        onTap: _saving ? null : _save,
-                      ),
-                    ),
-                  ],
+                _button(
+                  p,
+                  _saving
+                      ? l.commonSaving
+                      : _editingId != null
+                      ? l.vehiclesFormSaveChanges
+                      : l.vehiclesFormAddVehicle,
+                  solid: true,
+                  onTap: _saving ? null : _save,
                 ),
               ],
             ),
@@ -363,67 +388,54 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
     );
   }
 
-  Widget _adblue(AppPalette p, AppLocalizations l) => Container(
-    padding: EdgeInsets.all(sp(4)),
-    decoration: BoxDecoration(
-      color: p.card,
-      border: Border.all(color: p.border),
-      borderRadius: BorderRadius.circular(radius2xl),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: sp(2),
-      children: [
-        Text(
-          l.vehiclesFormAdblueQuestion,
-          style: tw(TwSize.base, TwWeight.semibold, p.foreground),
-        ),
-        Text(
-          l.vehiclesFormAdblueHint,
-          style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
-        ),
-        Row(
-          spacing: sp(3),
-          children: [
-            for (final (value, text) in [
-              (true, l.vehiclesFormAdblueYes),
-              (false, l.vehiclesFormAdblueNo),
-            ])
-              Semantics(
-                inMutuallyExclusiveGroup: true,
-                checked: _hasAdblue == value,
-                child: Pressed(
-                  semanticLabel: text,
-                  onTap: () => setState(() => _hasAdblue = value),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: sp(5),
-                      vertical: sp(3),
-                    ),
-                    decoration: BoxDecoration(
-                      color: _hasAdblue == value ? p.brand : p.background,
-                      border: Border.all(
-                        color: _hasAdblue == value ? p.brand : p.border,
+  /// App UI design: a switch row. The question stays the switch's label.
+  Widget _adblue(AppPalette p, AppLocalizations l) => MergeSemantics(
+    child: Semantics(
+      label: l.vehiclesFormAdblueQuestion,
+      child: Pressed(
+        opacity: 1,
+        onTap: () => setState(() => _hasAdblue = !_hasAdblue),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(sp(4), sp(3), sp(3), sp(3)),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            spacing: sp(3),
+            children: [
+              Expanded(
+                child: ExcludeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        l.vehiclesDetailAdblueSystem,
+                        style: tw(TwSize.base, TwWeight.bold, p.foreground),
                       ),
-                      borderRadius: BorderRadius.circular(radiusXl),
-                    ),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        text,
-                        // No size class: RN's default 14px, which is text-base.
-                        style: tw(
-                          TwSize.base,
-                          TwWeight.semibold,
-                          _hasAdblue == value ? p.onBrand : p.foreground,
-                        ),
+                      Text(
+                        l.vehiclesFormAdblueHint,
+                        style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
-          ],
+              Switch(
+                value: _hasAdblue,
+                onChanged: (v) => setState(() => _hasAdblue = v),
+                activeTrackColor: p.brand,
+                inactiveTrackColor: p.border,
+                thumbColor: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+                trackOutlineColor: const WidgetStatePropertyAll(
+                  Color(0x00000000),
+                ),
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     ),
   );
 
@@ -437,11 +449,12 @@ class _VehicleFormState extends ConsumerState<VehicleFormScreen> {
     onTap: onTap,
     child: Container(
       alignment: Alignment.center,
+      constraints: const BoxConstraints(minHeight: 56),
       padding: EdgeInsets.symmetric(vertical: sp(4)),
       decoration: BoxDecoration(
         color: solid ? p.brand : p.card,
         border: solid ? null : Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Text(
         text,
