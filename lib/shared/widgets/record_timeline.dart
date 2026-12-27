@@ -193,8 +193,7 @@ class _RecordTimelineState extends ConsumerState<RecordTimeline> {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: p.card,
-              border: Border.all(color: p.border),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

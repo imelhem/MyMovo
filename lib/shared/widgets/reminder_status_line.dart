@@ -41,14 +41,13 @@ class ReminderStatusLine extends StatelessWidget {
         ? p.danger
         : soon > 0
         ? p.amberFill
-        : p.live;
+        : p.brand;
     return Container(
       key: const Key('reminder-status'),
       constraints: const BoxConstraints(minHeight: 52),
       padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
