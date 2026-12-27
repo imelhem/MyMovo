@@ -143,12 +143,13 @@ void main() {
           find.descendant(of: labelled(label), matching: find.byType(Icon)),
         )
         .color!;
-    expect(iconColor('Service / Maintenance'), p.danger);
-    expect(iconColor('Reminder'), p.amber);
+    // App UI design: every tile icon is in the brand colour.
+    expect(iconColor('Service / Maintenance'), p.brand);
+    expect(iconColor('Reminder'), p.brand);
+    expect(iconColor('Income Record'), p.brand);
+    expect(iconColor('Route / Trip'), p.brand);
     // The expense card is filled: its icon takes the ink on the fill.
     expect(iconColor('Expense Log'), p.onAmberFill);
-    expect(iconColor('Income Record'), p.live);
-    expect(iconColor('Route / Trip'), p.brand);
   });
 
   testWidgets('Arabic lays out right to left without overflow', (tester) async {

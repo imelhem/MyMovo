@@ -25,10 +25,11 @@ AppSettings settings(WidgetTester tester) =>
 void main() {
   testWidgets('shows every section with the current values', (tester) async {
     await open(tester);
-    expect(find.text('FORMATS'), findsOneWidget);
+    expect(find.text('Formats'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('YYYY-MM-DD'), findsOneWidget);
     expect(find.text('\u2066\$ USD\u2069'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('KM'), 200);
     expect(find.text('KM'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('500'), 200);
     expect(find.text('500'), findsOneWidget);

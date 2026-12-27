@@ -13,21 +13,17 @@ import '../../app/theme.dart';
 import '../../data/users/users.dart';
 import '../../l10n/gen/app_localizations.dart';
 
-typedef _Option = ({String key, IconData icon, Color dark});
+typedef _Option = ({String key, IconData icon});
 
 const _options = <_Option>[
-  (key: 'fuel', icon: Ionicons.flashOutline, dark: Color(0xFF00DAF3)),
-  (key: 'expense', icon: Ionicons.receiptOutline, dark: Color(0xFFFFB95F)),
-  (key: 'service', icon: Ionicons.buildOutline, dark: Color(0xFFFFB4AB)),
-  (
-    key: 'reminder',
-    icon: Ionicons.notificationsOutline,
-    dark: Color(0xFFFFC681),
-  ),
-  (key: 'reading', icon: Ionicons.speedometerOutline, dark: Color(0xFF4EDEA3)),
-  (key: 'route', icon: Ionicons.gitBranchOutline, dark: Color(0xFF9CF0FF)),
-  (key: 'checklist', icon: Ionicons.listOutline, dark: Color(0xFF4EDEA3)),
-  (key: 'income', icon: Ionicons.cashOutline, dark: Color(0xFF4EDEA3)),
+  (key: 'fuel', icon: Ionicons.flashOutline),
+  (key: 'expense', icon: Ionicons.receiptOutline),
+  (key: 'service', icon: Ionicons.buildOutline),
+  (key: 'reminder', icon: Ionicons.notificationsOutline),
+  (key: 'reading', icon: Ionicons.speedometerOutline),
+  (key: 'route', icon: Ionicons.gitBranchOutline),
+  (key: 'checklist', icon: Ionicons.listOutline),
+  (key: 'income', icon: Ionicons.cashOutline),
 ];
 
 /// Opens the Add logs menu over the whole app. A tile closes it and pushes
@@ -171,7 +167,8 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
                         o,
                         (onTap) => _Tile(
                           option: o,
-                          color: _lightColor(p, o.key, dark),
+                          // App UI design: every tile icon in the brand colour.
+                          color: p.brand,
                           background: p.background,
                           onTap: onTap,
                         ),
@@ -246,20 +243,6 @@ class _AddRecordSheetState extends ConsumerState<AddRecordSheet>
 
   static Widget _wrap(bool vertical, Widget child) =>
       vertical ? child : Expanded(child: child);
-
-  /// Icon colours: legacy light hues from the palette; dark keeps the
-  /// legacy dark hues on the Classic theme and the palette's elsewhere.
-  static Color _lightColor(AppPalette p, String key, bool dark) {
-    if (dark && identical(p, AppPalette.dark)) {
-      return _options.firstWhere((o) => o.key == key).dark;
-    }
-    return switch (key) {
-      'service' => p.danger,
-      'expense' || 'reminder' => p.amber,
-      'reading' || 'checklist' || 'income' => p.live,
-      _ => p.brand,
-    };
-  }
 
   Widget _header(AppLocalizations l, AppPalette p, bool dark, bool mayCreate) =>
       Padding(

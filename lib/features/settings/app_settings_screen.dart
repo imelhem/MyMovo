@@ -101,7 +101,6 @@ class _AppSettingsState extends ConsumerState<AppSettingsScreen> {
     final language = ref.watch(languageProvider).languageCode;
     final unit = f.odometerUnitSuffix();
     final code = _currencyCode(s, l);
-    final muted = tw(TwSize.sm, TwWeight.regular, p.foregroundMuted);
     final example = [
       f.date(todayIso()),
       '${s.currencySymbol} $code',
@@ -127,19 +126,33 @@ class _AppSettingsState extends ConsumerState<AppSettingsScreen> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(16)),
                 children: [
+                  // App UI design: the example on the brand fill first.
+                  Container(
+                    padding: EdgeInsets.all(sp(5)),
+                    decoration: BoxDecoration(
+                      color: p.brand,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Text(
+                      l.settingsExample(example),
+                      style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
+                    ),
+                  ),
+                  SizedBox(height: sp(4)),
+                  _SegmentedRow(
+                    label: l.settingsThemeLabel,
+                    options: [
+                      ('light', l.settingsThemeLight),
+                      ('dark', l.settingsThemeDark),
+                      ('auto', l.settingsThemeAuto),
+                    ],
+                    value: s.theme,
+                    onChanged: (v) => _set(SettingKey.theme, v),
+                  ),
+                  SizedBox(height: sp(3)),
                   _Section(
                     title: l.settingsFormats,
                     children: [
-                      _SegmentedRow(
-                        label: l.settingsThemeLabel,
-                        options: [
-                          ('light', l.settingsThemeLight),
-                          ('dark', l.settingsThemeDark),
-                          ('auto', l.settingsThemeAuto),
-                        ],
-                        value: s.theme,
-                        onChanged: (v) => _set(SettingKey.theme, v),
-                      ),
                       _PickerRow(
                         key: const Key('color-theme-row'),
                         label: l.settingsColorThemeTitle,
@@ -196,40 +209,44 @@ class _AppSettingsState extends ConsumerState<AppSettingsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Opacity(
-                              opacity: 0.6,
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: sp(3)),
-                                child: Row(
-                                  spacing: sp(3),
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        l.settingsOdometerLabel,
-                                        style: tw(
-                                          TwSize.base,
-                                          TwWeight.regular,
-                                          p.foreground,
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      s.odometerUnit.toUpperCase(),
+                            Padding(
+                              padding: EdgeInsets.only(top: sp(3)),
+                              child: Row(
+                                spacing: sp(3),
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      l.settingsOdometerLabel,
                                       style: tw(
-                                        TwSize.sm,
-                                        TwWeight.regular,
-                                        p.foregroundMuted,
-                                        mono: true,
+                                        TwSize.base,
+                                        TwWeight.semibold,
+                                        p.foreground,
                                       ),
                                     ),
-                                    _Badge(l.settingsOdometerDefault),
-                                  ],
-                                ),
+                                  ),
+                                  Text(
+                                    s.odometerUnit.toUpperCase(),
+                                    style: tw(
+                                      TwSize.base,
+                                      TwWeight.regular,
+                                      p.foreground,
+                                      mono: true,
+                                    ),
+                                  ),
+                                  _Badge(l.settingsOdometerDefault),
+                                ],
                               ),
                             ),
                             Padding(
                               padding: EdgeInsets.only(bottom: sp(2)),
-                              child: Text(l.settingsOdometerHint, style: muted),
+                              child: Text(
+                                l.settingsOdometerHint,
+                                style: tw(
+                                  TwSize.sm,
+                                  TwWeight.regular,
+                                  p.foreground,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -318,12 +335,6 @@ class _AppSettingsState extends ConsumerState<AppSettingsScreen> {
                         onChanged: (v) => _set(SettingKey.reminderRefueling, v),
                       ),
                     ],
-                  ),
-                  SizedBox(height: sp(5)),
-                  Text(
-                    l.settingsExample(example),
-                    textAlign: TextAlign.center,
-                    style: tw(TwSize.xs, TwWeight.regular, p.foregroundMuted),
                   ),
                 ],
               ),
@@ -700,38 +711,42 @@ class _Section extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
+  // App UI design: a sentence-case caption over one borderless card whose
+  // rows are split by hairlines.
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: sp(1),
+      spacing: sp(2),
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(sp(2), 0, sp(2), sp(1)),
+          padding: EdgeInsets.symmetric(horizontal: sp(1)),
           child: Semantics(
             header: true,
             child: Text(
-              title.toUpperCase(),
-              style: tw(
-                TwSize.xs,
-                TwWeight.medium,
-                p.foregroundMuted,
-                wider: true,
-              ),
+              title,
+              style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted),
             ),
           ),
         ),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(2)),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius3xl),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+            children: [
+              for (final (n, child) in children.indexed) ...[
+                if (n > 0) Container(height: 1, color: p.background),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                  child: child,
+                ),
+              ],
+            ],
           ),
         ),
       ],
@@ -761,14 +776,20 @@ class _SegmentedRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: sp(1.5),
         children: [
-          Text(label, style: tw(TwSize.sm, TwWeight.medium, p.foreground)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: sp(1)),
+            child: Text(
+              label,
+              style: tw(TwSize.sm, TwWeight.semibold, p.foregroundMuted),
+            ),
+          ),
           Semantics(
             label: label,
             child: Container(
-              padding: EdgeInsets.all(sp(1)),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: p.backgroundElevated,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
@@ -782,21 +803,22 @@ class _SegmentedRow extends StatelessWidget {
                           opacity: 1,
                           onTap: () => onChanged(key),
                           child: Container(
+                            constraints: const BoxConstraints(minHeight: 40),
                             padding: EdgeInsets.symmetric(vertical: sp(2)),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: key == value ? p.brand : null,
-                              borderRadius: BorderRadius.circular(999),
+                              color: key == value ? p.card : null,
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               text,
                               style: tw(
-                                TwSize.sm,
+                                TwSize.base,
                                 key == value
                                     ? TwWeight.semibold
-                                    : TwWeight.regular,
-                                key == value ? p.onBrand : p.foreground,
-                              ),
+                                    : TwWeight.medium,
+                                p.foreground,
+                              ).copyWith(fontSize: 15),
                             ),
                           ),
                         ),
@@ -854,7 +876,8 @@ class _PickerRow extends StatelessWidget {
       child: Pressed(
         opacity: 0.7,
         onTap: onTap,
-        child: Padding(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
           padding: EdgeInsets.symmetric(vertical: sp(3)),
           child: Row(
             spacing: sp(3),
@@ -867,17 +890,12 @@ class _PickerRow extends StatelessWidget {
               ),
               Text(
                 value,
-                style: tw(
-                  TwSize.sm,
-                  TwWeight.regular,
-                  p.foregroundMuted,
-                  mono: true,
-                ),
+                style: tw(TwSize.base, TwWeight.regular, p.foreground),
               ),
               Icon(
                 rtl ? Ionicons.chevronBack : Ionicons.chevronForward,
                 size: 16,
-                color: p.foregroundMuted,
+                color: p.foreground,
               ),
             ],
           ),
@@ -970,6 +988,7 @@ class _OptionRow extends StatelessWidget {
   }
 }
 
+/// App UI design: label and hint with a switch on the trailing side.
 class _CheckRow extends StatelessWidget {
   const _CheckRow({
     required this.label,
@@ -992,42 +1011,36 @@ class _CheckRow extends StatelessWidget {
         opacity: 1,
         onTap: () => onChanged(!value),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: sp(2)),
+          padding: EdgeInsets.symmetric(vertical: sp(3)),
           child: Row(
             spacing: sp(3),
             children: [
-              Container(
-                width: sp(6),
-                height: sp(6),
-                decoration: BoxDecoration(
-                  color: value ? p.brand : p.backgroundElevated,
-                  border: Border.all(
-                    color: value ? p.brand : p.border,
-                    width: 2,
-                  ),
-                  borderRadius: BorderRadius.circular(radiusMd),
-                ),
-                child: value
-                    ? const Icon(
-                        Ionicons.checkmark,
-                        size: 16,
-                        color: Color(0xFF12161A),
-                      )
-                    : null,
-              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
                   children: [
                     Text(
                       label,
-                      style: tw(TwSize.base, TwWeight.regular, p.foreground),
+                      style: tw(TwSize.base, TwWeight.semibold, p.foreground),
                     ),
                     Text(
                       hint,
-                      style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                      style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                     ),
                   ],
+                ),
+              ),
+              ExcludeSemantics(
+                child: Switch(
+                  value: value,
+                  onChanged: onChanged,
+                  activeTrackColor: p.brand,
+                  inactiveTrackColor: p.border,
+                  thumbColor: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Color(0x00000000),
+                  ),
                 ),
               ),
             ],
@@ -1053,15 +1066,15 @@ class _InputBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: sp(2)),
+      padding: EdgeInsets.symmetric(vertical: sp(3)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: sp(1.5),
+        spacing: sp(1),
         children: [
           ExcludeSemantics(
             child: Text(
               label,
-              style: tw(TwSize.sm, TwWeight.medium, p.foreground),
+              style: tw(TwSize.sm, TwWeight.medium, p.foregroundMuted),
             ),
           ),
           child,
@@ -1101,10 +1114,8 @@ class _Input extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final style = tw(TwSize.base, TwWeight.regular, p.foreground, mono: true);
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(radius2xl),
-      borderSide: BorderSide(color: p.border),
-    );
+    // App UI design: the value sits in its card row, unboxed.
+    const border = OutlineInputBorder(borderSide: BorderSide.none);
     return Semantics(
       label: label,
       hint: hint,
@@ -1122,14 +1133,10 @@ class _Input extends StatelessWidget {
         cursorColor: p.brand,
         decoration: InputDecoration(
           isDense: true,
-          filled: true,
-          fillColor: p.backgroundElevated,
+          filled: false,
           hintText: placeholder,
           hintStyle: style.copyWith(color: p.foregroundMuted),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: sp(4),
-            vertical: sp(3),
-          ),
+          contentPadding: EdgeInsets.symmetric(vertical: sp(1)),
           border: border,
           enabledBorder: border,
           focusedBorder: border,
