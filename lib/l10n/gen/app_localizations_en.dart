@@ -6310,4 +6310,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsBudgetNotSet => 'Not set';
+
+  @override
+  String get logViewShareExpense => 'Share expense';
+
+  @override
+  String get logViewShareFailed => 'Couldn\'t open sharing. Try again.';
+
+  @override
+  String shareExpensePaidAt(
+    String amount,
+    String place,
+    String date,
+    String category,
+  ) {
+    return 'Paid $amount at $place on $date, category: $category';
+  }
+
+  @override
+  String shareExpensePaid(String amount, String date, String category) {
+    return 'Paid $amount on $date, category: $category';
+  }
+
+  @override
+  String shareIncomeReceived(String amount, String date, String category) {
+    return 'Received $amount on $date, category: $category';
+  }
+
+  @override
+  String get logViewShareIncome => 'Share income';
+
+  @override
+  String get logViewShareFuel => 'Share fill-up';
+
+  @override
+  String get logViewShareService => 'Share service';
 }

@@ -37,6 +37,7 @@ import '../../shared/widgets/list_select_field.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
 import '../../app/router.dart';
+import 'share_record.dart';
 
 class _Errors {
   String? save, date, time, odometer, liters, price, cost;
@@ -828,16 +829,23 @@ class _FuelLogFormState extends ConsumerState<FuelLogFormScreen> {
             ),
           ),
         ),
-        Pressed(
-          opacity: 0.7,
-          semanticLabel: l.commonClose,
-          onTap: _submission.saving ? null : () => context.popOrHome(),
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: formCloseDecoration(p),
-            child: Icon(Ionicons.close, size: 22, color: p.foreground),
-          ),
+        Row(
+          spacing: sp(2),
+          children: [
+            if (_editingId case final id?)
+              ShareRecordButton(kind: ShareRecordKind.fuel, id: id),
+            Pressed(
+              opacity: 0.7,
+              semanticLabel: l.commonClose,
+              onTap: _submission.saving ? null : () => context.popOrHome(),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: formCloseDecoration(p),
+                child: Icon(Ionicons.close, size: 22, color: p.foreground),
+              ),
+            ),
+          ],
         ),
       ],
     ),

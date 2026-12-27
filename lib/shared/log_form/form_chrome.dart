@@ -18,12 +18,16 @@ class FormScreen extends StatelessWidget {
     required this.children,
     this.overlays = const [],
     this.closeEnabled = true,
+    this.actions = const [],
   });
 
   final String title;
   final List<Widget> children;
   final List<Widget> overlays;
   final bool closeEnabled;
+
+  /// Header buttons before Close.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,15 @@ class FormScreen extends StatelessWidget {
                         child: Semantics(
                           header: true,
                           child: Text(title, style: formTitleStyle(p)),
+                        ),
+                      ),
+                      ...actions.map(
+                        (a) => Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: sp(2),
+                            end: sp(2),
+                          ),
+                          child: a,
                         ),
                       ),
                       Pressed(

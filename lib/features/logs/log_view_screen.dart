@@ -37,6 +37,7 @@ import '../../shared/labels.dart';
 import '../../shared/widgets/attachment_field.dart';
 import '../../shared/widgets/record_timeline.dart';
 import '../../shared/widgets/tw.dart';
+import 'share_record.dart';
 
 /// The fixed-pixel text styles of legacy's `makeDetailStyles`.
 TextStyle _style(
@@ -925,6 +926,28 @@ class _LogViewState extends ConsumerState<LogViewScreen>
     }
   }
 
+  bool _sharing = false;
+
+  /// What the header's share button shares (Pro), if this record has one.
+  (ShareRecordKind, int)? get _shareable => switch (_extra) {
+    IncomeItem(:final income) => (ShareRecordKind.income, income.id),
+    _ when _expense != null => (ShareRecordKind.expense, _expense!.id),
+    _ when _fuel != null => (ShareRecordKind.fuel, _fuel!.id),
+    _ when _service != null => (ShareRecordKind.service, _service!.id),
+    _ => null,
+  };
+
+  Future<void> _shareRecord() async {
+    final target = _shareable;
+    if (target == null || _sharing) return;
+    _sharing = true;
+    try {
+      await shareSavedRecord(context, ref, target.$1, target.$2);
+    } finally {
+      _sharing = false;
+    }
+  }
+
   // Legacy `router.back()`; a cold deep link has nothing beneath, so it
   // goes home instead of throwing.
   void _back() => context.canPop() ? context.popOrHome() : context.go('/');
@@ -1035,12 +1058,25 @@ class _LogViewState extends ConsumerState<LogViewScreen>
                             style: titleStyle,
                           ),
                         ),
-                        round(
-                          FeatherIcons.edit2,
-                          18,
-                          p.brand,
-                          l.maintenanceLogViewEditService,
-                          _openEdit,
+                        Row(
+                          spacing: sp(2),
+                          children: [
+                            if (_shareable case (final kind, _))
+                              round(
+                                Ionicons.shareOutline,
+                                20,
+                                p.brand,
+                                shareRecordLabel(l, kind),
+                                _shareRecord,
+                              ),
+                            round(
+                              FeatherIcons.edit2,
+                              18,
+                              p.brand,
+                              l.maintenanceLogViewEditService,
+                              _openEdit,
+                            ),
+                          ],
                         ),
                       ]
                     : [
@@ -1055,12 +1091,25 @@ class _LogViewState extends ConsumerState<LogViewScreen>
                             ),
                           ),
                         ),
-                        round(
-                          Ionicons.close,
-                          22,
-                          p.foreground,
-                          l.commonClose,
-                          _back,
+                        Row(
+                          spacing: sp(2),
+                          children: [
+                            if (_shareable case (final kind, _))
+                              round(
+                                Ionicons.shareOutline,
+                                20,
+                                p.brand,
+                                shareRecordLabel(l, kind),
+                                _shareRecord,
+                              ),
+                            round(
+                              Ionicons.close,
+                              22,
+                              p.foreground,
+                              l.commonClose,
+                              _back,
+                            ),
+                          ],
                         ),
                       ],
               ),

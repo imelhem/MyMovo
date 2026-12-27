@@ -6343,4 +6343,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportsBudgetNotSet => 'غير محدّدة';
+
+  @override
+  String get logViewShareExpense => 'مشاركة المصروف';
+
+  @override
+  String get logViewShareFailed => 'تعذّر فتح المشاركة. حاول مرة أخرى.';
+
+  @override
+  String shareExpensePaidAt(
+    String amount,
+    String place,
+    String date,
+    String category,
+  ) {
+    return 'دُفع $amount في $place بتاريخ $date، الفئة: $category';
+  }
+
+  @override
+  String shareExpensePaid(String amount, String date, String category) {
+    return 'دُفع $amount بتاريخ $date، الفئة: $category';
+  }
+
+  @override
+  String shareIncomeReceived(String amount, String date, String category) {
+    return 'استُلم $amount بتاريخ $date، الفئة: $category';
+  }
+
+  @override
+  String get logViewShareIncome => 'مشاركة الدخل';
+
+  @override
+  String get logViewShareFuel => 'مشاركة التعبئة';
+
+  @override
+  String get logViewShareService => 'مشاركة الصيانة';
 }

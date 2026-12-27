@@ -1,4 +1,5 @@
 // Shared steps for the form screen tests.
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,9 +17,11 @@ Future<AppDatabase> openFormAt(
   String location, {
   OdometerUnit unit = OdometerUnit.km,
   Future<void> Function(AppDatabase db)? seed,
+  List<Override> overrides = const [],
 }) async {
   final db = await pumpMyMovo(
     tester,
+    overrides: overrides,
     seed: (db) async {
       testCar = (await VehicleRepository(db).create(
         NewVehicle(

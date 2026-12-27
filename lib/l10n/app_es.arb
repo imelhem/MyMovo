@@ -1753,5 +1753,13 @@
   "reportsBudgetSet": "Definir presupuesto",
   "reportsBudgetMonthly": "Presupuesto mensual",
   "reportsBudgetHint": "Los costos (combustible, gastos y servicios) de los vehículos del informe se comparan con este importe por cada mes.",
-  "reportsBudgetNotSet": "Sin definir"
+  "reportsBudgetNotSet": "Sin definir",
+  "logViewShareExpense": "Compartir gasto",
+  "logViewShareFailed": "No se pudo abrir el menú de compartir. Inténtalo de nuevo.",
+  "shareExpensePaidAt": "Pagado {amount} en {place} el {date}, categoría: {category}",
+  "shareExpensePaid": "Pagado {amount} el {date}, categoría: {category}",
+  "shareIncomeReceived": "Recibido {amount} el {date}, categoría: {category}",
+  "logViewShareIncome": "Compartir ingreso",
+  "logViewShareFuel": "Compartir repostaje",
+  "logViewShareService": "Compartir servicio"
 }

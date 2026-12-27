@@ -10791,6 +10791,59 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not set'**
   String get reportsBudgetNotSet;
+
+  /// Expense view: header button (Pro) that shares the expense as text with another app, such as Milleem.
+  ///
+  /// In en, this message translates to:
+  /// **'Share expense'**
+  String get logViewShareExpense;
+
+  /// Expense view: shown when the share sheet could not open.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open sharing. Try again.'**
+  String get logViewShareFailed;
+
+  /// First line of a shared expense (Pro share sheet). {amount} is the ISO currency code and plain amount, e.g. "ILS 170"; {place} the location; {date} as stored (YYYY-MM-DD); {category} the expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount} at {place} on {date}, category: {category}'**
+  String shareExpensePaidAt(
+    String amount,
+    String place,
+    String date,
+    String category,
+  );
+
+  /// First line of a shared expense without a location. Placeholders as shareExpensePaidAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount} on {date}, category: {category}'**
+  String shareExpensePaid(String amount, String date, String category);
+
+  /// First line of a shared income. {amount} e.g. "ILS 170"; {date} YYYY-MM-DD; {category} the income source.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {amount} on {date}, category: {category}'**
+  String shareIncomeReceived(String amount, String date, String category);
+
+  /// Income view: header button (Pro) that shares the income as text with another app, such as Milleem.
+  ///
+  /// In en, this message translates to:
+  /// **'Share income'**
+  String get logViewShareIncome;
+
+  /// Fuel log view and form: header button (Pro) that shares the fill-up as an expense with another app, such as Milleem.
+  ///
+  /// In en, this message translates to:
+  /// **'Share fill-up'**
+  String get logViewShareFuel;
+
+  /// Service view and form: header button (Pro) that shares the service cost as an expense with another app, such as Milleem.
+  ///
+  /// In en, this message translates to:
+  /// **'Share service'**
+  String get logViewShareService;
 }
 
 class _AppLocalizationsDelegate

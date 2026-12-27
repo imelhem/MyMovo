@@ -6382,4 +6382,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reportsBudgetNotSet => 'Не задан';
+
+  @override
+  String get logViewShareExpense => 'Поделиться расходом';
+
+  @override
+  String get logViewShareFailed =>
+      'Не удалось открыть меню «Поделиться». Попробуйте ещё раз.';
+
+  @override
+  String shareExpensePaidAt(
+    String amount,
+    String place,
+    String date,
+    String category,
+  ) {
+    return 'Оплачено $amount в $place $date, категория: $category';
+  }
+
+  @override
+  String shareExpensePaid(String amount, String date, String category) {
+    return 'Оплачено $amount $date, категория: $category';
+  }
+
+  @override
+  String shareIncomeReceived(String amount, String date, String category) {
+    return 'Получено $amount $date, категория: $category';
+  }
+
+  @override
+  String get logViewShareIncome => 'Поделиться доходом';
+
+  @override
+  String get logViewShareFuel => 'Поделиться заправкой';
+
+  @override
+  String get logViewShareService => 'Поделиться обслуживанием';
 }

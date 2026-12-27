@@ -34,6 +34,7 @@ import '../../shared/widgets/multi_type_picker.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
 import '../../app/router.dart';
+import 'share_record.dart';
 
 class _Errors {
   String? save, date, time, categories, costs, discount, total, odometer;
@@ -517,16 +518,23 @@ class _ExpenseFormState extends ConsumerState<ExpenseFormScreen> {
             style: formTitleStyle(p),
           ),
         ),
-        Pressed(
-          opacity: 0.7,
-          semanticLabel: l.commonClose,
-          onTap: _submission.saving ? null : () => context.popOrHome(),
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: formCloseDecoration(p),
-            child: Icon(Ionicons.close, size: 22, color: p.foreground),
-          ),
+        Row(
+          spacing: sp(2),
+          children: [
+            if (_editingId case final id?)
+              ShareRecordButton(kind: ShareRecordKind.expense, id: id),
+            Pressed(
+              opacity: 0.7,
+              semanticLabel: l.commonClose,
+              onTap: _submission.saving ? null : () => context.popOrHome(),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: formCloseDecoration(p),
+                child: Icon(Ionicons.close, size: 22, color: p.foreground),
+              ),
+            ),
+          ],
         ),
       ],
     ),

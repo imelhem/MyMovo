@@ -8269,5 +8269,73 @@
   "reportsBudgetNotSet": "Not set",
   "@reportsBudgetNotSet": {
     "description": "Settings row value when no budget is set."
+  },
+  "logViewShareExpense": "Share expense",
+  "@logViewShareExpense": {
+    "description": "Expense view: header button (Pro) that shares the expense as text with another app, such as Milleem."
+  },
+  "logViewShareFailed": "Couldn't open sharing. Try again.",
+  "@logViewShareFailed": {
+    "description": "Expense view: shown when the share sheet could not open."
+  },
+  "shareExpensePaidAt": "Paid {amount} at {place} on {date}, category: {category}",
+  "@shareExpensePaidAt": {
+    "description": "First line of a shared expense (Pro share sheet). {amount} is the ISO currency code and plain amount, e.g. \"ILS 170\"; {place} the location; {date} as stored (YYYY-MM-DD); {category} the expense category.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "shareExpensePaid": "Paid {amount} on {date}, category: {category}",
+  "@shareExpensePaid": {
+    "description": "First line of a shared expense without a location. Placeholders as shareExpensePaidAt.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "shareIncomeReceived": "Received {amount} on {date}, category: {category}",
+  "@shareIncomeReceived": {
+    "description": "First line of a shared income. {amount} e.g. \"ILS 170\"; {date} YYYY-MM-DD; {category} the income source.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "logViewShareIncome": "Share income",
+  "@logViewShareIncome": {
+    "description": "Income view: header button (Pro) that shares the income as text with another app, such as Milleem."
+  },
+  "logViewShareFuel": "Share fill-up",
+  "@logViewShareFuel": {
+    "description": "Fuel log view and form: header button (Pro) that shares the fill-up as an expense with another app, such as Milleem."
+  },
+  "logViewShareService": "Share service",
+  "@logViewShareService": {
+    "description": "Service view and form: header button (Pro) that shares the service cost as an expense with another app, such as Milleem."
   }
 }

@@ -28,6 +28,7 @@ import '../../shared/widgets/list_select_field.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
 import '../../app/router.dart';
+import 'share_record.dart';
 
 class _Errors {
   String? date, time, source, amount, odometer;
@@ -288,6 +289,10 @@ class _IncomeFormState extends ConsumerState<IncomeFormScreen> {
       title: _editingId != null
           ? l.maintenanceIncomeEdit
           : l.maintenanceIncomeNew,
+      actions: [
+        if (_editingId case final id?)
+          ShareRecordButton(kind: ShareRecordKind.income, id: id),
+      ],
       overlays: [
         InactiveVehicleDialog(guard: _guard),
         LogValidationDialog(validator: _validator),

@@ -1742,5 +1742,13 @@
   "reportsBudgetSet": "تحديد الميزانية",
   "reportsBudgetMonthly": "الميزانية الشهرية",
   "reportsBudgetHint": "تُقارن تكاليف المركبات في التقرير (الوقود والمصاريف والصيانة) بهذا المبلغ عن كل شهر.",
-  "reportsBudgetNotSet": "غير محدّدة"
+  "reportsBudgetNotSet": "غير محدّدة",
+  "logViewShareExpense": "مشاركة المصروف",
+  "logViewShareFailed": "تعذّر فتح المشاركة. حاول مرة أخرى.",
+  "shareExpensePaidAt": "دُفع {amount} في {place} بتاريخ {date}، الفئة: {category}",
+  "shareExpensePaid": "دُفع {amount} بتاريخ {date}، الفئة: {category}",
+  "shareIncomeReceived": "استُلم {amount} بتاريخ {date}، الفئة: {category}",
+  "logViewShareIncome": "مشاركة الدخل",
+  "logViewShareFuel": "مشاركة التعبئة",
+  "logViewShareService": "مشاركة الصيانة"
 }

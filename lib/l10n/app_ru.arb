@@ -1742,5 +1742,13 @@
   "reportsBudgetSet": "Задать бюджет",
   "reportsBudgetMonthly": "Месячный бюджет",
   "reportsBudgetHint": "Расходы (топливо, траты и обслуживание) машин в отчёте сравниваются с этой суммой за каждый месяц.",
-  "reportsBudgetNotSet": "Не задан"
+  "reportsBudgetNotSet": "Не задан",
+  "logViewShareExpense": "Поделиться расходом",
+  "logViewShareFailed": "Не удалось открыть меню «Поделиться». Попробуйте ещё раз.",
+  "shareExpensePaidAt": "Оплачено {amount} в {place} {date}, категория: {category}",
+  "shareExpensePaid": "Оплачено {amount} {date}, категория: {category}",
+  "shareIncomeReceived": "Получено {amount} {date}, категория: {category}",
+  "logViewShareIncome": "Поделиться доходом",
+  "logViewShareFuel": "Поделиться заправкой",
+  "logViewShareService": "Поделиться обслуживанием"
 }
