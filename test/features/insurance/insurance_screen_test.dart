@@ -71,7 +71,8 @@ void main() {
     // The expired premium does not count.
     expect(find.text(r'$1,400.00'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Soon'), 100);
-    expect(find.text('Expiring soon'), findsOneWidget);
+    // The policy's status, and the summary's count when still built.
+    expect(find.text('Expiring soon'), findsWidgets);
     expect(find.text('10 d left'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('5 d ago'), 100);
     expect(find.text('Expired'), findsOneWidget);

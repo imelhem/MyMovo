@@ -53,7 +53,7 @@ bool _expiringSoon(InsurancePolicy p) {
     color: p.amber,
     label: l.insuranceStatusExpiringSoon,
   ),
-  PolicyStatus.active => (color: p.live, label: l.insuranceStatusActive),
+  PolicyStatus.active => (color: p.brand, label: l.insuranceStatusActive),
 };
 
 /// Most urgent first: expiring soon, live, pending, expired, cancelled.
@@ -322,42 +322,83 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
     final f = ref.watch(appFormatProvider);
     final s = _summary;
     final hasActive = (s?.activeCount ?? 0) > 0;
-    final moneyTone = hasActive ? p.foreground : p.foregroundMuted;
     final cheapest = s?.cheapestActivePremium;
-    return Padding(
-      padding: EdgeInsets.only(bottom: sp(2)),
+    final onBrand = p.onBrand;
+    Widget stat(String label, String value, {bool end = false}) => Column(
+      crossAxisAlignment: end
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        Text(label, style: tw(TwSize.sm, TwWeight.medium, onBrand)),
+        Text(
+          value,
+          style: tw(TwSize.lg, TwWeight.semibold, onBrand, mono: true),
+        ),
+      ],
+    );
+    // App UI design: the summary on the brand fill, the annual premium
+    // large; a dash until a policy is in force.
+    return Container(
+      padding: EdgeInsets.all(sp(5)),
+      decoration: BoxDecoration(
+        color: p.brand,
+        borderRadius: BorderRadius.circular(24),
+      ),
       child: Column(
-        spacing: sp(3),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: sp(4),
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: sp(3),
             children: [
-              _Tile(
-                label: l.insuranceListActivePolicies,
-                value: '${s?.activeCount ?? 0}',
-                tone: p.live,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.insuranceListAnnualPremium,
+                      style: tw(TwSize.base, TwWeight.medium, onBrand),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        hasActive
+                            ? f.money(s?.activeAnnualPremium ?? 0)
+                            : _dash,
+                        maxLines: 1,
+                        style: tw(
+                          TwSize.x3l,
+                          TwWeight.bold,
+                          onBrand,
+                          mono: true,
+                        ).copyWith(fontSize: 40),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              _Tile(
-                label: l.insuranceListExpiringSoon,
-                value: '${s?.expiringSoonCount ?? 0}',
-                tone: p.amber,
+              stat(
+                l.insuranceListActivePolicies,
+                '${s?.activeCount ?? 0}',
+                end: true,
               ),
             ],
           ),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: sp(3),
             children: [
-              _Tile(
-                label: l.insuranceListAnnualPremium,
-                value: hasActive ? f.money(s?.activeAnnualPremium ?? 0) : _dash,
-                tone: moneyTone,
+              Expanded(
+                child: stat(
+                  l.insuranceListExpiringSoon,
+                  '${s?.expiringSoonCount ?? 0}',
+                ),
               ),
-              _Tile(
-                label: l.insuranceListCheapestPremium,
-                value: cheapest != null ? f.money(cheapest) : _dash,
-                tone: moneyTone,
+              Expanded(
+                child: stat(
+                  l.insuranceListCheapestPremium,
+                  cheapest != null ? f.money(cheapest) : _dash,
+                ),
               ),
             ],
           ),
@@ -378,7 +419,6 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
           padding: EdgeInsetsDirectional.fromSTEB(sp(3), sp(2), sp(2.5), sp(2)),
           decoration: BoxDecoration(
             color: on ? p.brand : p.card,
-            border: Border.all(color: on ? p.brand : p.border),
             borderRadius: BorderRadius.circular(999),
           ),
           child: ExcludeSemantics(
@@ -403,52 +443,6 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen>
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.label, required this.value, required this.tone});
-  final String label;
-  final String value;
-  final Color tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final labelStyle = tw(TwSize.px11, TwWeight.medium, p.foregroundMuted);
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.all(sp(3)),
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(radius2xl),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: sp(0.5),
-          children: [
-            Text(
-              label.toUpperCase(),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              // `tracking-wide`: 0.025em.
-              style: labelStyle.copyWith(letterSpacing: 11 * 0.025),
-            ),
-            // `adjustsFontSizeToFit` with `minimumFontScale` 0.7.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                value,
-                maxLines: 1,
-                style: tw(TwSize.lg, TwWeight.semibold, tone, mono: true),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -486,14 +480,21 @@ class _PolicyCard extends ConsumerWidget {
         : status == PolicyStatus.active && _expiringSoon(policy)
         ? remaining
         : null;
-    final tint = tone.color.withAlpha(0x1F);
+    final start = DateTime.tryParse(policy.startDate);
+    final end = policy.endDate == null
+        ? null
+        : DateTime.tryParse(policy.endDate!);
+    final now = DateTime.now();
+    final elapsed = start == null || end == null || !end.isAfter(start)
+        ? null
+        : (now.difference(start).inMinutes / end.difference(start).inMinutes)
+              .clamp(0.0, 1.0);
     final subtitle = ltrIsolate(
       [
         policy.policyNumber,
         policyTypeLabel(l, policy.policyType),
       ].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
     );
-    final small = tw(TwSize.px11, TwWeight.semibold, tone.color, mono: true);
 
     return SwipeableRow(
       onDelete: onDelete,
@@ -503,36 +504,34 @@ class _PolicyCard extends ConsumerWidget {
         onTap: onOpen,
         onLongPress: onLongPress,
         child: Container(
-          padding: EdgeInsets.all(sp(4)),
+          padding: EdgeInsets.all(sp(5)),
           decoration: BoxDecoration(
             color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: sp(2),
+            spacing: sp(3),
             children: [
               Row(
                 spacing: sp(3),
                 children: [
                   Container(
-                    width: sp(11),
-                    height: sp(11),
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: tint,
-                      shape: BoxShape.circle,
+                      color: p.backgroundElevated,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      Ionicons.shieldCheckmarkOutline,
-                      size: 20,
-                      color: tone.color,
+                      Ionicons.shieldOutline,
+                      size: 22,
+                      color: p.brand,
                     ),
                   ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: sp(0.5),
                       children: [
                         Text(
                           policy.provider,
@@ -540,21 +539,21 @@ class _PolicyCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: tw(
                             TwSize.base,
-                            TwWeight.semibold,
+                            TwWeight.bold,
                             p.foreground,
-                          ),
+                          ).copyWith(fontSize: 17),
                         ),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tw(
-                            TwSize.xs,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                            mono: true,
+                        if (subtitle.isNotEmpty)
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tw(
+                              TwSize.sm,
+                              TwWeight.regular,
+                              p.foreground,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -569,36 +568,35 @@ class _PolicyCard extends ConsumerWidget {
                   ),
                 ],
               ),
+              // App UI design: how far through its term the policy is.
+              if (elapsed != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    height: 8,
+                    color: p.backgroundElevated,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FractionallySizedBox(
+                      widthFactor: elapsed,
+                      heightFactor: 1,
+                      child: ColoredBox(color: tone.color),
+                    ),
+                  ),
+                ),
               Row(
                 spacing: sp(2),
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: sp(2),
-                    children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: sp(2),
-                          vertical: sp(0.5),
-                        ),
-                        decoration: BoxDecoration(
-                          color: tint,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(tone.label, style: small),
-                      ),
-                      if (countdownDays != null)
-                        Text(
-                          countdownDays >= 0
-                              ? l.insuranceListDaysLeft(countdownDays)
-                              : l.insuranceListDaysAgo(countdownDays.abs()),
-                          style: small.copyWith(
-                            color: status == PolicyStatus.expired
-                                ? p.danger
-                                : p.amber,
-                          ),
-                        ),
-                    ],
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: tone.color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  Text(
+                    tone.label,
+                    style: tw(TwSize.sm, TwWeight.semibold, p.foreground),
                   ),
                   Expanded(
                     child: Text(
@@ -613,6 +611,20 @@ class _PolicyCard extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (countdownDays != null)
+                    Text(
+                      countdownDays >= 0
+                          ? l.insuranceListDaysLeft(countdownDays)
+                          : l.insuranceListDaysAgo(countdownDays.abs()),
+                      style: tw(
+                        TwSize.sm,
+                        TwWeight.regular,
+                        status == PolicyStatus.expired
+                            ? p.danger
+                            : p.foreground,
+                        mono: true,
+                      ),
+                    ),
                 ],
               ),
             ],
