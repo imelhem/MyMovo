@@ -12,6 +12,8 @@ import 'package:mymovo/data/db/database.dart' show AppDatabase;
 import 'package:mymovo/data/users/users.dart';
 
 import '../../test/support/pump_app.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mymovo/features/reports/ui/budget_card.dart';
 
 String day(int offset) {
   final d = DateTime.now().add(Duration(days: offset));
@@ -290,6 +292,16 @@ Future<void> shoot(
     initialLocation: animated ? '/' : route,
     onboarded: !route.startsWith('/onboarding'),
   );
+  // The data shots show a set budget on the Reports overview.
+  if (identical(seed, seedData)) {
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    );
+    await tester.runAsync(
+      () => container.read(budgetProvider.notifier).set(250),
+    );
+    await tester.pumpAndSettle();
+  }
   if (animated) {
     // pumpAndSettle never returns on a forever animation: push, then pump.
     GoRouter.of(tester.element(find.byType(Scaffold).first)).push(route);
