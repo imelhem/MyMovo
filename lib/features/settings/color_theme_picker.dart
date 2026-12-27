@@ -38,8 +38,7 @@ class ColorThemePicker extends ConsumerWidget {
       padding: EdgeInsets.all(sp(5)),
       decoration: BoxDecoration(
         color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius3xl),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

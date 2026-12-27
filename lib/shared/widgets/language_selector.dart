@@ -39,6 +39,7 @@ class LanguageSelector extends ConsumerWidget {
       label: l.settingsLanguageSelect,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
         children: [
           for (final MapEntry(key: code, value: name) in languageNames.entries)
             _row(p, ref, code, name, code == current),
@@ -47,78 +48,67 @@ class LanguageSelector extends ConsumerWidget {
     );
   }
 
-  Widget _row(
-    AppPalette p,
-    WidgetRef ref,
-    String code,
-    String name,
-    bool on,
-  ) => Semantics(
-    inMutuallyExclusiveGroup: true,
-    checked: on,
-    label: name,
-    child: Pressed(
-      opacity: 0.7,
-      onTap: () => ref.read(languageProvider.notifier).set(code),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: sp(2), vertical: sp(3)),
-        child: ExcludeSemantics(
-          child: Row(
-            spacing: sp(3),
-            children: [
-              Container(
-                width: sp(9),
-                height: sp(9),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: on
-                      ? p.brand.withValues(alpha: 0.2)
-                      : p.backgroundElevated,
-                ),
-                child: Icon(
-                  on ? Ionicons.checkmark : Ionicons.globeOutline,
-                  size: 18,
-                  color: on ? p.brand : p.foregroundMuted,
-                ),
+  Widget _row(AppPalette p, WidgetRef ref, String code, String name, bool on) =>
+      Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: on,
+        label: name,
+        child: Pressed(
+          opacity: 0.7,
+          onTap: () => ref.read(languageProvider.notifier).set(code),
+          // App UI design: a card per language; the chosen one is outlined.
+          child: Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 18, 16),
+            decoration: BoxDecoration(
+              color: p.card,
+              border: Border.all(
+                color: on ? p.brand : const Color(0x00000000),
+                width: 2,
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: tw(
-                        TwSize.base,
-                        on ? TwWeight.semibold : TwWeight.regular,
-                        p.foreground,
-                      ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: ExcludeSemantics(
+              child: Row(
+                spacing: sp(3),
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          name,
+                          style: tw(
+                            TwSize.lg,
+                            TwWeight.bold,
+                            p.foreground,
+                          ).copyWith(fontSize: 20),
+                        ),
+                        Text(
+                          _sublabels[code]!,
+                          style: tw(TwSize.sm, TwWeight.regular, p.foreground),
+                        ),
+                      ],
                     ),
-                    Text(
-                      _sublabels[code]!,
-                      style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+                  ),
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: on ? p.brand : null,
+                      border: on
+                          ? null
+                          : Border.all(color: p.foregroundMuted, width: 2),
                     ),
-                  ],
-                ),
+                    child: on
+                        ? Icon(Ionicons.checkmark, size: 18, color: p.onBrand)
+                        : null,
+                  ),
+                ],
               ),
-              if (code == 'ar')
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: sp(2),
-                    vertical: sp(0.5),
-                  ),
-                  decoration: BoxDecoration(
-                    color: p.backgroundElevated,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    'RTL',
-                    style: tw(TwSize.xs, TwWeight.medium, p.foregroundMuted),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

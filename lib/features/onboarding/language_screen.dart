@@ -98,17 +98,8 @@ class _OnboardingLanguageScreenState
                   SizedBox(height: sp(4)),
                   reveal(
                     2,
-                    Container(
-                      margin: EdgeInsets.symmetric(horizontal: sp(4)),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: sp(3),
-                        vertical: sp(2),
-                      ),
-                      decoration: BoxDecoration(
-                        color: p.card,
-                        border: Border.all(color: p.border),
-                        borderRadius: BorderRadius.circular(radius3xl),
-                      ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: sp(4)),
                       child: const LanguageSelector(),
                     ),
                   ),

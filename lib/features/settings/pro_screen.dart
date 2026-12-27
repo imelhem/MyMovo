@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/ionicons.dart';
 import '../../app/theme.dart';
 import '../../core/platform/purchases/context.dart';
 import '../../core/platform/purchases/provider.dart';
@@ -76,16 +77,17 @@ class _ProScreenState extends ConsumerState<ProScreen> {
       semanticLabel: label,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.all(sp(4)),
+        padding: EdgeInsets.symmetric(vertical: sp(2.5)),
         decoration: border
             ? BoxDecoration(
-                border: Border.all(color: p.border),
-                borderRadius: BorderRadius.circular(radius2xl),
+                color: p.card,
+                borderRadius: BorderRadius.circular(16),
               )
             : null,
+        alignment: Alignment.center,
         child: BrandText(
           label,
-          style: tw(TwSize.base, TwWeight.medium, p.brand),
+          style: tw(TwSize.base, TwWeight.semibold, p.brand),
         ),
       ),
     );
@@ -105,12 +107,12 @@ class _ProScreenState extends ConsumerState<ProScreen> {
     ];
 
     final children = <Widget>[
+      // App UI design: the offer on the brand fill, with a checklist.
       Container(
         padding: EdgeInsets.all(sp(5)),
         decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.border),
-          borderRadius: BorderRadius.circular(radius3xl),
+          color: p.brand,
+          borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,15 +120,32 @@ class _ProScreenState extends ConsumerState<ProScreen> {
           children: [
             BrandText(
               purchases.hasPro ? l.settingsProActive : l.settingsProUpgrade,
-              style: tw(TwSize.x2l, TwWeight.semibold, p.foreground),
+              style: tw(
+                TwSize.x2l,
+                TwWeight.bold,
+                p.onBrand,
+              ).copyWith(fontSize: 28),
             ),
-            BrandText(
-              l.settingsProFeatures,
-              style: tw(TwSize.base, TwWeight.regular, p.foreground),
-            ),
+            for (final feature in l.settingsProFeatures.split(' · '))
+              Row(
+                spacing: sp(3),
+                children: [
+                  Icon(Ionicons.checkmark, size: 20, color: p.amberFill),
+                  Expanded(
+                    child: BrandText(
+                      feature,
+                      style: tw(
+                        TwSize.base,
+                        TwWeight.regular,
+                        p.onBrand,
+                      ).copyWith(fontSize: 17),
+                    ),
+                  ),
+                ],
+              ),
             BrandText(
               l.settingsProFreeLimit,
-              style: tw(TwSize.sm, TwWeight.regular, p.foregroundMuted),
+              style: tw(TwSize.sm, TwWeight.regular, p.onBrand),
             ),
           ],
         ),
@@ -145,27 +164,41 @@ class _ProScreenState extends ConsumerState<ProScreen> {
               semanticLabel: _period(l, pack.type),
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(sp(5)),
+                padding: EdgeInsets.symmetric(
+                  horizontal: sp(5),
+                  vertical: sp(4),
+                ),
                 decoration: BoxDecoration(
                   color: p.card,
-                  border: Border.all(color: p.border),
-                  borderRadius: BorderRadius.circular(radius2xl),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: sp(1),
+                child: Row(
+                  spacing: sp(3),
                   children: [
-                    BrandText(
-                      _period(l, pack.type),
-                      style: tw(TwSize.lg, TwWeight.semibold, p.foreground),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          BrandText(
+                            _period(l, pack.type),
+                            style: tw(TwSize.lg, TwWeight.bold, p.foreground),
+                          ),
+                          BrandText(
+                            l.settingsProSubscribe,
+                            style: tw(TwSize.sm, TwWeight.semibold, p.brand),
+                          ),
+                        ],
+                      ),
                     ),
                     BrandText(
                       '${pack.priceString} / ${_period(l, pack.type)}',
-                      style: tw(TwSize.base, TwWeight.regular, p.foreground),
-                    ),
-                    BrandText(
-                      l.settingsProSubscribe,
-                      style: tw(TwSize.base, TwWeight.medium, p.brand),
+                      style: tw(
+                        TwSize.base,
+                        TwWeight.regular,
+                        p.foreground,
+                        mono: true,
+                      ),
                     ),
                   ],
                 ),

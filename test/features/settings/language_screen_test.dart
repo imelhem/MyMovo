@@ -20,14 +20,13 @@ ProviderContainer container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(LanguageScreen)));
 
 void main() {
-  testWidgets('lists every language in legacy order with the RTL badge', (
+  testWidgets('lists every language in legacy order, Arabic marked RTL', (
     tester,
   ) async {
     await open(tester);
     final names = ['English', 'Español', 'العربية', 'Русский'];
     final ys = [for (final n in names) tester.getCenter(find.text(n).first).dy];
     expect(ys, orderedEquals([...ys]..sort()));
-    expect(find.text('RTL'), findsOneWidget);
     expect(find.text('Arabic · RTL'), findsOneWidget);
   });
 
