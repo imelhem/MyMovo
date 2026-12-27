@@ -391,5 +391,33 @@
     "ar": "{name} كان الحصة الأكبر.",
     "es": "{name} fue la mayor parte.",
     "ru": "{name} — самая большая доля."
+  },
+  "settingsProHeadline": {
+    "description": "Headline of the Pro paywall (App UI design).",
+    "en": "Pro, for every vehicle you run.",
+    "ar": "Pro، لكل مركبة تقودها.",
+    "es": "Pro, para cada vehículo que manejas.",
+    "ru": "Pro — для каждой вашей машины."
+  },
+  "settingsProBilledYearly": {
+    "description": "Under the Annual plan on the Pro paywall.",
+    "en": "Billed once a year",
+    "ar": "يُدفع مرة في السنة",
+    "es": "Se cobra una vez al año",
+    "ru": "Оплата раз в год"
+  },
+  "settingsProBilledMonthly": {
+    "description": "Under the Monthly plan on the Pro paywall.",
+    "en": "Billed every month",
+    "ar": "يُدفع كل شهر",
+    "es": "Se cobra cada mes",
+    "ru": "Оплата каждый месяц"
+  },
+  "settingsProBilledWeekly": {
+    "description": "Under the Weekly plan on the Pro paywall.",
+    "en": "Billed every week",
+    "ar": "يُدفع كل أسبوع",
+    "es": "Se cobra cada semana",
+    "ru": "Оплата каждую неделю"
   }
 }

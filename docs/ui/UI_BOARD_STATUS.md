@@ -6,7 +6,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 - **🟡 PARTIAL**: the styling is in, but the entry lists board elements that are not.
 - **❌ PENDING**: the screen still has its earlier look; the entry says what the board wants.
 
-**Totals (2026-12-27):** 50 fully reflected, 2 partial, 1 pending, 53 boards.
+**Totals (2026-12-27):** 51 fully reflected, 2 partial, 0 pending, 53 boards.
 
 ## How the images are made
 
@@ -65,7 +65,7 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 | [AppLanguage](#applanguage) | `/language` | ✅ FULLY REFLECTED |
 | [AppAbout](#appabout) | `/about` | ✅ FULLY REFLECTED |
 | [AppBackup](#appbackup) | `/backup` | ✅ FULLY REFLECTED |
-| [AppPro](#apppro) | `/pro` | ❌ PENDING |
+| [AppPro](#apppro) | `/pro` | ✅ FULLY REFLECTED |
 | [AppPrivacy](#appprivacy) | `/privacy` | ✅ FULLY REFLECTED |
 | [AppUsers](#appusers) | `/users` | 🟡 PARTIAL |
 | [AppLock](#applock) | `/lock` | ✅ FULLY REFLECTED |
@@ -529,10 +529,10 @@ The reference for the App UI redesign: each board of the design canvas, the app 
 ### AppPro
 
 **Screen:** `/pro`  
-**Status:** ❌ PENDING
+**Status:** ✅ FULLY REFLECTED
 
-- **Done:** Colour themes picker (also fixed a 0.4px overflow on narrow phones).
-- **Pending, and why:** The board is a full brand-fill paywall: wordmark, "Pro, for every vehicle you run.", ticks, the car row art, and Annual/Monthly/Weekly plan rows with Subscribe. The app shows a brand card plus "plans unavailable" (no store in tests or on iOS) and the theme picker. Why: not yet redone; plans only appear when RevenueCat answers.
+- **Done:** Brand fill with light status bar, square close button, myMovo wordmark with the white signal "o", headline, amber checks, three-vehicle art running to the edges, plan rows (annual, monthly, weekly; selected in an amber outline) with price and billing period, amber Subscribe, free-tier line, underlined Restore/Manage/Privacy links, renewal terms.
+- **Pending, and why:** —. Kept beyond the board: the Manage subscription link and the colour-theme picker (after the status with Pro, closing the page without). The shot shows the Pro state, since tests run without a store.
 
 <table><tr><th>Old UI</th><th>Board</th><th>App, with data</th></tr><tr><td><img src="old/AppPro.png" width="220"></td><td><img src="boards/AppPro.png" width="220"></td><td><img src="shots/AppPro_data.png" width="220"></td></tr></table>
 

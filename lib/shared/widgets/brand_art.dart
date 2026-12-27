@@ -409,3 +409,97 @@ Future<List<int>> renderPng(
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
   return bytes!.buffer.asUint8List();
 }
+
+/// The Pro paywall board's three vehicles (amber car, white pickup, teal
+/// car), each in the board's 404×200 box at (590, 248).
+abstract final class ProCars {
+  static const _box = Rect.fromLTWH(590, 248, 404, 200);
+  static const _shadow = Color(0x73072C2B);
+  static const _ink = Color(0xFF102524);
+  static const _red = Color(0xFFF0532D);
+  static const _amber = Color(0xFFF2A93B);
+
+  static final _carBody = svgPath(
+    'M600 408v-46c0-20 14-32 34-35l46-7 44-50c10-11 22-17 38-17h92c18 0 32 '
+    '7 42 21l34 48 28 8c18 5 26 17 26 34v36c0 6-4 10-10 10H612c-7 0-12-3-12-2z',
+  );
+  static final _carSill = svgPath('M600 408v-26h384v18c0 6-4 10-10 10H612z');
+  static final _carWindows = svgPath(
+    'M702 322l36-40c7-8 14-11 24-11h30v51zM806 322v-51h44c13 0 22 5 29 '
+    '14l27 37z',
+  );
+  static final _carHead = svgPath('M600 352h22a8 8 0 0 1 0 16h-22z');
+  static final _carTail = svgPath('M984 348h-14a8 8 0 0 0 0 16h14z');
+
+  static final _truckBody = svgPath(
+    'M600 408v-54h176v-60c0-12 8-20 20-20h70c14 0 24 6 31 17l29 47 32 8c14 '
+    '4 22 14 22 28v24c0 6-4 10-10 10H612c-7 0-12-3-12-10z',
+  );
+  static final _truckSill = svgPath('M600 408v-24h380v14c0 6-4 10-10 10H612z');
+  static final _truckWindows = svgPath(
+    'M796 292h34v46h-34zM842 292h22c9 0 15 3 20 11l20 35h-62z',
+  );
+  static final _truckRail = svgPath('M600 354h176v10H600z');
+  static final _truckHead = svgPath('M600 366h16v14h-16z');
+  static final _truckTail = svgPath('M980 366h-14a7 7 0 0 0 0 14h14z');
+}
+
+/// Paints one [ProCars] vehicle; [trim] colours the sill and hubs.
+class ProCarPainter extends CustomPainter {
+  const ProCarPainter({
+    required this.body,
+    required this.trim,
+    this.truck = false,
+  });
+
+  final Color body;
+  final Color trim;
+  final bool truck;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const box = ProCars._box;
+    canvas
+      ..scale(size.width / box.width, size.height / box.height)
+      ..translate(-box.left, -box.top);
+    Paint fill(Color c) => Paint()..color = c;
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(790, 438), width: 392, height: 16),
+      fill(ProCars._shadow),
+    );
+    if (truck) {
+      canvas
+        ..drawPath(ProCars._truckBody, fill(body))
+        ..drawPath(ProCars._truckSill, fill(trim))
+        ..drawPath(ProCars._truckWindows, fill(ProCars._ink))
+        ..drawPath(ProCars._truckRail, fill(trim))
+        ..drawPath(ProCars._truckHead, fill(ProCars._red))
+        ..drawPath(ProCars._truckTail, fill(ProCars._amber))
+        ..drawRRect(
+          RRect.fromLTRBR(846, 350, 868, 355, const Radius.circular(2.5)),
+          fill(trim),
+        );
+      for (final x in [672.0, 910.0]) {
+        canvas
+          ..drawCircle(Offset(x, 406), 33, fill(ProCars._ink))
+          ..drawCircle(Offset(x, 406), 15, fill(trim));
+      }
+      return;
+    }
+    canvas
+      ..drawPath(ProCars._carBody, fill(body))
+      ..drawPath(ProCars._carSill, fill(trim))
+      ..drawPath(ProCars._carWindows, fill(ProCars._ink))
+      ..drawPath(ProCars._carHead, fill(ProCars._red))
+      ..drawPath(ProCars._carTail, fill(ProCars._amber));
+    for (final x in [678.0, 906.0]) {
+      canvas
+        ..drawCircle(Offset(x, 408), 34, fill(ProCars._ink))
+        ..drawCircle(Offset(x, 408), 16, fill(trim));
+    }
+  }
+
+  @override
+  bool shouldRepaint(ProCarPainter old) =>
+      old.body != body || old.trim != trim || old.truck != truck;
+}

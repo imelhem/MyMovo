@@ -29,15 +29,24 @@ Future<void> open(WidgetTester tester) async {
 
 Finder text(String s) => find.text(s, findRichText: true);
 
+/// Scrolls the paywall until [s] is on screen, then taps it.
+Future<void> tapText(WidgetTester tester, String s) async {
+  await tester.ensureVisible(text(s));
+  await tester.pumpAndSettle();
+  await tester.tap(text(s));
+}
+
 void main() {
   setUp(() => store = FakeStore()..offered = const [monthly]);
 
   testWidgets('a free user sees the plans and can subscribe', (tester) async {
     await open(tester);
-    expect(text('Upgrade to Pro'), findsOneWidget);
-    expect(text(r'$2.99 / Monthly'), findsOneWidget);
+    expect(text('Pro, for every vehicle you run.'), findsOneWidget);
+    // App UI design: each plan shows its price and billing period.
+    expect(text(r'$2.99'), findsOneWidget);
+    expect(text('Billed every month'), findsOneWidget);
     store.onPurchase = (_) async => proCustomer;
-    await tester.tap(text('Subscribe'));
+    await tapText(tester, 'Subscribe');
     await drainIo(tester);
     expect(text('Pro is active'), findsOneWidget);
     expect(text('Subscribe'), findsNothing);
@@ -52,9 +61,9 @@ void main() {
   testWidgets('a cancelled purchase is quiet', (tester) async {
     await open(tester);
     store.onPurchase = (_) async => null;
-    await tester.tap(text('Subscribe'));
+    await tapText(tester, 'Subscribe');
     await drainIo(tester);
-    expect(text('Upgrade to Pro'), findsOneWidget);
+    expect(text('Pro, for every vehicle you run.'), findsOneWidget);
     expect(
       text(
         'Purchases could not be loaded. Check your connection and try '
@@ -67,7 +76,7 @@ void main() {
   testWidgets('a failed purchase shows the error', (tester) async {
     await open(tester);
     store.onPurchase = (_) async => throw StateError('billing');
-    await tester.tap(text('Subscribe'));
+    await tapText(tester, 'Subscribe');
     await drainIo(tester);
     expect(
       text(
@@ -81,14 +90,14 @@ void main() {
   testWidgets('restore reports what it found', (tester) async {
     await open(tester);
     store.onRestore = () async => freeCustomer;
-    await tester.tap(text('Restore purchases'));
+    await tapText(tester, 'Restore purchases');
     await drainIo(tester);
     expect(
       text('No active Pro subscription found for this Google Play account.'),
       findsOneWidget,
     );
     store.onRestore = () async => proCustomer;
-    await tester.tap(text('Restore purchases'));
+    await tapText(tester, 'Restore purchases');
     await drainIo(tester);
     expect(text('Purchases restored. Pro is active.'), findsOneWidget);
     expect(text('Pro is active'), findsOneWidget);
@@ -105,7 +114,7 @@ void main() {
     );
     final before = store.refreshes;
     store.offered = const [monthly];
-    await tester.tap(text('Try again'));
+    await tapText(tester, 'Try again');
     await drainIo(tester);
     expect(store.refreshes, before + 1);
     expect(text('Subscribe'), findsOneWidget);
@@ -113,18 +122,8 @@ void main() {
 
   testWidgets('the store links open externally', (tester) async {
     await open(tester);
-    await tester.scrollUntilVisible(
-      text('Privacy policy'),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ProScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.tap(text('Manage subscription'));
-    await tester.tap(text('Privacy policy'));
+    await tapText(tester, 'Manage subscription');
+    await tapText(tester, 'Privacy policy');
     expect(opened, [proManageUrl, proPrivacyUrl]);
   });
 }

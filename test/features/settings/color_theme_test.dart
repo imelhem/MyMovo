@@ -55,6 +55,8 @@ void main() {
     final container = await openPro(tester);
     expect(background(tester), AppPalette.light.background);
 
+    await tester.ensureVisible(find.bySemanticsLabel('Teal'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Teal'));
     await drainIo(tester);
     expect(container.read(effectiveColorThemeProvider), AppColorTheme.teal);
@@ -73,10 +75,8 @@ void main() {
     tester,
   ) async {
     final container = await openPro(tester);
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('color-theme-picker')),
-      300,
-    );
+    await tester.ensureVisible(find.byKey(const Key('color-theme-picker')));
+    await tester.pumpAndSettle();
     await container.read(colorThemeProvider.notifier).set(AppColorTheme.teal);
     await drainIo(tester);
     expect(find.text('Colour themes come with Pro.'), findsOneWidget);

@@ -8184,5 +8184,21 @@
         "type": "String"
       }
     }
+  },
+  "settingsProHeadline": "Pro, for every vehicle you run.",
+  "@settingsProHeadline": {
+    "description": "Headline of the Pro paywall (App UI design)."
+  },
+  "settingsProBilledYearly": "Billed once a year",
+  "@settingsProBilledYearly": {
+    "description": "Under the Annual plan on the Pro paywall."
+  },
+  "settingsProBilledMonthly": "Billed every month",
+  "@settingsProBilledMonthly": {
+    "description": "Under the Monthly plan on the Pro paywall."
+  },
+  "settingsProBilledWeekly": "Billed every week",
+  "@settingsProBilledWeekly": {
+    "description": "Under the Weekly plan on the Pro paywall."
   }
 }

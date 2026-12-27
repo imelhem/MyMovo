@@ -1728,5 +1728,9 @@
   "maintenanceUsersWhatRolesCan": "ما يمكن لكل دور فعله",
   "backupLastBackup": "آخر نسخة احتياطية {when}",
   "backupNoneYet": "لا توجد نسخة احتياطية على هذا الهاتف بعد",
-  "reportsBiggestShare": "{name} كان الحصة الأكبر."
+  "reportsBiggestShare": "{name} كان الحصة الأكبر.",
+  "settingsProHeadline": "Pro، لكل مركبة تقودها.",
+  "settingsProBilledYearly": "يُدفع مرة في السنة",
+  "settingsProBilledMonthly": "يُدفع كل شهر",
+  "settingsProBilledWeekly": "يُدفع كل أسبوع"
 }

@@ -10707,6 +10707,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} was the biggest share.'**
   String reportsBiggestShare(String name);
+
+  /// Headline of the Pro paywall (App UI design).
+  ///
+  /// In en, this message translates to:
+  /// **'Pro, for every vehicle you run.'**
+  String get settingsProHeadline;
+
+  /// Under the Annual plan on the Pro paywall.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed once a year'**
+  String get settingsProBilledYearly;
+
+  /// Under the Monthly plan on the Pro paywall.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed every month'**
+  String get settingsProBilledMonthly;
+
+  /// Under the Weekly plan on the Pro paywall.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed every week'**
+  String get settingsProBilledWeekly;
 }
 
 class _AppLocalizationsDelegate

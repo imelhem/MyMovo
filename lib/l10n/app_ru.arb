@@ -1728,5 +1728,9 @@
   "maintenanceUsersWhatRolesCan": "Что может каждая роль",
   "backupLastBackup": "Последняя копия {when}",
   "backupNoneYet": "На этом телефоне ещё нет копий",
-  "reportsBiggestShare": "{name} — самая большая доля."
+  "reportsBiggestShare": "{name} — самая большая доля.",
+  "settingsProHeadline": "Pro — для каждой вашей машины.",
+  "settingsProBilledYearly": "Оплата раз в год",
+  "settingsProBilledMonthly": "Оплата каждый месяц",
+  "settingsProBilledWeekly": "Оплата каждую неделю"
 }

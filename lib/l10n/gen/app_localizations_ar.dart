@@ -6291,4 +6291,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String reportsBiggestShare(String name) {
     return '$name كان الحصة الأكبر.';
   }
+
+  @override
+  String get settingsProHeadline => 'Pro، لكل مركبة تقودها.';
+
+  @override
+  String get settingsProBilledYearly => 'يُدفع مرة في السنة';
+
+  @override
+  String get settingsProBilledMonthly => 'يُدفع كل شهر';
+
+  @override
+  String get settingsProBilledWeekly => 'يُدفع كل أسبوع';
 }

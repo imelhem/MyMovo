@@ -192,7 +192,7 @@ void main() {
     await drainIo(tester);
     expect(find.byType(BackupScreen, skipOffstage: false), findsOneWidget);
     expect(text('Choose how to restore $saved.'), findsNothing);
-    expect(text('Upgrade to Pro'), findsOneWidget);
+    expect(text('Pro, for every vehicle you run.'), findsOneWidget);
   });
 
   testWidgets('exports a plain backup and lists it', (tester) async {

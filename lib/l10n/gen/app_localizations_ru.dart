@@ -6330,4 +6330,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String reportsBiggestShare(String name) {
     return '$name — самая большая доля.';
   }
+
+  @override
+  String get settingsProHeadline => 'Pro — для каждой вашей машины.';
+
+  @override
+  String get settingsProBilledYearly => 'Оплата раз в год';
+
+  @override
+  String get settingsProBilledMonthly => 'Оплата каждый месяц';
+
+  @override
+  String get settingsProBilledWeekly => 'Оплата каждую неделю';
 }

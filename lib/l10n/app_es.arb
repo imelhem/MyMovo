@@ -1739,5 +1739,9 @@
   "maintenanceUsersWhatRolesCan": "Qué puede hacer cada rol",
   "backupLastBackup": "Última copia {when}",
   "backupNoneYet": "Aún no hay copias en este teléfono",
-  "reportsBiggestShare": "{name} fue la mayor parte."
+  "reportsBiggestShare": "{name} fue la mayor parte.",
+  "settingsProHeadline": "Pro, para cada vehículo que manejas.",
+  "settingsProBilledYearly": "Se cobra una vez al año",
+  "settingsProBilledMonthly": "Se cobra cada mes",
+  "settingsProBilledWeekly": "Se cobra cada semana"
 }

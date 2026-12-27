@@ -6329,4 +6329,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String reportsBiggestShare(String name) {
     return '$name fue la mayor parte.';
   }
+
+  @override
+  String get settingsProHeadline => 'Pro, para cada vehículo que manejas.';
+
+  @override
+  String get settingsProBilledYearly => 'Se cobra una vez al año';
+
+  @override
+  String get settingsProBilledMonthly => 'Se cobra cada mes';
+
+  @override
+  String get settingsProBilledWeekly => 'Se cobra cada semana';
 }
