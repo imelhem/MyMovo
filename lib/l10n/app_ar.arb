@@ -1713,5 +1713,8 @@
   "serviceFormWorkDone": "الأعمال المنجزة",
   "readingFormQuestion": "ماذا يقرأ عداد المسافات؟",
   "readingFormQuestionHours": "ماذا يقرأ عداد الساعات؟",
-  "readingFormMoreThanLast": "{distance} أكثر من المرة السابقة"
+  "readingFormMoreThanLast": "{distance} أكثر من المرة السابقة",
+  "vehiclesDetailAddReading": "إضافة قراءة",
+  "vehiclesDetailActiveHint": "تحتفظ المركبات غير النشطة بسجلاتها لكن لا يمكن إضافة سجلات جديدة لها.",
+  "vehiclesDetailDeleteVehicle": "حذف المركبة"
 }

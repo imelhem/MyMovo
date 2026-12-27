@@ -6276,4 +6276,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String readingFormMoreThanLast(String distance) {
     return '$distance más que la última vez';
   }
+
+  @override
+  String get vehiclesDetailAddReading => 'Añadir lectura';
+
+  @override
+  String get vehiclesDetailActiveHint =>
+      'Los vehículos inactivos conservan sus registros, pero no admiten nuevos.';
+
+  @override
+  String get vehiclesDetailDeleteVehicle => 'Eliminar vehículo';
 }

@@ -24,16 +24,11 @@ void main() {
     expect(find.byType(VehicleDetailsScreen), findsOneWidget);
     expect(find.text('Toyota Corolla'), findsWidgets);
     expect(find.text('Make'), findsOneWidget);
-    expect(find.text('1,000 km'), findsOneWidget);
+    // The odometer is drawn on drums; screen readers get the value.
+    expect(find.bySemanticsLabel('1,000 km'), findsOneWidget);
     expect(find.text('Log hours'), findsNothing);
 
-    await tester.scrollUntilVisible(
-      find.byType(Switch),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.byType(Switch));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byType(Switch));
     final vehicle = await VehicleRepository(db).byId(testCar);
     expect(vehicle!.isActive, isFalse);
   });

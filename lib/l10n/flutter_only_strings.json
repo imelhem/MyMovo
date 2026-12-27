@@ -271,5 +271,26 @@
         "type": "String"
       }
     }
+  },
+  "vehiclesDetailAddReading": {
+    "description": "Vehicle details: button that opens the odometer reading form.",
+    "en": "Add reading",
+    "ar": "إضافة قراءة",
+    "es": "Añadir lectura",
+    "ru": "Добавить показание"
+  },
+  "vehiclesDetailActiveHint": {
+    "description": "Vehicle details: note under the Active switch.",
+    "en": "Inactive vehicles keep their records but can't take new ones.",
+    "ar": "تحتفظ المركبات غير النشطة بسجلاتها لكن لا يمكن إضافة سجلات جديدة لها.",
+    "es": "Los vehículos inactivos conservan sus registros, pero no admiten nuevos.",
+    "ru": "Неактивные машины сохраняют записи, но новые добавить нельзя."
+  },
+  "vehiclesDetailDeleteVehicle": {
+    "description": "Vehicle details: full-width button that deletes the vehicle.",
+    "en": "Delete vehicle",
+    "ar": "حذف المركبة",
+    "es": "Eliminar vehículo",
+    "ru": "Удалить машину"
   }
 }

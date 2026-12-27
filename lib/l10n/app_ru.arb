@@ -1713,5 +1713,8 @@
   "serviceFormWorkDone": "Выполненные работы",
   "readingFormQuestion": "Что показывает одометр?",
   "readingFormQuestionHours": "Что показывает счётчик моточасов?",
-  "readingFormMoreThanLast": "На {distance} больше, чем в прошлый раз"
+  "readingFormMoreThanLast": "На {distance} больше, чем в прошлый раз",
+  "vehiclesDetailAddReading": "Добавить показание",
+  "vehiclesDetailActiveHint": "Неактивные машины сохраняют записи, но новые добавить нельзя.",
+  "vehiclesDetailDeleteVehicle": "Удалить машину"
 }

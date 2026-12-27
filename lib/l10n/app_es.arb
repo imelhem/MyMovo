@@ -1724,5 +1724,8 @@
   "serviceFormWorkDone": "Trabajo realizado",
   "readingFormQuestion": "¿Qué marca el cuentakilómetros?",
   "readingFormQuestionHours": "¿Qué marca el horómetro?",
-  "readingFormMoreThanLast": "{distance} más que la última vez"
+  "readingFormMoreThanLast": "{distance} más que la última vez",
+  "vehiclesDetailAddReading": "Añadir lectura",
+  "vehiclesDetailActiveHint": "Los vehículos inactivos conservan sus registros, pero no admiten nuevos.",
+  "vehiclesDetailDeleteVehicle": "Eliminar vehículo"
 }

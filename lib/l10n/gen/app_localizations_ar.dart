@@ -6238,4 +6238,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String readingFormMoreThanLast(String distance) {
     return '$distance أكثر من المرة السابقة';
   }
+
+  @override
+  String get vehiclesDetailAddReading => 'إضافة قراءة';
+
+  @override
+  String get vehiclesDetailActiveHint =>
+      'تحتفظ المركبات غير النشطة بسجلاتها لكن لا يمكن إضافة سجلات جديدة لها.';
+
+  @override
+  String get vehiclesDetailDeleteVehicle => 'حذف المركبة';
 }

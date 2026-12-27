@@ -10617,6 +10617,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} more than last time'**
   String readingFormMoreThanLast(String distance);
+
+  /// Vehicle details: button that opens the odometer reading form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reading'**
+  String get vehiclesDetailAddReading;
+
+  /// Vehicle details: note under the Active switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive vehicles keep their records but can\'t take new ones.'**
+  String get vehiclesDetailActiveHint;
+
+  /// Vehicle details: full-width button that deletes the vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete vehicle'**
+  String get vehiclesDetailDeleteVehicle;
 }
 
 class _AppLocalizationsDelegate

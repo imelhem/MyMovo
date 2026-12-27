@@ -8109,5 +8109,17 @@
         "type": "String"
       }
     }
+  },
+  "vehiclesDetailAddReading": "Add reading",
+  "@vehiclesDetailAddReading": {
+    "description": "Vehicle details: button that opens the odometer reading form."
+  },
+  "vehiclesDetailActiveHint": "Inactive vehicles keep their records but can't take new ones.",
+  "@vehiclesDetailActiveHint": {
+    "description": "Vehicle details: note under the Active switch."
+  },
+  "vehiclesDetailDeleteVehicle": "Delete vehicle",
+  "@vehiclesDetailDeleteVehicle": {
+    "description": "Vehicle details: full-width button that deletes the vehicle."
   }
 }
