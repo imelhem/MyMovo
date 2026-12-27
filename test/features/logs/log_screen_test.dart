@@ -93,6 +93,17 @@ void main() {
     await tester.enterText(labelled('Amount (L)'), '40');
     await tester.enterText(labelled('Price per L'), '1.5');
     await tester.pump();
+    // The total sits on the accent fill below the field group.
+    await tester.scrollUntilVisible(
+      find.text('Total cost'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(LogScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(textOf(tester, 'Total cost'), '60.00');
     await tapSave(tester);
     final log = (await fuelLogs(tester, db)).single;

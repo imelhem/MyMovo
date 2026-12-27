@@ -426,11 +426,11 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                     semanticLabel: l.commonBack,
                     onTap: () => context.popOrHome(),
                     child: Container(
-                      width: sp(10),
-                      height: sp(10),
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
-                        color: p.backgroundElevated,
-                        shape: BoxShape.circle,
+                        color: p.card,
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
                         rtl ? Ionicons.chevronForward : Ionicons.chevronBack,
@@ -443,7 +443,11 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                     header: true,
                     child: Text(
                       l.maintenanceQuickLogTitle,
-                      style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
+                      style: tw(
+                        TwSize.x2l,
+                        TwWeight.bold,
+                        p.foreground,
+                      ).copyWith(fontSize: 28),
                     ),
                   ),
                 ],
@@ -471,32 +475,19 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                         selectedId: _vehicle?.id,
                         onSelect: _selectVehicle,
                       ),
-                    DateTimeRow(
-                      date: DateField(
-                        label: l.commonDateTimeDate,
-                        value: _date,
-                        onChanged: (v) => setState(() => _date = v),
-                        error: _errors['date'],
-                      ),
-                      time: TimeField(
-                        label: l.commonDateTimeTime,
-                        value: _time,
-                        onChanged: (v) => setState(() => _time = v),
-                      ),
-                    ),
+                    if (!fuel)
+                      DateTimeRow(date: _dateField(l), time: _timeField(l)),
                     if (fuel)
                       ..._fuelFields(p, l, f)
                     else
                       ..._expenseFields(p, l),
-                    if (showTotal)
+                    // Fuel shows its total in the accent Total cost field.
+                    if (showTotal && !fuel)
                       Container(
-                        padding: EdgeInsets.all(sp(4)),
+                        padding: EdgeInsets.all(sp(5)),
                         decoration: BoxDecoration(
-                          color: p.brand.withValues(alpha: 0.1),
-                          border: Border.all(
-                            color: p.brand.withValues(alpha: 0.4),
-                          ),
-                          borderRadius: BorderRadius.circular(radius2xl),
+                          color: p.amberFill,
+                          borderRadius: BorderRadius.circular(22),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -506,9 +497,9 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                                   ? l.maintenanceQuickLogTotalCost
                                   : l.maintenanceQuickLogAmount,
                               style: tw(
-                                TwSize.sm,
+                                TwSize.base,
                                 TwWeight.medium,
-                                p.foregroundMuted,
+                                p.onAmberFill,
                               ),
                             ),
                             Text(
@@ -516,9 +507,9 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                               style: tw(
                                 TwSize.x2l,
                                 TwWeight.bold,
-                                p.brand,
+                                p.onAmberFill,
                                 mono: true,
-                              ),
+                              ).copyWith(fontSize: 30),
                             ),
                           ],
                         ),
@@ -530,14 +521,15 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                           : () => fuel ? _saveFuel() : _saveExpense(),
                       child: Container(
                         alignment: Alignment.center,
+                        constraints: const BoxConstraints(minHeight: 56),
                         padding: EdgeInsets.symmetric(vertical: sp(4)),
                         decoration: BoxDecoration(
                           color: p.brand,
-                          borderRadius: BorderRadius.circular(radius2xl),
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         child: Text(
                           _saving ? l.commonSaving : l.commonSaveLog,
-                          style: tw(TwSize.base, TwWeight.semibold, p.onBrand),
+                          style: tw(TwSize.lg, TwWeight.semibold, p.onBrand),
                         ),
                       ),
                     ),
@@ -559,8 +551,7 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
     padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
     decoration: BoxDecoration(
       color: p.card,
-      border: Border.all(color: p.border),
-      borderRadius: BorderRadius.circular(radius2xl),
+      borderRadius: BorderRadius.circular(20),
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -577,35 +568,22 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
     ),
   );
 
-  /// `rounded-full border px-3 py-1.5`, inactive on `bg-background-elevated`.
+  /// App UI design: the shared borderless pill.
   Widget _pill(AppPalette p, String label, bool active, VoidCallback onTap) =>
-      Semantics(
-        inMutuallyExclusiveGroup: true,
-        checked: active,
-        child: Pressed(
-          opacity: 1,
-          semanticLabel: label,
-          onTap: onTap,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: sp(3), vertical: sp(1.5)),
-            decoration: BoxDecoration(
-              color: active ? p.brand : p.backgroundElevated,
-              border: Border.all(color: active ? p.brand : p.border),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: ExcludeSemantics(
-              child: Text(
-                label,
-                style: tw(
-                  TwSize.sm,
-                  active ? TwWeight.semibold : TwWeight.regular,
-                  active ? p.onBrand : p.foreground,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
+      ChoicePill(label: label, active: active, onTap: onTap);
+
+  Widget _dateField(AppLocalizations l) => DateField(
+    label: l.commonDateTimeDate,
+    value: _date,
+    onChanged: (v) => setState(() => _date = v),
+    error: _errors['date'],
+  );
+
+  Widget _timeField(AppLocalizations l) => TimeField(
+    label: l.commonDateTimeTime,
+    value: _time,
+    onChanged: (v) => setState(() => _time = v),
+  );
 
   List<Widget> _fuelFields(AppPalette p, AppLocalizations l, AppFormat f) {
     final vehicle = _vehicle;
@@ -655,40 +633,93 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                   ],
                 ),
               ),
-      AppFormField(
-        odometerPad: true,
-        label: l.maintenanceFuelFormOdometerWithUnit(
-          f.odometerUnitSuffix(vehicle?.odometerUnit.name),
-        ),
-        controller: _odometer,
-        placeholder: 'e.g. 45000',
-        keyboardType: TextInputType.number,
-        error: _errors['odometer'],
-        hint: _lastOdometer != null
-            ? l.maintenanceFuelFormLastRecorded(
-                f.km(_lastOdometer!, vehicle?.odometerUnit.name),
-              )
-            : null,
+      // App UI design: when, how far and how much in one card; the total
+      // on the accent fill.
+      FieldGroup(
+        rows: [
+          [_dateField(l), _timeField(l)],
+          [
+            AppFormField(
+              odometerPad: true,
+              label: l.maintenanceFuelFormOdometerWithUnit(
+                f.odometerUnitSuffix(vehicle?.odometerUnit.name),
+              ),
+              controller: _odometer,
+              placeholder: 'e.g. 45000',
+              keyboardType: TextInputType.number,
+              error: _errors['odometer'],
+              hint: _lastOdometer != null
+                  ? l.maintenanceFuelFormLastRecorded(
+                      f.km(_lastOdometer!, vehicle?.odometerUnit.name),
+                    )
+                  : null,
+              mono: true,
+            ),
+          ],
+          if (!charge)
+            [
+              AppFormField(
+                label: l.maintenanceFuelFormAmountWithUnit(fill),
+                controller: _liters,
+                onChanged: (t) => _applyChange(QuickSynced.liters, t),
+                placeholder: 'e.g. 42.5',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                error: _errors['liters'],
+                mono: true,
+              ),
+              AppFormField(
+                label: l.maintenanceFuelFormPricePerUnitLabel(fill),
+                controller: _price,
+                onChanged: (t) => _applyChange(QuickSynced.price, t),
+                placeholder: 'e.g. 1.85',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                error: _errors['price'],
+                hint: l.maintenanceQuickLogPriceHint,
+                mono: true,
+              ),
+            ],
+          [
+            AppFormField(
+              label: l.maintenanceFuelFormStationName,
+              controller: _station,
+              placeholder: l.maintenanceFuelFormStationPlaceholder,
+              textCapitalization: TextCapitalization.words,
+            ),
+          ],
+          if (!charge)
+            [
+              Padding(
+                padding: EdgeInsets.fromLTRB(sp(4), sp(2), sp(3), sp(2)),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.maintenanceFuelFormFullTank,
+                        style: tw(TwSize.base, TwWeight.regular, p.foreground),
+                      ),
+                    ),
+                    Switch(
+                      value: _fullTank,
+                      onChanged: (v) => setState(() => _fullTank = v),
+                      activeTrackColor: p.brand,
+                      inactiveTrackColor: p.border,
+                      thumbColor: const WidgetStatePropertyAll(
+                        Color(0xFFFFFFFF),
+                      ),
+                      trackOutlineColor: const WidgetStatePropertyAll(
+                        Color(0x00000000),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+        ],
       ),
-      if (!charge) ...[
-        AppFormField(
-          label: l.maintenanceFuelFormAmountWithUnit(fill),
-          controller: _liters,
-          onChanged: (t) => _applyChange(QuickSynced.liters, t),
-          placeholder: 'e.g. 42.5',
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          error: _errors['liters'],
-        ),
-        AppFormField(
-          label: l.maintenanceFuelFormPricePerUnitLabel(fill),
-          controller: _price,
-          onChanged: (t) => _applyChange(QuickSynced.price, t),
-          placeholder: 'e.g. 1.85',
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          error: _errors['price'],
-          hint: l.maintenanceQuickLogPriceHint,
-        ),
-      ],
       AppFormField(
         label: charge
             ? l.maintenanceFuelFormChargingCost
@@ -701,42 +732,9 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
         hint: charge
             ? l.maintenanceFuelFormChargingCostHint
             : l.maintenanceFuelFormCalculatedHint,
+        accent: true,
+        mono: true,
       ),
-      AppFormField(
-        label: l.maintenanceFuelFormStationName,
-        controller: _station,
-        placeholder: l.maintenanceFuelFormStationPlaceholder,
-        textCapitalization: TextCapitalization.words,
-      ),
-      if (!charge)
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: sp(4), vertical: sp(3)),
-          decoration: BoxDecoration(
-            color: p.card,
-            border: Border.all(color: p.border),
-            borderRadius: BorderRadius.circular(radius2xl),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l.maintenanceFuelFormFullTank,
-                  style: tw(TwSize.base, TwWeight.regular, p.foreground),
-                ),
-              ),
-              Switch(
-                value: _fullTank,
-                onChanged: (v) => setState(() => _fullTank = v),
-                activeTrackColor: p.brand,
-                inactiveTrackColor: p.border,
-                thumbColor: WidgetStatePropertyAll(p.foreground),
-                trackOutlineColor: const WidgetStatePropertyAll(
-                  Color(0x00000000),
-                ),
-              ),
-            ],
-          ),
-        ),
     ];
   }
 
@@ -789,16 +787,16 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
                   vertical: sp(3),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(radius2xl),
-                  borderSide: BorderSide(
-                    color: categoryError != null ? p.danger : p.border,
-                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: categoryError != null
+                      ? BorderSide(color: p.danger)
+                      : BorderSide.none,
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(radius2xl),
-                  borderSide: BorderSide(
-                    color: categoryError != null ? p.danger : p.border,
-                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: categoryError != null
+                      ? BorderSide(color: p.danger)
+                      : BorderSide.none,
                 ),
               ),
             ),
@@ -810,39 +808,56 @@ class _LogState extends ConsumerState<LogScreen> with FocusTask<LogScreen> {
           ],
         ),
       ),
-      AppFormField(
-        label: l.maintenanceQuickLogDescription,
-        controller: _description,
-        placeholder: l.maintenanceQuickLogDescriptionPlaceholder,
-        textCapitalization: TextCapitalization.sentences,
-      ),
-      AppFormField(
-        label: l.maintenanceQuickLogAmount,
-        controller: _amount,
-        onChanged: (_) => setState(() {}),
-        placeholder: l.maintenanceQuickLogAmountPlaceholder,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        error: _errors['amount'],
-      ),
-      AppFormField(
-        label: l.maintenanceQuickLogDiscount,
-        controller: _discount,
-        placeholder: l.maintenanceExpenseFormDiscountPlaceholder,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        error: _errors['expenseDiscount'],
-      ),
-      AppFormField(
-        odometerPad: true,
-        label: l.maintenanceQuickLogOdometer,
-        controller: _expenseOdometer,
-        placeholder: l.maintenanceExpenseFormOdometerPlaceholder,
-        keyboardType: TextInputType.number,
-        error: _errors['expenseOdometer'],
-        hint: vehicle != null
-            ? l.maintenanceQuickLogVehicleOdometer(
-                jsNumberString(vehicle.odometer),
-              )
-            : null,
+      FieldGroup(
+        rows: [
+          [
+            AppFormField(
+              label: l.maintenanceQuickLogDescription,
+              controller: _description,
+              placeholder: l.maintenanceQuickLogDescriptionPlaceholder,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+          ],
+          [
+            AppFormField(
+              label: l.maintenanceQuickLogAmount,
+              controller: _amount,
+              onChanged: (_) => setState(() {}),
+              placeholder: l.maintenanceQuickLogAmountPlaceholder,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              error: _errors['amount'],
+              mono: true,
+            ),
+            AppFormField(
+              label: l.maintenanceQuickLogDiscount,
+              controller: _discount,
+              placeholder: l.maintenanceExpenseFormDiscountPlaceholder,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              error: _errors['expenseDiscount'],
+              mono: true,
+            ),
+          ],
+          [
+            AppFormField(
+              odometerPad: true,
+              label: l.maintenanceQuickLogOdometer,
+              controller: _expenseOdometer,
+              placeholder: l.maintenanceExpenseFormOdometerPlaceholder,
+              keyboardType: TextInputType.number,
+              error: _errors['expenseOdometer'],
+              hint: vehicle != null
+                  ? l.maintenanceQuickLogVehicleOdometer(
+                      jsNumberString(vehicle.odometer),
+                    )
+                  : null,
+              mono: true,
+            ),
+          ],
+        ],
       ),
     ];
   }
