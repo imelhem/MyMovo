@@ -67,7 +67,11 @@ class _OnboardingLanguageScreenState
                         header: true,
                         child: Text(
                           l.commonOnboardingLanguageTitle,
-                          style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
+                          style: tw(
+                            TwSize.x2l,
+                            TwWeight.bold,
+                            p.foreground,
+                          ).copyWith(fontSize: 28),
                         ),
                       ),
                     ),
@@ -77,53 +81,57 @@ class _OnboardingLanguageScreenState
               ),
             ),
             Expanded(
-              child: ListView(
+              // Five children: build them all, so the skip link is always
+              // there.
+              child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(16)),
-                children: [
-                  reveal(
-                    1,
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: sp(4)),
-                      child: Text(
-                        l.commonOnboardingLanguageSubtitle,
-                        textAlign: TextAlign.center,
-                        style: tw(
-                          TwSize.sm,
-                          TwWeight.regular,
-                          p.foregroundMuted,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    reveal(
+                      1,
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                        child: Text(
+                          l.commonOnboardingLanguageSubtitle,
+                          style: tw(
+                            TwSize.base,
+                            TwWeight.regular,
+                            p.foreground,
+                          ).copyWith(fontSize: 17),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: sp(4)),
-                  reveal(
-                    2,
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: sp(4)),
-                      child: const LanguageSelector(),
-                    ),
-                  ),
-                  SizedBox(height: sp(4)),
-                  reveal(
-                    3,
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: sp(4)),
-                      child: OnboardingButton(
-                        label: l.commonOnboardingLanguageContinue,
-                        onTap: () => context.push(onboardingSteps.first.path),
+                    SizedBox(height: sp(4)),
+                    reveal(
+                      2,
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                        child: const LanguageSelector(),
                       ),
                     ),
-                  ),
-                  SizedBox(height: sp(4)),
-                  reveal(
-                    4,
-                    OnboardingSkipButton(
-                      label: l.commonOnboardingLanguageSkip,
-                      hint: l.commonOnboardingLanguageSkipHint,
-                      onTap: _skip,
+                    SizedBox(height: sp(4)),
+                    reveal(
+                      3,
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: sp(4)),
+                        child: OnboardingButton(
+                          label: l.commonOnboardingLanguageContinue,
+                          onTap: () => context.push(onboardingSteps.first.path),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: sp(4)),
+                    reveal(
+                      4,
+                      OnboardingSkipButton(
+                        label: l.commonOnboardingLanguageSkip,
+                        hint: l.commonOnboardingLanguageSkipHint,
+                        onTap: _skip,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

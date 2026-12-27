@@ -104,7 +104,7 @@ class _OnboardingSkipButtonState extends State<OnboardingSkipButton> {
     final p = context.palette;
     final text = Text(
       widget.label,
-      style: tw(TwSize.sm, TwWeight.medium, p.foregroundMuted),
+      style: tw(TwSize.base, TwWeight.semibold, p.brand),
     );
     return Semantics(
       button: true,
@@ -204,13 +204,14 @@ class OnboardingBackButton extends StatelessWidget {
     return Pressed(
       onTap: onTap,
       semanticLabel: AppLocalizations.of(context).commonBack,
+      // App UI design: a rounded square on the card fill.
       child: Container(
-        width: sp(10),
-        height: sp(10),
+        width: 48,
+        height: 48,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: p.backgroundElevated,
-          shape: BoxShape.circle,
+          color: p.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Icon(
           rtl ? Ionicons.chevronForward : Ionicons.chevronBack,
