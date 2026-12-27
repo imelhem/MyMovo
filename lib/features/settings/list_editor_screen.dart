@@ -257,11 +257,15 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
     }
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final expense = _category == ListCategory.expenseCategory;
-    final caption = tw(TwSize.xs, TwWeight.regular, p.foregroundMuted);
+    final caption = tw(TwSize.sm, TwWeight.regular, p.foreground);
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
       itemCount: _items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      // App UI design: the rows read as one card, joined by hairlines.
+      separatorBuilder: (_, _) => ColoredBox(
+        color: p.card,
+        child: Container(height: 1, color: p.border),
+      ),
       itemBuilder: (context, i) {
         final item = _items[i];
         final count = _usage[item.name] ?? 0;
@@ -275,11 +279,16 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
               opacity: _fixed ? 1 : 0.8,
               onTap: _fixed ? null : () => _openRow(item),
               child: Container(
-                padding: EdgeInsets.all(sp(4)),
+                padding: EdgeInsets.symmetric(
+                  horizontal: sp(4),
+                  vertical: sp(3),
+                ),
                 decoration: BoxDecoration(
                   color: p.card,
-                  border: Border.all(color: p.border),
-                  borderRadius: BorderRadius.circular(radius2xl),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(i == 0 ? 20 : 0),
+                    bottom: Radius.circular(i == _items.length - 1 ? 20 : 0),
+                  ),
                 ),
                 child: Row(
                   spacing: sp(3),
@@ -288,7 +297,7 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
                       width: sp(10),
                       height: sp(10),
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(12),
                         color: p.backgroundElevated,
                       ),
                       child: Icon(icon, size: 18, color: p.brand),
@@ -301,9 +310,9 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
                             _fixed ? fuelTypeLabel(l, item.name) : item.name,
                             style: tw(
                               TwSize.base,
-                              TwWeight.medium,
+                              TwWeight.semibold,
                               p.foreground,
-                            ),
+                            ).copyWith(fontSize: 17),
                           ),
                           Text(
                             expense
@@ -316,14 +325,12 @@ class _ListEditorState extends ConsumerState<ListEditorScreen>
                         ],
                       ),
                     ),
-                    if (expense)
+                    if (!_fixed)
                       Icon(
                         rtl ? Ionicons.chevronBack : Ionicons.chevronForward,
                         size: 18,
                         color: p.foregroundMuted,
-                      )
-                    else if (!_fixed)
-                      Icon(Ionicons.pencil, size: 16, color: p.foregroundMuted),
+                      ),
                   ],
                 ),
               ),

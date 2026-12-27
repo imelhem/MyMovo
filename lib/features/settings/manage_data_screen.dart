@@ -70,41 +70,30 @@ class _ManageDataState extends ConsumerState<ManageDataScreen>
                     padding: EdgeInsets.symmetric(horizontal: sp(2)),
                     child: BrandText(
                       l.maintenanceManageDataSubtitle,
-                      style: muted,
+                      style: tw(TwSize.base, TwWeight.regular, p.foreground),
                     ),
                   ),
-                  SizedBox(height: sp(5)),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(sp(2), 0, sp(2), sp(2)),
-                    child: Semantics(
-                      header: true,
-                      child: BrandText(
-                        l.maintenanceManageDataLists.toUpperCase(),
-                        style: tw(
-                          TwSize.xs,
-                          TwWeight.medium,
-                          p.foregroundMuted,
-                          wider: true,
-                        ),
-                      ),
-                    ),
-                  ),
+                  SizedBox(height: sp(3)),
+                  // App UI design: one borderless card, hairline rows, the
+                  // count at the end.
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: sp(3),
-                      vertical: sp(2),
-                    ),
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: p.card,
-                      border: Border.all(color: p.border),
-                      borderRadius: BorderRadius.circular(radius3xl),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final c in ListCategory.values)
+                        for (final (n, c) in ListCategory.values.indexed) ...[
+                          if (n > 0) Container(height: 1, color: p.border),
                           Semantics(
                             button: true,
+                            hint: c == ListCategory.fuelType
+                                ? null
+                                : l.maintenanceManageDataSavedCount(
+                                    _counts[c] ?? 0,
+                                  ),
                             child: Pressed(
                               opacity: 0.7,
                               onTap: () => unawaited(
@@ -116,9 +105,11 @@ class _ManageDataState extends ConsumerState<ManageDataScreen>
                                 ),
                               ),
                               child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: sp(2),
-                                  vertical: sp(3),
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  sp(4),
+                                  sp(3),
+                                  sp(3),
+                                  sp(3),
                                 ),
                                 child: Row(
                                   spacing: sp(3),
@@ -149,19 +140,27 @@ class _ManageDataState extends ConsumerState<ManageDataScreen>
                                               TwSize.base,
                                               TwWeight.medium,
                                               p.foreground,
+                                            ).copyWith(fontSize: 17),
+                                          ),
+                                          if (c == ListCategory.fuelType)
+                                            BrandText(
+                                              l.maintenanceManageDataFixedFuelTypes,
+                                              style: muted,
                                             ),
-                                          ),
-                                          BrandText(
-                                            c == ListCategory.fuelType
-                                                ? l.maintenanceManageDataFixedFuelTypes
-                                                : l.maintenanceManageDataSavedCount(
-                                                    _counts[c] ?? 0,
-                                                  ),
-                                            style: muted,
-                                          ),
                                         ],
                                       ),
                                     ),
+                                    if (c != ListCategory.fuelType)
+                                      ExcludeSemantics(
+                                        child: Text(
+                                          '${_counts[c] ?? 0}',
+                                          style: tw(
+                                            TwSize.base,
+                                            TwWeight.medium,
+                                            p.foreground,
+                                          ),
+                                        ),
+                                      ),
                                     Icon(
                                       rtl
                                           ? Ionicons.chevronBack
@@ -174,6 +173,7 @@ class _ManageDataState extends ConsumerState<ManageDataScreen>
                               ),
                             ),
                           ),
+                        ],
                       ],
                     ),
                   ),
