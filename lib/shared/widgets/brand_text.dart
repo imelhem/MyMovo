@@ -12,11 +12,20 @@ const _myColor = Color(0xFF127774);
 /// Text where every "myMovo" renders as the brand mark: "my" regular teal,
 /// "Movo" bold (foreground in dark, black in light), isolated LTR.
 class BrandText extends StatelessWidget {
-  const BrandText(this.text, {super.key, this.style, this.textAlign});
+  const BrandText(
+    this.text, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.onFill = false,
+  });
 
   final String text;
   final TextStyle? style;
   final TextAlign? textAlign;
+
+  /// On a brand fill: the mark keeps its weights but takes [style]'s colour.
+  final bool onFill;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +37,21 @@ class BrandText extends StatelessWidget {
       if (i > 0) {
         spans.addAll([
           const TextSpan(text: '\u2066'),
-          const TextSpan(
+          TextSpan(
             text: 'my',
-            style: TextStyle(color: _myColor, fontWeight: FontWeight.w400),
+            style: TextStyle(
+              color: onFill ? null : _myColor,
+              fontWeight: FontWeight.w400,
+            ),
           ),
           TextSpan(
             text: 'Movo',
             style: TextStyle(
-              color: dark ? p.foreground : const Color(0xFF000000),
+              color: onFill
+                  ? null
+                  : dark
+                  ? p.foreground
+                  : const Color(0xFF000000),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -58,15 +74,22 @@ final hasProProvider = Provider<bool>(
 
 /// "myMovo - Pro" / "myMovo - Free", kept together in RTL headers.
 class AppBrandTitle extends ConsumerWidget {
-  const AppBrandTitle({super.key, this.style, this.textAlign});
+  const AppBrandTitle({
+    super.key,
+    this.style,
+    this.textAlign,
+    this.onFill = false,
+  });
 
   final TextStyle? style;
   final TextAlign? textAlign;
+  final bool onFill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => BrandText(
     '\u2066myMovo - ${ref.watch(hasProProvider) ? 'Pro' : 'Free'}\u2069',
     style: style,
     textAlign: textAlign,
+    onFill: onFill,
   );
 }

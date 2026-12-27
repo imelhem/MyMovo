@@ -24,10 +24,18 @@ String pinResetMessage(AppLocalizations l, PinResetResult result) =>
     };
 
 class AppLockPinReset extends ConsumerWidget {
-  const AppLockPinReset({super.key, required this.userId, this.onReset});
+  const AppLockPinReset({
+    super.key,
+    required this.userId,
+    this.onReset,
+    this.color,
+  });
 
   final int userId;
   final VoidCallback? onReset;
+
+  /// The link colour; brand when null.
+  final Color? color;
 
   Future<void> _open(BuildContext context) async {
     final l = AppLocalizations.of(context);
@@ -59,7 +67,7 @@ class AppLockPinReset extends ConsumerWidget {
           child: Center(
             child: BrandText(
               l.maintenanceLockResetPin,
-              style: tw(TwSize.base, TwWeight.medium, p.brand),
+              style: tw(TwSize.base, TwWeight.medium, color ?? p.brand),
             ),
           ),
         ),

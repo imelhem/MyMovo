@@ -31,6 +31,9 @@ String location(WidgetTester tester) =>
 
 Future<void> unlock(WidgetTester tester, String pin) async {
   await tester.enterText(find.byType(TextField), pin);
+  // The keypad puts Unlock below the fold on the test surface.
+  await tester.ensureVisible(find.text('Unlock', findRichText: true));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Unlock', findRichText: true));
   await drainIo(tester);
 }
