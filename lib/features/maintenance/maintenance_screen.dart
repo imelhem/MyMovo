@@ -173,7 +173,8 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen>
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       itemCount: _records.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, i) =>
+          i == 0 ? const SizedBox(height: 12) : const _TimelineGap(),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Text(
@@ -182,23 +183,93 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen>
             style: tw(
               TwSize.base,
               TwWeight.medium,
-              p.foregroundMuted,
+              p.foreground,
             ).copyWith(fontSize: 15),
           );
         }
         final record = _records[i - 1];
-        return SwipeableRow(
-          key: ValueKey(record.id),
-          onDelete: () => _delete(record),
-          child: ServiceRecordCard(
-            record: record,
-            unit: _vehicle?.odometerUnit,
-            onTap: () => _openForm(record.id),
+        // App UI design: the history as a timeline, corrective work amber.
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              _TimelineRail(
+                color: record.type == MaintenanceKind.corrective
+                    ? p.amberFill
+                    : p.brand,
+                last: i == _records.length,
+              ),
+              Expanded(
+                child: SwipeableRow(
+                  key: ValueKey(record.id),
+                  onDelete: () => _delete(record),
+                  child: ServiceRecordCard(
+                    record: record,
+                    unit: _vehicle?.odometerUnit,
+                    onTap: () => _openForm(record.id),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
     );
   }
+}
+
+/// The ring and line beside one timeline entry.
+class _TimelineRail extends StatelessWidget {
+  const _TimelineRail({required this.color, required this.last});
+  final Color color;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return SizedBox(
+      width: 24,
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+          Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(
+              color: p.card,
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 5),
+            ),
+          ),
+          if (!last)
+            Expanded(
+              child: Container(
+                width: 3,
+                margin: const EdgeInsets.only(top: 6),
+                color: p.border,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The space between timeline entries, the line running through it.
+class _TimelineGap extends StatelessWidget {
+  const _TimelineGap();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Container(
+      width: 3,
+      height: 12,
+      margin: const EdgeInsetsDirectional.only(start: 10.5),
+      color: context.palette.border,
+    ),
+  );
 }
 
 /// One row of the service history.
@@ -220,12 +291,7 @@ class ServiceRecordCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final f = ref.watch(appFormatProvider);
     final name = formatTypeName(l, record.serviceTypes);
-    final muted = tw(
-      TwSize.sm,
-      TwWeight.regular,
-      p.foregroundMuted,
-      mono: true,
-    );
+    final muted = tw(TwSize.sm, TwWeight.regular, p.foreground);
     final kind = record.type == MaintenanceKind.other
         ? null
         : record.type == MaintenanceKind.preventive
@@ -260,7 +326,7 @@ class ServiceRecordCard extends ConsumerWidget {
                       name.isEmpty ? record.serviceType : name,
                       style: tw(
                         TwSize.base,
-                        TwWeight.semibold,
+                        TwWeight.bold,
                         p.foreground,
                       ).copyWith(fontSize: 17),
                     ),
@@ -269,7 +335,7 @@ class ServiceRecordCard extends ConsumerWidget {
                     f.money(record.totalCost),
                     style: tw(
                       TwSize.base,
-                      TwWeight.medium,
+                      TwWeight.semibold,
                       p.foreground,
                       mono: true,
                     ).copyWith(fontSize: 17),
@@ -277,44 +343,19 @@ class ServiceRecordCard extends ConsumerWidget {
                 ],
               ),
               Text(ltrIsolate(when), style: muted),
-              if ((record.description ?? '').isNotEmpty || kind != null)
+              if ((record.description ?? '').isNotEmpty)
+                Text(
+                  record.description!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: muted,
+                ),
+              if (kind != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          record.description ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tw(
-                            TwSize.sm,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                          ),
-                        ),
-                      ),
-                      if (kind != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: p.backgroundElevated,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            kind,
-                            style: tw(
-                              TwSize.xs,
-                              TwWeight.medium,
-                              p.foregroundMuted,
-                            ),
-                          ),
-                        ),
-                    ],
+                  child: Text(
+                    kind,
+                    style: tw(TwSize.sm, TwWeight.bold, p.foreground),
                   ),
                 ),
             ],
