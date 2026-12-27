@@ -10630,11 +10630,17 @@ abstract class AppLocalizations {
   /// **'Inactive vehicles keep their records but can\'t take new ones.'**
   String get vehiclesDetailActiveHint;
 
-  /// Vehicle details: full-width button that deletes the vehicle.
+  /// Cars list: line under the title.
   ///
   /// In en, this message translates to:
-  /// **'Delete vehicle'**
-  String get vehiclesDetailDeleteVehicle;
+  /// **'Tap a car to edit it.'**
+  String get vehiclesCarsTapToEdit;
+
+  /// Cars list: note under the list about what deleting a car removes.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing a car also deletes its logs, reminders and other records.'**
+  String get vehiclesCarsDeleteNote;
 }
 
 class _AppLocalizationsDelegate

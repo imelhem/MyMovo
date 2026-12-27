@@ -1716,5 +1716,6 @@
   "readingFormMoreThanLast": "На {distance} больше, чем в прошлый раз",
   "vehiclesDetailAddReading": "Добавить показание",
   "vehiclesDetailActiveHint": "Неактивные машины сохраняют записи, но новые добавить нельзя.",
-  "vehiclesDetailDeleteVehicle": "Удалить машину"
+  "vehiclesCarsTapToEdit": "Нажмите на машину, чтобы изменить её.",
+  "vehiclesCarsDeleteNote": "При удалении машины удаляются и её записи, напоминания и другие данные."
 }

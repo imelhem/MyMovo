@@ -8118,8 +8118,12 @@
   "@vehiclesDetailActiveHint": {
     "description": "Vehicle details: note under the Active switch."
   },
-  "vehiclesDetailDeleteVehicle": "Delete vehicle",
-  "@vehiclesDetailDeleteVehicle": {
-    "description": "Vehicle details: full-width button that deletes the vehicle."
+  "vehiclesCarsTapToEdit": "Tap a car to edit it.",
+  "@vehiclesCarsTapToEdit": {
+    "description": "Cars list: line under the title."
+  },
+  "vehiclesCarsDeleteNote": "Removing a car also deletes its logs, reminders and other records.",
+  "@vehiclesCarsDeleteNote": {
+    "description": "Cars list: note under the list about what deleting a car removes."
   }
 }

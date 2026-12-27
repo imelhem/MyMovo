@@ -11,6 +11,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../shared/focus_task.dart';
 import '../../shared/hooks/vehicle_deletion.dart';
 import '../../shared/widgets/empty_screen.dart';
+import '../../shared/widgets/brand_art.dart';
 import '../../shared/widgets/tw.dart';
 import '../../shared/widgets/vehicle_dropdown.dart';
 
@@ -62,22 +63,40 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
                 Padding(
                   padding: EdgeInsets.fromLTRB(sp(4), sp(4), sp(4), sp(2)),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: sp(3),
                     children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l.vehiclesCars,
-                          style: tw(TwSize.x2l, TwWeight.bold, p.foreground),
+                      Pressed(
+                        opacity: 0.7,
+                        semanticLabel: l.commonClose,
+                        onTap: () => context.popOrHome(),
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: p.card,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            Directionality.of(context) == TextDirection.rtl
+                                ? Ionicons.chevronForward
+                                : Ionicons.chevronBack,
+                            size: 22,
+                            color: p.foreground,
+                          ),
                         ),
                       ),
-                      _roundButton(
-                        p,
-                        Ionicons.close,
-                        22,
-                        p.foreground,
-                        l.commonClose,
-                        () => context.popOrHome(),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            l.vehiclesCars,
+                            style: tw(
+                              TwSize.x2l,
+                              TwWeight.bold,
+                              p.foreground,
+                            ).copyWith(fontSize: 28),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -91,15 +110,38 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
                       : ListView(
                           padding: EdgeInsets.fromLTRB(
                             sp(4),
-                            sp(4),
+                            sp(2),
                             sp(4),
                             sp(16),
                           ),
                           children: [
-                            for (final (i, vehicle) in _vehicles.indexed) ...[
-                              if (i > 0) SizedBox(height: sp(3)),
-                              _row(p, l, vehicle),
-                            ],
+                            Text(
+                              l.vehiclesCarsTapToEdit,
+                              style: tw(
+                                TwSize.base,
+                                TwWeight.regular,
+                                p.foreground,
+                              ),
+                            ),
+                            SizedBox(height: sp(3)),
+                            // App UI design: one card, hairline rows.
+                            Container(
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                color: p.card,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: Column(
+                                children: [
+                                  for (final (i, vehicle)
+                                      in _vehicles.indexed) ...[
+                                    if (i > 0)
+                                      Container(height: 1, color: p.background),
+                                    _row(p, l, vehicle, i),
+                                  ],
+                                ],
+                              ),
+                            ),
                             SizedBox(height: sp(4)),
                             Pressed(
                               opacity: 0.9,
@@ -108,30 +150,56 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
                                 padding: EdgeInsets.symmetric(vertical: sp(4)),
                                 decoration: BoxDecoration(
                                   color: p.brand,
-                                  borderRadius: BorderRadius.circular(
-                                    radius2xl,
-                                  ),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   spacing: sp(2),
                                   children: [
-                                    // Legacy hardcodes the icon colour.
-                                    const Icon(
+                                    Icon(
                                       Ionicons.add,
-                                      size: 20,
-                                      color: Color(0xFF12161A),
+                                      size: 22,
+                                      color: p.onBrand,
                                     ),
                                     Text(
                                       l.vehiclesAddCar,
                                       style: tw(
-                                        TwSize.base,
+                                        TwSize.lg,
                                         TwWeight.semibold,
                                         p.onBrand,
                                       ),
                                     ),
                                   ],
                                 ),
+                              ),
+                            ),
+                            SizedBox(height: sp(4)),
+                            Container(
+                              padding: EdgeInsets.all(sp(4)),
+                              decoration: BoxDecoration(
+                                color: p.backgroundElevated,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: sp(3),
+                                children: [
+                                  Icon(
+                                    Ionicons.trashOutline,
+                                    size: 18,
+                                    color: p.foreground,
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      l.vehiclesCarsDeleteNote,
+                                      style: tw(
+                                        TwSize.sm,
+                                        TwWeight.regular,
+                                        p.foreground,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -146,29 +214,7 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
     );
   }
 
-  Widget _roundButton(
-    AppPalette p,
-    IconData icon,
-    double size,
-    Color color,
-    String label,
-    VoidCallback onTap,
-  ) => Pressed(
-    opacity: 0.7,
-    semanticLabel: label,
-    onTap: onTap,
-    child: Container(
-      width: sp(10),
-      height: sp(10),
-      decoration: BoxDecoration(
-        color: p.backgroundElevated,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, size: size, color: color),
-    ),
-  );
-
-  Widget _row(AppPalette p, AppLocalizations l, Vehicle vehicle) {
+  Widget _row(AppPalette p, AppLocalizations l, Vehicle vehicle, int index) {
     final f = ref.watch(appFormatProvider);
     final identity = [
       vehicle.make,
@@ -176,13 +222,11 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
       if (vehicle.year != null) '${vehicle.year}',
     ].where((s) => s.isNotEmpty).join(' · ');
     final plate = vehicle.plate;
-    return Container(
+    final band = [p.brand, p.amberFill, p.hero][index % 3];
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    const tileW = 96.0, tileH = 66.0;
+    return Padding(
       padding: EdgeInsets.all(sp(3)),
-      decoration: BoxDecoration(
-        color: p.card,
-        border: Border.all(color: p.border),
-        borderRadius: BorderRadius.circular(radius2xl),
-      ),
       child: Row(
         spacing: sp(3),
         children: [
@@ -191,60 +235,55 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
               opacity: 0.8,
               onTap: () => context.openLegacy('/vehicle-form?id=${vehicle.id}'),
               child: Row(
-                spacing: sp(3),
+                spacing: sp(4),
                 children: [
-                  VehiclePhoto(
-                    uri: vehicle.photoUri,
-                    size: sp(12),
-                    radius: radiusXl,
-                    fallback: Container(
-                      width: sp(12),
-                      height: sp(12),
-                      decoration: BoxDecoration(
-                        color: p.backgroundElevated,
-                        borderRadius: BorderRadius.circular(radiusXl),
-                      ),
-                      child: Icon(
-                        Ionicons.carSport,
-                        size: 22,
-                        color: p.foregroundMuted,
+                  Container(
+                    width: tileW,
+                    height: tileH,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: band,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: VehiclePhoto(
+                      uri: vehicle.photoUri,
+                      size: tileW,
+                      radius: 14,
+                      // The brand car on the row's colour.
+                      fallback: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
+                        child: Transform.flip(
+                          flipX: rtl,
+                          child: CustomPaint(painter: StoreCarPainter()),
+                        ),
                       ),
                     ),
                   ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: sp(0.5),
+                      spacing: 2,
                       children: [
                         Text(
                           vehicle.displayName,
                           style: tw(
                             TwSize.base,
-                            TwWeight.semibold,
+                            TwWeight.bold,
                             p.foreground,
-                          ),
+                          ).copyWith(fontSize: 17),
                         ),
                         Text(
                           identity.isNotEmpty
                               ? identity
                               : l.vehiclesVehicleFallback,
-                          style: tw(
-                            TwSize.sm,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                          ),
+                          style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                         ),
                         Text(
                           [
                             f.km(vehicle.odometer, vehicle.odometerUnit.name),
                             if (plate != null && plate.isNotEmpty) plate,
                           ].join(' · '),
-                          style: tw(
-                            TwSize.xs,
-                            TwWeight.regular,
-                            p.foregroundMuted,
-                            mono: true,
-                          ),
+                          style: tw(TwSize.sm, TwWeight.regular, p.foreground),
                         ),
                       ],
                     ),
@@ -253,13 +292,19 @@ class _CarsState extends ConsumerState<CarsScreen> with FocusTask<CarsScreen> {
               ),
             ),
           ),
-          _roundButton(
-            p,
-            Ionicons.trashOutline,
-            17,
-            p.brand,
-            l.vehiclesRemoveCarMessage(vehicle.displayName),
-            () => _deletion.requestDelete(vehicle),
+          Pressed(
+            opacity: 0.7,
+            semanticLabel: l.vehiclesRemoveCarMessage(vehicle.displayName),
+            onTap: () => _deletion.requestDelete(vehicle),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: p.backgroundElevated,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(Ionicons.trashOutline, size: 20, color: p.foreground),
+            ),
           ),
         ],
       ),

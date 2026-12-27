@@ -6247,5 +6247,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تحتفظ المركبات غير النشطة بسجلاتها لكن لا يمكن إضافة سجلات جديدة لها.';
 
   @override
-  String get vehiclesDetailDeleteVehicle => 'حذف المركبة';
+  String get vehiclesCarsTapToEdit => 'اضغط على سيارة لتعديلها.';
+
+  @override
+  String get vehiclesCarsDeleteNote =>
+      'حذف السيارة يحذف أيضًا سجلاتها وتذكيراتها وبياناتها الأخرى.';
 }

@@ -1727,5 +1727,6 @@
   "readingFormMoreThanLast": "{distance} más que la última vez",
   "vehiclesDetailAddReading": "Añadir lectura",
   "vehiclesDetailActiveHint": "Los vehículos inactivos conservan sus registros, pero no admiten nuevos.",
-  "vehiclesDetailDeleteVehicle": "Eliminar vehículo"
+  "vehiclesCarsTapToEdit": "Toca un coche para editarlo.",
+  "vehiclesCarsDeleteNote": "Eliminar un coche también borra sus registros, recordatorios y demás datos."
 }

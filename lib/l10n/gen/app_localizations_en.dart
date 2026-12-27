@@ -6214,5 +6214,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Inactive vehicles keep their records but can\'t take new ones.';
 
   @override
-  String get vehiclesDetailDeleteVehicle => 'Delete vehicle';
+  String get vehiclesCarsTapToEdit => 'Tap a car to edit it.';
+
+  @override
+  String get vehiclesCarsDeleteNote =>
+      'Removing a car also deletes its logs, reminders and other records.';
 }

@@ -6286,5 +6286,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Неактивные машины сохраняют записи, но новые добавить нельзя.';
 
   @override
-  String get vehiclesDetailDeleteVehicle => 'Удалить машину';
+  String get vehiclesCarsTapToEdit => 'Нажмите на машину, чтобы изменить её.';
+
+  @override
+  String get vehiclesCarsDeleteNote =>
+      'При удалении машины удаляются и её записи, напоминания и другие данные.';
 }

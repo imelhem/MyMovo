@@ -6285,5 +6285,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los vehículos inactivos conservan sus registros, pero no admiten nuevos.';
 
   @override
-  String get vehiclesDetailDeleteVehicle => 'Eliminar vehículo';
+  String get vehiclesCarsTapToEdit => 'Toca un coche para editarlo.';
+
+  @override
+  String get vehiclesCarsDeleteNote =>
+      'Eliminar un coche también borra sus registros, recordatorios y demás datos.';
 }

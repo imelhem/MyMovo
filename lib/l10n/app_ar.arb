@@ -1716,5 +1716,6 @@
   "readingFormMoreThanLast": "{distance} أكثر من المرة السابقة",
   "vehiclesDetailAddReading": "إضافة قراءة",
   "vehiclesDetailActiveHint": "تحتفظ المركبات غير النشطة بسجلاتها لكن لا يمكن إضافة سجلات جديدة لها.",
-  "vehiclesDetailDeleteVehicle": "حذف المركبة"
+  "vehiclesCarsTapToEdit": "اضغط على سيارة لتعديلها.",
+  "vehiclesCarsDeleteNote": "حذف السيارة يحذف أيضًا سجلاتها وتذكيراتها وبياناتها الأخرى."
 }

@@ -538,7 +538,7 @@ class _VehicleDetailsState extends ConsumerState<VehicleDetailsScreen>
         ],
       ),
       outlined(
-        l.vehiclesDetailDeleteVehicle,
+        l.vehiclesDeleteVehicle,
         p.danger,
         () => _deletion.requestDelete(vehicle),
       ),

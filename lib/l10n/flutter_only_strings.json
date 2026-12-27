@@ -286,11 +286,18 @@
     "es": "Los vehículos inactivos conservan sus registros, pero no admiten nuevos.",
     "ru": "Неактивные машины сохраняют записи, но новые добавить нельзя."
   },
-  "vehiclesDetailDeleteVehicle": {
-    "description": "Vehicle details: full-width button that deletes the vehicle.",
-    "en": "Delete vehicle",
-    "ar": "حذف المركبة",
-    "es": "Eliminar vehículo",
-    "ru": "Удалить машину"
+  "vehiclesCarsTapToEdit": {
+    "description": "Cars list: line under the title.",
+    "en": "Tap a car to edit it.",
+    "ar": "اضغط على سيارة لتعديلها.",
+    "es": "Toca un coche para editarlo.",
+    "ru": "Нажмите на машину, чтобы изменить её."
+  },
+  "vehiclesCarsDeleteNote": {
+    "description": "Cars list: note under the list about what deleting a car removes.",
+    "en": "Removing a car also deletes its logs, reminders and other records.",
+    "ar": "حذف السيارة يحذف أيضًا سجلاتها وتذكيراتها وبياناتها الأخرى.",
+    "es": "Eliminar un coche también borra sus registros, recordatorios y demás datos.",
+    "ru": "При удалении машины удаляются и её записи, напоминания и другие данные."
   }
 }
